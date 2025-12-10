@@ -80,7 +80,7 @@ def detect_language(audio_path, audio_duration):
 		
 		# Use a multi-language model for language detection
 		# Use the 'tiny' model to speed up the process
-		model = get_whisper_model_custom('base', settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+		model = get_whisper_model_custom('medium', settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 		
 		# Don't specify language to enable automatic detection
 		# Use the temporary 2-minute file instead of the full audio file
