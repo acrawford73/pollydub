@@ -9,6 +9,7 @@ def parse_srt(text):
 	for m in SRT_BLOCK_RE.finditer(text.strip() + "\n"):
 		idx, start, end, body = m.groups()
 		items.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
+		print(idx + "|" + start + "|" + end + "|" + body)
 	return items
 
 
@@ -22,7 +23,7 @@ def build_srt(items):
 	return "\n".join(lines)
 
 
-def build_srt_raw(items):
+def build_srt_text_raw(items):
 	"""
 	Extract only the caption text from SRT, removing index and timestamps.
 	Returns caption text separated by empty lines.
@@ -35,7 +36,7 @@ def build_srt_raw(items):
 	return "\n".join(lines)
 
 
-def build_srt_raw_text(srt_text):
+def build_srt_text_raw_text(srt_text):
 	"""
 	Extract only the caption text from SRT, removing index and timestamps.
 	Returns caption text separated by empty lines.

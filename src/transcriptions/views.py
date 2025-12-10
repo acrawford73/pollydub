@@ -34,7 +34,7 @@ def TranscriptionDownloadRaw(request, pk):
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
 	captions = transcription.srt_text or "empty"
 	if captions != "empty":
-		captions = srt_tools.build_srt_raw_text(captions)
+		captions = srt_tools.build_srt_text_raw_text(captions)
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.txt"'
 	return response
