@@ -96,15 +96,6 @@ class TranscriptionUpdateView(OwnerUpdateView):
 	def get_success_url(self):
 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
 
-	def form_valid(self, form):
-		"""Rebuild srt_text_raw from srt_text when updating."""
-		# Get the updated srt_text from the form
-		srt_text = form.cleaned_data.get('srt_text', '')
-		if srt_text:
-			# Rebuild srt_text_raw from the updated srt_text
-			form.instance.srt_text_raw = srt_tools.build_srt_raw(srt_text)
-		return super().form_valid(form)
-
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Captions Update'

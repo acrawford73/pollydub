@@ -1,35 +1,13 @@
 import re
 
+SRT_BLOCK_RE = re.compile(r"(\d+)\s+(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:\d{2},\d{3})\s+(.*?)\s*(?=\n\d+\n|\Z)", re.S)
+
 
 def parse_srt(text):
-	"""Parse SRT format text into structured items."""
 	items = []
-	blocks = text.strip().split("\n\n")
-	
-	for block in blocks:
-		if not block.strip():
-			continue
-		
-		lines = block.strip().split("\n")
-		if len(lines) < 3:
-			continue
-		
-		try:
-			idx = int(lines[0].strip())
-			timestamp_line = lines[1].strip()
-			# Parse timestamp: "00:00:01,000 --> 00:00:03,000"
-			if " --> " in timestamp_line:
-				start, end = timestamp_line.split(" --> ")
-			else:
-				continue
-			# Text can span multiple lines
-			text = "\n".join(lines[2:]).strip()
-			
-			items.append({"idx": idx, "start": start, "end": end, "text": text})
-		except (ValueError, IndexError):
-			# Skip malformed blocks
-			continue
-	
+	for m in SRT_BLOCK_RE.finditer(text.strip() + "\n"):
+		idx, start, end, body = m.groups()
+		items.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
 	return items
 
 
