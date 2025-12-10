@@ -1,0 +1,30 @@
+h[Unit]
+Description=Celery Beat Service
+After=network.target redis-server.service
+Requires=redis-server.service
+
+[Service]
+Type=simple
+Restart=on-failure
+RestartSec=10
+
+User=ubuntu
+Group=ubuntu
+
+EnvironmentFile=/etc/default/celery
+Environment="DJANGO_SETTINGS_MODULE=pollydub.settings"
+WorkingDirectory=/home/ubuntu/pollydub/src
+
+ExecStart=/home/ubuntu/pollydub/bin/celery -A pollydub beat \
+	--loglevel=${CELERYBEAT_LOG_LEVEL} \
+	--logfile=${CELERYBEAT_LOG_FILE} \
+	--pidfile=${CELERYBEAT_PID_FILE}
+ExecStop=/bin/kill -s TERM $MAINPID
+ExecReload=/bin/kill -HUP $MAINPID
+
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

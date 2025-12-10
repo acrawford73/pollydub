@@ -1,0 +1,36 @@
+from django.contrib import admin
+from .models import Translation, TranslationMap, ArgosModel, MarianModel
+
+
+@admin.register(Translation)
+class TranslationAdmin(admin.ModelAdmin):
+	list_display = ['id', 'media__title', 'owner__email', 'target_language', 'created_at', 'status']
+	list_filter = ['target_language', 'status']
+	readonly_fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
+		'created_at', 'updated_at', 'runtime', 'status', 'last_error']
+	class Meta:
+		model = Translation
+
+
+@admin.register(TranslationMap)
+class TranslationMapAdmin(admin.ModelAdmin):
+	list_display = ['translation_name', 'language_from', 'language_to', 'translation_model', 'enabled']
+	list_filter = ['enabled', 'translation_model']
+	class Meta:
+		model = TranslationMap
+
+
+@admin.register(ArgosModel)
+class ArgosModelAdmin(admin.ModelAdmin):
+	list_display = ['language_name', 'language_code_from', 'language_code_to', 'model_name', 'enabled']
+	list_filter = ['enabled']
+	class Meta:
+		model = ArgosModel
+
+
+@admin.register(MarianModel)
+class MarianModelAdmin(admin.ModelAdmin):
+	list_display = ['language_name', 'model_name', 'enabled']
+	list_filter = ['enabled']
+	class Meta:
+		model = MarianModel

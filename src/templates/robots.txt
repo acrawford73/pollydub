@@ -1,0 +1,11 @@
+# robots.txt
+User-agent: Googlebot
+Allow: /
+
+User-agent: *
+Disallow: /login/
+Disallow: /logout/
+Disallow: /faq/
+Disallow: /terms/
+Disallow: /privacy/
+Disallow: /guidelines/

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% load crispy_forms_tags %}
+
+{% load pollydub_filters %}
+
+{% block content %}
+
+<!-- Begin page content -->
+<main class="flex-shrink-0">
+  <div class="container">
+
+    <h4 class="mt-5"><strong>Title: </strong>{{ asset.title }}</h4>
+
+    <p><strong>Status: </strong><span id="mstatus">{{ asset.status }}</span></p>
+    <p><strong>Original Language: </strong>{{ asset.original_language|upper }}</p>
+
+    <div class="mb-3">
+      <a class="btn btn-outline-secondary" href="{{ asset.media_file.url }}" download>Download Original Media</a>
+    </div>
+
+    <hr />
+
+    <div class="row">
+      <div class="col-md-4">
+        <h5>Captions</h5>
+        {% for c in asset.captions.all %}
+          <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
+          <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
+          {{ c.original_language|upper }} - <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-detail-raw' c.id %}">Raw</a> | <a href="{% url 'transcription-update' c.id %}">Edit</a> | <a href="{% url 'captions-download' c.id %}">Download</a><br />
+        {% empty %}
+          No captions yet
+        {% endfor %}
+      </div> 
+
+      <div class="col-md-4">
+        <h5>Translations</h5>
+        <ul>
+          {% for t in asset.translations.all %}
+            <li>✅ {{ t.target_language|upper }} <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-update' t.id %}">Edit</a></li>
+          {% empty %}
+            <li>No translations yet</li>
+          {% endfor %}
+        </ul>
+        <a class="btn btn-primary" href="{% url 'translate-caption-queue' asset.id %}">Translate to another Language</a>
+      </div>
+
+      {% if asset.is_video %}
+      <div class="col-md-4">
+        <h5>Encoded Videos</h5>
+        <ul id="encodesList">
+          {% for e in asset.encodes.all %}
+            <li>{{ e.target_language.language_name }} - {{ e.status }} {% if e.status == "Complete" %} - <a href="{{ e.file_name.url }}" download>Download{% endif %}</a></li>
+          {% empty %}
+            <li>No encoded videos yet</li>
+          {% endfor %}
+        </ul>
+        <a class="btn btn-primary" href="{% url 'encode-trigger' asset.id %}">Burn Captions into Video</a>
+      </div>
+      {% else %}
+      <div class="col-md-4">
+        &nbsp;
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  async function poll() {
+    const url = "{% url 'media-status-json' %}?media={{ asset.id }}";
+    const r = await fetch(url);
+    if (!r.ok) return;
+    const j = await r.json();
+    document.getElementById("mstatus").innerText = j.status;
+
+    const list = document.getElementById("encodesList");
+    list.innerHTML = "";
+    if (j.encodes) {
+      for (const [code, data] of Object.entries(j.encodes)) {
+        const li = document.createElement("li");
+        li.textContent = code + " - " + data.status + " ";
+        if (data.url) {
+          const a = document.createElement("a");
+          a.href = data.url;
+          a.textContent = "Download";
+          a.setAttribute("download", "");
+          li.appendChild(a);
+        }
+        list.appendChild(li);
+      }
+    }
+  }
+  setInterval(poll, 10000); // 10 seconds
+</script>
+
+{% endblock %}

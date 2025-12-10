@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}Upload Media{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+	<div class="col-md-10 col-lg-8">
+		<h2>Upload Media</h2>
+		<p class="text-muted">Upload a video or audio file, maximum size 2GB.<br />
+		The title is extracted from the file name.<br />
+		Please stay on this page until the media upload is complete.</p>
+		
+		<div class="card">
+			<div class="card-body">
+				<!-- File Selection -->
+				<div id="file-selection" class="mb-4">
+					<div class="mb-3">
+						<label for="file-input" class="form-label">Select Media File</label>
+						<input type="file" class="form-control" id="file-input" accept=".mp4,.mov,.qt,.mkv,.mp3,.m4a,.wav,.ogg,.flac,video/mp4,video/quicktime,video/x-matroska,audio/mpeg,audio/mp3,audio/m4a,audio/wav,audio/x-wav,audio/ogg,audio/vorbis,audio/flac">
+						<div class="form-text">Accepted video formats: MP4, MOV, QT, MKV.<br>Accepted audio formats: MP3, M4A, WAV, OGG,FLAC.</div>
+					</div>
+					
+					<button type="button" class="btn btn-primary" id="select-file-btn" disabled>
+						Upload
+					</button>
+				</div>
+				
+				<!-- Upload Progress -->
+				<div id="upload-progress" class="d-none">
+					<div class="mb-3">
+						<div class="d-flex justify-content-between mb-1">
+							<span id="file-name-display" class="fw-bold"></span>
+							<span id="progress-percentage">0%</span>
+						</div>
+						<div class="progress" style="height: 30px;">
+							<div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" 
+								 role="progressbar" 
+								 style="width: 0%" 
+								 aria-valuenow="0" 
+								 aria-valuemin="0" 
+								 aria-valuemax="100">
+								<span id="progress-text">0%</span>
+							</div>
+						</div>
+						<div class="mt-2">
+							<small id="upload-stats" class="text-muted">0 / 0 bytes</small>
+						</div>
+					</div>
+					
+					<!-- Control Buttons -->
+					<div id="upload-controls" class="btn-group" role="group">
+						<button type="button" class="btn btn-primary" id="start-btn">
+							<i class="bi bi-play-fill"></i> Start
+						</button>
+						<button type="button" class="btn btn-secondary" id="pause-btn" disabled>
+							<i class="bi bi-pause-fill"></i> Pause
+						</button>
+						<button type="button" class="btn btn-secondary" id="resume-btn" disabled>
+							<i class="bi bi-play-fill"></i> Resume
+						</button>
+						<button type="button" class="btn btn-danger" id="cancel-btn">
+							<i class="bi bi-x-circle"></i> Cancel
+						</button>
+					</div>
+				</div>
+				
+				<!-- Upload Status Messages -->
+				<div id="upload-messages" class="mt-3"></div>
+				
+				<!-- Success/Error Messages -->
+				<div id="upload-result" class="mt-3 d-none">
+					<div id="success-message" class="alert alert-success d-none" role="alert">
+						<h5 class="alert-heading">Upload Successful!</h5>
+						<p id="success-details"></p>
+						<button type="button" class="btn btn-primary" id="upload-another-btn">Upload Another File</button>
+					</div>
+					<div id="error-message" class="alert alert-danger d-none" role="alert">
+						<h5 class="alert-heading">Upload Failed</h5>
+						<p id="error-details"></p>
+						<button type="button" class="btn btn-secondary" id="retry-btn">Try Again</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="{% static 'js/chunked_upload.js' %}"></script>
+<script>
+(function() {
+	'use strict';
+	
+	const fileInput = document.getElementById('file-input');
+	const selectFileBtn = document.getElementById('select-file-btn');
+	const uploadProgress = document.getElementById('upload-progress');
+	const fileSelection = document.getElementById('file-selection');
+	const progressBar = document.getElementById('progress-bar');
+	const progressText = document.getElementById('progress-text');
+	const progressPercentage = document.getElementById('progress-percentage');
+	const uploadStats = document.getElementById('upload-stats');
+	const fileNameDisplay = document.getElementById('file-name-display');
+	const uploadMessages = document.getElementById('upload-messages');
+	const uploadResult = document.getElementById('upload-result');
+	const successMessage = document.getElementById('success-message');
+	const successDetails = document.getElementById('success-details');
+	const errorMessage = document.getElementById('error-message');
+	const errorDetails = document.getElementById('error-details');
+	
+	const startBtn = document.getElementById('start-btn');
+	const pauseBtn = document.getElementById('pause-btn');
+	const resumeBtn = document.getElementById('resume-btn');
+	const cancelBtn = document.getElementById('cancel-btn');
+	const uploadAnotherBtn = document.getElementById('upload-another-btn');
+	const retryBtn = document.getElementById('retry-btn');
+	
+	let uploader = null;
+	let selectedFile = null;
+	
+	// Initialize uploader
+	function initUploader() {
+		uploader = new ChunkedUploader({
+			chunkSize: 10 * 1024 * 1024, // 10MB chunks
+			maxRetries: 3,
+			onProgress: function(data) {
+				updateProgress(data);
+			},
+			onStatusChange: function(status) {
+				updateControls(status);
+			},
+			onComplete: function(data) {
+				showSuccess(data);
+			},
+			onError: function(error) {
+				showError(error);
+			},
+			onCancel: function() {
+				resetUI();
+				addMessage('Upload cancelled', 'info');
+			},
+		});
+	}
+	
+	// File selection
+	fileInput.addEventListener('change', function(e) {
+		const file = e.target.files[0];
+		if (file) {
+			selectedFile = file;
+			selectFileBtn.disabled = false;
+			
+			// Validate file
+			const allowedVideoExtensions = ['.mp4', '.mov', '.qt', '.mkv'];
+			const allowedAudioExtensions = ['.mp3', '.m4a', '.wav', '.ogg', '.flac'];
+			const allowedExtensions = [...allowedVideoExtensions, ...allowedAudioExtensions];
+			const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+			if (!allowedExtensions.includes(fileExt)) {
+				addMessage(`Invalid file extension. Allowed video: MP4, MOV, QT, MKV. Allowed audio: MP3, M4A, WAV, OGG, FLAC`, 'danger');
+				fileInput.value = '';
+				selectedFile = null;
+				selectFileBtn.disabled = true;
+				return;
+			}
+			
+			const maxSize = 4 * 1024 * 1024 * 1024; // 4GB
+			if (file.size > maxSize) {
+				addMessage(`File size exceeds maximum of 4GB`, 'danger');
+				fileInput.value = '';
+				selectedFile = null;
+				selectFileBtn.disabled = true;
+				return;
+			}
+			
+			addMessage(`File selected: ${file.name} (${formatBytes(file.size)})`, 'info');
+		}
+	});
+	
+	// Select file button
+	selectFileBtn.addEventListener('click', async function() {
+		if (!selectedFile) {
+			addMessage('Please select a file first', 'warning');
+			return;
+		}
+		
+		try {
+			selectFileBtn.disabled = true;
+			addMessage('Initializing upload...', 'info');
+			
+			await uploader.init(selectedFile);
+			
+			// Show upload UI
+			fileSelection.classList.add('d-none');
+			uploadProgress.classList.remove('d-none');
+			fileNameDisplay.textContent = selectedFile.name;
+			
+			// Auto-start upload
+			await uploader.start();
+		} catch (error) {
+			addMessage(`Error: ${error.message}`, 'danger');
+			selectFileBtn.disabled = false;
+		}
+	});
+	
+	// Control buttons
+	startBtn.addEventListener('click', async function() {
+		try {
+			startBtn.disabled = true;
+			await uploader.start();
+		} catch (error) {
+			addMessage(`Error: ${error.message}`, 'danger');
+			startBtn.disabled = false;
+		}
+	});
+	
+	pauseBtn.addEventListener('click', function() {
+		uploader.pause();
+	});
+	
+	resumeBtn.addEventListener('click', async function() {
+		try {
+			resumeBtn.disabled = true;
+			await uploader.start();
+		} catch (error) {
+			addMessage(`Error: ${error.message}`, 'danger');
+			resumeBtn.disabled = false;
+		}
+	});
+	
+	cancelBtn.addEventListener('click', async function() {
+		if (confirm('Are you sure you want to cancel this upload?')) {
+			await uploader.cancel();
+		}
+	});
+	
+	uploadAnotherBtn.addEventListener('click', function() {
+		resetUI();
+		fileInput.value = '';
+		selectedFile = null;
+	});
+	
+	retryBtn.addEventListener('click', function() {
+		errorMessage.classList.add('d-none');
+		resetUI();
+	});
+	
+	// Update progress
+	function updateProgress(data) {
+		const percentage = data.progress || 0;
+		progressBar.style.width = percentage + '%';
+		progressBar.setAttribute('aria-valuenow', percentage);
+		progressText.textContent = percentage + '%';
+		progressPercentage.textContent = percentage + '%';
+		uploadStats.textContent = `${formatBytes(data.bytesUploaded || 0)} / ${formatBytes(data.totalBytes || 0)} (${data.chunksUploaded || 0} / ${data.totalChunks || 0} chunks)`;
+	}
+	
+	// Update control buttons based on status
+	function updateControls(status) {
+		startBtn.disabled = true;
+		pauseBtn.disabled = true;
+		resumeBtn.disabled = true;
+		
+		switch (status) {
+			case 'idle':
+				startBtn.disabled = false;
+				break;
+			case 'uploading':
+				pauseBtn.disabled = false;
+				cancelBtn.disabled = false;
+				break;
+			case 'paused':
+				resumeBtn.disabled = false;
+				cancelBtn.disabled = false;
+				break;
+			case 'completing':
+				cancelBtn.disabled = true;
+				break;
+			case 'completed':
+			case 'failed':
+			case 'cancelled':
+				cancelBtn.disabled = true;
+				break;
+		}
+	}
+	
+	// Show success message
+	function showSuccess(data) {
+		uploadResult.classList.remove('d-none');
+		successMessage.classList.remove('d-none');
+		errorMessage.classList.add('d-none');
+		
+		// Determine media type and ID
+		const mediaType = data.media_type || 'N/A';
+		const uploadId = data.upload_id || 'N/A';
+		const mediaId = data.media_id || 'N/A';
+		const mediaTypeLabel = mediaType === 'video' ? 'Video' : 'Audio';
+		
+		successDetails.innerHTML = `
+			<p><strong>Media Type:</strong> ${mediaTypeLabel}</p>
+			<p><strong>Upload ID:</strong> ${uploadId}</p>
+			<p><strong>Media ID:</strong> ${mediaId}</p>
+			<p><strong>File Path:</strong> ${data.file_path || 'N/A'}</p>
+		`;
+		addMessage('Upload completed successfully!', 'success');
+	}
+	
+	// Show error message
+	function showError(error) {
+		uploadResult.classList.remove('d-none');
+		errorMessage.classList.remove('d-none');
+		successMessage.classList.add('d-none');
+		errorDetails.textContent = error.message || 'Unknown error occurred';
+		addMessage(`Upload failed: ${error.message || 'Unknown error'}`, 'danger');
+	}
+	
+	// Reset UI
+	function resetUI() {
+		uploadProgress.classList.add('d-none');
+		fileSelection.classList.remove('d-none');
+		uploadResult.classList.add('d-none');
+		successMessage.classList.add('d-none');
+		errorMessage.classList.add('d-none');
+		progressBar.style.width = '0%';
+		progressText.textContent = '0%';
+		progressPercentage.textContent = '0%';
+		uploadStats.textContent = '0 / 0 bytes';
+		fileNameDisplay.textContent = '';
+		selectFileBtn.disabled = true;
+		
+		if (uploader) {
+			uploader.reset();
+		}
+		
+		initUploader();
+	}
+	
+	// Add message to messages area
+	function addMessage(text, type = 'info') {
+		const alertClass = {
+			'success': 'alert-success',
+			'error': 'alert-danger',
+			'warning': 'alert-warning',
+			'info': 'alert-info',
+			'danger': 'alert-danger',
+		}[type] || 'alert-info';
+		
+		const messageDiv = document.createElement('div');
+		messageDiv.className = `alert ${alertClass} alert-dismissible fade show`;
+		messageDiv.setAttribute('role', 'alert');
+		messageDiv.innerHTML = `
+			${text}
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		`;
+		uploadMessages.appendChild(messageDiv);
+		
+		// Auto-remove after 5 seconds
+		setTimeout(() => {
+			if (messageDiv.parentNode) {
+				messageDiv.remove();
+			}
+		}, 5000);
+	}
+	
+	// Format bytes
+	function formatBytes(bytes, decimals = 2) {
+		if (bytes === 0) return '0 Bytes';
+		const k = 1024;
+		const dm = decimals < 0 ? 0 : decimals;
+		const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+		const i = Math.floor(Math.log(bytes) / Math.log(k));
+		return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+	}
+	
+	// Initialize on page load
+	initUploader();
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<main class="flex-shrink-0">
+	<div class="container">
+
+		<h4>Translate Captions</h4>
+
+		<h5 class="mt-5"><strong>Title: </strong>{{ media.title }}</h5>
+		
+		<p><strong>Original Language: </strong>{{ media.original_language|upper }}</p>
+
+		<p><strong>Please Note: </strong>Translations may take a long time to complete.<br />
+		
+		<div class="row">
+			<p>Select a language to translate captions to:</p>
+			<form method="post">
+				{% csrf_token %}
+				{{ form|crispy }}
+				<button class="btn btn-primary" type="submit">Start Translation</button>&nbsp;&nbsp;<a href="{% url 'media-detail' media.id %}" class="btn btn-secondary">Cancel</a>
+			</form>
+		</div>
+
+	</div>
+
+</main>
+
+{% endblock %}

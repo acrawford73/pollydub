@@ -1,0 +1,58 @@
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
+from django.utils.html import format_html
+
+from django import template
+register = template.Library()
+
+
+
+@register.simple_tag
+def row(extra_classes=""):
+    return format_html('<div class="row {}">', extra_classes)
+
+@register.simple_tag
+def endrow():
+    return format_html('</div>')
+
+@register.simple_tag
+def col(extra_classes=""):
+    return format_html('<div class="col {}">', extra_classes)
+
+@register.simple_tag
+def endcol():
+    return format_html('</div>')
+
+@register.filter
+def duration_format(value):
+    """
+    Convert duration in seconds to "h m s" format.
+    Examples:
+        3665 -> "1h 1m 5s"
+        125 -> "2m 5s"
+        45 -> "45s"
+    """
+    if value is None:
+        return ""
+    
+    try:
+        total_seconds = int(float(value))
+    except (ValueError, TypeError):
+        return ""
+    
+    if total_seconds < 0:
+        return ""
+    
+    hours = total_seconds // 3600
+    minutes = (total_seconds % 3600) // 60
+    seconds = total_seconds % 60
+    
+    parts = []
+    if hours > 0:
+        parts.append(f"{hours}h")
+    if minutes > 0:
+        parts.append(f"{minutes}m")
+    if seconds > 0 or len(parts) == 0:
+        parts.append(f"{seconds}s")
+    
+    return " ".join(parts)

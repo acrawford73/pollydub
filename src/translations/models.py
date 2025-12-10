@@ -1,0 +1,108 @@
+import uuid
+import datetime
+
+from django.db import models
+from django.db.models import Index
+from django.conf import settings
+from django.urls import reverse
+from django.utils import timezone
+from django.contrib.auth.models import User
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
+from django.contrib.contenttypes.fields import GenericRelation
+from django.contrib.postgres.fields import ArrayField
+
+from languages.models import Language
+from files.models import Media
+
+
+class Translation(models.Model):
+	""" Translation class for translations of media files. """
+	class Status(models.TextChoices):
+		TRANSLATING = 'Translating'
+		COMPLETE = 'Complete'
+		FAILED = 'Failed'
+	
+	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='translations_owner')
+	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='translations')
+	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='languages_target')
+	srt_text = models.TextField(default="", null=True, blank=True)
+	segments = models.JSONField(default=dict, blank=True)
+
+	started_at = models.DateTimeField(null=True, blank=True)
+	finished_at = models.DateTimeField(null=True, blank=True)
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+	runtime = models.FloatField(null=True, blank=True)
+	
+	status = models.CharField(max_length=32, choices=Status.choices, default=Status.COMPLETE)
+	last_error = models.TextField(null=True, blank=True)
+
+	def get_absolute_url(self):
+		return reverse('translation-list')
+	
+	class Meta:
+		ordering = ['-created_at']
+		constraints = [
+			models.UniqueConstraint(fields=["media", "target_language"], name="unique_media_target_language_translation")
+		]
+		indexes = [
+			models.Index(fields=["media", "target_language"])
+		]
+
+	def __str__(self):
+		return self.media.title
+
+
+class TranslationMap(models.Model):
+	""" Supported translations: from -> to. """
+	class TranslationModel(models.TextChoices):
+		ARGOS_MODEL = "Argos"
+		MARIAN_MODEL = "Marian"
+	
+	translation_name = models.CharField(max_length=64, null=False, blank=False)  # English to ?
+	language_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesfrom')
+	language_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesto')
+	translation_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL)
+	enabled = models.BooleanField(default=True)
+
+	class Meta:
+		ordering = ['language_to']
+	def __str__(self):
+		return self.translation_name
+
+
+class ArgosModel(models.Model):
+	'''
+	List of language models supported from ArgosTranslate. 
+	https://www.argosopentech.com/argospm/index/
+	https://github.com/argosopentech/argos-translate
+	'''
+	language_name = models.CharField(max_length=50, default="", blank=True)
+	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagecodesfrom')
+	language_code_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagecodesto')
+	model_name = models.CharField(max_length=50, null=True, blank=True)
+	model_file = models.FileField(upload_to='argos/', null=True, blank=True)
+	enabled = models.BooleanField(default=True)
+
+	class Meta:
+		ordering = ['language_name']
+	def __str__(self):
+		return self.language_name
+
+
+class MarianModel(models.Model):
+	''' 
+	List of language models supported from Marian MT.
+	Allegedly better quality than Argos. We'll see.
+	'''
+	language_name = models.CharField(max_length=50, default="", blank=True)
+	model_name = models.CharField(max_length=50, null=True, blank=True)
+	model_file = models.FileField(upload_to='marian/', null=True, blank=True)
+	enabled = models.BooleanField(default=True)
+
+	class Meta:
+		ordering = ['language_name']
+	def __str__(self):
+		return self.model_name

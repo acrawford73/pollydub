@@ -1,0 +1,43 @@
+from django.db import models
+from django.urls import reverse
+from django.contrib.contenttypes.fields import GenericForeignKey
+
+
+class Font(models.Model):
+	""" Fonts supported """
+	font_name = models.CharField(max_length=50, default="", null=False, blank=False)
+	enabled = models.BooleanField(default=True)
+
+	class Meta:
+		ordering = ['font_name']
+	def __str__(self):
+		return self.font_name
+
+
+class Voice(models.Model):
+	""" Voice models available for dubbing """
+	voice_name = models.CharField(max_length=50, default="", null=False, blank=False)
+	voice_model = models.CharField(max_length=50, default="", null=True, blank=True)
+	enabled = models.BooleanField(default=True)
+
+	class Meta:
+		ordering = ['voice_name']
+	def __str__(self):
+		return f"{self.voice_name} - {self.voice_model}"
+
+
+class Language(models.Model):
+	""" For any models containing a language field. """
+	language_name = models.CharField(max_length=64, null=False, blank=False)  # English
+	code_iso_639_1 = models.CharField(max_length=8, null=False, blank=False, unique=True)  # "en"
+	font_name = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names')
+	voice_name = models.ForeignKey(Voice, on_delete=models.PROTECT, null=True, blank=True, related_name='voice_names')
+	enabled = models.BooleanField(default=True)
+
+	def get_absolute_url(self):
+		return reverse('language-list')
+	class Meta:
+		ordering = ['language_name']
+	def __str__(self):
+		# return str(self.language_name)
+		return f"{self.language_name} - {self.code_iso_639_1}"

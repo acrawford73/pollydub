@@ -1,0 +1,69 @@
+import uuid
+import datetime
+
+from django.db import models
+from django.db.models import Index
+from django.conf import settings
+from django.urls import reverse
+from django.utils import timezone
+from django.contrib.auth.models import User
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
+from django.contrib.contenttypes.fields import GenericRelation
+from django.contrib.postgres.fields import ArrayField
+
+from languages.models import Language
+from files.models import Media
+
+
+
+class Transcription(models.Model):
+	'''
+	Model for transcriptions (captions) for the selected language.
+	Transcriptions for media (video or audio) stored here.
+	Text saved in SRT format.
+	'''
+	class Status(models.TextChoices):
+		TRANSCRIBING = 'Transcribing'
+		COMPLETE = 'Complete'
+		FAILED = 'Failed'
+
+	class OriginalLanguages(models.TextChoices):
+		# Supported languages for transcription
+		ORIGINAL_EN = 'en'
+		ORIGINAL_FR = 'fr'
+		ORIGINAL_DE = 'de'
+		ORIGINAL_IT = 'it'
+		ORIGINAL_ES = 'es'
+
+	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='captions_owner')
+	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='captions')  # delete captions if video is deleted
+	original_language = models.CharField(max_length=32, choices=OriginalLanguages.choices, default=OriginalLanguages.ORIGINAL_EN)
+	srt_text = models.TextField(default="", null=True, blank=True)
+	srt_text_raw = models.TextField(default="", null=True, blank=True)
+	segments = models.JSONField(default=dict, blank=True)
+
+	started_at = models.DateTimeField(null=True, blank=True)
+	finished_at = models.DateTimeField(null=True, blank=True)
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+	runtime = models.FloatField(null=True, blank=True)
+	
+	status = models.CharField(max_length=32, choices=Status.choices, default=Status.COMPLETE)
+	last_error = models.TextField(null=True, blank=True)
+
+	def get_absolute_url(self):
+		return reverse('media-detail', args=[self.media.id])
+	
+	class Meta:
+		ordering = ['-created_at']
+		# one transcription per media
+		constraints = [
+			models.UniqueConstraint(fields=["media", "original_language"], name="unique_media_original_language_transcription")
+		]
+		indexes = [
+			models.Index(fields=["media", "original_language"])
+		]
+	def __str__(self):
+		return f"{self.media.title}"

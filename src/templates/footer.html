@@ -1,0 +1,26 @@
+{% load static %}
+
+<hr>
+<footer class="text-muted">
+  <div class="container" align="center">
+    
+    <p class="float-right">
+      <a href="#top">Back to top</a>
+    </p>
+
+    <p>&copy; {% now "Y" %} <a href="{% url 'home' %}">PollyDub</a> [ALPHA]</p>
+
+    <p>
+      {% if user.is_authenticated %}
+      <a style="margin-right:15px;" href="{% url 'guidelines' %}">Guidelines</a>
+      <a style="margin-right:15px;" href="{% url 'help' %}">Help</a>
+      {% endif %}
+      <a style="margin-right:15px;" href="{% url 'terms' %}">Terms</a>
+      <a style="margin-right:15px;" href="{% url 'privacy' %}">Privacy</a>
+      <a style="margin-right:15px;" href="{% url 'faq' %}">FAQ</a>
+    </p>
+
+    <p>This website is operated by a private community.</p>
+
+  </div>
+</footer>

@@ -1,0 +1,22 @@
+#!/bin/bash
+
+### ------------------------------------------------------------------------
+### !!! WARNING !!! ONLY RUN THIS SCRIPT AT INITIAL INSTALLATION !!!
+### ------------------------------------------------------------------------
+### It restores each table to these initial values.
+### It will wipe out any additional values added after project installation!
+### ------------------------------------------------------------------------
+
+## Deploy project fixtures to database by importing fixture data
+
+python manage.py loaddata encodes/fixtures/encodes/encodeprofile.json
+
+python manage.py loaddata files/fixtures/files/videoformat.json
+python manage.py loaddata files/fixtures/files/audioformat.json
+
+python manage.py loaddata languages/fixtures/languages/font.json
+python manage.py loaddata languages/fixtures/languages/language.json
+
+python manage.py loaddata translations/fixtures/translations/marianmodel.json
+python manage.py loaddata translations/fixtures/translations/argosmodel.json
+python manage.py loaddata translations/fixtures/translations/translationmap.json

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<!-- Begin page content -->
+<main class="flex-shrink-0">
+  <div class="container">
+
+    <h2 class="mt-5"><strong>Help</strong></h2><br />
+
+    {% if user.is_authenticated %}
+    
+    <p><strong>PollyDub</strong> primarily runs as a video transcriber (speech to text) engine, but it also translates captions text that it burned into the original video content.</p>
+
+    <br />
+    <h3>Maintenance</h3>
+
+    <p>This website may undergo brief maintenance or software upgrades. When this occurs, link redirection may be offline for a short period of time.</p>
+
+    <p>If the website goes down for any extended period of time, you agree to hold us harmless. There are no financial gains attached to this website.</p>
+
+    <p>In case the site gets taken offline, well, thank you for your kind contributions.</p>
+
+    <br />
+    <h3>Website Features</h3>
+    <p>
+        <ul>
+            <li>TBD.</li>
+        </ul>
+    </p>
+
+    {% else %}
+    <p>Please <a href="{% url 'login' %}">login</a> to see this page.</p>
+    {% endif %}
+
+     <!-- container end -->
+  </div>
+
+</main>
+
+{% endblock %}

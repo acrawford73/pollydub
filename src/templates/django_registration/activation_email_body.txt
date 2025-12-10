@@ -1,0 +1,11 @@
+Hello, friend.
+
+You are receiving this email because you signed up to PollyDub. 
+
+Please activate your account within {{ expiration_days }} days by clicking the activation link below.
+
+---
+
+Thanks,
+
+PollyDub

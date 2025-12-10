@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<!-- Begin page content -->
+<main class="flex-shrink-0">
+	<div class="container">
+
+		<h2 class="mt-5"><strong>FAQ</strong></h2><br />
+
+		<h4>What does this website do?</h4>
+		<p>The main purpose is to convert spoken audio to text, called transcription.</p>
+		<p>The transcribed speech is converted to text captions.</p>
+		<p>The text captions can be translated into difference languages.</p>
+		<p>The translated captions are then embedded into the original video as subtitles. This allows people to listen to the original language, while reading the subtitles in their native language.</p>
+		<p>The ultimate goal is to translate the spoken audio into dubbed speech. The translation will replace the original speech, so that people can listen to a video in their native language.</p>
+
+		<h4>What software is being used for transcription?</h4>
+		<p>Whisper, an open-source model from OpenAI. It is a state-of-the-art speech recognition model that can transcribe speech to text. It is installed locally on the server and is not connected back to OpenAI.</p>
+
+		<h4>What software is being used for translation?</h4>
+		<p>Argos Translate, an open-source translation model from LibreTranslate.</p>
+		<p>Marian Translate, an open-source translation model from Marian Translate.</p>
+
+		<h4>What software is being used for voice dubbing?</h4>
+		<p>TBD</p>
+		
+
+	<!-- container end -->
+	</div>
+
+</main>
+
+{% endblock %}

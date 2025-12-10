@@ -1,0 +1,34 @@
+from django.shortcuts import render
+
+from files.models import Media
+
+
+# Check the system status for any activity
+# Return media objects and counts
+def system_status(request):
+	try:
+		videos_active = Media.objects.filter(is_video=True).exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY])
+		videos_count = len(videos_active)
+		audios_active = Media.objects.filter(is_video=False).exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY])
+		audios_count = len(audios_active)
+		total_count = videos_count + audios_count
+		
+		if videos_count == 0:
+			videos_active = []
+			videos_count = 0
+			
+		if audios_count == 0:
+			audios_active = []
+			audios_count = 0
+
+		return render(request, 'system_status/system_status.html', {
+			'videos': videos_active,
+			'video_count': videos_count,
+			'audios': audios_active,
+			'audio_count': audios_count,
+			'total_count': total_count,
+			'page_title': 'System Status',
+		})
+	except Exception as e:
+		return render(request, 'system_status/system_status.html', {'error': str(e)})
+

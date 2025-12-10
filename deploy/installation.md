@@ -1,0 +1,347 @@
+# Installation Guide
+
+This document describes the installation steps to deploy the PollyDub platform. The guide is based on Digital Ocean's Marketplace Django pre-installed image {insert version}. The image uses Django v5.0, but we'll upgrade to the latest 5.x version. It includes Nginx, PostgreSQL, Certbot, and Gunicorn.
+
+This guide will use "pollydub.com" as the example domain.
+
+## Summary
+
+1. Install and Update System Packages.
+2. Configure SSH.
+3. Set system passwords.
+4. Install and update system packages.
+5. Prepare new PostgreSQL database.
+6. Deploy new Django project source.
+7. Install Pip packages.
+8. Prepare new Django project with database.
+9. Complete Server Configuration Guide.
+
+
+## Update System Packages
+
+```
+sudo apt-get update
+sudo apt-get upgrade
+```
+
+## Install Python 3.11 and set to default
+
+```
+sudo add-apt-repository ppa:deadsnakes/ppa -y && sudo apt update
+sudo apt install python3.11 -y
+sudo apt install python3.11-full -y
+sudo apt install python3-pip python3-virtualenv -y
+sudo update-alternatives --install /usr/bin/python python /usr/bin/python3.10 1
+sudo update-alternatives --install /usr/bin/python python /usr/bin/python3.11 2
+sudo update-alternatives --config python
+```
+
+If the command is successful, you will see the following output:
+
+```
+update-alternatives: using /usr/bin/python3.11 to provide /usr/bin/python (python) in manual mode
+```
+
+## Change server hostname to the domain
+
+```
+sudo hostnamectl set-hostname pollydub.com
+```
+
+Reboot.
+
+
+## Configure SSH
+
+1. Create SSH keys for the `django` user.
+
+```
+su - django
+ssh-keygen -t rsa -b 4096
+exit
+```
+
+2. As the `root` user, copy root's authorized keys to the `django` user.
+
+```
+cp .ssh/authorized_keys /home/django/.ssh/
+chown django:django /home/django/.ssh/authorized_keys
+```
+
+3. Configure the SSHD service to only accept logins from the `django` user.
+
+```
+vi /etc/ssh/sshd_config
+```
+
+4. Allow logins for the `django` user.
+
+```
+AllowUsers django
+```
+
+5. Disable logins for the `root` user.
+
+```
+PermitRootLogin no
+```
+
+6. Save and exit.
+
+```
+:wq
+```
+
+7. Restart the SSHD service.
+
+```
+systemctl restart sshd
+```
+
+## Set system passwords
+
+1. As root, set the password.
+
+```
+passwd
+```
+
+## Install system packages for project
+
+**NOTE:** The remainder of the installation will be performed as the `django` user.
+
+1. Disable unattended upgrades.
+
+```
+sudo dpkg-reconfigure unattended-upgrades
+```
+
+2. Install Redis caching service. 
+
+```
+sudo apt-get install redis-server
+```
+
+## PostgreSQL Database
+
+```
+sudo apt-get install postgresql
+```
+
+Set the password for the `postgres` user.
+
+```
+sudo passwd postgres
+```
+
+### Prepare new **PostgreSQL** database on the same droplet.
+
+1. Switch to 'postgres' user.
+
+```
+su - postgres
+```
+
+2. Create database and assign user `django` to it. Use database name that represents your project.
+
+```
+createdb shortenerdb
+psql
+GRANT ALL PRIVILEGES ON DATABASE shortenerdb TO django;
+ALTER ROLE django SET client_encoding TO 'UTF8';
+ALTER ROLE django SET default_transaction_isolation TO 'read committed';
+ALTER ROLE django SET timezone TO 'UTC';
+\q
+exit
+```
+
+### Prepare Timezone (optional)
+
+NOTE: Verify server timezone configurations first before setting timezone in database. For this install, the timezone will be kept as UTC.
+
+1. In Django, `settings.py`:
+
+```
+TIME_ZONE = 'UTC'
+```
+
+or as an example:
+
+```
+TIME_ZONE = 'America/New_York'
+```
+
+2. For the server, get a list of timezones:
+
+```
+timedatectl list-timezones
+```
+
+3. Set the timezone:
+
+```
+sudo timedatectl set-timezone America/New_York
+```
+
+### Prepare new **PostgreSQL** managed database on Digital Ocean.
+
+1. TBD
+
+
+## Deploy Django project source.
+
+- Navigate to `/home/django` and get the project source from Github.
+
+```
+cd /home/django
+git clone git@github.com:acrawford73/pollydub.git
+```
+
+### Configure Environment File
+
+1. Copy the sample environment file to `.env`.
+
+```
+cp /home/django/pollydub/deploy/env_example /home/django/pollydub/.env
+chmod 640 /home/django/pollydub/.env
+```
+
+2. Adjust `.env` parameters.
+
+- PRODUCTION = True
+- Generate unique Django SECRET_KEYS by going to [https://djecrety.ir/](https://djecrety.ir/)
+- Add Domain information.
+- Add Database information.
+- Add all relevant configurations.
+- Modify the file according to this env_example. Do not remove any subdomain or period characters from the domain.
+
+## Install Pip Packages
+
+The Python binary is at `/usr/bin/python3`, so Pip packages are installed right on the server, not in a virtual environment.
+
+1. Create a symlink for `python`.
+
+```
+sudo ln -s /usr/bin/python3 /usr/bin/python
+```
+
+2. Install project Pip packages, as the `django` user.
+
+```
+cd /home/django/pollydub/
+
+pip install -r requirements.txt
+```
+
+## Prepare Redis Configuration
+
+Redis configuration in Django `/settings.py`:
+
+- For Redis local:
+
+```
+CACHES = {
+	'default': {
+		'BACKEND': 'django_redis.cache.RedisCache',
+		'LOCATION': REDIS_LOCATION,
+		'KEY_PREFIX': 'default',
+		'OPTIONS': {
+			'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+			'CONNECTION_POOL_KWARGS': {
+				'max_connections': 200,
+				'retry_on_timeout': True,
+			}
+		}
+	},
+	'session': {
+		'BACKEND': 'django_redis.cache.RedisCache',
+		'LOCATION': REDIS_LOCATION,
+		'KEY_PREFIX': 'session',
+		'OPTIONS': {
+			'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+			'CONNECTION_POOL_KWARGS': {
+				'max_connections': 200,
+				'retry_on_timeout': True,
+			}
+		}
+	},
+}
+```
+
+- For Redis cluster (replace IPs):
+
+```
+CACHES = {
+	'default': {
+		'BACKEND': 'django_redis.cache.RedisCache',
+		'LOCATION': ['127.0.0.1:11211','127.0.0.2:11211','127.0.0.3:11211'],
+		'KEY_PREFIX': 'default',
+		'OPTIONS': {
+			'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+			'CONNECTION_POOL_KWARGS': {
+				'max_connections': 200,
+				'retry_on_timeout': True,
+			}
+		}
+	},
+	'session': {
+		'BACKEND': 'django_redis.cache.RedisCache',
+		'LOCATION': ['127.0.0.1:11211','127.0.0.2:11211','127.0.0.3:11211'],
+		'KEY_PREFIX': 'session',
+		'OPTIONS': {
+			'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+			'CONNECTION_POOL_KWARGS': {
+				'max_connections': 200,
+				'retry_on_timeout': True,
+			}
+		}
+	},
+}
+```
+
+## Prepare Django Project
+
+1. Migrate database.
+
+```
+cd /home/django/pollydub.com/src
+
+python manage.py makemigrations
+python manage.py migrate
+```
+
+2. Copy static files to publicly accessible area.
+
+```
+python manage.py collectstatic
+```
+
+3. Create the first admin user for Django.
+
+```
+python manage.py createsuperuser
+```
+
+4. Create cache tables for Redis.
+
+```
+python manage.py createcachetable
+```
+
+## Install System Fonts for Translations
+
+Create a folder called `.fonts` in the user folder.
+
+```
+mkdir ~/.fonts
+```
+
+Copy all the unzipped font packages for the project into this folder.
+
+## Server Configuration Guide
+
+Complete the [Configuration Guide](configuration.md)
+
+- Configure Gunicorn & Nginx.
+- Install LetsEncrypt certificate with Certbot.
+- Review configurations and test.

@@ -1,0 +1,114 @@
+import uuid
+import logging
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views import View
+from django.views.generic import CreateView, ListView, DetailView, UpdateView, DeleteView, FormView
+from django.utils.decorators import method_decorator
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, JsonResponse
+from django.contrib import messages
+from django.urls import reverse_lazy
+
+from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
+from custom_auth.owner import OwnerTemplateView, OwnerFormView
+
+from .models import Translation
+from languages.models import Language
+from files.models import Media
+from transcriptions.models import Transcription
+
+from translations.forms import TranslateSelectForm, TranslationForm
+
+from translations.tasks import translate_captions_task
+
+logger = logging.getLogger(__name__)
+
+
+@login_required
+def TranslatedCaptionsDownload(request, pk):
+	""" Download Translated Captions (SRT) """
+	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
+	captions = translation.srt_text or "empty"
+	response = HttpResponse(captions, content_type='text/plain')
+	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language}.srt"'
+	return response
+
+
+class TranslateQueueView(OwnerFormView):
+	model = Media
+	form_class = TranslateSelectForm
+	template_name = "translations/translation_form.html"
+
+	# must check if transcription is complete for media
+
+	def dispatch(self, request, *args, **kwargs):
+		self.media = get_object_or_404(Media, pk=kwargs["pk"], owner=request.user)
+		# Get transcription for the media's original language
+		transcription = self.media.captions.filter(original_language=self.media.original_language).first()
+		if not transcription or transcription.status != Transcription.Status.COMPLETE:
+			# if transcription is not complete, show error message
+			messages.error(request, "Transcription hasn't been completed yet.")
+			return redirect("media-detail", pk=self.media.id)
+		return super().dispatch(request, *args, **kwargs)
+
+	def form_valid(self, form):
+		lang = form.cleaned_data["language"]
+		logger.debug(f"TranslateQueueView, translating captions: media={self.media.id} to language={lang.code_iso_639_1}, user={self.request.user.id}")
+		
+		# Begin translation task
+		translate_captions_task.delay(str(self.media.id), lang.code_iso_639_1)
+		logger.debug(f"TranslateQueueView, translation task queued: media={self.media.id} to language={lang.code_iso_639_1}, user={self.request.user.id}")
+
+		return redirect("media-detail", pk=self.media.id)
+
+	def get_context_data(self, **kwargs):
+		ctx = super().get_context_data(**kwargs)
+		ctx["media"] = self.media
+		return ctx
+
+
+class TriggerCaptionTranslateView(LoginRequiredMixin, View):
+	"""
+	Manual trigger to re-run translations for a caption.
+	Example: POST /translation/<uuid:pk>/translate/
+	"""
+	def post(self, request, pk):
+		if not isinstance(pk, uuid.UUID):
+			return JsonResponse({"error": "Invalid UUID format"}, status=400)
+
+		transcription = get_object_or_404(Transcription, pk=pk)
+		translate_captions_task.delay(str(transcription.media.id), transcription.target_language)
+		return JsonResponse({"status": "Translating"}, status=202)
+
+
+class TranslationDetailView(OwnerDetailView):
+	model = Translation
+	template_name = 'translations/translation_detail.html'
+	context_object_name = 'translation'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related("media", "owner")
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Translation Detail'
+		return context
+
+
+class TranslationUpdateView(OwnerUpdateView):
+	model = Translation
+	form_class = TranslationForm
+	template_name = 'translations/translation_form.html'
+	context_object_name = 'translation'
+	
+	def get_success_url(self):
+		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Translation Update'
+		return context

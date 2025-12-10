@@ -1,0 +1,167 @@
+import os
+import logging
+import tempfile
+from pathlib import Path
+
+from django.conf import settings
+
+from files.models import Media
+
+from files.utils.ffmpeg import extract_audio_segment
+
+from faster_whisper import WhisperModel
+
+logger = logging.getLogger(__name__)
+
+_models_cache = {}
+
+
+def get_whisper_model_system():
+	key = (settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	if key not in _models_cache:
+		# Build kwargs conditionally - don't pass None for "auto" values
+		# as the underlying CTranslate2 library doesn't accept None
+		model_kwargs = {
+			"model_size_or_path": settings.WHISPER_MODEL_SIZE,
+		}
+		if settings.WHISPER_DEVICE != "auto":
+			model_kwargs["device"] = settings.WHISPER_DEVICE
+		if settings.WHISPER_COMPUTE_TYPE != "auto":
+			model_kwargs["compute_type"] = settings.WHISPER_COMPUTE_TYPE
+		
+		_models_cache[key] = WhisperModel(**model_kwargs)
+	return _models_cache[key]
+
+
+# System Whisper settings are passed into this function
+# Whisper arguments can be overridden for specific tasks
+def get_whisper_model_custom(model_size, device_type, compute_type):
+	key = (model_size, device_type, compute_type)
+	if key not in _models_cache:
+		# Build kwargs conditionally - don't pass None for "auto" values
+		# as the underlying CTranslate2 library doesn't accept None
+		model_kwargs = {
+			"model_size_or_path": model_size,
+		}
+		if device_type != "auto":
+			model_kwargs["device"] = device_type
+		if compute_type != "auto":
+			model_kwargs["compute_type"] = compute_type
+		
+		_models_cache[key] = WhisperModel(**model_kwargs)
+	return _models_cache[key]
+
+
+# Detect the language of the audio file using faster_whisper
+def detect_language(audio_path, audio_duration):
+	"""Detect the language of the extracted audio file using faster_whisper.
+	Limits processing to the first settings.EXTRACT_AUDIO_LIMIT (seconds) to reduce detection time.
+	Args:
+		audio_path: Path to the temporary audio file
+		audio_duration: Duration of the audio file in seconds
+	Returns:
+		str: Language code (e.g., 'en', 'fr', 'de', 'it', 'es')
+	"""
+	temp_audio_path = None
+	audio_limit = settings.EXTRACT_AUDIO_LIMIT
+	try:
+		if audio_duration > audio_limit:
+			# Create a temporary file audio segment
+			with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+				temp_audio_path = temp_file.name
+
+			logger.debug(f"Extracting first {audio_limit}s for language detection: source={audio_path}, path={temp_audio_path}")
+			# Use FFMPEG to extract the first audio up to EXTRACT_AUDIO_LIMIT (seconds)
+			# Format: WAV, PCM 16 bit, 16 kHz, Mono (optimal for Whisper)
+			extract_audio_segment(audio_path, temp_audio_path, audio_limit)
+			logger.debug(f"Successfully extracted {audio_limit}s audio segment for language detection: path={temp_audio_path}")
+		else:
+			temp_audio_path = audio_path
+		
+		# Use a multi-language model for language detection
+		# Use the 'tiny' model to speed up the process
+		model = get_whisper_model_custom('tiny', settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+		
+		# Don't specify language to enable automatic detection
+		# Use the temporary 2-minute file instead of the full audio file
+		segments, info = model.transcribe(
+			temp_audio_path, 
+			language=None, 
+			temperature=0.0, 
+			best_of=1, 
+			compression_ratio_threshold=1.3, 
+			no_speech_threshold=0.6, 
+			condition_on_previous_text=False,
+			task='transcribe', 
+			beam_size=1
+		)
+
+		# The detected language is in the info object
+		original_language = info.language.lower()
+		probability = info.language_probability * 100
+		logger.debug(f"Language detected: language={original_language}, probability={probability:.2f}%")
+
+		if original_language not in Media.OriginalLanguage.values:
+			logger.error(f"Unsupported language detected: language={original_language}")
+			original_language = "en"  # Force it to English if not supported
+			logger.warning(f"Forcing original language to 'en' (English) due to unsupported language.")
+
+	except Exception as e:
+		logger.error(f"Error detecting original language: audio_path={audio_path}, error='{e}'")
+		raise
+	finally:
+		# Clean up the temporary file
+		if temp_audio_path and os.path.exists(temp_audio_path):
+			try:
+				os.unlink(temp_audio_path)
+				logger.debug(f"Cleaned up temporary file: path={temp_audio_path}")
+			except Exception as e:
+				logger.warning(f"Failed to clean up temporary file: path={temp_audio_path}, error='{e}'")
+
+	return original_language
+
+
+# Primarily transcribe to English, but will test transcribing to other languages
+# Use the English-only models if the original language is English
+# Original foreign languages: French, German, Italian, Spanish
+def transcribe_to_srt(audio_path, language_code):
+	if language_code == 'en':
+		model = get_whisper_model_custom(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	else:
+		model = get_whisper_model_system(settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	
+	# Whisper transcribes to English by default so specify the language code
+	# Use beam_size=1 to speed up the process
+	segments, info = model.transcribe(
+		audio_path, 
+		language=language_code, 
+		temperature=0.0, 
+		best_of=1, 
+		compression_ratio_threshold=1.3, 
+		no_speech_threshold=0.6, 
+		task='transcribe', 
+		beam_size=1
+	)
+
+	# Build SRT
+	srt_lines = []
+	idx = 1
+	for seg in segments:
+		start = seg.start
+		end = seg.end
+		text = seg.text.strip()
+		srt_lines.append(f"{idx}")
+		srt_lines.append(f"{_format_ts(start)} --> {_format_ts(end)}")
+		srt_lines.append(text)
+		srt_lines.append("")
+		idx += 1
+	return "\n".join(srt_lines)
+
+
+# SRT Timestamp
+def _format_ts(t):
+	h = int(t // 3600)
+	m = int((t % 3600) // 60)
+	s = int(t % 60)
+	ms = int((t - int(t)) * 1000)
+	return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
