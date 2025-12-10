@@ -15,7 +15,7 @@
     <p><strong>Original Language: </strong>{{ transcription.original_language|upper }}</p>
 
     <div class="mb-3">      
-      <a class="btn btn-outline-secondary" href="{% url 'transcribe-download-raw' transcription.id %}">Download Captions (TXT)</a>
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-raw' transcription.id %}">Download Captions (TXT)</a>
     </div>
 
     <div class="row">
