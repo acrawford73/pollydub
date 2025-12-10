@@ -22,11 +22,19 @@ def build_srt(items):
 
 
 def build_srt_raw(srt_text):
-	"""Extract only the caption text from SRT, removing index and timestamps.
-	Returns caption text separated by empty lines."""
 	items = parse_srt(srt_text)
-	texts = [it["text"] for it in items]
-	return "\n\n".join(texts)
+	lines = []
+	for i, it in enumerate(items, start=1):
+		lines.append(it["text"])
+		lines.append("")
+	return "\n".join(lines)
+
+# def build_srt_raw(srt_text):
+# 	"""Extract only the caption text from SRT, removing index and timestamps.
+# 	Returns caption text separated by empty lines."""
+# 	items = parse_srt(srt_text)
+# 	texts = [it["text"] for it in items]
+# 	return "\n\n".join(texts)
 
 
 def srt_translate_text_only(srt_text, func):
