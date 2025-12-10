@@ -29,7 +29,7 @@
         {% for c in asset.captions.all %}
           <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
           <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
-          {{ c.original_language|upper }} - <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-detail-raw' c.id %}">Raw</a> | <a href="{% url 'transcription-update' c.id %}">Edit</a> | <a href="{% url 'captions-download' c.id %}">Download</a><br />
+          {{ c.original_language|upper }} - <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-update' c.id %}">Edit</a> | <a href="{% url 'transcription-download-raw' c.id %}">Download (TXT)</a> | <a href="{% url 'captions-download' c.id %}">Download (SRT)</a><br />
         {% empty %}
           No captions yet
         {% endfor %}
