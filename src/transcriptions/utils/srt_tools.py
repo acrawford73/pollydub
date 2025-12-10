@@ -26,6 +26,7 @@ def build_srt_raw(srt_text):
 	lines = []
 	for i, it in enumerate(items, start=1):
 		lines.append(it["text"])
+		print(it["text"])
 		lines.append("")
 	return "\n".join(lines)
 
