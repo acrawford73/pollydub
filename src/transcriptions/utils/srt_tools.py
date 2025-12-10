@@ -8,6 +8,7 @@ def parse_srt(text):
 	for m in SRT_BLOCK_RE.finditer(text.strip() + "\n"):
 		idx, start, end, body = m.groups()
 		items.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
+		print(idx + "|" + start + "|" + end + "|" + body)
 	return items
 
 
@@ -26,7 +27,7 @@ def build_srt_raw(srt_text):
 	lines = []
 	for i, it in enumerate(items, start=1):
 		lines.append(it["text"])
-		print(it["text"])
+		#print(it["text"])
 		lines.append("")
 	return "\n".join(lines)
 
