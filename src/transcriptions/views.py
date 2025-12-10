@@ -98,20 +98,30 @@ class TranscriptionUpdateView(OwnerUpdateView):
 		Save the form as usual, then ensure srt_text_raw contains
 		the caption text with SRT formatting removed.
 		"""
-		# Let the base class save the form and set self.object
-		response = super().form_valid(form)
+		# # Let the base class save the form and set self.object
+		# response = super().form_valid(form)
 
-		# Use the object's srt_text and convert to raw plain text
-		srt_text = (self.object.srt_text or "").strip()
+		# # Use the object's srt_text and convert to raw plain text
+		# raw = ""
+		# srt_text = (self.object.srt_text or "").strip()
+		# if srt_text:
+		# 	raw = srt_tools.build_srt_raw(srt_text)
+
+		# # Persist only the srt_text_raw field to avoid altering other fields
+		# self.object.srt_text_raw = raw
+		# self.object.save(update_fields=['srt_text_raw'])
+		# return response
+
+		obj = form.save(commit=False)
+
+		srt_text = (obj.srt_text or "").strip()
+		raw = ""
 		if srt_text:
 			raw = srt_tools.build_srt_raw(srt_text)
-		else:
-			raw = ""
 
-		# Persist only the srt_text_raw field to avoid altering other fields
-		self.object.srt_text_raw = raw
-		self.object.save(update_fields=["srt_text_raw"])
-		return response
+		obj.save()
+		self.object = obj
+		return HttpResponseRedirect(self.get_success_url())
 
 	def get_success_url(self):
 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
