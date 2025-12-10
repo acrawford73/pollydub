@@ -5,13 +5,13 @@ SRT_BLOCK_RE = re.compile(r"(\d+)\n(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:
 
 def parse_srt(srt_text):
 	""" Turn the SRT text into a list of items."""
-	items = []
+	parsed_items = []
 	#for m in SRT_BLOCK_RE.finditer(text.strip() + "\n\n"):
 	for m in SRT_BLOCK_RE.finditer(srt_text.strip()):
 		idx, start, end, body = m.groups()
-		items.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
+		parsed_items.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
 		print(f"{idx}|{start}|{end}|{body}")
-	return items
+	return parsed_items
 
 
 def build_srt(items):
