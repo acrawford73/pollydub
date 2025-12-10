@@ -29,12 +29,12 @@ def TranscriptionDownload(request, pk):
 
 
 @login_required
-def TranscriptionDownloadRaw(request, pk):
-	""" Download Captions (RAW) """
+def TranscriptionDownloadText(request, pk):
+	""" Download Captions (TXT) """
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
 	srt_text = transcription.srt_text or "empty"
-	if srt_text != "empty":
-		captions = srt_tools.build_srt_text_raw_view(srt_text)
+	captions = srt_tools.build_srt_text_view(srt_text)
+	print("DEBUG: captions =", captions)
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.txt"'
 	return response

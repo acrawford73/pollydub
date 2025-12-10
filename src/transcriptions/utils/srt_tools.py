@@ -24,7 +24,7 @@ def build_srt(items):
 	return "\n".join(lines)
 
 
-def build_srt_text_raw_task(items):
+def build_srt_text_task(items):
 	"""
 	Extract only the caption text from SRT, removing index and timestamps.
 	Returns caption text separated by empty lines.
@@ -37,16 +37,17 @@ def build_srt_text_raw_task(items):
 	return "\n".join(lines)
 
 
-def build_srt_text_raw_view(srt_text):
+def build_srt_text_view(srt_text):
 	"""
 	Extract only the caption text from SRT, removing index and timestamps.
 	Returns caption text separated by empty lines.
-	Called from: TranscriptionDownloadRaw
+	Called from: TranscriptionDownloadText
 	"""
 	items = parse_srt(srt_text)
 	lines = []
 	for i, it in enumerate(items, start=1):
 		lines.append(it["text"])
+		print("DEBUG: text =", it["text"])
 		lines.append("")
 	return "\n".join(lines)
 
