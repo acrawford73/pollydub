@@ -43,9 +43,17 @@ def build_srt_text_view(srt_text):
 	Returns caption text separated by empty lines.
 	Called from: TranscriptionDownloadText
 	"""
-	items = parse_srt(srt_text)
+	parsed_items = []
+	#for m in SRT_BLOCK_RE.finditer(text.strip() + "\n\n"):
+	for m in SRT_BLOCK_RE.finditer(srt_text.strip()):
+		idx, start, end, body = m.groups()
+		parsed_items.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
+		print(f"{idx}|{start}|{end}|{body}")
+
+	print("DEBUG: items =", parsed_items)
+
 	lines = []
-	for i, it in enumerate(items, start=1):
+	for i, it in enumerate(parsed_items, start=1):
 		lines.append(it["text"])
 		print("DEBUG: text =", it["text"])
 		lines.append("")

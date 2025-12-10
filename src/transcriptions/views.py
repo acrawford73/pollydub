@@ -33,9 +33,9 @@ def TranscriptionDownloadText(request, pk):
 	""" Download Captions (TXT) """
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
 	srt_text = transcription.srt_text or "empty"
-	captions = srt_tools.build_srt_text_view(srt_text)
-	print("DEBUG: captions =", captions)
-	response = HttpResponse(captions, content_type='text/plain')
+	c = srt_tools.build_srt_text_view(srt_text)
+	print("DEBUG: captions =", c)
+	response = HttpResponse(c, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.txt"'
 	return response
 
