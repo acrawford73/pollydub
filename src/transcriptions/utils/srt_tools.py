@@ -4,11 +4,11 @@ SRT_BLOCK_RE = re.compile(r"(\d+)\s+(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}
 
 
 def parse_srt(text):
+	""" Turn the SRT text into a list of items."""
 	items = []
 	for m in SRT_BLOCK_RE.finditer(text.strip() + "\n"):
 		idx, start, end, body = m.groups()
 		items.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
-		print(idx + "|" + start + "|" + end + "|" + body)
 	return items
 
 
@@ -22,21 +22,31 @@ def build_srt(items):
 	return "\n".join(lines)
 
 
-def build_srt_raw(srt_text):
-	items = parse_srt(srt_text)
+def build_srt_raw(items):
+	"""
+	Extract only the caption text from SRT, removing index and timestamps.
+	Returns caption text separated by empty lines.
+	Called from: transcribe_captions_task
+	"""
 	lines = []
 	for i, it in enumerate(items, start=1):
 		lines.append(it["text"])
-		#print(it["text"])
 		lines.append("")
 	return "\n".join(lines)
 
-# def build_srt_raw(srt_text):
-# 	"""Extract only the caption text from SRT, removing index and timestamps.
-# 	Returns caption text separated by empty lines."""
-# 	items = parse_srt(srt_text)
-# 	texts = [it["text"] for it in items]
-# 	return "\n\n".join(texts)
+
+def build_srt_raw_text(srt_text):
+	"""
+	Extract only the caption text from SRT, removing index and timestamps.
+	Returns caption text separated by empty lines.
+	Called from: TranscriptionDownloadRaw
+	"""
+	lines = []
+	items = parse_srt(srt_text)
+	for i, it in enumerate(items, start=1):
+		lines.append(it["text"])
+		lines.append("")
+	return "\n".join(lines)
 
 
 def srt_translate_text_only(srt_text, func):
