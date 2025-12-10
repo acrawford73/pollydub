@@ -80,7 +80,7 @@ def detect_language(audio_path, audio_duration):
 		
 		# Use a multi-language model for language detection
 		# Use the 'tiny' model to speed up the process
-		model = get_whisper_model_custom('medium', settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+		model = get_whisper_model_custom('tiny', settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 		
 		# Don't specify language to enable automatic detection
 		# Use the temporary 2-minute file instead of the full audio file
@@ -127,8 +127,6 @@ def detect_language(audio_path, audio_duration):
 def transcribe_to_srt(audio_path, language_code):
 	if language_code == 'en':
 		model = get_whisper_model_custom(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
-	elif language_code == 'la':  # special case for Latin
-		model = get_whisper_model_custom('medium', settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	else:
 		model = get_whisper_model_system(settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	

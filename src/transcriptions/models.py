@@ -35,7 +35,6 @@ class Transcription(models.Model):
 		ORIGINAL_DE = 'de'
 		ORIGINAL_IT = 'it'
 		ORIGINAL_ES = 'es'
-		ORIGINAL_LA = 'la' # Latin
 
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='captions_owner')
