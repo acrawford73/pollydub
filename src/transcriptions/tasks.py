@@ -89,7 +89,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		srt_text = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
 
 		# Generate Captions without SRT formatting
-		srt_text_raw = srt_tools.build_srt_text_raw(srt_text)
+		#srt_text_raw = srt_tools.build_srt_text_raw_task(srt_text)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
@@ -99,7 +99,7 @@ def transcribe_captions_task(self, media_id, user_id):
 			owner=media.owner,
 			original_language=media.original_language,
 			srt_text=srt_text,
-			srt_text_raw=srt_text_raw,
+			#srt_text_raw=srt_text_raw,
 			started_at=started_at,
 			finished_at=finished_at,
 			runtime=runtime,
