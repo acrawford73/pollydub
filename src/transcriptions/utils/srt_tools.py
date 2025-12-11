@@ -8,9 +8,8 @@ SRT_BLOCK_RE = re.compile(r"(\d+)\n(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:
 def parse_srt(srt_text):
 	""" Turn the SRT text into a list of items."""
 	item_list = []
-	#for m in SRT_BLOCK_RE.finditer(text.strip() + "\n\n"):
 	for m in SRT_BLOCK_RE.finditer(srt_text.strip()):
-		print(m)
+		print("DEBUG: m =", m)
 		idx, start, end, body = m.groups()
 		item_list.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
 		print(f"{idx}|{start}|{end}|{body}")
