@@ -1,19 +1,20 @@
 import re
 
-SRT_BLOCK_RE = re.compile(r"(\d+)\s+(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:\d{2},\d{3})\s+(.*?)\s*(?=\n\d+\n|\Z)", re.S)
+#SRT_BLOCK_RE = re.compile(r"(\d+)\s+(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:\d{2},\d{3})\s+(.*?)\s*(?=\n\d+\n|\Z)", re.S)
 
-#SRT_BLOCK_RE = re.compile(r"(\d+)\n(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:\d{2},\d{3})\n(.*?)(?=\n\n\d+\n|\Z)", re.S)
+SRT_BLOCK_RE = re.compile(r"(\d+)\n(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:\d{2},\d{3})\n(.*?)(?=\n\n\d+\n|\Z)", re.S)
 
 
 def parse_srt(srt_text):
 	""" Turn the SRT text into a list of items."""
-	parsed_items = []
+	item_list = []
 	#for m in SRT_BLOCK_RE.finditer(text.strip() + "\n\n"):
 	for m in SRT_BLOCK_RE.finditer(srt_text.strip()):
+		print(m)
 		idx, start, end, body = m.groups()
-		parsed_items.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
+		item_list.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
 		print(f"{idx}|{start}|{end}|{body}")
-	return parsed_items
+	return item_list
 
 
 def build_srt(items):
@@ -45,15 +46,7 @@ def build_srt_text_view(srt_text):
 	Returns caption text separated by empty lines.
 	Called from: TranscriptionDownloadText
 	"""
-	parsed_items = []
-	#for m in SRT_BLOCK_RE.finditer(srt_text.strip() + "\n\n"):
-	for m in SRT_BLOCK_RE.finditer(srt_text.strip()):
-		idx, start, end, body = m.groups()
-		parsed_items.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
-		print(f"{idx}|{start}|{end}|{body}")
-
-	print("DEBUG: items =", parsed_items)
-
+	parsed_items = parse_srt(src_text)
 	lines = []
 	for i, it in enumerate(parsed_items, start=1):
 		lines.append(it["text"])
