@@ -92,22 +92,25 @@ def transcribe_captions_task(self, media_id, user_id):
 		segments_list = srt_tools.parse_srt(srt_text)
 
 		# Convert list to dictionary using segment idx as keys
-		import json
-		segments = json.dumps({'s'+str(segment['idx']): segment for segment in segments_list})
+		segments = {str(segment['idx']): segment for segment in segments_list}
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
+		# update_or_create: lookup fields are direct kwargs, update/create fields go in defaults
+		# This ensures JSONField segments is properly saved in a single database write
 		Transcription.objects.update_or_create(
 			media=media,
 			original_language=media.original_language,
-			owner=media.owner,
-			srt_text=srt_text,
-			segments=segments,
-			started_at=started_at,
-			finished_at=finished_at,
-			runtime=runtime,
-			status=Transcription.Status.COMPLETE,
+			defaults={
+				'owner': media.owner,
+				'srt_text': srt_text,
+				'segments': segments,
+				'started_at': started_at,
+				'finished_at': finished_at,
+				'runtime': runtime,
+				'status': Transcription.Status.COMPLETE,
+			}
 		)
 
 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)
