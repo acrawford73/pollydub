@@ -92,10 +92,9 @@ def transcribe_captions_task(self, media_id, user_id):
 		segments_list = srt_tools.parse_srt(srt_text)
 
 		# Convert list to dictionary using segment idx as keys
-		import json
-		segments = {str(segment['idx']): segment for segment in segments_list}
-
-		print(segments)
+		# import json
+		segment_items = {str(segment['idx']): segment for segment in segments_list}
+		segments = {segment_items}
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
@@ -106,7 +105,7 @@ def transcribe_captions_task(self, media_id, user_id):
 			defaults={
 				'owner': media.owner,
 				'srt_text': srt_text,
-				'segments': segments,
+				# 'segments': segments,
 				'started_at': started_at,
 				'finished_at': finished_at,
 				'runtime': runtime,
