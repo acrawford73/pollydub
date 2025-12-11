@@ -333,8 +333,10 @@ WHISPER_MODEL_SIZE = config('WHISPER_MODEL_SIZE')
 WHISPER_DEVICE = config('WHISPER_DEVICE')
 # Options: auto, int8, int16, float16, float32
 WHISPER_COMPUTE_TYPE = config('WHISPER_COMPUTE_TYPE')
-# Options: tiny.en, base.en, small.en
+# English-only transcription model. Options: tiny_en, base_en, small_en
 WHISPER_MODEL_ENGLISH = config('WHISPER_MODEL_ENGLISH')
+# Whisper models local install location
+WHISPER_MODEL_BASE_PATH = config('WHISPER_MODEL_BASE_PATH')
 
 ### FORMS
 CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'

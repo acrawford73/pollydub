@@ -1,12 +1,25 @@
 import re
 
-SRT_BLOCK_RE = re.compile(r"(\d+)\r\n(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:\d{2},\d{3})\r\n(.*?)(?=\r\n{2}\d+\r\n|\Z)", re.S)
 
+SRT_BLOCK_RE = re.compile(r"(\d+)\n\n(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:\d{2},\d{3})\n\n(.*?)(?=\n\n{2}\d+\n\n|\Z)", re.S)
 
 def parse_srt(srt_text):
-	""" Turn the SRT text into a list of items."""
+	""" Turn the SRT text from DB into a list of items."""
 	item_list = []
 	for m in SRT_BLOCK_RE.finditer(srt_text.strip()):
+		print("DEBUG: m =", m)
+		idx, start, end, body = m.groups()
+		item_list.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
+		print(f"{idx}|{start}|{end}|{body}")
+	return item_list
+
+
+SRT_BLOCK_RE_DB = re.compile(r"(\d+)\r\n(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:\d{2},\d{3})\r\n(.*?)(?=\r\n{2}\d+\r\n|\Z)", re.S)
+
+def parse_srt_db(srt_text):
+	""" Turn the SRT text from DB into a list of items."""
+	item_list = []
+	for m in SRT_BLOCK_RE_DB.finditer(srt_text.strip()):
 		print("DEBUG: m =", m)
 		idx, start, end, body = m.groups()
 		item_list.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
@@ -43,7 +56,7 @@ def build_srt_text_view(srt_text):
 	Returns caption text separated by empty lines.
 	Called from: TranscriptionDownloadText
 	"""
-	parsed_items = parse_srt(srt_text)
+	parsed_items = parse_srt_db(srt_text)
 	lines = []
 	for i, it in enumerate(parsed_items, start=1):
 		lines.append(it["text"])
