@@ -92,7 +92,11 @@ def transcribe_captions_task(self, media_id, user_id):
 		segments_list = srt_tools.parse_srt(srt_text)
 
 		# Convert list to dictionary using segment idx as keys
+		import json
 		segments = {str(segment['idx']): segment for segment in segments_list}
+		#write segments to a file
+		with open('segments.json', 'w') as f:
+			f.write(segments_json)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
