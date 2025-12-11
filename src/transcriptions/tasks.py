@@ -89,7 +89,9 @@ def transcribe_captions_task(self, media_id, user_id):
 		srt_text = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
 
 		# Parse SRT data into segments
-		segments = srt_tools.parse_srt(srt_text)
+		segments_list = srt_tools.parse_srt(srt_text)
+		# Convert list to dictionary using segment idx as keys
+		segments = {segment for segment in segments_list}
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
