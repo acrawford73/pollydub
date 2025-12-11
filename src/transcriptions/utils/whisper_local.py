@@ -128,7 +128,7 @@ def transcribe_to_srt(audio_path, language_code):
 	if language_code == 'en':
 		model = get_whisper_model_custom(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	else:
-		model = get_whisper_model_system(settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+		model = get_whisper_model_system()
 	
 	# Whisper transcribes to English by default so specify the language code
 	# Use beam_size=1 to speed up the process
