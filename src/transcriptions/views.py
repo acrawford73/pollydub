@@ -32,7 +32,7 @@ def TranscriptionDownload(request, pk):
 def TranscriptionDownloadText(request, pk):
 	""" Download Captions (TXT) """
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
-	print("DEBUG: transcription =", transcription)
+	print("DEBUG INSANITY: transcription =", transcription.srt_text)
 	srt_text = transcription.srt_text or "empty"
 	if srt_text != "empty":
 		captions = srt_tools.build_srt_text_view(srt_text)
