@@ -96,7 +96,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		segments = {str(segment['idx']): segment for segment in segments_list}
 		#write segments to a file
 		with open('segments.json', 'w') as f:
-			f.write(segments_json)
+			f.write(segments)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
