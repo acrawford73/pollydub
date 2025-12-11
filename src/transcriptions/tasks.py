@@ -90,6 +90,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 		# Parse SRT data into segments
 		segments_list = srt_tools.parse_srt(srt_text)
+
 		# Convert list to dictionary using segment idx as keys
 		segments = {segment['idx']: segment for segment in segments_list}
 
@@ -98,14 +99,16 @@ def transcribe_captions_task(self, media_id, user_id):
 
 		transcribe, created = Transcription.objects.update_or_create(
 			media=media,
-			owner=media.owner,
 			original_language=media.original_language,
-			srt_text=srt_text,
-			segments=segments,
-			started_at=started_at,
-			finished_at=finished_at,
-			runtime=runtime,
-			status=Transcription.Status.COMPLETE,
+			defaults={
+				'owner': media.owner,
+				'srt_text': srt_text,
+				'segments': segments,
+				'started_at': started_at,
+				'finished_at': finished_at,
+				'runtime': runtime,
+				'status': Transcription.Status.COMPLETE,
+			}
 		)
 
 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)
