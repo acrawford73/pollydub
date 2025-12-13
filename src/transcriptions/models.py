@@ -85,5 +85,5 @@ class Segment(models.Model):
 		constraints = [
 			models.UniqueConstraint(fields=['transcription', 'idx'], name='unique_segment_per_transcription')
 		]
-		__str__(self):
-			return f"{self.transcription.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
+	def __str__(self):
+		return f"{self.transcription.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
