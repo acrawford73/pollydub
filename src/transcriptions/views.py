@@ -64,11 +64,13 @@ class TranscriptionDetailView(OwnerDetailView):
 	def get_queryset(self):
 		qs = super().get_queryset()
 		qs = qs.select_related("media", "owner")
+		qs = qs.prefetch_related("segments")
 		return qs
 	
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Captions Detail'
+		context["segments"] = (self.object.segments.all().order_by("idx"))
 		return context
 
 
@@ -151,6 +153,7 @@ class SegmentUpdateView(OwnerUpdateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Segment Update'
+		context['transcription'] = self.object.transcription
 		return context
 
 
