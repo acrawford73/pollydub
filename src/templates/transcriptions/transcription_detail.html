@@ -4,6 +4,8 @@
 
 {% load crispy_forms_tags %}
 
+{% load core_filters %}
+
 {% block content %}
 
 <!-- Begin page content -->
@@ -15,8 +17,8 @@
     <p><strong>Original Language: </strong>{{ transcription.original_language|upper }}</p>
 
     <div class="mb-3">      
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-download' transcription.id %}">Download Captions File (SRT)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-text' transcription.id %}">Download Captions File (TXT)</a>
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download' transcription.id %}">Download Captions (SRT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-text' transcription.id %}">Download Captions (TXT)</a>
     </div>
 
     <div class="row">
@@ -24,8 +26,8 @@
         <h5>Captions</h5>
         {% for segment in segments %}
         <div class="segment">
-          <span>{{ segment.idx }}</span>
-          <span>{{ segment.start }} - {{ segment.end }}</span>
+          <span>{{ segment.idx }}</span><br />
+          <span>{{ segment.start|srt_timestamp_format }} - {{ segment.end|srt_timestamp_format }}</span><br />
           <p>{{ segment.text }}</p>
           <!-- <a href="{% url 'segment-update' segment.pk %}">Edit</a> -->
         </div>

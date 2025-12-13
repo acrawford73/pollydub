@@ -2,6 +2,8 @@ from django.utils.html import escape
 from django.utils.safestring import mark_safe
 from django.utils.html import format_html
 
+from transcriptions.utils.srt_tools import format_ts
+
 from django import template
 register = template.Library()
 
@@ -56,3 +58,18 @@ def duration_format(value):
         parts.append(f"{seconds}s")
     
     return " ".join(parts)
+
+
+@register.filter
+def srt_timestamp_format(value):
+    """
+    Convert seconds to SRT timestamp format (HH:MM:SS,mmm).
+    Examples:
+        3665 -> "01:01:05,000"
+        125 -> "02:05,000"
+        45 -> "00:45,000"
+    """
+    if value is None:
+        return ""
+    return format_ts(value)
+
