@@ -152,6 +152,7 @@ def transcribe_to_srt(audio_path, language_code):
 		end = seg.end
 		text = seg.text.strip()
 		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text})
+		print(f"DEBUG: idx =", idx, "start =", start, "end =", end, "text =", text)
 		idx += 1
 	return srt_lines
 

@@ -85,7 +85,7 @@ def transcribe_captions_task(self, media_id, user_id):
 	try:
 		started_at = timezone.now()
 
-		# Generate Captions in SRT format
+		# Transcribe Audio and generate Captions
 		# Returns list of dicts with 'index', 'start', 'end', 'text' keys
 		segments = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
 
