@@ -12,16 +12,11 @@ from .models import Transcription, Segment
 from files.models import Media
 from languages.models import Language
 
+from .utils import srt_tools
+
 from .forms import TranscriptionForm, SegmentForm
 
 logger = logging.getLogger(__name__)
-
-
-def format_ts(seconds):
-    hours, remainder = divmod(int(seconds), 3600)
-    minutes, seconds = divmod(remainder, 60)
-    milliseconds = int((seconds % 1) * 1000)
-    return f"{hours:02}:{minutes:02}:{seconds:02},{milliseconds:03}"
 
 
 @login_required

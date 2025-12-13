@@ -72,3 +72,11 @@ def srt_translate_text_only(srt_text, func):
 	for it, txt in zip(items, translated):
 		out_items.append({**it, "text": txt})
 	return build_srt(out_items)
+
+
+def format_ts(seconds):
+	""" Format seconds to SRT timestamp format."""
+	milliseconds = int((seconds % 1) * 1000)
+	hours, remainder = divmod(int(seconds), 3600)
+	minutes, seconds = divmod(remainder, 60)
+	return f"{hours:02}:{minutes:02}:{seconds:02},{milliseconds:03}"
