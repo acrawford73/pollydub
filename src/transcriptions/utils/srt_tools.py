@@ -71,8 +71,10 @@ def srt_translate_text_only(srt_text, func):
 
 
 def format_ts(seconds):
-	""" Format seconds to SRT timestamp format."""
-	milliseconds = int((seconds % 1) * 1000)
+	""" Format seconds to SRT timestamp format (HH:MM:SS,mmm)."""
+	seconds = round(float(seconds), 3)
+	# Extract milliseconds before converting to integer (preserve fractional part)
+	milliseconds = int(round((seconds % 1) * 1000))
 	hours, remainder = divmod(int(seconds), 3600)
 	minutes, seconds = divmod(remainder, 60)
 	return f"{hours:02}:{minutes:02}:{seconds:02},{milliseconds:03}"
