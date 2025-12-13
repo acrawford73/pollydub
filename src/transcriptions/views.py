@@ -17,12 +17,19 @@ from .forms import TranscriptionForm, SegmentForm
 logger = logging.getLogger(__name__)
 
 
+def format_ts(seconds):
+    hours, remainder = divmod(int(seconds), 3600)
+    minutes, seconds = divmod(remainder, 60)
+    milliseconds = int((seconds % 1) * 1000)
+    return f"{hours:02}:{minutes:02}:{seconds:02},{milliseconds:03}"
+
+
 @login_required
 def TranscriptionDownload(request, pk):
 	""" Download Captions (SRT) """
 	transcription = get_object_or_404(Transcription, pk=pk)
 	segments = Segment.objects.filter(transcription=pk).order_by('idx')
-	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{segment.start} --> {segment.end}\r\n{segment.text}" for segment in segments])
+	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.srt"'
 	return response
@@ -32,7 +39,7 @@ def TranscriptionDownload(request, pk):
 def TranscriptionDownloadText(request, pk):
 	""" Download Captions (TXT) """
 	transcription = get_object_or_404(Transcription, pk=pk)
-	segments = Segment.objects.filter(transcription=pk)
+	segments = Segment.objects.filter(transcription=pk).order_by('idx')
 	segments_text = "\r\n\r\n".join([segment.text for segment in segments])
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.txt"'

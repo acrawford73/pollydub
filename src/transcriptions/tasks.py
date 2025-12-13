@@ -109,9 +109,9 @@ def transcribe_captions_task(self, media_id, user_id):
 			Segment.objects.bulk_create([
 				Segment(
 					transcription=transcription,
-					idx=seg["index"],
-					start=seg["start"],
-					end=seg["end"],
+					idx=int(seg["index"]),
+					start=float(seg["start"]),
+					end=float(seg["end"]),
 					text=seg["text"].strip(),
 				)
 				for seg in srt_text
