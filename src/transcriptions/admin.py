@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Transcription
+from .models import Transcription, Segment
 
 
 @admin.register(Transcription)
@@ -10,3 +10,13 @@ class TranscriptionAdmin(admin.ModelAdmin):
 		'updated_at', 'started_at', 'finished_at', 'runtime','status', 'last_error']
 	class Meta:
 		model = Transcription
+
+
+@admin.register(Segment)
+class SegmentAdmin(admin.ModelAdmin):
+	list_display = ['id', 'transcription__media__title', 'transcription__owner__email']
+	list_filter = ['transcription__original_language', 'transcription__status']
+	readonly_fields = ['id', 'transcription', 'idx', 'start', 'end', 'body']
+	class Meta:
+		model = Segment
+

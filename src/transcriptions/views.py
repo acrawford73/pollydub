@@ -8,7 +8,7 @@ from django.contrib.auth.decorators import login_required
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerUpdateView, OwnerDeleteView
 
-from .models import Transcription
+from .models import Transcription, Segments
 from files.models import Media
 from languages.models import Language
 
@@ -21,22 +21,22 @@ logger = logging.getLogger(__name__)
 @login_required
 def TranscriptionDownload(request, pk):
 	""" Download Captions (SRT) """
-	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
-	captions = transcription.srt_text or "empty"
+	segments = Segment.objects.filter(transcription=pk)
+	# combine idx, start, end, text into a single string
+	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{segment.start} --> {segment.end}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.srt"'
+	response['Content-Disposition'] = f'attachment; filename="captions_{segments.transcription.original_language}.srt"'
 	return response
 
 
 @login_required
 def TranscriptionDownloadText(request, pk):
 	""" Download Captions (TXT) """
-	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
-	srt_text = transcription.srt_text or "empty"
-	if srt_text != "empty":
-		srt_text = srt_tools.build_srt_text_view(srt_text)
-	response = HttpResponse(srt_text, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.txt"'
+	segments = Segment.objects.filter(transcription=pk)
+	# combine just the text from each segment
+	segments_text = "\n\n".join([segment.text for segment in segments])
+	response = HttpResponse(segments_text, content_type='text/plain')
+	response['Content-Disposition'] = f'attachment; filename="captions_{segments.transcription.original_language}.txt"'
 	return response
 
 

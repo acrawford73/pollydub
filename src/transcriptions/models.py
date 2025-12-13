@@ -42,7 +42,6 @@ class Transcription(models.Model):
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='captions')  # delete captions if video is deleted
 	original_language = models.CharField(max_length=32, choices=OriginalLanguages.choices, default=OriginalLanguages.ORIGINAL_EN)
 	srt_text = models.TextField(default="", null=True, blank=True)
-	segments = models.JSONField(default=list, blank=True)
 
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
@@ -64,7 +63,27 @@ class Transcription(models.Model):
 		]
 		indexes = [
 			models.Index(fields=["media", "original_language"])
-			GinIndex(fields=['segments']),
 		]
 	def __str__(self):
 		return f"{self.media.title}"
+
+
+class Segment(models.Model):
+	""" Model for segments of a transcription. """
+	transcription = models.ForeignKey(Transcription, on_delete=models.CASCADE, related_name='segments')
+	idx = models.PositiveIntegerField()
+	start = models.FloatField()
+	end = models.FloatField()
+	text = models.TextField()
+
+	class Meta:
+		ordering = ['idx']
+		indexes = [
+			models.Index(fields=['transcription', 'idx']),
+			models.Index(fields=['start', 'end']),
+		]
+		constraints = [
+			models.UniqueConstraint(fields=['transcription', 'idx'], name='unique_segment_per_transcription')
+		]
+		__str__(self):
+			return f"{self.transcription.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"

@@ -14,7 +14,7 @@ from django.core.cache import caches
 
 from files.models import Media
 from languages.models import Language
-from transcriptions.models import Transcription
+from transcriptions.models import Transcription, Segment
 
 from transcriptions.utils import whisper_local, srt_tools
 
@@ -91,9 +91,6 @@ def transcribe_captions_task(self, media_id, user_id):
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
-		# Parse SRT data into segments
-		segments = srt_tools.parse_srt(srt_text)
-
 		# update_or_create: lookup fields are direct kwargs, update/create fields go in defaults
 		# This ensures JSONField segments is properly saved in a single database write
 		Transcription.objects.update_or_create(
@@ -102,13 +99,22 @@ def transcribe_captions_task(self, media_id, user_id):
 			defaults={
 				'owner': media.owner,
 				'srt_text': srt_text,
-				'segments': segments,
 				'started_at': started_at,
 				'finished_at': finished_at,
 				'runtime': runtime,
 				'status': Transcription.Status.COMPLETE,
 			}
 		)
+		Segment.objects.bulk_create([
+			Segment(
+				transcription=transcription,
+				idx=seg["index"],
+				start=seg["start"],
+				end=seg["end"],
+				body=seg["text"].strip(),
+			)
+			for seg in srt_text
+		])
 
 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)
 
