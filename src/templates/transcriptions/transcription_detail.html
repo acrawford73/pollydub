@@ -27,7 +27,7 @@
         {% for segment in segments %}
         <div class="segment">
           <span>{{ segment.idx }}</span><br />
-          <span>{{ segment.start|srt_timestamp_format }} - {{ segment.end|srt_timestamp_format }}</span><br />
+          <span>{{ segment.start|srt_timestamp_format }} --&gt; {{ segment.end|srt_timestamp_format }}</span><br />
           <p>{{ segment.text }}</p>
           <!-- <a href="{% url 'segment-update' segment.pk %}">Edit</a> -->
         </div>
