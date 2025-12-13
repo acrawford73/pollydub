@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 def TranscriptionDownload(request, pk):
 	""" Download Captions (SRT) """
 	transcription = get_object_or_404(Transcription, pk=pk)
-	segments = Segment.objects.filter(transcription=pk)
+	segments = Segment.objects.filter(transcription=pk).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{segment.start} --> {segment.end}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.srt"'

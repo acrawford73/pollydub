@@ -93,7 +93,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 		# update_or_create: lookup fields are direct kwargs, update/create fields go in defaults
 		# This ensures JSONField segments is properly saved in a single database write
-		Transcription.objects.update_or_create(
+		transcription, created = Transcription.objects.update_or_create(
 			media=media,
 			original_language=media.original_language,
 			defaults={
@@ -105,16 +105,17 @@ def transcribe_captions_task(self, media_id, user_id):
 				'status': Transcription.Status.COMPLETE,
 			}
 		)
-		Segment.objects.bulk_create([
-			Segment(
-				transcription=transcription,
-				idx=seg["index"],
-				start=seg["start"],
-				end=seg["end"],
-				body=seg["text"].strip(),
-			)
-			for seg in srt_text
-		])
+		if created:
+			Segment.objects.bulk_create([
+				Segment(
+					transcription=transcription,
+					idx=seg["index"],
+					start=seg["start"],
+					end=seg["end"],
+					text=seg["text"].strip(),
+				)
+				for seg in srt_text
+			])
 
 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)
 
