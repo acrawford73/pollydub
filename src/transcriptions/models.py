@@ -11,6 +11,7 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 
 from languages.models import Language
 from files.models import Media
@@ -41,7 +42,7 @@ class Transcription(models.Model):
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='captions')  # delete captions if video is deleted
 	original_language = models.CharField(max_length=32, choices=OriginalLanguages.choices, default=OriginalLanguages.ORIGINAL_EN)
 	srt_text = models.TextField(default="", null=True, blank=True)
-	segments = models.JSONField(default=dict, blank=True)
+	segments = models.JSONField(default=list, blank=True)
 
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
@@ -63,6 +64,7 @@ class Transcription(models.Model):
 		]
 		indexes = [
 			models.Index(fields=["media", "original_language"])
+			GinIndex(fields=['segments']),
 		]
 	def __str__(self):
 		return f"{self.media.title}"

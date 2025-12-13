@@ -88,14 +88,11 @@ def transcribe_captions_task(self, media_id, user_id):
 		# Generate Captions in SRT format
 		srt_text = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
 
-		# Parse SRT data into segments
-		segments_list = srt_tools.parse_srt(srt_text)
-
-		# Convert list to dictionary using segment idx as keys
-		segments = {str(segment['idx']): segment for segment in segments_list}
-
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
+
+		# Parse SRT data into segments
+		segments = srt_tools.parse_srt(srt_text)
 
 		# update_or_create: lookup fields are direct kwargs, update/create fields go in defaults
 		# This ensures JSONField segments is properly saved in a single database write
