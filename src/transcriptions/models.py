@@ -72,8 +72,8 @@ class Segment(models.Model):
 	""" Model for segments of a transcription. """
 	transcription = models.ForeignKey(Transcription, on_delete=models.CASCADE, related_name='segments')
 	idx = models.PositiveIntegerField()
-	start = models.FloatField(decimal_places=3)
-	end = models.FloatField(decimal_places=3)
+	start = models.FloatField()
+	end = models.FloatField()
 	text = models.TextField()
 
 	class Meta:
