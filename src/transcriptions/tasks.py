@@ -86,7 +86,8 @@ def transcribe_captions_task(self, media_id, user_id):
 		started_at = timezone.now()
 
 		# Generate Captions in SRT format
-		srt_text = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
+		# Returns list of dicts with 'index', 'start', 'end', 'text' keys
+		srt_data = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
@@ -98,7 +99,6 @@ def transcribe_captions_task(self, media_id, user_id):
 			original_language=media.original_language,
 			defaults={
 				'owner': media.owner,
-				'srt_text': srt_text,
 				'started_at': started_at,
 				'finished_at': finished_at,
 				'runtime': runtime,
@@ -109,12 +109,12 @@ def transcribe_captions_task(self, media_id, user_id):
 			Segment.objects.bulk_create([
 				Segment(
 					transcription=transcription,
-					idx=int(seg["index"]),
-					start=float(seg["start"]),
-					end=float(seg["end"]),
-					text=seg["text"].strip(),
+					idx=int(seg['idx']),
+					start=round(float(seg['start']), 3),
+					end=round(float(seg['end']), 3),
+					text=seg['text'].strip(),
 				)
-				for seg in srt_text
+				for seg in segments
 			])
 
 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)

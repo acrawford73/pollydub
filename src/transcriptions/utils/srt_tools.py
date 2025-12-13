@@ -4,13 +4,11 @@ import re
 SRT_BLOCK_RE = re.compile(r"(\d+)\n\n(\d{2}:\d{2}:\d{2},\d{3})\s-->\s(\d{2}:\d{2}:\d{2},\d{3})\n\n(.*?)(?=\n\n{2}\d+\n\n|\Z)", re.S)
 
 def parse_srt(srt_text):
-	""" Turn the SRT text from DB into a list of items."""
+	""" Turn the SRT data into a list of items."""
 	item_list = []
 	for m in SRT_BLOCK_RE.finditer(srt_text.strip()):
-		print("DEBUG: m =", m)
 		idx, start, end, body = m.groups()
 		item_list.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
-		print(f"{idx}|{start}|{end}|{body}")
 	return item_list
 
 
@@ -20,10 +18,8 @@ def parse_srt_db(srt_text):
 	""" Turn the SRT text from DB into a list of items."""
 	item_list = []
 	for m in SRT_BLOCK_RE_DB.finditer(srt_text.strip()):
-		print("DEBUG: m =", m)
 		idx, start, end, body = m.groups()
 		item_list.append({"idx": int(idx), "start": start, "end": end, "text": body.strip()})
-		print(f"{idx}|{start}|{end}|{body}")
 	return item_list
 
 

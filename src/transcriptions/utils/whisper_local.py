@@ -131,31 +131,47 @@ def transcribe_to_srt(audio_path, language_code):
 		model = get_whisper_model_system()
 	
 	# Whisper transcribes to English by default so specify the language code
-	# Use beam_size=1 to speed up the process
+	# Use beam_size=1 to speed up the process for now
 	segments, info = model.transcribe(
-		audio_path, 
-		language=language_code, 
-		temperature=0.0, 
-		best_of=1, 
-		compression_ratio_threshold=1.3, 
-		no_speech_threshold=0.6, 
-		task='transcribe', 
+		audio_path,
+		language=language_code,
+		temperature=0.1,
+		best_of=1,
+		compression_ratio_threshold=1.3,
+		no_speech_threshold=0.6,
+		task='transcribe',
 		beam_size=1
 	)
 
-	# Build SRT
+	# Build SRT list of dicts with 'index', 'start', 'end', 'text' keys
+	# Prepared for segment model bulk create
 	srt_lines = []
 	idx = 1
 	for seg in segments:
 		start = seg.start
 		end = seg.end
 		text = seg.text.strip()
-		srt_lines.append(f"{idx}")
-		srt_lines.append(f"{_format_ts(start)} --> {_format_ts(end)}")
-		srt_lines.append(text)
-		srt_lines.append("")
+		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text})
 		idx += 1
-	return "\n".join(srt_lines)
+	return srt_lines
+
+
+	# not writing to db as srt text anymore
+
+	# Build SRT
+	# srt_lines = []
+	# idx = 1
+	# for seg in segments:
+	# 	start = seg.start
+	# 	end = seg.end
+	# 	text = seg.text.strip()
+	# 	srt_lines.append(f"{idx}")
+	# 	srt_lines.append(f"{_format_ts(start)} --> {_format_ts(end)}")
+	# 	srt_lines.append(text)
+	# 	srt_lines.append("")
+	# 	idx += 1
+	# srt_text = "\n".join(srt_lines)
+	# return srt_text
 
 
 # SRT Timestamp
