@@ -5,7 +5,7 @@ from crispy_forms.layout import Submit
 
 from files.models import Media
 from languages.models import Language
-from translations.models import Translation
+from translations.models import Translation, Segment
 
 
 class TranslateSelectForm(forms.Form):
@@ -28,4 +28,15 @@ class TranslationForm(forms.ModelForm):
 		fields = ['srt_text']
 		labels = {
 			'srt_text': 'Translated Captions Text',
+		}
+
+class SegmentForm(forms.ModelForm):
+	class Meta:
+		model = Segment
+		fields = ['idx', 'start', 'end', 'text']
+		labels = {
+			'idx': 'Index',
+			'start': 'Start Time',
+			'end': 'End Time',
+			'text': 'Text',
 		}

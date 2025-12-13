@@ -28,7 +28,6 @@ class Translation(models.Model):
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='translations')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='languages_target')
 	srt_text = models.TextField(default="", null=True, blank=True)
-	segments = models.JSONField(default=dict, blank=True)
 
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
@@ -40,7 +39,7 @@ class Translation(models.Model):
 	last_error = models.TextField(null=True, blank=True)
 
 	def get_absolute_url(self):
-		return reverse('translation-list')
+		return reverse('media-detail', args=[self.media.id])
 	
 	class Meta:
 		ordering = ['-created_at']
@@ -53,6 +52,28 @@ class Translation(models.Model):
 
 	def __str__(self):
 		return self.media.title
+
+
+class Segment(models.Model):
+	""" Model for translated segments of a transcription. """
+	translation = models.ForeignKey(Translation, on_delete=models.CASCADE, related_name='segments')
+	idx = models.PositiveIntegerField()
+	start = models.FloatField()
+	end = models.FloatField()
+	text = models.TextField()
+
+	class Meta:
+		ordering = ['idx']
+		indexes = [
+			models.Index(fields=['translation', 'idx']),
+			models.Index(fields=['start', 'end']),
+		]
+		constraints = [
+			models.UniqueConstraint(fields=['translation', 'idx'], name='unique_segment_per_translation')
+		]
+
+	def __str__(self):
+		return f"{self.translation.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
 
 
 class TranslationMap(models.Model):

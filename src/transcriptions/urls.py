@@ -12,4 +12,9 @@ urlpatterns = [
 	path('transcription/download/<uuid:pk>/', views.TranscriptionDownload, name='transcription-download'),
 	path('transcription/download/text/<uuid:pk>/', views.TranscriptionDownloadText, name='transcription-download-text'),
 
+	path('segment/', views.SegmentListView.as_view(), name='segment-list'),
+	path('segment/<int:pk>/', views.SegmentDetailView.as_view(), name='segment-detail'),
+	path('segment/edit/<int:pk>/', views.SegmentUpdateView.as_view(), name='segment-update'),
+	path('segment/delete/<int:pk>/', views.SegmentDeleteView.as_view(), name='segment-delete'),
+
 ]

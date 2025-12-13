@@ -12,8 +12,7 @@ from .models import Transcription, Segment
 from files.models import Media
 from languages.models import Language
 
-from .forms import TranscriptionForm
-from .utils import srt_tools
+from .forms import TranscriptionForm, SegmentForm
 
 logger = logging.getLogger(__name__)
 
@@ -21,22 +20,22 @@ logger = logging.getLogger(__name__)
 @login_required
 def TranscriptionDownload(request, pk):
 	""" Download Captions (SRT) """
+	transcription = get_object_or_404(Transcription, pk=pk)
 	segments = Segment.objects.filter(transcription=pk)
-	# combine idx, start, end, text into a single string
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{segment.start} --> {segment.end}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{segments.transcription.original_language}.srt"'
+	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.srt"'
 	return response
 
 
 @login_required
 def TranscriptionDownloadText(request, pk):
 	""" Download Captions (TXT) """
+	transcription = get_object_or_404(Transcription, pk=pk)
 	segments = Segment.objects.filter(transcription=pk)
-	# combine just the text from each segment
-	segments_text = "\n\n".join([segment.text for segment in segments])
+	segments_text = "\r\n\r\n".join([segment.text for segment in segments])
 	response = HttpResponse(segments_text, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{segments.transcription.original_language}.txt"'
+	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.txt"'
 	return response
 
 
@@ -99,4 +98,71 @@ class TranscriptionDeleteView(OwnerDeleteView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Captions Delete'
+		return context
+
+
+class SegmentListView(OwnerListView):
+	model = Segment
+	template_name = 'transcriptions/segment_list.html'
+	context_object_name = 'segments'
+	ordering = ['transcription__media__title', 'idx']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related("transcription", "transcription__media", "transcription__owner")
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Segments List'
+		return context
+
+
+class SegmentDetailView(OwnerDetailView):
+	model = Segment
+	template_name = 'transcriptions/segment_detail.html'
+	context_object_name = 'segment'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related("transcription", "transcription__media", "transcription__owner")
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Segment Detail'
+		return context
+
+
+class SegmentUpdateView(OwnerUpdateView):
+	model = Segment
+	form_class = SegmentForm
+	template_name = 'transcriptions/segment_form.html'
+	context_object_name = 'segment'
+
+	def get_success_url(self):
+		return reverse_lazy('transcription-detail', kwargs={'pk': self.object.transcription.pk})
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related("transcription", "transcription__media", "transcription__owner")
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Segment Update'
+		return context
+
+
+class SegmentDeleteView(OwnerDeleteView):
+	model = Segment
+	template_name = 'transcriptions/segment_confirm_delete.html'
+	context_object_name = 'segment'
+
+	def get_success_url(self):
+		return reverse_lazy('transcription-detail', kwargs={'pk': self.object.transcription.pk})
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Segment Delete'
 		return context

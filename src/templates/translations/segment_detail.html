@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<!-- Begin page content -->
+<main class="flex-shrink-0">
+  <div class="container">
+
+    <h4 class="mt-5"><strong>Title: </strong>{{ translation.media.title }}</h4>
+
+    <p><strong>Target Language: </strong>{{ translation.target_language|upper }}</p>
+
+    <div class="mb-3">      
+      <a class="btn btn-outline-secondary" href="{% url 'translation-download' translation.id %}">Download Captions File (SRT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'translation-download-text' translation.id %}">Download Captions File (TXT)</a>
+    </div>
+
+    <div class="row">
+      <div class="col-md-10">
+        <h5>Captions</h5>
+
+        {% for segment in segments %}
+        <div class="segment">
+          <span>{{ segment.idx }}</span>
+          <span>{{ segment.start }} - {{ segment.end }}</span>
+          <p>{{ segment.text }}</p>
+          <a href="{% url 'segment-update' segment.pk %}">Edit</a>
+        </div>
+        {% endfor %}
+
+      </div>
+      <div class="col-md-2">&nbsp;</div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

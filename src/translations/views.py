@@ -14,12 +14,12 @@ from django.urls import reverse_lazy
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
-from .models import Translation
+from .models import Translation, Segment
 from languages.models import Language
 from files.models import Media
 from transcriptions.models import Transcription
 
-from translations.forms import TranslateSelectForm, TranslationForm
+from translations.forms import TranslateSelectForm, TranslationForm, SegmentForm
 
 from translations.tasks import translate_captions_task
 
@@ -111,4 +111,71 @@ class TranslationUpdateView(OwnerUpdateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Translation Update'
+		return context
+
+
+class SegmentListView(OwnerListView):
+	model = Segment
+	template_name = 'translations/segment_list.html'
+	context_object_name = 'segments'
+	ordering = ['translation__media__title', 'idx']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related("translation", "translation__media", "translation__owner")
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Segments List'
+		return context
+
+
+class SegmentDetailView(OwnerDetailView):
+	model = Segment
+	template_name = 'translations/segment_detail.html'
+	context_object_name = 'segment'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related("translation", "translation__media", "translation__owner")
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Segment Detail'
+		return context
+
+
+class SegmentUpdateView(OwnerUpdateView):
+	model = Segment
+	form_class = SegmentForm
+	template_name = 'translations/segment_form.html'
+	context_object_name = 'segment'
+
+	def get_success_url(self):
+		return reverse_lazy('translation-detail', kwargs={'pk': self.object.translation.pk})
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related("translation", "translation__media", "translation__owner")
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Segment Update'
+		return context
+
+
+class SegmentDeleteView(OwnerDeleteView):
+	model = Segment
+	template_name = 'translations/segment_confirm_delete.html'
+	context_object_name = 'segment'
+
+	def get_success_url(self):
+		return reverse_lazy('translation-detail', kwargs={'pk': self.object.translation.pk})
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Segment Delete'
 		return context

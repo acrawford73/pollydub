@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Translation, TranslationMap, ArgosModel, MarianModel
+from .models import Translation, TranslationMap, ArgosModel, MarianModel, Segment
 
 
 @admin.register(Translation)
@@ -34,3 +34,12 @@ class MarianModelAdmin(admin.ModelAdmin):
 	list_filter = ['enabled']
 	class Meta:
 		model = MarianModel
+
+
+@admin.register(Segment)
+class SegmentAdmin(admin.ModelAdmin):
+	list_display = ['id', 'translation__media__title', 'translation__owner__email']
+	list_filter = ['translation__target_language', 'translation__status']
+	readonly_fields = ['id', 'translation', 'idx', 'start', 'end', 'text']
+	class Meta:
+		model = Segment
