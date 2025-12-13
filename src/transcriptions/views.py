@@ -8,7 +8,7 @@ from django.contrib.auth.decorators import login_required
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerUpdateView, OwnerDeleteView
 
-from .models import Transcription, Segments
+from .models import Transcription, Segment
 from files.models import Media
 from languages.models import Language
 
