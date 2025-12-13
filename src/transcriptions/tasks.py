@@ -87,7 +87,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 		# Transcribe Audio and generate Captions
 		# Returns list of dicts with 'index', 'start', 'end', 'text' keys
-		segments = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
+		segment_data = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
@@ -114,7 +114,7 @@ def transcribe_captions_task(self, media_id, user_id):
 					end=round(float(seg['end']), 3),
 					text=seg['text'].strip(),
 				)
-				for seg in segments
+				for seg in segment_data
 			])
 
 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)

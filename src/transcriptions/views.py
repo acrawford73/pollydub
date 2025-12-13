@@ -12,7 +12,7 @@ from .models import Transcription, Segment
 from files.models import Media
 from languages.models import Language
 
-from .utils import srt_tools
+from transcriptions.utils.srt_tools import format_ts
 
 from .forms import TranscriptionForm, SegmentForm
 
