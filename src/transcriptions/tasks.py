@@ -79,7 +79,7 @@ def transcribe_captions_task(self, media_id, user_id):
 	#transcription_status_update_cache(media_id, Transcription.Status.TRANSCRIBING, 0, user_id)
 
 	media.status = Media.Status.TRANSCRIBING
-	media.save(update_fields=["status"])
+	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, media={media_id}, user={user_id}")
 
 	try:
@@ -87,7 +87,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 		# Generate Captions in SRT format
 		# Returns list of dicts with 'index', 'start', 'end', 'text' keys
-		srt_data = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
+		segments = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
@@ -120,7 +120,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)
 
 		media.status = Media.Status.READY
-		media.save(update_fields=["status"])
+		media.save(update_fields=['status'])
 		logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, media={media_id}, user={user_id}")
 
 		logger.debug(f"Transcription completed successfully: runtime={runtime}s, media={media_id}, task=transcribe_captions_task, language={media.original_language}, user={user_id}")
@@ -133,6 +133,6 @@ def transcribe_captions_task(self, media_id, user_id):
 		# Update Media status
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
-		media.save(update_fields=["status", "last_error"])
+		media.save(update_fields=['status', 'last_error'])
 		logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, language={media.original_language}, media={media_id}, user={user_id}")
 		raise
