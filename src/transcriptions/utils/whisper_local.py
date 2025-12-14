@@ -18,6 +18,7 @@ _models_cache = {}
 
 def get_whisper_model_system():
 	key = (settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	logger.debug(f"Getting system Whisper model: key={key}")
 	if key not in _models_cache:
 		# Build kwargs conditionally - don't pass None for "auto" values
 		# as the underlying CTranslate2 library doesn't accept None
@@ -37,6 +38,7 @@ def get_whisper_model_system():
 # Whisper arguments can be overridden for specific tasks
 def get_whisper_model_custom(model_size, device_type, compute_type):
 	key = (model_size, device_type, compute_type)
+	logger.debug(f"Getting custom Whisper model: key={key}")
 	if key not in _models_cache:
 		# Build kwargs conditionally - don't pass None for "auto" values
 		# as the underlying CTranslate2 library doesn't accept None
@@ -121,7 +123,7 @@ def detect_language(audio_path, audio_duration):
 	return original_language
 
 
-# Primarily transcribe to English, but will test transcribing to other languages
+# Primarily transcribe to English, but will also transcribe to other languages
 # Use the English-only models if the original language is English
 # Original foreign languages: French, German, Italian, Spanish
 def transcribe_to_srt(audio_path, language_code):
@@ -143,6 +145,9 @@ def transcribe_to_srt(audio_path, language_code):
 		beam_size=1
 	)
 
+	logger.debug(f"Transcription Info: {asdict(info)}")
+	logger.debug(f"Transcribed {len(segments)} segments")
+
 	# Build SRT list of dicts with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
 	srt_lines = []
@@ -155,24 +160,6 @@ def transcribe_to_srt(audio_path, language_code):
 		print(f"DEBUG: idx =", idx, "start =", start, "end =", end, "text =", text)
 		idx += 1
 	return srt_lines
-
-
-	# not writing to db as srt text anymore
-
-	# Build SRT
-	# srt_lines = []
-	# idx = 1
-	# for seg in segments:
-	# 	start = seg.start
-	# 	end = seg.end
-	# 	text = seg.text.strip()
-	# 	srt_lines.append(f"{idx}")
-	# 	srt_lines.append(f"{_format_ts(start)} --> {_format_ts(end)}")
-	# 	srt_lines.append(text)
-	# 	srt_lines.append("")
-	# 	idx += 1
-	# srt_text = "\n".join(srt_lines)
-	# return srt_text
 
 
 # SRT Timestamp
