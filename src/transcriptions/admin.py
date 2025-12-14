@@ -19,5 +19,5 @@ class SegmentAdmin(admin.ModelAdmin):
 	readonly_fields = ['id', 'transcription', 'idx', 'start', 'end']
 	class Meta:
 		model = Segment
-		ordering =['transcription', 'id']
+		ordering =['id']
 
