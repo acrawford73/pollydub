@@ -10,6 +10,7 @@ class TranscriptionAdmin(admin.ModelAdmin):
 		'updated_at', 'started_at', 'finished_at', 'runtime','status', 'last_error']
 	class Meta:
 		model = Transcription
+		ordering = ['-created_at']
 
 
 @admin.register(Segment)
