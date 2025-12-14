@@ -145,9 +145,8 @@ def transcribe_to_srt(audio_path, language_code):
 		beam_size=1
 	)
 
-	from dataclasses import dataclass, asdict
-	logger.debug(f"Transcription Info: {asdict(info)}")
-	
+	# from dataclasses import dataclass, asdict
+	# logger.debug(f"Transcription Info: {asdict(info)}")
 
 	# Build SRT list of dicts with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
@@ -160,14 +159,4 @@ def transcribe_to_srt(audio_path, language_code):
 		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text})
 		print(f"DEBUG: idx =", idx, "start =", start, "end =", end, "text =", text)
 		idx += 1
-	logger.debug(f"Transcribed {len(srt_lines)} segments")
 	return srt_lines
-
-
-# SRT Timestamp
-def _format_ts(t):
-	h = int(t // 3600)
-	m = int((t % 3600) // 60)
-	s = int(t % 60)
-	ms = int((t - int(t)) * 1000)
-	return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"

@@ -117,6 +117,8 @@ def transcribe_captions_task(self, media_id, user_id):
 				for seg in segment_data
 			])
 
+		logger.debug(f"Transcribed segments={len(segment_data)}, task=transcribe_captions_task, media={media_id}, user={user_id}")
+
 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)
 
 		media.status = Media.Status.READY
