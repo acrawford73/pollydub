@@ -65,7 +65,7 @@ def transcribe_detect_language_task(self, media_id):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def transcribe_captions_task(self, media_id, user_id):
+def transcribe_captions_task(self, media_id):
 	""" Transcribe the audio to captions from the original language """
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -86,26 +86,34 @@ def transcribe_captions_task(self, media_id, user_id):
 		started_at = timezone.now()
 
 		# Transcribe Audio and generate Captions
-		# Returns list of dicts with 'index', 'start', 'end', 'text' keys
+		# Returns list of dictionaries with 'index', 'start', 'end', 'text' keys
 		segment_data = whisper_local.transcribe_to_srt(media.media_file.path, media.original_language)
-
+		#
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
 		# update_or_create: lookup fields are direct kwargs, update/create fields go in defaults
 		# This ensures JSONField segments is properly saved in a single database write
-		transcription, created = Transcription.objects.update_or_create(
-			media=media,
-			original_language=media.original_language,
-			defaults={
-				'owner': media.owner,
-				'started_at': started_at,
-				'finished_at': finished_at,
-				'runtime': runtime,
-				'status': Transcription.Status.COMPLETE,
-			}
-		)
-		if created:
+		try:
+			transcription, created = Transcription.objects.update_or_create(
+				media=media,
+				original_language=media.original_language,
+				defaults={
+					'owner': media.owner,
+					'started_at': started_at,
+					'finished_at': finished_at,
+					'runtime': runtime,
+					'status': Transcription.Status.COMPLETE,
+				}
+			)
+		except Exception as e:
+			transcription.status = Transcription.Status.FAILED
+			transcription.last_error = str(e)
+			transcription.save(update_fields=['status', 'last_error'])
+			logger.error(f"Error updating or creating transcription: media={media_id}, task=transcribe_captions_task, language={media.original_language}, user={user_id}, error='{e}'")
+			raise ValueError("Error updating or creating transcription")
+
+		try:
 			Segment.objects.bulk_create([
 				Segment(
 					transcription=transcription,
@@ -116,16 +124,22 @@ def transcribe_captions_task(self, media_id, user_id):
 				)
 				for seg in segment_data
 			])
+		except Exception as e:
+			transcription.status = Transcription.Status.FAILED
+			transcription.last_error = str(e)
+			transcription.save(update_fields=['status', 'last_error'])
+			logger.error(f"Error creating segments: media={media_id}, task=transcribe_captions_task, transcription={transcription.id}, language={media.original_language}, user={user_id}, error='{e}'")
+			raise ValueError("Error creating segments")
 
-		logger.debug(f"Transcribed segments={len(segment_data)}, task=transcribe_captions_task, media={media_id}, user={user_id}")
+		logger.debug(f"Transcribed segments={len(segment_data)}, task=transcribe_captions_task, transcription={transcription.id}, media={media_id}, user={user_id}")
 
 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)
 
 		media.status = Media.Status.READY
 		media.save(update_fields=['status'])
-		logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, media={media_id}, user={user_id}")
+		logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, transcription={transcription.id}, media={media_id}, user={user_id}")
 
-		logger.debug(f"Transcription completed successfully: runtime={runtime}s, media={media_id}, task=transcribe_captions_task, language={media.original_language}, user={user_id}")
+		logger.debug(f"Transcription completed successfully: runtime={runtime}s, media={media_id}, transcription={transcription.id}, task=transcribe_captions_task, language={media.original_language}, user={user_id}")
 
 	except Exception as e:
 		logger.error(f"Error transcribing media: media={media_id}, task=transcribe_captions_task, language={media.original_language}, user={user_id}, error='{e}'")
@@ -137,4 +151,4 @@ def transcribe_captions_task(self, media_id, user_id):
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, language={media.original_language}, media={media_id}, user={user_id}")
-		raise
+		raise ValueError("Error transcribing media")
