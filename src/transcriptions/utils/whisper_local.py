@@ -144,7 +144,8 @@ def transcribe_to_srt(audio_path, language_code):
 		task='transcribe',
 		beam_size=1
 	)
-
+	
+	from dataclasses import dataclass, asdict
 	logger.debug(f"Transcription Info: {asdict(info)}")
 	logger.debug(f"Transcribed {len(segments)} segments")
 
