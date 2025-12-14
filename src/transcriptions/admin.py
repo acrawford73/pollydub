@@ -16,7 +16,7 @@ class TranscriptionAdmin(admin.ModelAdmin):
 class SegmentAdmin(admin.ModelAdmin):
 	list_display = ['id', 'transcription__media__title', 'transcription__owner__email']
 	list_filter = ['transcription__original_language', 'transcription__status']
-	readonly_fields = ['id', 'transcription', 'idx', 'start', 'end', 'text']
+	readonly_fields = ['id', 'transcription', 'idx', 'start', 'end']
 	class Meta:
 		model = Segment
 
