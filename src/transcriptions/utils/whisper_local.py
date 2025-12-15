@@ -10,6 +10,8 @@ from files.models import Media
 
 from files.utils.ffmpeg import extract_audio_segment
 
+from transcriptions.utils import srt_tools
+
 from faster_whisper import WhisperModel
 
 logger = logging.getLogger(__name__)
@@ -164,9 +166,8 @@ def transcribe_to_srt(audio_path, language_code):
 		text = seg.text.strip()
 		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text})
 		
-		# Debug log start and end times to HH:MM:SS,mmm format, milliseconds is 3 decimal places
-		start_time = time.strftime("%H:%M:%S,%3f", time.gmtime(start))
-		end_time = time.strftime("%H:%M:%S,%3f", time.gmtime(end))
+		start_time = srt_tools.format_ts(start)
+		end_time = srt_tools.format_ts(end)
 		logger.debug(f"Segment: idx={idx}, start={start_time} --> end={end_time}, text={text}")
 		
 		idx += 1
