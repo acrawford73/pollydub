@@ -143,7 +143,7 @@ def transcribe_to_srt(audio_path, language_code):
 		audio_path,
 		language=language_code,
 		temperature=0.1,
-		best_of=2
+		best_of=2,
 		compression_ratio_threshold=1.3,
 		no_speech_threshold=0.6,
 		#condition_on_previous_text=False,
