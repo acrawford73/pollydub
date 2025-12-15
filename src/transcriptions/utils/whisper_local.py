@@ -166,9 +166,13 @@ def transcribe_to_srt(audio_path, language_code):
 		text = seg.text.strip()
 		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text})
 
+		# Log each segment as it's being transcribed
 		start_time = srt_tools.format_ts(start)
 		end_time = srt_tools.format_ts(end)
-		logger.debug(f"Segment: idx={idx}, start={start_time} --> end={end_time}, text={text}")
+		logger.debug(f"Segment: idx={idx}|{start_time}|{end_time}|{text}")
+		#logger.debug(f"Segment: idx={idx}, start={start_time}, end={end_time}, text={text}")
 		
+		# Progress could be tracked here
+
 		idx += 1
 	return srt_lines
