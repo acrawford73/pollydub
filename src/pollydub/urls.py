@@ -35,7 +35,7 @@ urlpatterns = [
 	path('', include('transcriptions.urls')), 
 	path('', include('translations.urls')), 
 	path('', include('system_status.urls')),
-	path('', include('payments.urls')),
+	# path('', include('payments.urls')),
 
 ]
 
