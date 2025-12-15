@@ -140,14 +140,15 @@ def transcribe_to_srt(audio_path, language_code):
 		audio_path,
 		language=language_code,
 		temperature=0.1,
-		best_of=2,
+		best_of=1,
 		compression_ratio_threshold=1.3,
 		no_speech_threshold=0.6,
 		#condition_on_previous_text=False,
 		task='transcribe',
-		beam_size=5
+		beam_size=1
 	)
 
+	# Show what metadata comes back from whisper transcription
 	# from dataclasses import dataclass, asdict
 	# logger.debug(f"Transcription Info: {asdict(info)}")
 
