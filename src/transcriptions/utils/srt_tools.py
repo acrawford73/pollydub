@@ -77,12 +77,12 @@ def format_ts(t):
 	s = int(t % 60)
 	ms = int((t - int(t)) * 1000)
 	# if milliseconds is less than 10 or 100, add a leading zeros
-	if ms < 100:
-		ms = f"0{ms}"
+	if ms == 0:
+		ms = "000"
 	elif ms < 10:
 		ms = f"00{ms}"
-	elif ms == 0:
-		ms = "000"
+	elif ms < 100:
+		ms = f"0{ms}"
 	else:
 		ms = f"{ms:03d}"
 	return f"{h:02d}:{m:02d}:{s:02d},{ms}"
