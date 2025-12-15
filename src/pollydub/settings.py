@@ -132,6 +132,7 @@ INSTALLED_APPS = [
 	'admin_honeypot',
 	'crispy_forms',
 	'crispy_bootstrap5',
+	#'payments',
 		
 	# Project Apps
 	'core',
@@ -320,11 +321,13 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = int(config('UPLOAD_MAX_MEMORY_SIZE', default=21474
 # The maximum number of uploads per user
 UPLOAD_COUNT_SYSTEM_MAX = int(config('UPLOAD_COUNT_SYSTEM_MAX', default=10))
 
+
 # FFMPEG
 FFMPEG_BIN = config('FFMPEG_BIN')
 FFPROBE_BIN = config('FFPROBE_BIN')
 # The maximum duration of audio to extract for language detection
 EXTRACT_AUDIO_LIMIT = int(config('EXTRACT_AUDIO_LIMIT', default=300))
+
 
 # WHISPER
 # Local options: tiny, base, small
@@ -337,6 +340,12 @@ WHISPER_COMPUTE_TYPE = config('WHISPER_COMPUTE_TYPE')
 WHISPER_MODEL_ENGLISH = config('WHISPER_MODEL_ENGLISH')
 # Whisper models local install location
 WHISPER_MODEL_BASE_PATH = config('WHISPER_MODEL_BASE_PATH')
+
+
+## STRIPE PAYMENTS
+STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY')
+STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY')
+
 
 ### FORMS
 CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'

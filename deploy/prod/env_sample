@@ -93,6 +93,10 @@ WHISPER_COMPUTE_TYPE=auto
 WHISPER_MODEL_ENGLISH=base_en
 WHISPER_MODEL_BASE_PATH=/home/ubuntu/models/whisper
 
+# Stripe
+STRIPE_PUBLISHABLE_KEY='pk_test_your_publishable_key'
+STRIPE_SECRET_KEY='sk_test_your_secret_key'
+
 # Debug
 DEBUG_SECRET_KEY=
 DEBUG_ALLOWED_HOSTS='localhost,127.0.0.1'
