@@ -81,6 +81,8 @@ def format_ts(t):
 		ms = f"0{ms}"
 	elif ms < 10:
 		ms = f"00{ms}"
+	elif ms == 0:
+		ms = "000"
 	else:
 		ms = f"{ms:03d}"
 	return f"{h:02d}:{m:02d}:{s:02d},{ms}"
