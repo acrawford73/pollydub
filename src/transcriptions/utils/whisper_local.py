@@ -157,7 +157,7 @@ def transcribe_to_srt(audio_path, language_code):
 
 	# Build SRT list of dicts with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
-	logger.debug("Transcribed segments...")
+	logger.debug("Transcribing segments...")
 	srt_lines = []
 	idx = 1
 	for seg in segments:
