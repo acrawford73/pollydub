@@ -143,7 +143,7 @@ def transcribe_to_srt(audio_path, language_code):
 		audio_path,
 		language=language_code,
 		temperature=0.1,
-		best_of=3,
+		best_of=2
 		compression_ratio_threshold=1.3,
 		no_speech_threshold=0.6,
 		#condition_on_previous_text=False,
@@ -165,7 +165,7 @@ def transcribe_to_srt(audio_path, language_code):
 		end = seg.end
 		text = seg.text.strip()
 		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text})
-		
+
 		start_time = srt_tools.format_ts(start)
 		end_time = srt_tools.format_ts(end)
 		logger.debug(f"Segment: idx={idx}, start={start_time} --> end={end_time}, text={text}")
