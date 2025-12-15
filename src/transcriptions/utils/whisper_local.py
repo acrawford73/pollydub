@@ -107,8 +107,8 @@ def detect_language(audio_path, audio_duration):
 
 		if original_language not in Media.OriginalLanguage.values:
 			logger.error(f"Unsupported language detected: language={original_language}")
-			original_language = "en"  # Force it to English if not supported
-			logger.warning(f"Forcing original language to 'en' (English) due to unsupported language.")
+		# 	original_language = "en"  # Force it to English if not supported
+		# 	logger.warning(f"Forcing original language to 'en' (English) due to unsupported language.")
 
 	except Exception as e:
 		logger.error(f"Error detecting original language: audio_path={audio_path}, error='{e}'")
@@ -149,11 +149,12 @@ def transcribe_to_srt(audio_path, language_code):
 	)
 
 	# Show what metadata comes back from whisper transcription
-	# from dataclasses import dataclass, asdict
-	# logger.debug(f"Transcription Info: {asdict(info)}")
+	from dataclasses import dataclass, asdict
+	logger.debug(f"Transcription info: {asdict(info)}")
 
 	# Build SRT list of dicts with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
+	logger.debug("Transcribed segments...")
 	srt_lines = []
 	idx = 1
 	for seg in segments:
@@ -161,6 +162,6 @@ def transcribe_to_srt(audio_path, language_code):
 		end = seg.end
 		text = seg.text.strip()
 		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text})
-		print(f"DEBUG: idx =", idx, "start =", start, "end =", end, "text =", text)
+		logger.debug(f"idx={idx}, start={start} --> end={end}, text={text}")
 		idx += 1
 	return srt_lines
