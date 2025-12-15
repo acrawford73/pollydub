@@ -94,6 +94,8 @@ class EncodeDeleteView(OwnerDeleteView):
 		return context
 
 
+# TODO - EncodeTriggerProcessView must be separated for transcribed or translated media
+# This needs to be based owner. Any queries must select_related the owner.
 class EncodeTriggerProcessView(LoginRequiredMixin, View):
 	"""
 	Manual trigger to re-run pipeline for a video.
@@ -101,11 +103,7 @@ class EncodeTriggerProcessView(LoginRequiredMixin, View):
 	"""
 	def post(self, request, pk):
 		logger.debug(f"EncodeTriggerProcessView POST request received: media={pk}, user={request.user.id}")
-		# detect if pk is a UUID
-		if not uuid.UUID(pk).hex:
-			logger.warning(f"EncodeTriggerProcessView, invalid parameter, not a valid UUID: user={request.user.id}")
-			return JsonResponse({"error": "Invalid parameter, not a valid UUID"}, status=400)
-			
+
 		try:
 			media = get_object_or_404(Media, pk=pk, owner=request.user)
 			logger.debug(f"Media retrieved for processing: media={media.id}, user={request.user.id}")
@@ -113,8 +111,14 @@ class EncodeTriggerProcessView(LoginRequiredMixin, View):
 			logger.warning(f"EncodeTriggerProcessView failed, media not found: media={pk}, user={request.user.id}")
 			return JsonResponse({"error": "not found"}, status=404)
 
+		# check if media has a transcription in COMPLETE status
+		transcription = Transcription.objects.filter(media=media, status=Transcription.Status.COMPLETE).first()
+		if not transcription:
+			logger.warning(f"EncodeTriggerProcessView failed, Media has no Transcription completed yet: media={media.id}, user={request.user.id}")
+			return JsonResponse({"error": "Media has no Transcription in completed yet"}, status=400)
+
 		try:
-			# process audio extraction first
+			# encode task only
 			process_media_pipeline.delay(str(media.id))
 			# let the user select language for translations and encodes later on detail page
 
@@ -125,9 +129,10 @@ class EncodeTriggerProcessView(LoginRequiredMixin, View):
 			return JsonResponse({'status': 'Failed', 'error': 'Failed to trigger media pipeline task'}, status=500)
 
 
+# TODO - Separate class for transcribed or translated media
 class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
 	def get(self, request, *args, **kwargs):
-	# For a real app???, you can store progress events in Redis keyed by video id.
+	# For a real app???, you can store progress events in Redis keyed by media id.
 	# Change this to use Redis cache instead of database queries
 		encode_id = request.GET.get("encode")
 

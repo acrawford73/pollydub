@@ -17,8 +17,9 @@ _models_cache = {}
 
 
 def get_whisper_model_system():
-	key = (settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
-	logger.debug(f"Getting system Whisper model: key={key}")
+	model_path_local = os.path.join(settings.WHISPER_MODEL_BASE_PATH, settings.WHISPER_MODEL_SIZE)
+	key = (model_path_local, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	logger.debug(f"Getting System Whisper model: key={key}")
 	if key not in _models_cache:
 		# Build kwargs conditionally - don't pass None for "auto" values
 		# as the underlying CTranslate2 library doesn't accept None
@@ -37,8 +38,9 @@ def get_whisper_model_system():
 # System Whisper settings are passed into this function
 # Whisper arguments can be overridden for specific tasks
 def get_whisper_model_custom(model_size, device_type, compute_type):
-	key = (model_size, device_type, compute_type)
-	logger.debug(f"Getting custom Whisper model: key={key}")
+	model_path_local = os.path.join(settings.WHISPER_MODEL_BASE_PATH, model_size)
+	key = (model_path_local, device_type, compute_type)
+	logger.debug(f"Getting Custom Whisper model: key={key}")
 	if key not in _models_cache:
 		# Build kwargs conditionally - don't pass None for "auto" values
 		# as the underlying CTranslate2 library doesn't accept None
@@ -89,7 +91,7 @@ def detect_language(audio_path, audio_duration):
 		segments, info = model.transcribe(
 			temp_audio_path, 
 			language=None, 
-			temperature=0.0, 
+			temperature=0.1, 
 			best_of=1, 
 			compression_ratio_threshold=1.3, 
 			no_speech_threshold=0.6, 
@@ -138,11 +140,12 @@ def transcribe_to_srt(audio_path, language_code):
 		audio_path,
 		language=language_code,
 		temperature=0.1,
-		best_of=1,
+		best_of=2,
 		compression_ratio_threshold=1.3,
 		no_speech_threshold=0.6,
+		#condition_on_previous_text=False,
 		task='transcribe',
-		beam_size=1
+		beam_size=5
 	)
 
 	# from dataclasses import dataclass, asdict

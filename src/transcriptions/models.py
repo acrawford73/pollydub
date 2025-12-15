@@ -25,6 +25,7 @@ class Transcription(models.Model):
 	Text saved in SRT format.
 	'''
 	class Status(models.TextChoices):
+		PENDING = 'Pending'
 		TRANSCRIBING = 'Transcribing'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'

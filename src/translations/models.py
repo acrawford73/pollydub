@@ -19,6 +19,7 @@ from files.models import Media
 class Translation(models.Model):
 	""" Translation class for translations of media files. """
 	class Status(models.TextChoices):
+		PENDING = 'Pending'
 		TRANSLATING = 'Translating'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
