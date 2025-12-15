@@ -76,17 +76,11 @@ def format_ts(t):
 	m = int((t % 3600) // 60)
 	s = int(t % 60)
 	ms = int((t - int(t)) * 1000)
+	# if milliseconds is less than 10 or 100, add a leading zeros
+	if ms < 100:
+		ms = f"0{ms}"
+	elif ms < 10:
+		ms = f"00{ms}"
+	else:
+		ms = f"{ms}"
 	return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
-
-
-# def format_ts(seconds):
-# 	""" Format seconds to SRT timestamp format (HH:MM:SS,mmm)."""
-# 	s = seconds
-# 	# Extract milliseconds: multiply fractional part by 1000 and round to handle precision
-# 	# Since seconds is already rounded to 3 decimals, this should give exact milliseconds
-# 	ms = int(round((seconds % 1) * 1000))
-# 	# Ensure milliseconds are in valid range (0-999) for SRT format
-# 	milliseconds = milliseconds % 1000
-# 	hours, remainder = divmod(int(seconds), 3600)
-# 	minutes, seconds = divmod(remainder, 60)
-# 	return f"{hours:02}:{minutes:02}:{seconds:02},{milliseconds:03}"
