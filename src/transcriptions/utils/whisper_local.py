@@ -1,6 +1,7 @@
 import os
 import logging
 import tempfile
+import time
 from pathlib import Path
 
 from django.conf import settings
@@ -140,12 +141,12 @@ def transcribe_to_srt(audio_path, language_code):
 		audio_path,
 		language=language_code,
 		temperature=0.1,
-		best_of=1,
+		best_of=3,
 		compression_ratio_threshold=1.3,
 		no_speech_threshold=0.6,
 		#condition_on_previous_text=False,
 		task='transcribe',
-		beam_size=1
+		beam_size=5
 	)
 
 	# Show what metadata comes back from whisper transcription
@@ -162,6 +163,11 @@ def transcribe_to_srt(audio_path, language_code):
 		end = seg.end
 		text = seg.text.strip()
 		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text})
-		logger.debug(f"idx={idx}, start={start} --> end={end}, text={text}")
+		
+		# Debug log start and end times to HH:MM:SS,mmm format, milliseconds is 3 decimal places
+		start_time = time.strftime("%H:%M:%S,%3f", time.gmtime(start))
+		end_time = time.strftime("%H:%M:%S,%3f", time.gmtime(end))
+		logger.debug(f"Segment: idx={idx}, start={start_time} --> end={end_time}, text={text}")
+		
 		idx += 1
 	return srt_lines
