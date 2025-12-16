@@ -78,7 +78,7 @@ class TranscriptionDetailView(OwnerDetailView):
 
 class TranscriptionDetailTextView(OwnerDetailView):
 	model = Transcription
-	template_name = 'transcriptions/transcription_detail.html'
+	template_name = 'transcriptions/transcription_detail_text.html'
 	context_object_name = 'transcription'
 
 	def get_queryset(self):
