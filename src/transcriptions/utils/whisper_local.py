@@ -110,8 +110,15 @@ def detect_language(audio_path, audio_duration):
 
 		if original_language not in Media.OriginalLanguage.values:
 			logger.error(f"Unsupported language detected: language={original_language}")
-			# original_language = "en"  # Force it to English if not supported
-			# logger.warning(f"Forcing original language to 'en' (English) due to unsupported language.")
+			
+			# Instead must cancel transcription and display a message that the language was not detected
+			# User can set the language then rerun the transcription
+			# UI displays a 'Transcribe' button when the transcription fails
+
+			# forcing to english for testing
+			# found a video that was british english that didn't detect as english
+			original_language = "en"  # Force it to English if not supported
+			logger.warning(f"Forcing original language to 'en' (English) due to unsupported language.")
 
 	except Exception as e:
 		logger.error(f"Error detecting original language: audio_path={audio_path}, error='{e}'")
