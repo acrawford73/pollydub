@@ -557,7 +557,8 @@ LOGGING = {
 	},
 	'formatters': {
 		'default': {
-			'format': '{levelname} {asctime} {name} {module} {message}',
+			#'format': '{levelname} {asctime} {name} {module} {message}',
+			'format': '{levelname} {asctime} {name} {message}',
 			'style': '{',
 		},
 		'verbose': {

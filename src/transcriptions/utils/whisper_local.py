@@ -19,6 +19,19 @@ logger = logging.getLogger(__name__)
 _models_cache = {}
 
 
+
+def compute_confidence(seg):
+    score = 1.0
+    if seg.avg_logprob is not None:
+        score *= min(1.0, max(0.0, (seg.avg_logprob + 1.0)))
+    if seg.no_speech_prob is not None:
+        score *= (1.0 - seg.no_speech_prob)
+    if seg.compression_ratio is not None:
+        if seg.compression_ratio > 2.4:
+            score *= 0.5
+    return round(score, 3)
+
+
 def get_whisper_model_system():
 	model_path_local = os.path.join(settings.WHISPER_MODEL_BASE_PATH, settings.WHISPER_MODEL_SIZE)
 	key = (model_path_local, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
@@ -115,7 +128,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			text = seg.text.strip()
 			start_time = srt_tools.format_ts(start)
 			end_time = srt_tools.format_ts(end)
-			logger.debug(f"Detected segments: segment={idx}|{start_time}|{end_time}|{text}, media={media_id}, user={user_id}")
+			logger.debug(f"Detected segment={idx}|{start_time}|{end_time}|{text}, media={media_id}, user={user_id}")
 			idx += 1
 
 		if original_language not in Media.OriginalLanguage.values:
@@ -128,7 +141,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			# forcing to english for testing
 			# found a video that was british english that didn't detect as english
 			original_language = "en"  # Force it to English if not supported
-			logger.warning(f"Forcing original language to 'en' (English) due to unsupported language. media={media_id}, user={user_id}")
+			logger.warning(f"Forcing original language to 'en' due to unsupported language. media={media_id}, user={user_id}")
 
 	except Exception as e:
 		logger.error(f"Error detecting original language: audio_path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
@@ -165,7 +178,8 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		no_speech_threshold=0.6,
 		#condition_on_previous_text=False,
 		task='transcribe',
-		beam_size=5
+		beam_size=5,
+		vad_filter=True
 	)
 
 	# Show what metadata comes back from whisper transcription
@@ -181,12 +195,13 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		start = seg.start
 		end = seg.end
 		text = seg.text.strip()
-		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text})
+		confidence = compute_confidence(seg)
+		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence})
 
 		# Log each segment as it's being transcribed
 		start_time = srt_tools.format_ts(start)
 		end_time = srt_tools.format_ts(end)
-		logger.debug(f"Transcribing segment={idx}|{start_time}|{end_time}|{text}, media={media_id}, user={user_id}")
+		logger.debug(f"Transcribing segment={idx}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
 		#logger.debug(f"Segment: idx={idx}, start={start_time}, end={end_time}, text={text}")
 		
 		# Progress could be tracked here

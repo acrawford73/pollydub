@@ -32,8 +32,8 @@ urlpatterns = [
 	path('', include('uploads.urls')),
 	path('', include('files.urls')),
 	path('', include('encodes.urls')),
-	path('', include('transcriptions.urls')), 
-	path('', include('translations.urls')), 
+	path('', include('transcriptions.urls')),
+	path('', include('translations.urls')),
 	path('', include('system_status.urls')),
 	# path('', include('payments.urls')),
 
