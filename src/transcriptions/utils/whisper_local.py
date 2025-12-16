@@ -16,6 +16,8 @@ from faster_whisper import WhisperModel
 
 logger = logging.getLogger(__name__)
 
+WHISPER_MODEL_PATH = Path(settings.WHISPER_MODEL_BASE_PATH)
+
 _models_cache = {}
 
 
@@ -33,7 +35,10 @@ def compute_confidence(seg):
 
 
 def get_whisper_model_system():
-	model_path_local = os.path.join(settings.WHISPER_MODEL_BASE_PATH, settings.WHISPER_MODEL_SIZE)
+	model_path_local = WHISPER_MODEL_PATH / settings.WHISPER_MODEL_SIZE
+	if not model_path_local.exists():
+		logger.error(f"Whisper model not found: {model_path_local}")
+		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
 	key = (model_path_local, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	logger.debug(f"Getting system Whisper model: key={key}")
 	if key not in _models_cache:
@@ -54,7 +59,10 @@ def get_whisper_model_system():
 # System Whisper settings are passed into this function
 # Whisper arguments can be overridden for specific tasks
 def get_whisper_model_custom(model_size, device_type, compute_type):
-	model_path_local = os.path.join(settings.WHISPER_MODEL_BASE_PATH, model_size)
+	model_path_local = WHISPER_MODEL_BASE_PATH / model_size
+	if not model_path_local.exists():
+		logger.error(f"Whisper model not found: {model_path_local}")
+		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
 	key = (model_path_local, device_type, compute_type)
 	logger.debug(f"Getting custom Whisper model: key={key}")
 	if key not in _models_cache:
@@ -121,15 +129,16 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		probability = info.language_probability * 100
 		logger.debug(f"Language detected: language={original_language}, probability={probability:.2f}%, media={media_id}, user={user_id}")
 
-		idx = 1
-		for seg in segments:
-			start = seg.start
-			end = seg.end
-			text = seg.text.strip()
-			start_time = srt_tools.format_ts(start)
-			end_time = srt_tools.format_ts(end)
-			logger.debug(f"Detected segment={idx}|{start_time}|{end_time}|{text}, media={media_id}, user={user_id}")
-			idx += 1
+		# Show the initial segments used to detect the language
+		# idx = 1
+		# for seg in segments:
+		# 	start = seg.start
+		# 	end = seg.end
+		# 	text = seg.text.strip()
+		# 	start_time = srt_tools.format_ts(start)
+		# 	end_time = srt_tools.format_ts(end)
+		# 	logger.debug(f"Detected segment={idx}|{start_time}|{end_time}|{text}, media={media_id}, user={user_id}")
+		# 	idx += 1
 
 		if original_language not in Media.OriginalLanguage.values:
 			logger.error(f"Unsupported language detected: language={original_language}, media={media_id}, user={user_id}")
