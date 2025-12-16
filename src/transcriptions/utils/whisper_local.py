@@ -108,8 +108,15 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		probability = info.language_probability * 100
 		logger.debug(f"Language detected: language={original_language}, probability={probability:.2f}%, media={media_id}, user={user_id}")
 
-		for segment in segments:
+		idx = 1
+		for seg in segments:
+			start = seg.start
+			end = seg.end
+			text = seg.text.strip()
+			start_time = srt_tools.format_ts(start)
+			end_time = srt_tools.format_ts(end)
 			logger.debug(f"Detected segments: segment={idx}|{start_time}|{end_time}|{text}, media={media_id}, user={user_id}")
+			idx += 1
 
 		if original_language not in Media.OriginalLanguage.values:
 			logger.error(f"Unsupported language detected: language={original_language}, media={media_id}, user={user_id}")
