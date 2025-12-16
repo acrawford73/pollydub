@@ -16,7 +16,7 @@ from faster_whisper import WhisperModel
 
 logger = logging.getLogger(__name__)
 
-WHISPER_MODEL_PATH = Path(settings.WHISPER_MODEL_BASE_PATH)
+WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 _models_cache = {}
 
@@ -34,36 +34,13 @@ def compute_confidence(seg):
     return round(score, 3)
 
 
-def get_whisper_model_system():
-	model_path_local = WHISPER_MODEL_PATH / settings.WHISPER_MODEL_SIZE
+# Get Whisper local model (offline install)
+def get_whisper_model(model_size, device_type, compute_type):
+	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
 	if not model_path_local.exists():
 		logger.error(f"Whisper model not found: {model_path_local}")
 		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
-	key = (model_path_local, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
-	logger.debug(f"Getting system Whisper model: key={key}")
-	if key not in _models_cache:
-		# Build kwargs conditionally - don't pass None for "auto" values
-		# as the underlying CTranslate2 library doesn't accept None
-		model_kwargs = {
-			"model_size_or_path": settings.WHISPER_MODEL_SIZE,
-		}
-		if settings.WHISPER_DEVICE != "auto":
-			model_kwargs["device"] = settings.WHISPER_DEVICE
-		if settings.WHISPER_COMPUTE_TYPE != "auto":
-			model_kwargs["compute_type"] = settings.WHISPER_COMPUTE_TYPE
-		
-		_models_cache[key] = WhisperModel(**model_kwargs)
-	return _models_cache[key]
-
-
-# System Whisper settings are passed into this function
-# Whisper arguments can be overridden for specific tasks
-def get_whisper_model_custom(model_size, device_type, compute_type):
-	model_path_local = WHISPER_MODEL_PATH / model_size
-	if not model_path_local.exists():
-		logger.error(f"Whisper model not found: {model_path_local}")
-		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
-	key = (model_path_local, device_type, compute_type)
+	key = (str(model_path_local), device_type, compute_type)
 	logger.debug(f"Getting custom Whisper model: key={key}")
 	if key not in _models_cache:
 		# Build kwargs conditionally - don't pass None for "auto" values
@@ -107,9 +84,9 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			temp_audio_path = audio_path
 		
 		# Use a multi-language model for language detection
-		# Use the 'tiny' model to speed up the process
-		model = get_whisper_model_custom('base', settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
-		
+		# Base seems to work ok too
+		model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+
 		# Don't specify language to enable automatic detection
 		# Use the temporary 2-minute file instead of the full audio file
 		segments, info = model.transcribe(
@@ -129,7 +106,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		probability = info.language_probability * 100
 		logger.debug(f"Language detected: language={original_language}, probability={probability:.2f}%, media={media_id}, user={user_id}")
 
-		# Show the initial segments used to detect the language
+		# DEBUG: Show the initial segments used to detect the language
 		# idx = 1
 		# for seg in segments:
 		# 	start = seg.start
@@ -156,14 +133,13 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		logger.error(f"Error detecting original language: audio_path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise
 	finally:
-		# Clean up the temporary file
+		# Clean up the temporary audio file
 		if temp_audio_path and os.path.exists(temp_audio_path):
 			try:
 				os.unlink(temp_audio_path)
 				logger.debug(f"Cleaned up temporary file: path={temp_audio_path}, user={user_id}")
 			except Exception as e:
 				logger.warning(f"Failed to clean up temporary file: path={temp_audio_path}, user={user_id}, error='{e}'")
-
 	return original_language
 
 
@@ -172,9 +148,9 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 # Original foreign languages: French, German, Italian, Spanish
 def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	if language_code == 'en':
-		model = get_whisper_model_custom(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+		model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	else:
-		model = get_whisper_model_system()
+		model = get_whisper_model(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	
 	# Whisper transcribes to English by default so specify the language code
 	# Use beam_size=1 to speed up the process for now

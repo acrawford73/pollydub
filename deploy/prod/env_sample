@@ -89,7 +89,7 @@ EXTRACT_AUDIO_LIMIT=300
 # Whisper
 WHISPER_MODEL_SIZE=whisper-base-ct2
 WHISPER_MODEL_ENGLISH=whisper-base.en-ct2
-WHISPER_MODEL_BASE_PATH=/home/ubuntu/models
+WHISPER_MODELS_PATH=/home/ubuntu/models
 WHISPER_DEVICE=cpu
 WHISPER_COMPUTE_TYPE=int8
 
