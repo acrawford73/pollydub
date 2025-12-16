@@ -99,7 +99,7 @@ def extract_audio_task(self, media_id, user_id):
 		audio_duration = int(media.metadata.get('duration', 0)) if media.metadata else 0
 		# Avoid language detection if duration is 0
 		if audio_duration > 0:
-			original_language = whisper_local.detect_language(media.audio_file.path, audio_duration)
+			original_language = whisper_local.detect_language(media_id, user_id, media.audio_file.path, audio_duration)
 			if original_language:
 				logger.info(f"Original language detected: language={original_language}, task=extract_audio_task, media={media.id}, user={user_id}")
 		else:
