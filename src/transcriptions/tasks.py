@@ -66,7 +66,7 @@ def transcribe_detect_language_task(self, media_id):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def transcribe_captions_task(self, media_id):
+def transcribe_captions_task(self, media_id, user_id):
 	""" Transcribe the audio to captions from the original language """
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -111,7 +111,7 @@ def transcribe_captions_task(self, media_id):
 			transcription.status = Transcription.Status.FAILED
 			transcription.last_error = str(e)
 			transcription.save(update_fields=['status', 'last_error'])
-			logger.error(f"Error updating or creating transcription: media={media_id}, task=transcribe_captions_task, language={media.original_language}, user={user_id}, error='{e}'")
+			logger.error(f"Error updating or creating transcription: task=transcribe_captions_task, language={media.original_language}, media={media_id}, user={user_id}, error='{e}'")
 			raise ValueError("Error updating or creating transcription")
 
 		try:
@@ -129,7 +129,7 @@ def transcribe_captions_task(self, media_id):
 			transcription.status = Transcription.Status.FAILED
 			transcription.last_error = str(e)
 			transcription.save(update_fields=['status', 'last_error'])
-			logger.error(f"Error creating segments: media={media_id}, task=transcribe_captions_task, transcription={transcription.id}, language={media.original_language}, user={user_id}, error='{e}'")
+			logger.error(f"Error creating segments: task=transcribe_captions_task, transcription={transcription.id}, language={media.original_language}, media={media_id}, user={user_id}, error='{e}'")
 			raise ValueError("Error creating segments")
 
 		logger.debug(f"Transcribed segments={len(segment_data)}, task=transcribe_captions_task, transcription={transcription.id}, media={media_id}, user={user_id}")

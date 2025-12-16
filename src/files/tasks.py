@@ -144,7 +144,7 @@ def process_media_pipeline(self, media_id):
 		
 		# Step 2 - Transcribe (ENGLISH ONLY)
 		logger.debug(f"Step 2: Transcribing audio: task=process_media_pipeline, media={media.id}, user={user_id}")
-		transcribe_captions_task.delay(media.id).get(timeout=3600) # 1 hour transcription time limit
+		transcribe_captions_task.delay(media.id, media.owner.id).get(timeout=3600) # 1 hour transcription time limit
 		logger.info(f"Step 2 completed, audio transcribed: task=process_media_pipeline, media={media.id}, user={user_id}")
 		
 		# # Step 3 - Load target languages (exclude original 'en' if present)
