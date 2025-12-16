@@ -87,11 +87,11 @@ FFPROBE_BIN=/usr/bin/ffprobe
 EXTRACT_AUDIO_LIMIT=300
 
 # Whisper
-WHISPER_MODEL_SIZE=base
-WHISPER_MODEL_ENGLISH=base_en
-WHISPER_MODEL_BASE_PATH=/home/ubuntu/models/whisper
+WHISPER_MODEL_SIZE=whisper-base-ct2
+WHISPER_MODEL_ENGLISH=whisper-base.en-ct2
+WHISPER_MODEL_BASE_PATH=/home/ubuntu/models
 WHISPER_DEVICE=cpu
-WHISPER_COMPUTE_TYPE=auto
+WHISPER_COMPUTE_TYPE=int8
 
 # Stripe
 STRIPE_PUBLISHABLE_KEY='pk_test_your_publishable_key'

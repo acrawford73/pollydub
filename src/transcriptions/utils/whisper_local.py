@@ -59,7 +59,7 @@ def get_whisper_model_system():
 # System Whisper settings are passed into this function
 # Whisper arguments can be overridden for specific tasks
 def get_whisper_model_custom(model_size, device_type, compute_type):
-	model_path_local = WHISPER_MODEL_BASE_PATH / model_size
+	model_path_local = WHISPER_MODEL_PATH / model_size
 	if not model_path_local.exists():
 		logger.error(f"Whisper model not found: {model_path_local}")
 		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
