@@ -50,8 +50,9 @@ def transcribe_detect_language_task(self, media_id):
 	logger.debug(f"Starting task: task=transcribe_detect_language_task, media={media_id}")
 	media = Media.objects.get(pk=media_id)
 	user_id = media.owner.id
+	audio_duration = media.metadata['duration']
 	try:
-		language = whisper_local.detect_language(media.audio_file.path)
+		language = whisper_local.detect_language(media_id, user_id, media.audio_file.path, audio_duration)
 		media.original_language = language
 		media.save(update_fields=["original_language"])
 		logger.debug(f"Original language updated: language={language}, task=transcribe_detect_language_task, media={media_id}, user={user_id}")
