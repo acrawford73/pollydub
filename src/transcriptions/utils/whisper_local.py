@@ -87,7 +87,7 @@ def detect_language(audio_path, audio_duration):
 		
 		# Use a multi-language model for language detection
 		# Use the 'tiny' model to speed up the process
-		model = get_whisper_model_custom('tiny', settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+		model = get_whisper_model_custom('base', settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 		
 		# Don't specify language to enable automatic detection
 		# Use the temporary 2-minute file instead of the full audio file
@@ -110,8 +110,8 @@ def detect_language(audio_path, audio_duration):
 
 		if original_language not in Media.OriginalLanguage.values:
 			logger.error(f"Unsupported language detected: language={original_language}")
-		# 	original_language = "en"  # Force it to English if not supported
-		# 	logger.warning(f"Forcing original language to 'en' (English) due to unsupported language.")
+		 	original_language = "en"  # Force it to English if not supported
+		 	logger.warning(f"Forcing original language to 'en' (English) due to unsupported language.")
 
 	except Exception as e:
 		logger.error(f"Error detecting original language: audio_path={audio_path}, error='{e}'")
