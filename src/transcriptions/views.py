@@ -76,6 +76,24 @@ class TranscriptionDetailView(OwnerDetailView):
 		return context
 
 
+class TranscriptionDetailTextView(OwnerDetailView):
+	model = Transcription
+	template_name = 'transcriptions/transcription_detail.html'
+	context_object_name = 'transcription'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related("media", "owner")
+		qs = qs.prefetch_related("segments")
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Captions Detail'
+		context["segments"] = list(self.object.segments.all().order_by("idx").values_list('text', flat=True))
+		return context
+
+
 class TranscriptionUpdateView(OwnerUpdateView):
 	model = Transcription
 	form_class = TranscriptionForm
