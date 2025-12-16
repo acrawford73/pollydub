@@ -131,7 +131,7 @@ def detect_language(audio_path, audio_duration):
 # Primarily transcribe to English, but will also transcribe to other languages
 # Use the English-only models if the original language is English
 # Original foreign languages: French, German, Italian, Spanish
-def transcribe_to_srt(audio_path, language_code):
+def transcribe_to_srt(media_id, audio_path, language_code):
 	if language_code == 'en':
 		model = get_whisper_model_custom(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	else:
@@ -169,7 +169,7 @@ def transcribe_to_srt(audio_path, language_code):
 		# Log each segment as it's being transcribed
 		start_time = srt_tools.format_ts(start)
 		end_time = srt_tools.format_ts(end)
-		logger.debug(f"Segment: idx={idx}|{start_time}|{end_time}|{text}")
+		logger.debug(f"Transcribing media={media_id}, segment: {idx}|{start_time}|{end_time}|{text}")
 		#logger.debug(f"Segment: idx={idx}, start={start_time}, end={end_time}, text={text}")
 		
 		# Progress could be tracked here
