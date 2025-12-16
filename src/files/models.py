@@ -76,7 +76,8 @@ class Media(models.Model):
 	updated = models.DateTimeField(auto_now=True)
 
 	def get_absolute_url(self):
-		return reverse('media-list', args=[str(self.id)])
+		return reverse('media-list')
+		#return reverse('media-detail', args=[str(self.id)])
 
 	class Meta:
 		ordering = ['-created']
