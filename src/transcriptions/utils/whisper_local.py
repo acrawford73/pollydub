@@ -13,11 +13,11 @@ from transcriptions.utils import srt_tools
 
 from faster_whisper import WhisperModel
 
+logger = logging.getLogger(__name__)
+
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 _models_cache = {}
-
-logger = logging.getLogger(__name__)
 
 
 

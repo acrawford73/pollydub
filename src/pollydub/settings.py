@@ -501,7 +501,7 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 	'visibility_timeout': int(config('CELERY_BROKER_TRANSPORT_VISIBILITY_TIMEOUT', default=60 * 60 * 24)),  # 1 day
 }
 # Result backend options (if needed)
-# For Redis you can set result_expires (seconds) so backend does not grow forever
+# For Redis you can set result_expires (seconds) so backend doesn't grow forever
 CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=3600))  # 1 hour
 
 # Route specific tasks to queues
