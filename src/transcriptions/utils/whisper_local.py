@@ -42,13 +42,13 @@ def get_whisper_model(model_size, device_type, compute_type):
 		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
 	logger.debug(f"Whisper model found: {model_path_local}")
 
-	key = (model_path_local, device_type, compute_type)
+	key = (str(model_path_local), device_type, compute_type)
 	logger.debug(f"Getting custom Whisper model: key={key}")
 	if key not in _models_cache:
 		# Build kwargs conditionally - don't pass None for "auto" values
 		# as the underlying CTranslate2 library doesn't accept None
 		model_kwargs = {
-			"model_size_or_path": model_path_local,
+			"model_size_or_path": str(model_path_local),
 		}
 		if device_type != "auto":
 			model_kwargs["device"] = device_type
