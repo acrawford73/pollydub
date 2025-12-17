@@ -150,9 +150,9 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 # Original foreign languages: French, German, Italian, Spanish
 def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	if language_code == 'en':
-		model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
-	else:
 		model = get_whisper_model(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	else:
+		model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	
 	# Whisper transcribes to English by default so specify the language code
 	# Use beam_size=1 to speed up the process for now
