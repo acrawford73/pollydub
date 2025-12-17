@@ -7,18 +7,17 @@ from pathlib import Path
 from django.conf import settings
 
 from files.models import Media
-
 from files.utils.ffmpeg import extract_audio_segment
 
 from transcriptions.utils import srt_tools
 
 from faster_whisper import WhisperModel
 
-logger = logging.getLogger(__name__)
-
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 _models_cache = {}
+
+logger = logging.getLogger(__name__)
 
 
 
@@ -37,16 +36,19 @@ def compute_confidence(seg):
 # Get Whisper local model (offline install)
 def get_whisper_model(model_size, device_type, compute_type):
 	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
+	
 	if not model_path_local.exists():
 		logger.error(f"Whisper model not found: {model_path_local}")
 		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
-	key = (str(model_path_local), device_type, compute_type)
+	logger.debug(f"Whisper model found: {model_path_local}")
+
+	key = (model_path_local, device_type, compute_type)
 	logger.debug(f"Getting custom Whisper model: key={key}")
 	if key not in _models_cache:
 		# Build kwargs conditionally - don't pass None for "auto" values
 		# as the underlying CTranslate2 library doesn't accept None
 		model_kwargs = {
-			"model_size_or_path": model_size,
+			"model_size_or_path": model_path_local,
 		}
 		if device_type != "auto":
 			model_kwargs["device"] = device_type
@@ -100,7 +102,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			task='transcribe', 
 			beam_size=1
 		)
-
+		
 		# The detected language is in the info object
 		original_language = info.language.lower()
 		probability = info.language_probability * 100
