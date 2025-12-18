@@ -68,7 +68,7 @@ class TranslationQueueView(OwnerFormView):
 		return ctx
 
 
-class TriggerCaptionTranslateView(LoginRequiredMixin, View):
+class TriggerCaptionTranslationView(LoginRequiredMixin, View):
 	"""
 	Manual trigger to re-run translations for a caption.
 	Example: POST /translation/<uuid:pk>/translate/
