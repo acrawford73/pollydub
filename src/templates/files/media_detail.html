@@ -37,6 +37,7 @@
         {% endfor %}
       </div> 
 
+      {% if asset.captions.all.count() > 0 %}
       <div class="col-md-4">
         <h5>Translations</h5>
         <ul>
@@ -48,8 +49,9 @@
         </ul>
         <a class="btn btn-primary" href="{% url 'translation-caption-queue' asset.id %}">Translate to another Language</a>
       </div>
+      {% endif %}
 
-      {% if asset.is_video %}
+      {% if asset.is_video and asset.captions.all.count() > 0 %}
       <div class="col-md-4">
         <h5>Encoded Videos</h5>
         <ul id="encodesList">
