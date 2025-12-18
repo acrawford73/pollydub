@@ -56,7 +56,7 @@ class Translation(models.Model):
 
 
 class Segment(models.Model):
-	""" Model for translated segments of a transcription. """
+	""" Model for translated segments from transcribed segments. """
 	translation = models.ForeignKey(Translation, on_delete=models.CASCADE, related_name='segments')
 	idx = models.PositiveIntegerField()
 	start = models.FloatField()
@@ -78,7 +78,10 @@ class Segment(models.Model):
 
 
 class TranslationMap(models.Model):
-	""" Supported translations: from -> to. """
+	""" 
+	Language translation mappings to translation models.
+	Assumes some translation models will work better with some languages.
+	"""
 	class TranslationModel(models.TextChoices):
 		WHISPER_MODEL = 'Whisper'
 		ARGOS_MODEL = 'Argos'

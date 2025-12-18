@@ -5,9 +5,10 @@ from . import views
 
 urlpatterns = [
 
-	path('translation/<uuid:pk>/trigger/', views.TriggerCaptionTranslationView.as_view(), name='translation-caption-trigger'),
+	path('translation/<uuid:pk>/trigger/', views.TriggerTranslationView.as_view(), name='translation-caption-trigger'),
 	path('translation/<uuid:pk>/translate/', views.TranslationQueueView.as_view(), name='translation-caption-queue'),
-	path('translation/download/<uuid:pk>/', views.TranslationCaptionsDownload, name='translation-captions-download'),
+	path('translation/download/<uuid:pk>/', views.TranslationDownload, name='translation-download'),
+	path('translation/download/<uuid:pk>/text/', views.TranslationDownloadText, name='translation-download-text'),
 
 	path('translation/<uuid:pk>/', views.TranslationDetailView.as_view(), name='translation-detail'),
 	path('translation/edit/<uuid:pk>/', views.TranslationUpdateView.as_view(), name='translation-update'),

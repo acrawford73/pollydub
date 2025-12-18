@@ -26,12 +26,24 @@ logger = logging.getLogger(__name__)
 
 
 @login_required
-def TranslationCaptionsDownload(request, pk):
-	""" Download Translated Captions (SRT) """
-	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
-	captions = translation.srt_text or "empty"
+def TranslationDownload(request, pk):
+	""" Download Captions (SRT) """
+	transcription = get_object_or_404(Translation, pk=pk)
+	segments = Segment.objects.filter(translation=pk).order_by('idx')
+	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language}.srt"'
+	return response
+
+
+@login_required
+def TranslationDownloadText(request, pk):
+	""" Download Captions (TXT) """
+	transcription = get_object_or_404(Translation, pk=pk)
+	segments = Segment.objects.filter(translation=pk).order_by('idx')
+	segments_text = "\r\n\r\n".join([segment.text for segment in segments])
+	response = HttpResponse(segments_text, content_type='text/plain')
+	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language}.txt"'
 	return response
 
 
@@ -68,7 +80,7 @@ class TranslationQueueView(OwnerFormView):
 		return ctx
 
 
-class TriggerCaptionTranslationView(LoginRequiredMixin, View):
+class TriggerTranslationView(LoginRequiredMixin, View):
 	"""
 	Manual trigger to re-run translations for a caption.
 	Example: POST /translation/<uuid:pk>/translate/
