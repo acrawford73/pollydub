@@ -46,7 +46,7 @@
             <li>No translations yet</li>
           {% endfor %}
         </ul>
-        <a class="btn btn-primary" href="{% url 'translate-caption-queue' asset.id %}">Translate to another Language</a>
+        <a class="btn btn-primary" href="{% url 'translation-caption-queue' asset.id %}">Translate to another Language</a>
       </div>
 
       {% if asset.is_video %}
