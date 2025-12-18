@@ -113,6 +113,20 @@ class TranslationUpdateView(OwnerUpdateView):
 		return context
 
 
+class TranslationDeleteView(OwnerDeleteView):
+	model = Translation
+	template_name = 'translations/translation_confirm_delete.html'
+	context_object_name = 'translation'
+
+	def get_success_url(self):
+		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Captions Delete'
+		return context
+
+
 class SegmentListView(OwnerListView):
 	model = Segment
 	template_name = 'translations/segment_list.html'
