@@ -100,13 +100,13 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		segments, info = model.transcribe(
 			temp_audio_path, 
 			language=None, 
-			temperature=0.1, 
-			best_of=1, 
+			temperature=0, 
+			best_of=2,
 			compression_ratio_threshold=1.3, 
 			no_speech_threshold=0.6, 
 			condition_on_previous_text=False,
 			task='transcribe', 
-			beam_size=1
+			beam_size=5
 		)
 		
 		# The detected language is in the info object
