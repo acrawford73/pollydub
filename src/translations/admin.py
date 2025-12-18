@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Translation, TranslationMap, ArgosModel, MarianModel, Segment
+from .models import Translation, Segment, TranslationMap
+from .models import WhisperModel, ArgosModel, MarianModel
 
 
 @admin.register(Translation)
@@ -10,6 +11,14 @@ class TranslationAdmin(admin.ModelAdmin):
 		'created_at', 'updated_at', 'runtime', 'status', 'last_error']
 	class Meta:
 		model = Translation
+
+
+@admin.register(WhisperModel)
+class WhisperModelAdmin(admin.ModelAdmin):
+	list_display = ['model_size', 'enabled']
+	list_filter = ['enabled']
+	class Meta:
+		model = WhisperModel
 
 
 @admin.register(TranslationMap)

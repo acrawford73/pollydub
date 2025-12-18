@@ -132,7 +132,6 @@ INSTALLED_APPS = [
 	'admin_honeypot',
 	'crispy_forms',
 	'crispy_bootstrap5',
-	#'payments',
 		
 	# Project Apps
 	'core',
@@ -144,6 +143,7 @@ INSTALLED_APPS = [
 	'files',
 	'encodes',
 	'system_status',
+	# 'subscriptions',
 ]
 
 

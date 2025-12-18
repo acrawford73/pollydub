@@ -80,19 +80,29 @@ class Segment(models.Model):
 class TranslationMap(models.Model):
 	""" Supported translations: from -> to. """
 	class TranslationModel(models.TextChoices):
-		ARGOS_MODEL = "Argos"
-		MARIAN_MODEL = "Marian"
+		WHISPER_MODEL = 'Whisper'
+		ARGOS_MODEL = 'Argos'
+		MARIAN_MODEL = 'Marian'
 	
 	translation_name = models.CharField(max_length=64, null=False, blank=False)  # English to ?
 	language_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesfrom')
 	language_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesto')
-	translation_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL)
+	translation_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.WHISPER_MODEL)
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
 		ordering = ['language_to']
 	def __str__(self):
 		return self.translation_name
+
+
+class WhisperModel(models.Model):
+	model_size = models.CharField(max_length=64, default="", null=False, blank=False)
+	enabled = models.BooleanField(default=True)
+	class Meta:
+		ordering = ['model_size']
+	def __str__(self):
+		return self.model_size
 
 
 class ArgosModel(models.Model):
