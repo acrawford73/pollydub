@@ -91,17 +91,11 @@ class TranscriptionDetailTextView(OwnerDetailView):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Captions Text'
 		textdata = list(self.object.segments.all().order_by('idx').values_list('text', flat=True))
-		# make the text readable
-		pass1 = []
-		for text in textdata:
-			text = text.replace(".\n", "\n")
-			pass1.append(text)
+		# make the text readable sentences
+		combine = " ".join(textdata)
+		sentences = combine.replace(". ", ".\n")
+		context['segment'] = sentences
 
-		pass2 = []
-		for text in pass1:
-			text = text.replace("\n", " ")
-			pass2.append(text)
-		context['segments'] = pass2
 		# context['segments'] = list(self.object.segments.all().order_by('idx').values_list('text', flat=True))
 		return context
 
