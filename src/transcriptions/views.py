@@ -71,7 +71,7 @@ class TranscriptionDetailView(OwnerDetailView):
 	
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Captions Detail'
+		context['page_title'] = 'Captions SRT'
 		context['segments'] = (self.object.segments.all().order_by('idx'))
 		return context
 
@@ -89,7 +89,7 @@ class TranscriptionDetailTextView(OwnerDetailView):
 	
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Captions Detail'
+		context['page_title'] = 'Captions Text'
 		context['segments'] = list(self.object.segments.all().order_by('idx').values_list('text', flat=True))
 		return context
 
@@ -125,7 +125,7 @@ class TranscriptionDeleteView(OwnerDeleteView):
 
 class SegmentListView(OwnerListView):
 	model = Segment
-	template_name = 'transcriptions/segment_list.html'
+	template_name = 'transcriptions/transcription_segment_list.html'
 	context_object_name = 'segments'
 	ordering = ['transcription__media__title', 'idx']
 
@@ -142,7 +142,7 @@ class SegmentListView(OwnerListView):
 
 class SegmentDetailView(OwnerDetailView):
 	model = Segment
-	template_name = 'transcriptions/segment_detail.html'
+	template_name = 'transcriptions/transcription_segment_detail.html'
 	context_object_name = 'segment'
 
 	def get_queryset(self):
@@ -159,7 +159,7 @@ class SegmentDetailView(OwnerDetailView):
 class SegmentUpdateView(OwnerUpdateView):
 	model = Segment
 	form_class = SegmentForm
-	template_name = 'transcriptions/segment_form.html'
+	template_name = 'transcriptions/transcription_segment_form.html'
 	context_object_name = 'segment'
 
 	def get_success_url(self):
@@ -179,7 +179,7 @@ class SegmentUpdateView(OwnerUpdateView):
 
 class SegmentDeleteView(OwnerDeleteView):
 	model = Segment
-	template_name = 'transcriptions/segment_confirm_delete.html'
+	template_name = 'transcriptions/transcription_segment_confirm_delete.html'
 	context_object_name = 'segment'
 
 	def get_success_url(self):

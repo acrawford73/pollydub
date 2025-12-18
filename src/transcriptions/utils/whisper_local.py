@@ -20,6 +20,8 @@ WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 _models_cache = {}
 
 
+# https://github.com/SYSTRAN/faster-whisper
+
 
 def compute_confidence(seg):
     score = 1.0
@@ -58,6 +60,10 @@ def get_whisper_model(model_size, device_type, compute_type):
 		_models_cache[key] = WhisperModel(**model_kwargs)
 	return _models_cache[key]
 
+
+
+## Rewrite detect language by putting inside 'transcribe_to_srt'
+## based on CGPT recommendation
 
 # Detect the language of the audio file using faster_whisper
 def detect_language(media_id, user_id, audio_path, audio_duration):
@@ -159,14 +165,15 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	segments, info = model.transcribe(
 		audio_path,
 		language=language_code,
-		temperature=0.1,
+		temperature=0,
 		best_of=2,
 		compression_ratio_threshold=1.3,
 		no_speech_threshold=0.6,
 		#condition_on_previous_text=False,
 		task='transcribe',
 		beam_size=5,
-		vad_filter=True
+		vad_filter=True,
+		vad_parameters=dict(min_silence_duration_ms=500)
 	)
 
 	# Show what metadata comes back from whisper transcription
@@ -175,7 +182,8 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	# Build SRT list of dicts with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
-	logger.debug(f"Transcribing segments..., media={media_id}, user={user_id}")
+	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
+	
 	srt_lines = []
 	idx = 1
 	for seg in segments:

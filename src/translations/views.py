@@ -17,17 +17,16 @@ from custom_auth.owner import OwnerTemplateView, OwnerFormView
 from .models import Translation, Segment
 from languages.models import Language
 from files.models import Media
-from transcriptions.models import Transcription
+from transcriptions.models import Transcription, Segment
 
 from translations.forms import TranslateSelectForm, TranslationForm, SegmentForm
-
 from translations.tasks import translate_captions_task
 
 logger = logging.getLogger(__name__)
 
 
 @login_required
-def TranslatedCaptionsDownload(request, pk):
+def TranslationCaptionsDownload(request, pk):
 	""" Download Translated Captions (SRT) """
 	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
 	captions = translation.srt_text or "empty"
@@ -36,7 +35,7 @@ def TranslatedCaptionsDownload(request, pk):
 	return response
 
 
-class TranslateQueueView(OwnerFormView):
+class TranslationQueueView(OwnerFormView):
 	model = Media
 	form_class = TranslateSelectForm
 	template_name = "translations/translation_form.html"
@@ -90,7 +89,7 @@ class TranslationDetailView(OwnerDetailView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related("media", "owner")
+		qs = qs.select_related('media', 'owner', 'transcription')
 		return qs
 	
 	def get_context_data(self, **kwargs):
@@ -122,7 +121,7 @@ class SegmentListView(OwnerListView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related("translation", "translation__media", "translation__owner")
+		qs = qs.select_related('translation', 'translation__media', 'translation__owner')
 		return qs
 
 	def get_context_data(self, **kwargs):
@@ -133,12 +132,12 @@ class SegmentListView(OwnerListView):
 
 class SegmentDetailView(OwnerDetailView):
 	model = Segment
-	template_name = 'translations/segment_detail.html'
+	template_name = 'translations/translation_segment_detail.html'
 	context_object_name = 'segment'
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related("translation", "translation__media", "translation__owner")
+		qs = qs.select_related('translation', 'translation__media', 'translation__owner')
 		return qs
 
 	def get_context_data(self, **kwargs):
@@ -158,7 +157,7 @@ class SegmentUpdateView(OwnerUpdateView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related("translation", "translation__media", "translation__owner")
+		qs = qs.select_related('translation', 'translation__media', 'translation__owner')
 		return qs
 
 	def get_context_data(self, **kwargs):
