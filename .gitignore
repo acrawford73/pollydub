@@ -2,6 +2,7 @@ bin/
 lib/
 share/
 include/
+media_files/
 src/custom_auth/migrations/0*
 src/audios/migrations/0*
 src/translations/migrations/0*
@@ -10,8 +11,7 @@ src/videos/migrations/0*
 src/languages/migrations/0*
 src/uploads/migrations/0*
 static_cdn/
-logs/
-pids/
+src/logs/
 __pycache__/
 */__pycache__/*
 *.pyc
@@ -21,6 +21,3 @@ pyvenv.cfg
 .lock
 .DS_Store
 pushit
-argos/
-src/media_files/
-media_files/
