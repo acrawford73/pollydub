@@ -13,4 +13,9 @@ urlpatterns = [
 	path('translation/edit/<uuid:pk>/', views.TranslationUpdateView.as_view(), name='translation-update'),
 	path('translation/delete/<uuid:pk>/', views.TranslationDeleteView.as_view(), name='translation-delete'),
 
+	path('translation/segment/', views.SegmentListView.as_view(), name='translation-segment-list'),
+	path('translation/segment/<int:pk>/', views.SegmentDetailView.as_view(), name='translation-segment-detail'),
+	path('translation/segment/edit/<int:pk>/', views.SegmentUpdateView.as_view(), name='translation-segment-update'),
+	path('translation/segment/delete/<int:pk>/', views.SegmentDeleteView.as_view(), name='translation-segment-delete'),
+
 ]
