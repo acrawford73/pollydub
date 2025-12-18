@@ -15,8 +15,8 @@ class TranslationAdmin(admin.ModelAdmin):
 
 @admin.register(WhisperModel)
 class WhisperModelAdmin(admin.ModelAdmin):
-	list_display = ['model_size', 'enabled']
-	list_filter = ['enabled']
+	list_display = ['model_size', 'model_size_offline', 'device', 'compute_type', 'enabled']
+	list_filter = ['enabled', 'device', 'compute_type']
 	class Meta:
 		model = WhisperModel
 
