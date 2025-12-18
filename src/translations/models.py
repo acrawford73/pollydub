@@ -97,7 +97,16 @@ class TranslationMap(models.Model):
 
 
 class WhisperModel(models.Model):
-	model_size = models.CharField(max_length=64, default="", null=False, blank=False)
+	class Device(models.TextChoices):
+		CPU = 'CPU'
+		GPU = 'GPU'
+	class ComputeType(models.TextChoices):
+		INT8 = 'int8'
+		FLOAT16 = 'float16'
+	model_size = models.CharField(max_length=64, default="", null=False, blank=False, help_text='The model name based on its size.')
+	model_size_offline = models.CharField(max_length=64, default="", null=False, blank=False, help_text="The 'offline' converted model folder name.")
+	device = models.CharField(max_length=16, choices=Device.choices, default=Device.CPU)
+	compute_type = models.CharField(max_length=32, choices=ComputeType.choices, default=ComputeType.INT8, help_text='The quantization used when converting models to ct2.')
 	enabled = models.BooleanField(default=True)
 	class Meta:
 		ordering = ['model_size']
