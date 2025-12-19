@@ -162,7 +162,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	
 	# Improve transcription quality
 	vad_params = {
-		'min_silence_duration_ms': 500,
+		'min_silence_duration_ms': 500, # this made sentences longer
 	# 	'speech_duration_ms': 30,
 	# 	'threshold': 0.5,
 	# 	'overlap': 0.5,

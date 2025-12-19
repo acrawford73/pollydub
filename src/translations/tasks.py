@@ -13,7 +13,6 @@ from django.utils import timezone
 
 from files.models import Media
 from languages.models import Language
-from transcriptions.models import Transcription
 from translations.models import Translation, Segment
 
 from transcriptions.utils import whisper_local, srt_tools
@@ -30,105 +29,122 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 # 	return tok, model
 
 
+def _mark_translation_failed(media, translation, exc):
+	error_msg = str(exc)
+
+	if media:
+		try:
+			media.status = Media.Status.FAILED
+			media.last_error = error_msg
+			media.save(update_fields=["status", "last_error"])
+		except Exception:
+			logger.exception("Failed to update media failure state: task=translate_captions_task, media=%s", media.id)
+
+	if translation:
+		try:
+			translation.status = Translation.Status.FAILED
+			translation.last_error = error_msg
+			translation.save(update_fields=["status", "last_error"])
+		except Exception:
+			logger.exception("Failed to update translation failure state: task=translate_captions_task, translation=%s", translation.id)
+
+
 class BaseTaskWithRetry(Task):
+	""" Class for retrying tasks with a delay and exponential backoff. """
 	autoretry_for = (Exception,)
 	retry_kwargs = {'max_retries': 1, 'countdown': 10}
 	retry_backoff = True
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def translate_captions_task(self, media_id, target_language):
+def translate_captions_task(self, media_id, user_id):
+	logger.debug("Starting translation task: task=transcribe_captions_task, media=%s, user=%s", media_id, user_id,)
+
+	media = None
+	translation = None
+
+	# 1. Load media
 	try:
-		media = Media.objects.get(pk=media_id)
-		user_id = media.owner.id
-		original_language = media.original_language
-		logger.debug(f"Media found: media={media_id}, original_language={original_language}, task=translate_captions_task, user={user_id}")
+		media = Media.objects.select_related("owner").get(pk=media_id)
+		user_id = media.owner_id
 	except Media.DoesNotExist:
-		logger.error(f"Media not found: media={media_id}, task=translate_captions_task")
-		raise ValueError("Media not found in database: task=translate_captions_task")
-	
-	# Get the target language object
+		logger.error("Media not found: media=%s, task=translate_captions_task, user=%s", media_id, user_id,)
+		return None
+
+	# Idempotency guard - is this media translation already done or in progress?
+	# For this translation task, idempotent means:
+	# - The same media is never transcribed twice concurrently
+	# - Retries do not duplicate segments
+	# - A completed translation is not reprocessed
+	# - A failed translation can be safely retried
+
+	existing = (Translation.objects.filter(media=media, target_language=media.target_language).only("id", "status").first())
+	if existing:
+		if existing.status == Translation.Status.COMPLETE:
+			logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s", media.id, existing.id)
+			return existing.id
+
+		if existing.status == Translation.Status.TRANSLATING:
+			logger.warning("Skipping translation, already in progress: task=translate_captions_task, media=%s, translation=%s", media.id, existing.id)
+			return None
+
 	try:
-		target_lang = Language.objects.get(code_iso_639_1=target_language, enabled=True)
-		logger.debug(f"Target language found: target_language={target_language}, task=translate_captions_task, media={media_id}, user={user_id}")
-	except Language.DoesNotExist:
-		logger.error(f"Target language code not supported or not enabled: target_language={target_language}, task=translate_captions_task, media={media_id}, user={user_id}")
-		raise ValueError("Target language code not supported or not enabled: task=translate_captions_task")
-	
-	media.status = Media.Status.TRANSLATING
-	media.save(update_fields=["status"])
-	logger.debug(f"Media status updated: status={media.status}, task=translate_captions_task, media={media_id}, user={user_id}")
-	
-	try:
+		# 2. Update Media state
+		media.status = Media.Status.TRANSLATING
+		media.save(update_fields=["status"])
+
+		# 3. Transcribe audio
 		started_at = timezone.now()
 
-		# Translate Audio and generate Captions
-		# Returns list of dictionaries with 'index', 'start', 'end', 'text' keys
-		translated_srt = whisper_local.translate_to_srt(media_id, user_id, media.audio_file.path, target_language)
-		
+		segment_data = whisper_local.translate_to_srt(media.id, user_id, media.audio_file.path, media.target_language)
+
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
-		logger.debug(f"Translated SRT captions: media={media_id}, target_language={target_language}, original_language={original_language}, task=translate_captions_task, user={user_id}")
-	except Exception as e:
-		logger.error(f"Error translating SRT captions: media={media_id}, target_language={target_language}, original_language={original_language}, task=translate_captions_task, user={user_id}, error='{e}'")
-		raise ValueError("Error translating SRT captions")
-	
-	try:
-		translation, created = Translation.objects.update_or_create(
-			media=media,
-			target_language=media.target_language,
-			defaults={
-				'owner': media.owner,
-				'started_at': started_at,
-				'finished_at': finished_at,
-				'runtime': runtime,
-				'status': Translation.Status.COMPLETE,
-			}
-		)
-	except Exception as e:
-		translation.status = Translation.Status.FAILED
-		translation.last_error = str(e)
-		v.save(update_fields=['status', 'last_error'])
-		logger.error(f"Error updating or creating translation: task=translate_captions_task, language={media.target_language}, media={media_id}, user={user_id}, error='{e}'")
-		raise ValueError("Error updating or creating translation")
-		
-		try:
-			Segment.objects.bulk_create([
-				Segment(
-					translation=translation,
-					idx=int(seg['idx']),
-					start=round(float(seg['start']), 3),
-					end=round(float(seg['end']), 3),
-					text=seg['text'].strip(),
-					confidence=float(seg['confidence']),
-				)
-				for seg in segment_data
-			])
-		except Exception as e:
-			translation.status = Translation.Status.FAILED
-			translation.last_error = str(e)
-			translation.save(update_fields=['status', 'last_error'])
-			logger.error(f"Error creating segments: task=transcribe_captions_task, translation={translation.id}, language={media.original_language}, media={media_id}, user={user_id}, error='{e}'")
-			raise ValueError("Error creating segments")
 
-		logger.debug(f"Transcribed segments={len(segment_data)}, task=transcribe_captions_task, translation={translation.id}, media={media_id}, user={user_id}")
+		with transaction.atomic():
+			
+			# 4. Create or update translation
+			translation, _ = Translation.objects.select_for_update().update_or_create(
+				media=media,
+				target_language=media.target_language,
+				defaults={
+					"owner": media.owner,
+					"started_at": started_at,
+					"finished_at": finished_at,
+					"runtime": runtime,
+					"status": Translation.Status.TRANSLATING,
+				},
+			)
+			
+			# 5. Persist segments
+			Segment.objects.filter(translation=translation).delete()
+			Segment.objects.bulk_create(
+				[
+					Segment(
+						translation=translation,
+						idx=int(seg["idx"]),
+						start=round(float(seg["start"]), 3),
+						end=round(float(seg["end"]), 3),
+						text=seg["text"].strip(),
+						confidence=float(seg["confidence"]),
+					)
+					for seg in segment_data
+				]
+			)
 
-		#translation_status_update_cache(media_id, Translation.Status.COMPLETE, 100, user_id)
+			# 6. Final media states
+			translation.status = Translation.Status.COMPLETE
+			translation.save(update_fields=["status"])
+			logger.debug("Translation status updated: status=%s, task=translate_captions_task, translation=%s, media=%s, user=%s", translation.status, translation.id, media.id, user_id)
+			
+			media.status = Media.Status.READY
+			media.save(update_fields=["status"])
+			logger.debug("Media status updated: status=%s, task=translate_captions_task, media=%s, user=%s", media.status, media.id, user_id)
 
-		media.status = Media.Status.READY
-		media.save(update_fields=['status'])
-		logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, translation={translation.id}, media={media_id}, user={user_id}")
+		logger.info("Translation completed: task=translate_captions_task, media=%s, translation=%s, runtime=%ss, user=%s", media.id, translation.id, runtime, user_id)
+		return translation.id
 
-		logger.debug(f"Translation completed successfully: runtime={runtime}s, media={media_id}, translation={translation.id}, task=transcribe_captions_task, language={media.original_language}, user={user_id}")
-
-	except Exception as e:
-		logger.error(f"Error transcribing media: media={media_id}, task=transcribe_captions_task, language={media.original_language}, user={user_id}, error='{e}'")
-
-		#translation_status_update_cache(media_id, Translation.Status.FAILED, 0, user_id)
-
-		# Update Media status
-		media.status = Media.Status.FAILED
-		media.last_error = str(e)
-		media.save(update_fields=['status', 'last_error'])
-		logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, language={media.original_language}, media={media_id}, user={user_id}")
-		raise ValueError("Error transcribing media")
+	except Exception as exc:
+		logger.error("Translation failed: task=translate_captions_task, media=%s, user=%s, error=%s", media_id, user_id, exc, exc_info=True)
+		_mark_translation_failed(media, translation, exc)
+		raise

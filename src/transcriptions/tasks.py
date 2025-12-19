@@ -143,9 +143,11 @@ def transcribe_captions_task(self, media_id, user_id):
 			# 6. Final media states
 			transcription.status = Transcription.Status.COMPLETE
 			transcription.save(update_fields=["status"])
-
+			logger.debug("Transcription status updated: status=%s, task=transcribe_captions_task, transcription=%s, media=%s, user=%s", transcription.status, transcription.id, media.id, user_id)
+			
 			media.status = Media.Status.READY
 			media.save(update_fields=["status"])
+			logger.debug("Media status updated: status=%s, task=transcribe_captions_task, media=%s, user=%s", media.status, media.id, user_id)
 
 		logger.info("Transcription completed: media=%s, transcription=%s, runtime=%ss, user=%s", media.id, transcription.id, runtime, user_id)
 		return transcription.id
@@ -154,99 +156,3 @@ def transcribe_captions_task(self, media_id, user_id):
 		logger.error("Transcription failed: media=%s, user=%s, error=%s", media_id, user_id, exc, exc_info=True)
 		_mark_transcription_failed(media, transcription, exc)
 		raise
-
-
-
-# @shared_task(bind=True, base=BaseTaskWithRetry)
-# def transcribe_captions_task(self, media_id, user_id):
-# 	""" Transcribe the audio to captions from the original language """
-# 	try:
-# 		media = Media.objects.get(pk=media_id)
-# 		user_id = media.owner.id
-# 	except Media.DoesNotExist:
-# 		logger.error(f"Media not found: media={media_id}, task=transcribe_captions_task, user={user_id}")
-# 		raise ValueError("Media not found.")
-	
-# 	logger.debug(f"Starting transcription: task=transcribe_captions_task, media={media_id}, user={user_id}")
-	
-# 	#transcription_status_update_cache(media_id, Transcription.Status.TRANSCRIBING, 0, user_id)
-
-# 	try:
-# 		media.status = Media.Status.TRANSCRIBING
-# 		media.save(update_fields=['status'])
-# 		logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, media={media_id}, user={user_id}")
-
-# 		started_at = timezone.now()
-
-# 		# Transcribe Audio and generate Captions
-# 		# Returns list of dictionaries with 'index', 'start', 'end', 'text' keys
-# 		segment_data = whisper_local.transcribe_to_srt(media.id, user_id, media.media_file.path, media.original_language)
-
-# 		finished_at = timezone.now()
-# 		runtime = round((finished_at - started_at).total_seconds(), 3)
-# 		logger.debug(f"Transcribed SRT captions: media={media_id}, original_language={media.original_language}, task=transcribe_captions_task, user={user_id}")
-
-# 		# update_or_create: lookup fields are direct kwargs, update/create fields go in defaults
-# 		# This ensures JSONField segments are properly saved in a single database write
-# 		transcription, created = Transcription.objects.update_or_create(
-# 			media=media,
-# 			original_language=media.original_language,
-# 			defaults={
-# 				'owner': media.owner,
-# 				'started_at': started_at,
-# 				'finished_at': finished_at,
-# 				'runtime': runtime,
-# 				'status': Transcription.Status.COMPLETE,
-# 			}
-# 		)
-
-# 		# Now save all the segments for the new Transcription
-# 		Segment.objects.bulk_create([
-# 			Segment(
-# 				transcription=transcription,
-# 				idx=int(seg['idx']),
-# 				start=round(float(seg['start']), 3),
-# 				end=round(float(seg['end']), 3),
-# 				text=seg['text'].strip(),
-# 				confidence=float(seg['confidence']),
-# 			)
-# 			for seg in segment_data
-# 		])
-
-# 		logger.debug(f"Transcribed segments={len(segment_data)}, task=transcribe_captions_task, transcription={transcription.id}, media={media_id}, user={user_id}")
-
-# 		#transcription_status_update_cache(media_id, Transcription.Status.COMPLETE, 100, user_id)
-
-# 		media.status = Media.Status.READY
-# 		media.save(update_fields=['status'])
-# 		logger.debug(f"Media status updated: status={media.status}, task=transcribe_captions_task, transcription={transcription.id}, media={media_id}, user={user_id}")
-
-# 		logger.info(f"Transcription completed successfully: runtime={runtime}s, media={media_id}, transcription={transcription.id}, task=transcribe_captions_task, language={media.original_language}, user={user_id}")
-
-# 	except Exception as e:
-# 		logger.error(f"Error transcribing media: media={media_id}, task=transcribe_captions_task, user={user_id}, error='{e}'", exc_info=True)
-
-# 		#transcription_status_update_cache(media_id, Transcription.Status.FAILED, 0, user_id)
-
-# 		# Update Media status
-# 		try:
-# 			media.status = Media.Status.FAILED
-# 			media.last_error = str(e)
-# 			media.save(update_fields=['status', 'last_error'])
-# 			logger.info(f"Media status updated: status={media.status}, task=transcribe_captions_task, media={media_id}, user={user_id}")
-# 		except Exception as save_error:
-# 			logger.error(f"Error updating media status after transcription failure: media={media_id}, user={user_id}, error='{save_error}'", exc_info=True)
-
-# 		# Update transcription status if it was created
-# 		try:
-# 			if 'transcription' in locals() and transcription:
-# 				transcription.status = Transcription.Status.FAILED
-# 				transcription.last_error = str(e)
-# 				transcription.save(update_fields=['status', 'last_error'])
-# 				logger.debug(f"Transcription status updated: status={transcription.status}, task=transcribe_captions_task, transcription={transcription.id}, media={media_id}, user={user_id}")
-# 		except Exception as transcription_error:
-# 			logger.error(f"Error updating transcription status after failure: media={media_id}, user={user_id}, error='{transcription_error}'", exc_info=True)
-
-# 		raise ValueError(f"Error transcribing media: media={media_id}, user={user_id}, error='{e}'")
-
-# 	return transcription.id if created else None
