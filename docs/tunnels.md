@@ -1,5 +1,7 @@
 # SSH Tunnels During Development
 
+These tunnels connect from a local development virtual machine to the development server. This allows the PostgreSQL database and Redis services to be hosted online instead of consuming resources locally.
+
 ## SSH Keys
 
 Prepare SSH keys specifically for SSH tunnel use. The same key will be used for both for PostgreSQL and Redis tunnels.

@@ -1,4 +1,5 @@
-import os, tempfile
+import os
+import tempfile
 
 #from argostranslate import package, translate
 #from transformers import MarianMTModel, MarianTokenizer
@@ -11,6 +12,7 @@ def ensure_model(src="en", tgt="es"):
 	key = f"{src}-{tgt}"
 	if key in _loaded:
 		return
+	
 	# Expect Argos packages preinstalled. You can install models at deploy time.
 	# If not installed, raise with clear message.
 	avail = translate.get_installed_languages()

@@ -77,7 +77,7 @@ CF_ZONE_ID=
 CF_API_TOKEN=
 
 # Uploads
-UPLOAD_MAX_MEMORY_SIZE=4294967296  # 4GB
+UPLOAD_MAX_MEMORY_SIZE=2147483648
 UPLOAD_CLEANUP_HOURS=6
 UPLOAD_COUNT_SYSTEM_MAX=10
 
@@ -86,12 +86,13 @@ FFMPEG_BIN=/usr/bin/ffmpeg
 FFPROBE_BIN=/usr/bin/ffprobe
 EXTRACT_AUDIO_LIMIT=300
 
-# Whisper
+# Language Models
 WHISPER_MODEL=whisper-base-ct2
 WHISPER_MODEL_ENGLISH=whisper-base.en-ct2
-WHISPER_MODELS_PATH=/home/ubuntu/models
+WHISPER_MODELS_PATH=/home/ubuntu/models/whisper
 WHISPER_DEVICE=cpu
 WHISPER_COMPUTE_TYPE=int8
+MARIAN_MODELS_PATH=/home/ubuntu/models/marian
 
 # Stripe
 STRIPE_PUBLISHABLE_KEY='pk_test_your_publishable_key'

@@ -1,12 +1,12 @@
 # Whisper Offline Installation
 
-This document covers the local installation of faster-whisper, which is based on Open AI Whisper models.
+This document covers the local installation of `faster-whisper`, which is based on Open AI Whisper.
 
 The default installation interfaces with HuggingFace servers when performing transcription or translations functions.
 
-To optimize performance, the required packages and language models will be installed locally on our own servers, so that no calls are made to HuggingFace.
+To optimize performance, the required packages and language models will be installed locally on our own servers, so that no API calls are made to HuggingFace.
 
-The intention is to run Whisper models with only the CPU, not GPUs.
+The intention is to utilize Whisper models with only the CPU, not GPU.
 
 ## Summary
 
@@ -18,7 +18,7 @@ The intention is to run Whisper models with only the CPU, not GPUs.
 
 4. On the server set the Hugging Face / Transformers offline environment variables so code does not try to reach the network, and place the model directory somewhere accessible. [Hugging Face+1](https://huggingface.co/docs/huggingface_hub/v0.23.0/en/package_reference/environment_variables?utm_source=chatgpt.com)
 
-5. Load the model from that local path with faster-whisper on CPU and run `transcribe` with `task="transcribe"` or `task="translate"`. Example code below.
+5. Load the model from that local path with faster-whisper on CPU and run `transcribe` with `task="transcribe"` or `task="translate"`. Example code shown below.
 
 ## Packages
 
@@ -36,12 +36,14 @@ Create a models directory. Make sure the service user has read permissions.
 mkdir -p /opt/models
 ```
 
-Navigate to the models directory above. Clone the Open AI Whisper Git repositories that are relevant to the project use cases. For example: Tiny, Base, and Small are suitable for CPU uses. Medium, Large, Turbo are for GPUs.
+Navigate to the models directory above. Clone the Open AI Whisper Git repositories that are relevant to the project use cases. For example: Tiny, Base, and Small are suitable for CPU uses. Medium, Large, Turbo are for GPUs. Try Medium to see how it performs with your CPU hardware. The processing time may be acceptable with the additional accuracy.
 
 ```bash
 cd /opt/models
+
 git clone https://huggingface.co/openai/whisper-base
 git clone https://huggingface.co/openai/whisper-base.en
+
 git clone https://huggingface.co/openai/whisper-small
 git clone https://huggingface.co/openai/whisper-small.en
 ```
@@ -52,8 +54,11 @@ Convert each model to the CTranslate2 format.
 
 ```bash
 ct2-transformers-converter --model /opt/models/whisper-base --output_dir /opt/models/whisper-base-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
+
 ct2-transformers-converter --model /opt/models/whisper-base.en --output_dir /opt/models/whisper-base.en-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
+
 ct2-transformers-converter --model /opt/models/whisper-small --output_dir /opt/models/whisper-small-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
+
 ct2-transformers-converter --model /opt/models/whisper-small.en --output_dir /opt/models/whisper-small.en-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
 ```
 
@@ -79,6 +84,16 @@ drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 21:38 whisper-tiny
 drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 21:38 whisper-tiny-ct2
 drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 21:38 whisper-tiny.en
 drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 21:39 whisper-tiny.en-ct2
+```
+
+Check the contents of the directories: `ls -lh whisper-base-ct2`. Output:
+
+```bash
+-rw-rw-r-- 1 ubuntu ubuntu 2.3K Dec 16 20:14 config.json
+-rw-rw-r-- 1 ubuntu ubuntu  73M Dec 16 20:14 model.bin
+-rw-rw-r-- 1 ubuntu ubuntu 181K Dec 16 20:14 preprocessor_config.json
+-rw-rw-r-- 1 ubuntu ubuntu 2.4M Dec 16 20:14 tokenizer.json
+-rw-rw-r-- 1 ubuntu ubuntu 1.1M Dec 16 20:14 vocabulary.json
 ```
 
 ## Whisper Environment Variables
@@ -115,9 +130,9 @@ ip.dst_host==huggingface.co
 
 There should be no packets shown.
 
-# Additional Info
+## Additional Info
 
-## Sample Transcription Code
+### Sample Transcription Code
 
 Here is a minimal example using faster-whisper loading the local ct2 model directory, running on CPU only.
 
@@ -148,12 +163,12 @@ To run transcription directly:
 segments, info = model.transcribe(audio_path, task="translate", language="en")
 ```
 
-**Important**: Always pass the `MODEL_PATH` to WhisperModel. Do not pass a Hugging Face model name because that triggers hub resolution which might make network calls unless offline mode env vars are set.
+**Important**: Always pass the `MODEL_PATH` to WhisperModel. Do not pass a Hugging Face model name because that triggers hub resolution which makes network calls unless offline mode environment variables are set.
 
 ### Keep it fully offline
 
 - Use only local model paths when loading models, as above.
-    
+
 - Export `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` in the environment for the user/process. That prevents huggingface libs from checking the Hub. [Hugging Face+1](https://huggingface.co/docs/huggingface_hub/v0.23.0/en/package_reference/environment_variables?utm_source=chatgpt.com)
     
 - If you use any code that calls `from_pretrained(...)` from Transformers, pass `local_files_only=True` and a local path. If using Hugging Face snapshot utilities, prefer `snapshot_download` beforehand on a machine with internet, then copy the snapshot to the offline machine. [Stack Overflow+1](https://stackoverflow.com/questions/75221387/python-how-to-run-a-huggingface-pipeline-offline-for-the-first-time?utm_source=chatgpt.com)
@@ -183,5 +198,3 @@ If you follow the above (local model paths, offline env vars), faster-whisper wi
 - ct2-transformers-converter usage example (conversion command above). [GitHub](https://github.com/SYSTRAN/faster-whisper?utm_source=chatgpt.com)    
 - whisper.cpp / ggml projects for a faster pure CPU alternative. [GitHub+1](https://github.com/ggml-org/whisper.cpp?utm_source=chatgpt.com)    
 - Hugging Face docs about offline environment variables and offline model use. [Hugging Face+1](https://huggingface.co/docs/huggingface_hub/v0.23.0/en/package_reference/environment_variables?utm_source=chatgpt.com)
-
-

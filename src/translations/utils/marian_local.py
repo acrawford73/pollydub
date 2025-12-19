@@ -1,0 +1,54 @@
+import os
+import logging
+import tempfile
+import time
+from pathlib import Path
+
+from django.conf import settings
+
+from transformers import MarianMTModel, MarianTokenizer, MarianConfig
+
+from translations.utils import srt_tools
+
+logger = logging.getLogger(__name__)
+
+
+
+def get_marian_model(src, tgt):
+	"""
+	Load specified offline installed Marian translation model
+	Files must be stored on server under ~/models/marian
+	""" 
+	configuration = MarianConfig()
+	model_name = f"Helsinki-NLP/opus-mt-{src}-{tgt}"
+	tokenizer = MarianTokenizer.from_pretrained(model_name)
+	_model = MarianMTModel.from_pretrained(model_name)
+
+	# Initializing a Marian Helsinki-NLP/opus-mt-en-de style configuration
+	# model = MarianModel(configuration)
+	# configuration = model.config
+	return _model
+
+
+
+def translate_lang_to_lang(media_id, user_id, segments, src, tgt):
+	"""
+	When translating from 
+	MarianMT must be used to translate from one language to another.
+	"""
+	try:
+		model = get_marian_model(src, tgt)
+	except Exception as e:
+		logger.error(f"Error loading Marian model: {e}")
+		return None
+
+	# Tokenize and Translate
+	src_text = []
+	for segment in segments:
+		src_text.append(segment)
+	
+	inputs = tokenizer(src_text, return_tensors="pt", padding=True, truncation=True)
+	translated = model.generate(**inputs)
+	translated_text = tokenizer.batch_decode(translated, skip_special_tokens=True)
+
+	return translated_text

@@ -19,6 +19,8 @@ from languages.models import Language
 from files.models import Media
 from transcriptions.models import Transcription, Segment
 
+from transcriptions.utils.srt_tools import format_ts
+
 from translations.forms import TranslateSelectForm, TranslationForm, SegmentForm
 from translations.tasks import translate_captions_task
 
@@ -80,7 +82,7 @@ class TranslationQueueView(OwnerFormView):
 		return ctx
 
 
-class TriggerTranslationView(LoginRequiredMixin, View):
+class TranslationTriggerView(LoginRequiredMixin, View):
 	"""
 	Manual trigger to re-run translations for a caption.
 	Example: POST /translation/<uuid:pk>/translate/

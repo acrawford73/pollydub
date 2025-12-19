@@ -24,15 +24,15 @@ _models_cache = {}
 
 
 def compute_confidence(seg):
-    score = 1.0
-    if seg.avg_logprob is not None:
-        score *= min(1.0, max(0.0, (seg.avg_logprob + 1.0)))
-    if seg.no_speech_prob is not None:
-        score *= (1.0 - seg.no_speech_prob)
-    if seg.compression_ratio is not None:
-        if seg.compression_ratio > 2.4:
-            score *= 0.5
-    return round(score, 3)
+	score = 1.0
+	if seg.avg_logprob is not None:
+		score *= min(1.0, max(0.0, (seg.avg_logprob + 1.0)))
+	if seg.no_speech_prob is not None:
+		score *= (1.0 - seg.no_speech_prob)
+	if seg.compression_ratio is not None:
+		if seg.compression_ratio > 2.4:
+			score *= 0.5
+	return round(score, 3)
 
 
 # Get Whisper local model (offline install)
@@ -160,12 +160,20 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	else:
 		model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	
+	# Improve transcription quality
+	vad_params = {
+		'min_silence_duration_ms': 500,
+	# 	'speech_duration_ms': 30,
+	# 	'threshold': 0.5,
+	# 	'overlap': 0.5,
+	}
+
 	# Whisper transcribes to English by default so specify the language code
 	# Use beam_size=1 to speed up the process for now
 	segments, info = model.transcribe(
 		audio_path,
 		language=language_code,
-		temperature=0,
+		temperature=0,  # if temp higher than 0, beam_size not used
 		best_of=2,
 		compression_ratio_threshold=1.3,
 		no_speech_threshold=0.6,
@@ -173,14 +181,15 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		task='transcribe',
 		beam_size=5,
 		vad_filter=True,
-		vad_parameters=dict(min_silence_duration_ms=500)
+		vad_parameters=vad_params,
+		#vad_parameters=dict(min_silence_duration_ms=500)
 	)
 
 	# Show what metadata comes back from whisper transcription
 	from dataclasses import dataclass, asdict
 	logger.debug(f"Transcription info: {asdict(info)}, media={media_id}, user={user_id}")
 
-	# Build SRT list of dicts with 'index', 'start', 'end', 'text' keys
+	# Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
 	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
 	

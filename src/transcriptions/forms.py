@@ -10,6 +10,7 @@ class TranscriptionForm(forms.ModelForm):
 			'srt_text': 'Captions Text',
 		}
 
+
 class SegmentForm(forms.ModelForm):
 	class Meta:
 		model = Segment

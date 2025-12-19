@@ -17,8 +17,11 @@ WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 _models_cache = {}
 
 
-# Get Whisper local model (offline install)
 def get_whisper_model(model_size, device_type, compute_type):
+	"""
+	Load specified offline installed Whisper model
+	Files must be stored on server under ~/models/whisper
+	"""
 	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
 	
 	if not model_path_local.exists():
@@ -43,9 +46,81 @@ def get_whisper_model(model_size, device_type, compute_type):
 	return _models_cache[key]
 
 
-def _format_ts(t):
-	h = int(t // 3600)
-	m = int((t % 3600) // 60)
-	s = int(t % 60)
-	ms = int((t - int(t)) * 1000)
-	return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+def translate_lang_to_en(media_id, user_id, segments, original_language):
+	try:
+		model = get_whisper_model(settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE_TYPE, settings.WHISPER_COMPUTE_TYPE)
+	except Exception as e:
+		logger.error(f"Error loading Whisper model: media={media_id}, user={user_id}, error='{e}'")
+		raise ValueError("Error loading Whisper model")
+
+	# use each transcribed segment input and translate it to English using the Whisper model
+	translated_segments = []
+	for segment in segments:
+		text = segment.get("text", "").strip()
+		if not text:
+			translated_text = ""
+		else:
+			translated_text = model.transcribe(text, language=original_language, task="translate")
+			
+		start_time = srt_tools.format_ts(segment["start"])
+		end_time = srt_tools.format_ts(segment["end"])
+		confidence = compute_confidence(segment)
+		translated_segments.append({"idx": segment["idx"], "start": start_time, "end": end_time, "text": translated_text, "confidence": confidence})
+		logger.debug(f"Translated segment={segment["idx"]}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
+	return translated_segments
+
+
+
+def translate_to_srt(media_id, user_id, audio_path, language_code):
+	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	
+	# Improve transcription quality
+	vad_params = {
+		'min_silence_duration_ms': 500,
+	# 	'speech_duration_ms': 30,
+	# 	'threshold': 0.5,
+	# 	'overlap': 0.5,
+	}
+
+	segments, info = model.transcribe(
+		audio_path,
+		language=language_code,
+		temperature=0,  # if temp higher than 0, beam_size not used
+		best_of=2,
+		compression_ratio_threshold=1.3,
+		no_speech_threshold=0.6,
+		#condition_on_previous_text=False,
+		task='translate',
+		beam_size=5,
+		vad_filter=True,
+		vad_parameters=vad_params,
+		# vad_parameters=dict(min_silence_duration_ms=500)
+	)
+	
+	# Show what metadata comes back from whisper translation
+	from dataclasses import dataclass, asdict
+	logger.debug(f"Translation info: {asdict(info)}, media={media_id}, user={user_id}")
+	
+	# Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
+	# Prepared for segment model bulk create
+	logger.debug(f"Translating audio segments: media={media_id}, user={user_id}")
+	
+	srt_lines = []
+	idx = 1
+	for seg in segments:
+		start = seg.start
+		end = seg.end
+		text = seg.text.strip()
+		confidence = compute_confidence(seg)
+		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence})
+
+		# Log each segment as it's being transcribed
+		start_time = srt_tools.format_ts(start)
+		end_time = srt_tools.format_ts(end)
+		logger.debug(f"Translating segment={idx}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
+		#logger.debug(f"Segment: idx={idx}, start={start_time}, end={end_time}, text={text}")
+		
+		# Progress could be tracked here
+		
+		idx += 1
+	return srt_lines
