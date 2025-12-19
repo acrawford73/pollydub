@@ -27,7 +27,6 @@ from encodes.models import Encode
 from languages.models import Language, Font
 
 from .tasks import process_media_pipeline, update_cache_status
-from translations.tasks import translate_captions_task
 
 logger = logging.getLogger(__name__)
 
