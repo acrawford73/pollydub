@@ -68,11 +68,10 @@ class TranslationQueueView(OwnerFormView):
 
 	def form_valid(self, form):
 		lang = form.cleaned_data["language"]
-		lang = lang.code_iso_639_1.upper()
-
+		
 		# Begin translation task
 		translate_captions_task.delay(str(self.media.id), self.request.user.id, lang.code_iso_639_1)
-		logger.debug(f"TranslateQueueView, translation task queued: media={self.media.id} to language={lang}, user={self.request.user.id}")
+		logger.debug(f"TranslateQueueView, translation task queued: media={self.media.id}, from language={self.media.original_language.upper()}, to language={lang.code_iso_639_1.upper()}, user={self.request.user.id}")
 
 		return redirect("media-detail", pk=self.media.id)
 
