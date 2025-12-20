@@ -3,7 +3,6 @@ from django import forms
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit
 
-from files.models import Media
 from languages.models import Language
 from translations.models import Translation, Segment
 
@@ -29,6 +28,7 @@ class TranslationForm(forms.ModelForm):
 		labels = {
 			'srt_text': 'Translated Captions Text',
 		}
+
 
 class SegmentForm(forms.ModelForm):
 	class Meta:

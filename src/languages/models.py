@@ -32,6 +32,7 @@ class Language(models.Model):
 	code_iso_639_1 = models.CharField(max_length=8, null=False, blank=False, unique=True)  # "en"
 	font_name = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names')
 	voice_name = models.ForeignKey(Voice, on_delete=models.PROTECT, null=True, blank=True, related_name='voice_names')
+	original_supported = models.BooleanField(default=False)
 	enabled = models.BooleanField(default=True)
 
 	def get_absolute_url(self):
@@ -40,4 +41,4 @@ class Language(models.Model):
 		ordering = ['language_name']
 	def __str__(self):
 		# return str(self.language_name)
-		return f"{self.language_name} - {self.code_iso_639_1}"
+		return f"{self.language_name} - {self.code_iso_639_1.upper()}"

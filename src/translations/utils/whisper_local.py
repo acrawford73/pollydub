@@ -59,34 +59,11 @@ def get_whisper_model(model_size, device_type, compute_type):
 	return _models_cache[key]
 
 
-# def translate_lang_to_en(media_id, user_id, segments, original_language):
-# 	try:
-# 		model = get_whisper_model(settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE_TYPE, settings.WHISPER_COMPUTE_TYPE)
-# 	except Exception as e:
-# 		logger.error(f"Error loading Whisper model: media={media_id}, user={user_id}, error='{e}'")
-# 		raise ValueError("Error loading Whisper model")
-
-# 	# use each transcribed segment input and translate it to English using the Whisper model
-# 	idx = 1
-# 	translated_segments = []
-# 	for segment in segments:
-# 		text = segment.get("text", "").strip()
-# 		if not text:
-# 			translated_text = ""
-# 		else:
-# 			translated_text = model.transcribe(text, language=original_language, task="translate")
-			
-# 		start_time = srt_tools.format_ts(segment["start"])
-# 		end_time = srt_tools.format_ts(segment["end"])
-# 		confidence = compute_confidence(segment)
-# 		translated_segments.append({"idx": idx, "start": start_time, "end": end_time, "text": translated_text, "confidence": confidence})
-# 		logger.debug(f"Translated segment={idx}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
-# 		idx += 1
-# 	return translated_segments
-
-
-
 def translate_to_srt(media_id, user_id, audio_path, target_language_iso):
+	"""
+	Translate audio to SRT using Whisper model.
+	Translates from English to the target language.
+	"""
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	
 	# Improve transcription quality
@@ -109,7 +86,6 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_iso):
 		beam_size=5,
 		vad_filter=True,
 		vad_parameters=vad_params,
-		# vad_parameters=dict(min_silence_duration_ms=500)
 	)
 	
 	# Show what metadata comes back from whisper translation
