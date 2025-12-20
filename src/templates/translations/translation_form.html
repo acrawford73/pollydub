@@ -18,7 +18,7 @@
 		<p><strong>Please Note: </strong>Translations may take a long time to complete.<br />
 		
 		<div class="row">
-			<div class="col-md-8">
+			<div class="col-md-6">
 				<p>Select a language to translate captions to:</p>
 				<form method="post">
 					{% csrf_token %}
@@ -26,7 +26,7 @@
 					<button class="btn btn-primary" type="submit">Start Translation</button>&nbsp;&nbsp;<a href="{% url 'media-detail' media.id %}" class="btn btn-secondary">Cancel</a>
 				</form>
 			</div>
-			<div class="col-md-4">&nbsp;</div>
+			<div class="col-md-6">&nbsp;</div>
 		</div>
 
 	</div>
