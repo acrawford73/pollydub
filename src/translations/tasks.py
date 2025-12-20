@@ -104,9 +104,9 @@ def translate_captions_task(self, media_id, user_id, target_language):
 		with transaction.atomic():
 			
 			# 4. Create or update translation
-			translation, _ = Translation.objects.select_for_update().update_or_create(
+			translation, created = Translation.objects.select_for_update().update_or_create(
 				media=media,
-				target_language=media.target_language,
+				target_language=target_language,
 				defaults={
 					"owner": media.owner,
 					"started_at": started_at,
@@ -115,6 +115,8 @@ def translate_captions_task(self, media_id, user_id, target_language):
 					"status": Translation.Status.TRANSLATING,
 				},
 			)
+			if not created and translation.started_at:
+				started_at = translation.started_at
 			
 			# 5. Persist segments
 			Segment.objects.filter(translation=translation).delete()
