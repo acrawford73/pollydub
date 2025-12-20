@@ -59,30 +59,30 @@ def get_whisper_model(model_size, device_type, compute_type):
 	return _models_cache[key]
 
 
-def translate_lang_to_en(media_id, user_id, segments, original_language):
-	try:
-		model = get_whisper_model(settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE_TYPE, settings.WHISPER_COMPUTE_TYPE)
-	except Exception as e:
-		logger.error(f"Error loading Whisper model: media={media_id}, user={user_id}, error='{e}'")
-		raise ValueError("Error loading Whisper model")
+# def translate_lang_to_en(media_id, user_id, segments, original_language):
+# 	try:
+# 		model = get_whisper_model(settings.WHISPER_MODEL_SIZE, settings.WHISPER_DEVICE_TYPE, settings.WHISPER_COMPUTE_TYPE)
+# 	except Exception as e:
+# 		logger.error(f"Error loading Whisper model: media={media_id}, user={user_id}, error='{e}'")
+# 		raise ValueError("Error loading Whisper model")
 
-	# use each transcribed segment input and translate it to English using the Whisper model
-	idx = 1
-	translated_segments = []
-	for segment in segments:
-		text = segment.get("text", "").strip()
-		if not text:
-			translated_text = ""
-		else:
-			translated_text = model.transcribe(text, language=original_language, task="translate")
+# 	# use each transcribed segment input and translate it to English using the Whisper model
+# 	idx = 1
+# 	translated_segments = []
+# 	for segment in segments:
+# 		text = segment.get("text", "").strip()
+# 		if not text:
+# 			translated_text = ""
+# 		else:
+# 			translated_text = model.transcribe(text, language=original_language, task="translate")
 			
-		start_time = srt_tools.format_ts(segment["start"])
-		end_time = srt_tools.format_ts(segment["end"])
-		confidence = compute_confidence(segment)
-		translated_segments.append({"idx": segment["idx"], "start": start_time, "end": end_time, "text": translated_text, "confidence": confidence})
-		logger.debug(f"Translated segment={segment["idx"]}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
-		idx += 1
-	return translated_segments
+# 		start_time = srt_tools.format_ts(segment["start"])
+# 		end_time = srt_tools.format_ts(segment["end"])
+# 		confidence = compute_confidence(segment)
+# 		translated_segments.append({"idx": idx, "start": start_time, "end": end_time, "text": translated_text, "confidence": confidence})
+# 		logger.debug(f"Translated segment={idx}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
+# 		idx += 1
+# 	return translated_segments
 
 
 
