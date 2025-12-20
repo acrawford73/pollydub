@@ -4,7 +4,7 @@ from .models import Language, Font, Voice
 
 @admin.register(Language)
 class LanguageAdmin(admin.ModelAdmin):
-	list_display = ['language_name', 'code_iso_639_1', 'font_name', 'enabled']
+	list_display = ['language_name', 'code_iso_639_1', 'font_name', 'original_supported', 'enabled']
 	search_fields = ['language_name']
 	list_filter = ['enabled']
 	class Meta:
