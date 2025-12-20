@@ -17,6 +17,19 @@ WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 _models_cache = {}
 
 
+
+def compute_confidence(seg):
+	score = 1.0
+	if seg.avg_logprob is not None:
+		score *= min(1.0, max(0.0, (seg.avg_logprob + 1.0)))
+	if seg.no_speech_prob is not None:
+		score *= (1.0 - seg.no_speech_prob)
+	if seg.compression_ratio is not None:
+		if seg.compression_ratio > 2.4:
+			score *= 0.5
+	return round(score, 3)
+
+
 def get_whisper_model(model_size, device_type, compute_type):
 	"""
 	Load specified offline installed Whisper model
@@ -54,6 +67,7 @@ def translate_lang_to_en(media_id, user_id, segments, original_language):
 		raise ValueError("Error loading Whisper model")
 
 	# use each transcribed segment input and translate it to English using the Whisper model
+	idx = 1
 	translated_segments = []
 	for segment in segments:
 		text = segment.get("text", "").strip()
@@ -67,6 +81,7 @@ def translate_lang_to_en(media_id, user_id, segments, original_language):
 		confidence = compute_confidence(segment)
 		translated_segments.append({"idx": segment["idx"], "start": start_time, "end": end_time, "text": translated_text, "confidence": confidence})
 		logger.debug(f"Translated segment={segment["idx"]}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
+		idx += 1
 	return translated_segments
 
 
