@@ -86,7 +86,7 @@ def get_whisper_model(model_size, device_type, compute_type):
 
 
 
-def translate_to_srt(media_id, user_id, target_language):
+def translate_to_srt(media_id, user_id, audio_path, target_language_iso):
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	
 	# Improve transcription quality
@@ -99,7 +99,7 @@ def translate_to_srt(media_id, user_id, target_language):
 
 	segments, info = model.transcribe(
 		audio_path,
-		language=target_language,
+		language=target_language_iso,
 		temperature=0,  # if temp higher than 0, beam_size not used
 		best_of=2,
 		compression_ratio_threshold=1.3,
