@@ -58,7 +58,7 @@ class BaseTaskWithRetry(Task):
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_captions_task(self, media_id, user_id, target_language):
-	logger.debug("Starting translation task: task=translate_captions_task, media=%s, user=%s", media_id, user_id)
+	logger.debug("Starting translation task: task=translate_captions_task, language=%s, media=%s, user=%s", target_language, media_id, user_id)
 
 	media = None
 	translation = None
