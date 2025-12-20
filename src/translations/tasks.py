@@ -15,8 +15,8 @@ from files.models import Media
 from languages.models import Language
 from translations.models import Translation, Segment
 
-from transcriptions.utils import whisper_local, srt_tools
-from translations.utils import translate_local
+from transcriptions.utils import srt_tools
+from translations.utils import whisper_local, translate_local
 
 logger = logging.getLogger(__name__)
 
