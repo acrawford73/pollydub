@@ -96,7 +96,7 @@ def translate_captions_task(self, media_id, user_id, target_language):
 		# 3. Transcribe audio
 		started_at = timezone.now()
 
-		segment_data = whisper_local.translate_to_srt(media.id, user_id, media.audio_file.path, target_language)
+		segment_data = whisper_local.translate_to_srt(media.id, user_id, target_language)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
