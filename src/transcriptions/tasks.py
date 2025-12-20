@@ -66,8 +66,6 @@ class BaseTaskWithRetry(Task):
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def transcribe_captions_task(self, media_id, user_id):
-	logger.debug("Starting transcription task: task=transcribe_captions_task, media=%s, user=%s", media_id, user_id,)
-
 	media = None
 	transcription = None
 
@@ -76,8 +74,10 @@ def transcribe_captions_task(self, media_id, user_id):
 		media = Media.objects.select_related("owner").get(pk=media_id)
 		user_id = media.owner_id
 	except Media.DoesNotExist:
-		logger.error("Media not found: media=%s, task=transcribe_captions_task, user=%s", media_id, user_id,)
+		logger.error("Media not found: media=%s, task=transcribe_captions_task, user=%s", media_id, user_id)
 		return None
+
+	logger.debug("Starting transcription task: task=transcribe_captions_task, media=%s, user=%s", media_id, user_id)
 
 	# Idempotency guard - is this media transcription already done or in progress?
 	# For this transcription task, idempotent means:

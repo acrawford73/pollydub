@@ -58,8 +58,6 @@ class BaseTaskWithRetry(Task):
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_captions_task(self, media_id, user_id, target_language):
-	logger.debug("Starting translation task: task=translate_captions_task, language=%s, media=%s, user=%s", target_language, media_id, user_id)
-
 	media = None
 	translation = None
 
@@ -71,6 +69,8 @@ def translate_captions_task(self, media_id, user_id, target_language):
 		logger.error("Media not found: media=%s, task=translate_captions_task, user=%s", media_id, user_id)
 		return None
 
+	logger.debug("Starting translation task: task=translate_captions_task, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language, target_language, media_id, user_id)
+
 	# Idempotency guard - is this media translation already done or in progress?
 	# For this translation task, idempotent means:
 	# - The same media is never transcribed twice concurrently
@@ -81,11 +81,11 @@ def translate_captions_task(self, media_id, user_id, target_language):
 	existing = (Translation.objects.filter(media=media, target_language=target_language).only("id", "status").first())
 	if existing:
 		if existing.status == Translation.Status.COMPLETE:
-			logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s", media.id, existing.id)
+			logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
 			return existing.id
 
 		if existing.status == Translation.Status.TRANSLATING:
-			logger.warning("Skipping translation, already in progress: task=translate_captions_task, media=%s, translation=%s", media.id, existing.id)
+			logger.warning("Skipping translation, already in progress: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
 			return None
 
 	try:
