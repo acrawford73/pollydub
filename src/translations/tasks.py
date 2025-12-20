@@ -57,7 +57,10 @@ class BaseTaskWithRetry(Task):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def translate_captions_task(self, media_id, user_id, target_language):
+def translate_captions_task(self, media_id, user_id, target_language, target_language_iso):
+
+	# Remember: target_language is a foreign key
+	
 	media = None
 	translation = None
 
@@ -69,7 +72,7 @@ def translate_captions_task(self, media_id, user_id, target_language):
 		logger.error("Media not found: media=%s, task=translate_captions_task, user=%s", media_id, user_id)
 		return None
 
-	logger.debug("Starting translation task: task=translate_captions_task, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language, target_language, media_id, user_id)
+	logger.debug("Starting translation task: task=translate_captions_task, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language.upper(), target_language_iso.upper(), media_id, user_id)
 
 	# Idempotency guard - is this media translation already done or in progress?
 	# For this translation task, idempotent means:
@@ -96,7 +99,7 @@ def translate_captions_task(self, media_id, user_id, target_language):
 		# 3. Transcribe audio
 		started_at = timezone.now()
 
-		segment_data = whisper_local.translate_to_srt(media.id, user_id, target_language)
+		segment_data = whisper_local.translate_to_srt(media.id, user_id, target_language_iso)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
