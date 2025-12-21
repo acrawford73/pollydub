@@ -22,6 +22,12 @@ The intention is to utilize Whisper models with only the CPU, not GPU.
 
 ## Packages
 
+Install `git` and `gitlfs`. `gitlfs` allows download of the model binaries from Gitgub.
+
+```bash
+sudo apt install git gitlfs
+```
+
 Install faster-whisper and relevant packages. Use the `deploy/whisper/requirements.txt` file.
 
 ```bash
