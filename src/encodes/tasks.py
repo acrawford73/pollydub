@@ -120,11 +120,14 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 		with open(srt_file_path, "w") as f:
 			for segment in segments:
 				f.write(f"{segment.idx}\n{format_ts(segment.start)} --> {format_ts(segment.end)}\n{segment.text}\n\n")
-
+		
 		logger.debug(f"Burning subtitles into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={lang_code}, srt={srt_file_path}, user={user_id}")
 		try:
 			started_at = timezone.now()
 
+			# if is_subtitles:
+			# 	encoded_path = ffmpeg.add_srt_into_video()
+			# else:
 			encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(media.media_file), str(srt_file_path), str(encode_path), lang_code, None)
 			
 			finished_at = timezone.now()
