@@ -23,9 +23,15 @@ class MediaSerializerList(serializers.HyperlinkedModelSerializer):
 
 class MediaSerializerDetail(serializers.ModelSerializer):
 	""" Media model detail. """
+	# Also add the transcription and translation models to the detail serializer
+	transcription = TranscriptionSerializerList(source='captions')
+	translation = TranslationSerializerList(source='translations')
+	encode = EncodeSerializerList(source='encodes')
 	class Meta:
 		model = Media
-		fields = '__all__'
+		fields = ['id', 'title', 'media_file', 'audio_file', 'is_video',
+			'checksum_sha256', 'created', 'updated', 'status', 
+			'transcription', 'translation', 'encode']
 
 
 class VideoFormatSerializerList(serializers.ModelSerializer):
