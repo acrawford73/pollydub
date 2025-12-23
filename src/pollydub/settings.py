@@ -669,6 +669,11 @@ LOGGING = {
 			'level': LOG_LEVEL_APPS,
 			'propagate': False,
 		},
+		'apis': {
+			'handlers': ['file', 'console'],
+			'level': LOG_LEVEL_APPS,
+			'propagate': False,
+		},
 	},
 # 	'root': {
 # 		#'handlers': ['file', 'console'],
