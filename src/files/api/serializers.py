@@ -2,7 +2,7 @@ from datetime import datetime
 from rest_framework import serializers
 from collections import OrderedDict
 
-from .models import Media, VideoFormat, AudioFormat
+from files.models import Media, VideoFormat, AudioFormat
 
 from rest_framework import serializers
 from rest_framework.renderers import JSONRenderer
