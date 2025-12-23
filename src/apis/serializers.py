@@ -1,5 +1,4 @@
 from datetime import datetime
-from rest_framework import serializers
 from collections import OrderedDict
 
 from encodes.models import Encode
