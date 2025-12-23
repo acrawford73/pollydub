@@ -56,7 +56,7 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 
 class LanguageListAPI(generics.ListAPIView):
 	""" API for Supported Languages """
-	queryset = Language.objects.filter(is_enabled=True)
+	queryset = Language.objects.filter(enabled=True)
 	serializer_class = LanguageSerializerList
 	ordering_fields = ['id', 'code_iso_639_1', 'language_name']
 	ordering = ['language_name']
