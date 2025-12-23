@@ -206,13 +206,13 @@ class MediaListAPI(generics.ListAPIView):
 	ordering = ['-created']
 
 
-class MediaListAPISearch(generics.ListAPIView):
-	queryset = Media.objects.all()
-	serializer_class = MediaSerializerList
-	filter_backends = [filters.SearchFilter]
-	search_fields = ['title', 'description']
-	ordering_fields = ['created']
-	ordering = ['-created']
+# class MediaListAPISearch(generics.ListAPIView):
+# 	queryset = Media.objects.all()
+# 	serializer_class = MediaSerializerList
+# 	filter_backends = [filters.SearchFilter]
+# 	search_fields = ['title', 'description']
+# 	ordering_fields = ['created']
+# 	ordering = ['-created']
 
 
 class MediaDetailAPI(generics.RetrieveAPIView):
