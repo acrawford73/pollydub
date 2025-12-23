@@ -88,12 +88,12 @@ class EncodeSerializerDetail(serializers.ModelSerializer):
 class LanguageFontSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Font
-		fields = ['font_name']
+		#fields = ['font_name']
 
 # Languages
 class LanguageSerializerList(serializers.ModelSerializer):
 	""" Languages supported by the platform. """
-	font = LanguageFontSerializerList()
+	font = LanguageFontSerializerList(source='font_name')
 	class Meta:
 		model = Language
 		fields = ['language_name', 'code_iso_639_1', 'font', 'enabled']
