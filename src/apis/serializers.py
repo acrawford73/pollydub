@@ -14,7 +14,7 @@ from rest_framework.permissions import IsAdminUser
 
 
 # Media Files
-class MediaSerializerList(serializers.ModelSerializer):
+class MediaSerializerList(serializers.HyperlinkedModelSerializer):
 	""" Media model list. """
 	class Meta:
 		model = Media
@@ -22,7 +22,7 @@ class MediaSerializerList(serializers.ModelSerializer):
 			'checksum_sha256', 'created', 'updated', 'status']
 
 
-class MediaSerializerDetail(serializers.ModelSerializer):
+class MediaSerializerDetail(serializers.HyperlinkedModelSerializer):
 	""" Media model detail. """
 	class Meta:
 		model = Media
