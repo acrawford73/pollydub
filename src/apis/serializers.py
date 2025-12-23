@@ -2,7 +2,7 @@ from datetime import datetime
 from collections import OrderedDict
 
 from encodes.models import Encode
-from languages.models import Language
+from languages.models import Language, Font
 from files.models import Media, VideoFormat, AudioFormat
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
@@ -96,9 +96,15 @@ class EncodeSerializerDetail(serializers.ModelSerializer):
 		fields = '__all__'
 
 
+class LanguageFontSerializerList(serializers.ModelSerializer):
+	class Meta:
+		model = Font
+		fields = ['font_name']
+
 # Languages
 class LanguageSerializerList(serializers.ModelSerializer):
 	""" Languages supported by the platform. """
+	font = LanguageFontSerializerList(source='font_name')
 	class Meta:
 		model = Language
-		fields = ['language_name', 'code_iso_639_1', 'font_name', 'enabled']
+		fields = ['language_name', 'code_iso_639_1', 'font', 'enabled']
