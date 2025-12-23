@@ -66,7 +66,8 @@ class TranscriptionDetailAPI(generics.RetrieveAPIView):
 	def get(self, request, pk, format=None):
 		query = Transcription.objects.get(pk=pk)
 		serializer = TranscriptionSerializerDetail(query)
-		return Response(serializer.data)
+		context={'request': request}
+		return Response(context, serializer.data)
 
 
 class TranslationListAPI(generics.ListAPIView):

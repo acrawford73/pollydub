@@ -21,7 +21,7 @@ class MediaSerializerList(serializers.HyperlinkedModelSerializer):
 			'checksum_sha256', 'created', 'updated', 'status']
 
 
-class MediaSerializerDetail(serializers.HyperlinkedModelSerializer):
+class MediaSerializerDetail(serializers.ModelSerializer):
 	""" Media model detail. """
 	class Meta:
 		model = Media
