@@ -198,24 +198,24 @@ class MediaTriggerProcessView(LoginRequiredMixin, View):
 
 
 class MediaListAPI(generics.ListAPIView):
-	queryset = File.objects.all()
+	queryset = Media.objects.all()
 	serializer_class = MediaSerializerList
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['status']
-	#ordering_fields = ['id', 'created']
+	filterset_fields = ['status', 'is_video']
+	ordering_fields = ['created']
 	ordering = ['-created']
 
 
 class MediaListAPISearch(generics.ListAPIView):
-	queryset = File.objects.all()
+	queryset = Media.objects.all()
 	serializer_class = MediaSerializerList
 	filter_backends = [filters.SearchFilter]
 	search_fields = ['title', 'description']
-	#ordering_fields = ['id', 'created']
+	ordering_fields = ['created']
 	ordering = ['-created']
 
 
 class MediaDetailAPI(generics.RetrieveAPIView):
-	queryset = File.objects.all()
+	queryset = Media.objects.all()
 	serializer_class = MediaSerializerDetail
 
