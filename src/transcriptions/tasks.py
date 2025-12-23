@@ -126,6 +126,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 			# 5. Persist segments
 			TranscriptionSegment.objects.filter(transcription=transcription).delete()
+			
 			TranscriptionSegment.objects.bulk_create(
 				[
 					TranscriptionSegment(

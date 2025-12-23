@@ -57,7 +57,7 @@ class Translation(models.Model):
 
 class TranslationSegment(models.Model):
 	""" Model for translated segments from transcribed segments. """
-	translation = models.ForeignKey(Translation, on_delete=models.CASCADE, related_name='segments')
+	translation = models.ForeignKey(Translation, on_delete=models.CASCADE, related_name='translation_segments')
 	idx = models.PositiveIntegerField()
 	start = models.FloatField()
 	end = models.FloatField()
