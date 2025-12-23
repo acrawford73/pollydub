@@ -21,9 +21,9 @@ from . import views
 
 # schema_view = get_schema_view(
 #     openapi.Info(
-#         title="Roku Content API",
+#         title="PollyDub API",
 #         default_version="v1",
-#         description="API for Roku Content",
+#         description="API for PollyDub",
 #     ),
 #     url=f"http://{settings.INTERNAL_IPS[0]}:8000/api/",
 #     public=True,

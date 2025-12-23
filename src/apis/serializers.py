@@ -13,8 +13,8 @@ from rest_framework.permissions import IsAdminUser
 class MediaSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Media
-		fields = ['id', 'title', 'media_file', 'audio_file', 
-			'is_video', 'metadata', 'checksum_sha256', 'created', 'updated', 'status']
+		fields = ['id', 'title', 'media_file', 'audio_file', 'is_video',
+			'metadata', 'checksum_sha256', 'created', 'updated', 'status']
 
 
 class MediaSerializerDetail(serializers.ModelSerializer):

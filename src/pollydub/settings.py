@@ -554,10 +554,10 @@ REST_FRAMEWORK = {
 		'rest_framework.renderers.BrowsableAPIRenderer',
 	],
 	'DEFAULT_THROTTLE_CLASSES': [
-		'files.api.throttling.AnonSustainedThrottle',
-		'files.api.throttling.AnonBurstThrottle',
-		'files.api.throttling.UserSustainedThrottle',
-		'files.api.throttling.UserBurstThrottle',
+		'apis.throttling.AnonSustainedThrottle',
+		'apis.throttling.AnonBurstThrottle',
+		'apis.throttling.UserSustainedThrottle',
+		'apis.throttling.UserBurstThrottle',
 	],
 	'DEFAULT_THROTTLE_RATES': {
 		'anon_sustained': '500/day',
