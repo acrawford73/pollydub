@@ -24,22 +24,22 @@ from .serializers import LanguageSerializerList
 # Include APIs for media that is processing - search by media.id and status
 
 
-# class MediaListAPI(generics.ListAPIView):
+class MediaListAPI(generics.ListAPIView):
+	queryset = Media.objects.all()
+	serializer_class = MediaSerializerList
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['status', 'is_video']
+	ordering_fields = ['created']
+	ordering = ['-created']
+
+
+# class MediaListAPISearch(generics.ListAPIView):
 # 	queryset = Media.objects.all()
 # 	serializer_class = MediaSerializerList
-# 	filter_backends = [DjangoFilterBackend]
-# 	filterset_fields = ['status', 'is_video']
+# 	filter_backends = [filters.SearchFilter]
+# 	search_fields = ['title', 'description']
 # 	ordering_fields = ['created']
 # 	ordering = ['-created']
-
-
-# # class MediaListAPISearch(generics.ListAPIView):
-# # 	queryset = Media.objects.all()
-# # 	serializer_class = MediaSerializerList
-# # 	filter_backends = [filters.SearchFilter]
-# # 	search_fields = ['title', 'description']
-# # 	ordering_fields = ['created']
-# # 	ordering = ['-created']
 
 
 # class MediaDetailAPI(generics.RetrieveAPIView):
@@ -47,33 +47,32 @@ from .serializers import LanguageSerializerList
 # 	serializer_class = MediaSerializerDetail
 
 
-class MediaListAPI(APIView):
-	"""
-	Media fields for ListAPIView :model:`files.Media`.
-	"""
-	renderer_classes = [BrowsableAPIRenderer]
-	#renderer_classes = [JSONRenderer]
-	pagination_class = None  # must paginate here
-	fields = ['id', 'title', 'media_file', 'file_size', 'is_video', 
-		'checksum_sha256', 'created', 'updated', 'status']
-	def get(self, request, format=None):
-		feed = Media.objects.first()
-		serializer = MediaSerializerList(feed)
-		# if feed is not None:
-		# 	logger.debug("Media list objects returned.")
-		return Response(serializer.data)
+# class MediaListAPI(APIView):
+# 	"""
+# 	Media fields for ListAPIView :model:`files.Media`.
+# 	"""
+# 	renderer_classes = [BrowsableAPIRenderer]
+# 	#renderer_classes = [JSONRenderer]
+# 	pagination_class = None  # must paginate here
+# 	fields = ['id', 'title', 'media_file', 'file_size', 'is_video', 
+# 		'checksum_sha256', 'created', 'updated', 'status']
+# 	def get(self, request, format=None):
+# 		feed = Media.objects.first()
+# 		serializer = MediaSerializerList(feed)
+# 		# if feed is not None:
+# 		# 	logger.debug("Media list objects returned.")
+# 		return Response(serializer.data)
 
 
 class MediaDetailAPI(generics.RetrieveAPIView):
 	""" API for specific media in a user's account """
-	serializer_class = MediaFeedSerializerDetail
+	serializer_class = MediaSerializerDetail
 	renderer_classes = [BrowsableAPIRenderer]
-	pagination_class = None
 	fields = '__all__'
 
 	def get(self, request, pk, format=None):
-		feed = Media.objects.get(pk=pk)
-		serializer = MediaSerializerDetail(feed)
+		media = Media.objects.get(pk=pk)
+		serializer = MediaSerializerDetail(media)
 		# if feed is not None:
 		# 	logger.debug("Media detail object " + str(feed.media.id) + " returned.")
 		return Response(serializer.data)
