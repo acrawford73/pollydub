@@ -27,6 +27,7 @@ from .serializers import LanguageSerializerList
 class MediaListAPI(generics.ListAPIView):
 	queryset = Media.objects.all()
 	serializer_class = MediaSerializerList
+	renderer_classes = [BrowsableAPIRenderer]
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'is_video']
 	ordering_fields = ['created']
@@ -42,9 +43,13 @@ class MediaListAPI(generics.ListAPIView):
 # 	ordering = ['-created']
 
 
-# class MediaDetailAPI(generics.RetrieveAPIView):
-# 	queryset = Media.objects.all()
-# 	serializer_class = MediaSerializerDetail
+class MediaDetailAPI(generics.RetrieveAPIView):
+	renderer_classes = [BrowsableAPIRenderer]
+	def get(self, request, pk):
+	#def get(self, request, pk, format=None):
+		media = Media.objects.get(pk=pk)
+		serializer = MediaSerializerDetail(media)
+		return Response(serializer.data)
 
 
 # class MediaListAPI(APIView):
@@ -64,18 +69,18 @@ class MediaListAPI(generics.ListAPIView):
 # 		return Response(serializer.data)
 
 
-class MediaDetailAPI(generics.RetrieveAPIView):
-	""" API for specific media in a user's account """
-	serializer_class = MediaSerializerDetail
-	renderer_classes = [BrowsableAPIRenderer]
-	fields = '__all__'
+# class MediaDetailAPI(generics.RetrieveAPIView):
+# 	""" API for specific media in a user's account """
+# 	serializer_class = MediaSerializerDetail
+# 	renderer_classes = [BrowsableAPIRenderer]
+# 	fields = '__all__'
 
-	def get(self, request, pk, format=None):
-		media = Media.objects.get(pk=pk)
-		serializer = MediaSerializerDetail(media)
-		# if feed is not None:
-		# 	logger.debug("Media detail object " + str(feed.media.id) + " returned.")
-		return Response(serializer.data)
+# 	def get(self, request, pk, format=None):
+# 		media = Media.objects.get(pk=pk)
+# 		serializer = MediaSerializerDetail(media)
+# 		# if feed is not None:
+# 		# 	logger.debug("Media detail object " + str(feed.media.id) + " returned.")
+# 		return Response(serializer.data)
 
 
 class LanguageListAPI(generics.ListAPIView):
