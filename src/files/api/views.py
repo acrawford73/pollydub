@@ -10,7 +10,7 @@ from rest_framework.reverse import reverse, reverse_lazy
 from rest_framework.views import APIView
 from rest_framework import generics
 from rest_framework import filters
-from rest_framework.renderers import JSONRenderer
+from rest_framework.renderers import JSONRenderer, BrowsableAPIRenderer
 from django_filters.rest_framework import DjangoFilterBackend
 
 from languages.models import Language
