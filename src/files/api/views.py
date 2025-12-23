@@ -27,7 +27,7 @@ from .serializers import LanguageSerializerList
 class MediaListAPI(generics.ListAPIView):
 	queryset = Media.objects.all()
 	serializer_class = MediaSerializerList
-	renderer_classes = [BrowsableAPIRenderer]
+	renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'is_video']
 	ordering_fields = ['created']
@@ -72,7 +72,7 @@ class MediaListAPI(generics.ListAPIView):
 class MediaDetailAPI(generics.RetrieveAPIView):
 	""" API for specific media in a user's account """
 	serializer_class = MediaSerializerDetail
-	renderer_classes = [BrowsableAPIRenderer]
+	renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
 	pagination_class = None
 	fields = '__all__'
 
@@ -86,7 +86,7 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 
 class LanguageListAPI(generics.ListAPIView):
 	""" API for Supported Languages """
-	renderer_classes = [BrowsableAPIRenderer]
+	renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
 	queryset = Language.objects.filter(enabled=True)
 	serializer_class = LanguageSerializerList
 	ordering_fields = ['code_iso_639_1', 'language_name']
