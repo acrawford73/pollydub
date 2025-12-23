@@ -12,41 +12,6 @@ from rest_framework.renderers import JSONRenderer, BrowsableAPIRenderer
 from rest_framework.permissions import IsAdminUser
 
 
-# Media Files
-class MediaSerializerList(serializers.HyperlinkedModelSerializer):
-	""" Media model list. """
-	class Meta:
-		model = Media
-		fields = ['id', 'title', 'media_file', 'audio_file', 'is_video',
-			'checksum_sha256', 'created', 'updated', 'status']
-
-
-class MediaSerializerDetail(serializers.ModelSerializer):
-	""" Media model detail. """
-	# Also add the transcription and translation models to the detail serializer
-	transcription = TranscriptionSerializerList(source='captions')
-	translation = TranslationSerializerList(source='translations')
-	encode = EncodeSerializerList(source='encodes')
-	class Meta:
-		model = Media
-		fields = ['id', 'title', 'media_file', 'audio_file', 'is_video',
-			'checksum_sha256', 'created', 'updated', 'status', 
-			'transcription', 'translation', 'encode']
-
-
-class VideoFormatSerializerList(serializers.ModelSerializer):
-	""" Video formats supported by the platform. """
-	class Meta:
-		model = VideoFormat
-		fields = ['video_format', 'video_format_name']
-
-
-class AudioFormatSerializerList(serializers.ModelSerializer):
-	""" Audio formats supported by the platform. """
-	class Meta:
-		model = AudioFormat
-		fields = ['vaudio_format', 'audio_format_name']
-
 
 # Transcriptions
 class TranscriptionSerializerList(serializers.ModelSerializer):
@@ -114,3 +79,36 @@ class LanguageSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Language
 		fields = ['language_name', 'code_iso_639_1', 'font', 'enabled']
+
+
+# Media Files
+class MediaSerializerList(serializers.HyperlinkedModelSerializer):
+	""" Media model list. """
+	class Meta:
+		model = Media
+		fields = ['id', 'title', 'media_file', 'audio_file', 'is_video',
+			'checksum_sha256', 'created', 'updated', 'status']
+
+class MediaSerializerDetail(serializers.ModelSerializer):
+	""" Media model detail. """
+	# Also add the transcription and translation models to the detail serializer
+	transcription = TranscriptionSerializerList(source='captions')
+	translation = TranslationSerializerList(source='translations')
+	encode = EncodeSerializerList(source='encodes')
+	class Meta:
+		model = Media
+		fields = ['id', 'title', 'media_file', 'audio_file', 'is_video',
+			'checksum_sha256', 'created', 'updated', 'status', 
+			'transcription', 'translation', 'encode']
+
+class VideoFormatSerializerList(serializers.ModelSerializer):
+	""" Video formats supported by the platform. """
+	class Meta:
+		model = VideoFormat
+		fields = ['video_format', 'video_format_name']
+
+class AudioFormatSerializerList(serializers.ModelSerializer):
+	""" Audio formats supported by the platform. """
+	class Meta:
+		model = AudioFormat
+		fields = ['vaudio_format', 'audio_format_name']
