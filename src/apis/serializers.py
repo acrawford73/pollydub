@@ -20,6 +20,13 @@ class TranscriptionSerializerList(serializers.ModelSerializer):
 		fields = ['id', 'media', 'original_language', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
 
+class TranscriptionSerializerNested(serializers.ModelSerializer):
+	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
+	class Meta:
+		model = Transcription
+		fields = ['id', 'original_language', 'started_at', 'finished_at', 
+			'runtime', 'created_at', 'updated_at', 'status']
+
 class TranscriptionSegmentSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = TranscriptionSegment
@@ -40,6 +47,13 @@ class TranslationSerializerList(serializers.ModelSerializer):
 		fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
 
+class TranslationSerializerNested(serializers.ModelSerializer):
+	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
+	class Meta:
+		model = Translation
+		fields = ['id', 'target_language', 'started_at', 'finished_at', 
+			'runtime', 'created_at', 'updated_at', 'status']
+
 class TranslationSegmentSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = TranslationSegment
@@ -58,6 +72,14 @@ class EncodeSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Encode
 		fields = ['id', 'media', 'file_name', 'encode_profile', 
+			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
+			'runtime', 'created_at', 'updated_at', 'status']
+
+class EncodeSerializerNested(serializers.ModelSerializer):
+	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
+	class Meta:
+		model = Encode
+		fields = ['id', 'file_name', 'encode_profile', 
 			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
 
@@ -82,7 +104,7 @@ class LanguageSerializerList(serializers.ModelSerializer):
 
 
 # Media Files
-class MediaSerializerList(serializers.HyperlinkedModelSerializer):
+class MediaSerializerList(serializers.ModelSerializer):
 	""" Media model list. """
 	class Meta:
 		model = Media
@@ -92,9 +114,9 @@ class MediaSerializerList(serializers.HyperlinkedModelSerializer):
 class MediaSerializerDetail(serializers.ModelSerializer):
 	""" Media model detail. """
 	# Also add the transcription and translation models to the detail serializer
-	transcription = TranscriptionSerializerList(source='captions')
-	translation = TranslationSerializerList(source='translations')
-	encode = EncodeSerializerList(source='encodes')
+	transcription = TranscriptionSerializerNested(many=True, source='captions', read_only=True)
+	translation = TranslationSerializerNested(many=True, source='translations', read_only=True)
+	encode = EncodeSerializerNested(many=True, source='encodes', read_only=True)
 	class Meta:
 		model = Media
 		fields = ['id', 'title', 'media_file', 'audio_file', 'is_video',
