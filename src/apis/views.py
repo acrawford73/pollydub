@@ -19,10 +19,11 @@ from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 from encodes.models import Encode
 
-from .serializers import MediaSerializerList, MediaSerializerDetail
-from .serializers import VideoFormatSerializerList, AudioFormatSerializerList
+from .serializers import MediaSerializerList, MediaSerializerDetail, VideoFormatSerializerList, AudioFormatSerializerList
+from .serializers import TranscriptionSerializerList, TranscriptionSerializerDetail, TranscriptionSegmentSerializerList
+from .serializers import TranslationSerializerList, TranslationSerializerDetail, TranslationSegmentSerializerList
+from .serializers import EncodeSerializerList, EncodeSerializerDetail
 from .serializers import LanguageSerializerList
-
 
 # Include APIs for media that is processing - search by media.id and status
 
@@ -58,14 +59,51 @@ class TranscriptionListAPI(generics.ListAPIView):
 	ordering = ['-created']
 
 class TranscriptionDetailAPI(generics.RetrieveAPIView):
-	""" API for specific media in a user's account """
-	serializer_class = MediaSerializerDetail
+	serializer_class = TranscriptionSerializerDetail
 	pagination_class = None
 	fields = '__all__'
 
 	def get(self, request, pk, format=None):
 		query = Transcription.objects.get(pk=pk)
 		serializer = TranscriptionSerializerDetail(query)
+		return Response(serializer.data)
+
+
+class TranslationListAPI(generics.ListAPIView):
+	queryset = Translation.objects.all()
+	serializer_class = TranslationSerializerList
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['status']
+	ordering_fields = ['created']
+	ordering = ['-created']
+
+class TranslationDetailAPI(generics.RetrieveAPIView):
+	serializer_class = TranslationSerializerDetail
+	pagination_class = None
+	fields = '__all__'
+
+	def get(self, request, pk, format=None):
+		query = Translation.objects.get(pk=pk)
+		serializer = TranslationSerializerDetail(query)
+		return Response(serializer.data)
+
+
+class EncodeListAPI(generics.ListAPIView):
+	queryset = Encode.objects.all()
+	serializer_class = EncodeSerializerList
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['status']
+	ordering_fields = ['created']
+	ordering = ['-created']
+
+class TranslationDetailAPI(generics.RetrieveAPIView):
+	serializer_class = EncodeSerializerDetail
+	pagination_class = None
+	fields = '__all__'
+
+	def get(self, request, pk, format=None):
+		query = Encode.objects.get(pk=pk)
+		serializer = EncodeSerializerDetail(query)
 		return Response(serializer.data)
 
 
