@@ -110,7 +110,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
 		with transaction.atomic():
-			
+
 			# 4. Create or update transcription
 			transcription, _ = Transcription.objects.select_for_update().update_or_create(
 				media=media,

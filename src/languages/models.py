@@ -4,7 +4,7 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 
 
 class Font(models.Model):
-	""" Fonts supported """
+	""" Supported system Fonts for captions burn-in """
 	font_name = models.CharField(max_length=50, default="", null=False, blank=False)
 	enabled = models.BooleanField(default=True)
 
@@ -15,7 +15,7 @@ class Font(models.Model):
 
 
 class Voice(models.Model):
-	""" Voice models available for dubbing """
+	""" Voice models for dubbing """
 	voice_name = models.CharField(max_length=50, default="", null=False, blank=False)
 	voice_model = models.CharField(max_length=50, default="", null=True, blank=True)
 	enabled = models.BooleanField(default=True)
@@ -27,7 +27,7 @@ class Voice(models.Model):
 
 
 class Language(models.Model):
-	""" For any models containing a language field. """
+	""" For any app models containing a language field. """
 	language_name = models.CharField(max_length=64, null=False, blank=False)  # English
 	code_iso_639_1 = models.CharField(max_length=8, null=False, blank=False, unique=True)  # "en"
 	font_name = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names')

@@ -1,0 +1,54 @@
+import os
+import uuid
+from django.urls import path, include, re_path
+#from rest_framework.urlpatterns import format_suffix_patterns
+
+from rest_framework.authtoken import views as authtoken_views
+# from rest_framework.routers import DefaultRouter
+# from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+# from drf_yasg import openapi
+# from drf_yasg.views import get_schema_view
+
+from django.conf import settings
+
+from . import views
+
+# router = DefaultRouter()
+# router.register("tags", TagViewSet)
+# router.register("posts", PostViewSet)
+
+
+# schema_view = get_schema_view(
+#     openapi.Info(
+#         title="Roku Content API",
+#         default_version="v1",
+#         description="API for Roku Content",
+#     ),
+#     url=f"http://{settings.INTERNAL_IPS[0]}:8000/api/",
+#     public=True,
+# )
+
+urlpatterns = [
+
+	path('auth/', include('rest_framework.urls')),
+	path('token-auth/', authtoken_views.obtain_auth_token),
+	#path("jwt/", TokenObtainPairView.as_view(), name="jwt_obtain_pair"),
+	#path("jwt/refresh/", TokenRefreshView.as_view(), name="jwt_refresh"),
+
+	# Enable this for Swagger browsable API
+	# path('api/swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
+
+	#path("", include(router.urls)),
+	#path("posts/by-time/<str:period_name>/", PostViewSet.as_view({"get": "list"}), name="posts-by-time",),
+
+	# path('api/languages/', views.LanguageListAPI.as_view(), name='language-api'),
+
+	path('api/media/', views.MediaListAPI.as_view(), name='media-api'),
+	# path('api/media/<uuid:pk>', views.MediaDetailAPI.as_view(), name='media-detail-api'),
+
+]
+
+# # Avoids using ending '/' on a URL
+# # urlpatterns = format_suffix_patterns(urlpatterns)
+# # ^ causes issues with swagger and routers so don't use it

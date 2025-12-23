@@ -1,0 +1,34 @@
+from datetime import datetime
+from rest_framework import serializers
+from collections import OrderedDict
+
+from .models import Media, VideoFormat, AudioFormat
+
+from rest_framework import serializers
+from rest_framework.renderers import JSONRenderer
+from rest_framework.permissions import IsAdminUser
+
+
+class MediaSerializerList(serializers.ModelSerializer):
+	class Meta:
+		model = Media
+		fields = ['title', 'media_file', 'audio_file', 'file_size', 
+			'is_video', 'metadata', 'checksum_sha256', 'created', 'updated', 'status']
+
+
+class MediaSerializerDetail(serializers.ModelSerializer):
+	class Meta:
+		model = Media
+		fields = '__all__'
+
+
+class VideoFormatSerializerList(serializers.ModelSerializer):
+	class Meta:
+		model = VideoFormat
+		fields = '__all__'
+
+
+class AudioFormatSerializerList(serializers.ModelSerializer):
+	class Meta:
+		model = AudioFormat
+		fields = '__all__'

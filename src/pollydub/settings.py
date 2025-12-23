@@ -132,6 +132,7 @@ INSTALLED_APPS = [
 	'admin_honeypot',
 	'crispy_forms',
 	'crispy_bootstrap5',
+	'rest_framework',
 		
 	# Project Apps
 	'core',
@@ -531,104 +532,148 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 
-### Logging Configuration
-LOGS_DIR = os.path.join(BASE_DIR, 'logs')
-error_filename = os.path.join(LOGS_DIR, 'django.log')
-if not os.path.exists(LOGS_DIR):
-	try:
-		os.mkdir(LOGS_DIR)
-	except PermissionError:
-		pass
-
-if not os.path.isfile(error_filename):
-	open(error_filename, 'a').close()
-
-
-LOG_LEVEL_DJANGO = config('LOG_LEVEL_DJANGO', default='INFO')
-LOG_LEVEL_APPS = config('LOG_LEVEL_APPS', default='INFO')
-
-LOGGING = {
-	'version': 1,
-	'disable_existing_loggers': False,
-	'filters': {
-		'require_debug_false': {
-			'()': 'django.utils.log.RequireDebugFalse',
-		},
+### DJANGO REST FRAMEWORK
+REST_FRAMEWORK = {
+	'DEFAULT_AUTHENTICATION_CLASSES': [
+		'rest_framework.authentication.BasicAuthentication',
+		'rest_framework.authentication.SessionAuthentication',
+		'rest_framework.authentication.TokenAuthentication',
+		# SimpleJWT
+		#'rest_framework_simplejwt.authentication.JWTAuthentication',
+	],
+	'DEFAULT_PERMISSION_CLASSES': [
+		# APIs only accessible with authentication
+		#'rest_framework.permissions.IsAuthenticated',
+		'rest_framework.permissions.IsAuthenticatedOrReadOnly'
+	],
+	'DEFAULT_RENDERER_CLASSES': [
+		'rest_framework.renderers.JSONRenderer', 
+		'rest_framework.renderers.BrowsableAPIRenderer',
+	],
+	'DEFAULT_THROTTLE_CLASSES': [
+		'roku_content.api.throttling.AnonSustainedThrottle',
+		'roku_content.api.throttling.AnonBurstThrottle',
+		'roku_content.api.throttling.UserSustainedThrottle',
+		'roku_content.api.throttling.UserBurstThrottle',
+	],
+	'DEFAULT_THROTTLE_RATES': {
+		'anon_sustained': '500/day',
+		'anon_burst': '10/minute',
+		'user_sustained': '2000/day',
+		'user_burst': '100/minute',
 	},
-	'formatters': {
-		'default': {
-			#'format': '{levelname} {asctime} {name} {module} {message}',
-			'format': '{levelname} {asctime} {name} {message}',
-			'style': '{',
-		},
-		'verbose': {
-			'format': '{levelname} {asctime} {name} {module} {process:d} {thread:d} {message}',
-			'style': '{',
-		},
-	},
-	'handlers': {
-		'file': {
-			'class': 'logging.handlers.RotatingFileHandler',
-			'filename': error_filename,
-			'formatter': 'default',
-			'maxBytes': 1024 * 1024 * 2,  # 2 MB
-			'backupCount': 5,
-		},
-		'console': {
-			'class': 'logging.StreamHandler',
-			'stream': 'ext://sys.stdout',
-			'formatter': 'default',
-		},
-		# 'mail_admins': {
-		# 	'level': 'ERROR',
-		# 	'class': 'django.utils.log.AdminEmailHandler',
-		# 	'filters': ['require_debug_false'],
-		# },
-	},
-	'loggers': {
-		'django': {
-			'handlers': ['file', 'console'],
-			#'handlers': ['console'],
-			'level': LOG_LEVEL_DJANGO,
-			'propagate': True,
-		},
-		'core': {
-			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
-			'propagate': False,
-		},
-		'encodes': {
-			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
-			'propagate': False,
-		},
-		'files': {
-			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
-			'propagate': False,
-		},
-		'transcriptions': {
-			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
-			'propagate': False,
-		},
-		'translations': {
-			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
-			'propagate': False,
-		},
-		'uploads': {
-			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
-			'propagate': False,
-		},
-	},
-# 	'root': {
-# 		#'handlers': ['file', 'console'],
-# 		'handlers': ['console'],
-# 		'level': LOG_LEVEL_DJANGO,
-# 	},
+	'DEFAULT_FILTER_BACKENDS': [
+		'django_filters.rest_framework.DjangoFilterBackend',
+		'rest_framework.filters.OrderingFilter',
+	],
+	'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
+	'PAGE_SIZE': 100,
+	'DEFAULT_LIMIT': 100,
+	'UNICODE_JSON': True,
+	'COMPACT_JSON': True,
 }
+
+
+from . import logs
+
+# ### Logging Configuration
+# LOGS_DIR = os.path.join(BASE_DIR, 'logs')
+# error_filename = os.path.join(LOGS_DIR, 'django.log')
+# if not os.path.exists(LOGS_DIR):
+# 	try:
+# 		os.mkdir(LOGS_DIR)
+# 	except PermissionError:
+# 		pass
+
+# if not os.path.isfile(error_filename):
+# 	open(error_filename, 'a').close()
+
+
+# LOG_LEVEL_DJANGO = config('LOG_LEVEL_DJANGO', default='INFO')
+# LOG_LEVEL_APPS = config('LOG_LEVEL_APPS', default='INFO')
+
+# LOGGING = {
+# 	'version': 1,
+# 	'disable_existing_loggers': False,
+# 	'filters': {
+# 		'require_debug_false': {
+# 			'()': 'django.utils.log.RequireDebugFalse',
+# 		},
+# 	},
+# 	'formatters': {
+# 		'default': {
+# 			#'format': '{levelname} {asctime} {name} {module} {message}',
+# 			'format': '{levelname} {asctime} {name} {message}',
+# 			'style': '{',
+# 		},
+# 		'verbose': {
+# 			'format': '{levelname} {asctime} {name} {module} {process:d} {thread:d} {message}',
+# 			'style': '{',
+# 		},
+# 	},
+# 	'handlers': {
+# 		'file': {
+# 			'class': 'logging.handlers.RotatingFileHandler',
+# 			'filename': error_filename,
+# 			'formatter': 'default',
+# 			'maxBytes': 1024 * 1024 * 2,  # 2 MB
+# 			'backupCount': 5,
+# 		},
+# 		'console': {
+# 			'class': 'logging.StreamHandler',
+# 			'stream': 'ext://sys.stdout',
+# 			'formatter': 'default',
+# 		},
+# 		# 'mail_admins': {
+# 		# 	'level': 'ERROR',
+# 		# 	'class': 'django.utils.log.AdminEmailHandler',
+# 		# 	'filters': ['require_debug_false'],
+# 		# },
+# 	},
+# 	'loggers': {
+# 		'django': {
+# 			'handlers': ['file', 'console'],
+# 			#'handlers': ['console'],
+# 			'level': LOG_LEVEL_DJANGO,
+# 			'propagate': True,
+# 		},
+# 		'core': {
+# 			'handlers': ['file', 'console'],
+# 			'level': LOG_LEVEL_APPS,
+# 			'propagate': False,
+# 		},
+# 		'encodes': {
+# 			'handlers': ['file', 'console'],
+# 			'level': LOG_LEVEL_APPS,
+# 			'propagate': False,
+# 		},
+# 		'files': {
+# 			'handlers': ['file', 'console'],
+# 			'level': LOG_LEVEL_APPS,
+# 			'propagate': False,
+# 		},
+# 		'transcriptions': {
+# 			'handlers': ['file', 'console'],
+# 			'level': LOG_LEVEL_APPS,
+# 			'propagate': False,
+# 		},
+# 		'translations': {
+# 			'handlers': ['file', 'console'],
+# 			'level': LOG_LEVEL_APPS,
+# 			'propagate': False,
+# 		},
+# 		'uploads': {
+# 			'handlers': ['file', 'console'],
+# 			'level': LOG_LEVEL_APPS,
+# 			'propagate': False,
+# 		},
+# 	},
+# # 	'root': {
+# # 		#'handlers': ['file', 'console'],
+# # 		'handlers': ['console'],
+# # 		'level': LOG_LEVEL_DJANGO,
+# # 	},
+# }
 
 
 # Django Debug Toolbar

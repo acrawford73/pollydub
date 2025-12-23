@@ -28,6 +28,13 @@ from languages.models import Language, Font
 
 from .tasks import process_media_pipeline, update_cache_status
 
+from rest_framework import generics
+from rest_framework import filters
+from django_filters.rest_framework import DjangoFilterBackend
+
+from api.serializers import MediaSerializerList, MediaSerializerDetail
+from api.serializers import VideoFormatSerializerList, AudioFormatSerializerList
+
 logger = logging.getLogger(__name__)
 
 
@@ -188,3 +195,27 @@ class MediaTriggerProcessView(LoginRequiredMixin, View):
 		except Exception as e:
 			logger.exception(f"Error triggering task pipeline: media={media.id}, user={request.user.id}, error='{e}'")
 			return JsonResponse({'status': 'Failed', 'error': 'Failed to trigger media pipeline task'}, status=500)
+
+
+class MediaListAPI(generics.ListAPIView):
+	queryset = File.objects.all()
+	serializer_class = MediaSerializerList
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['status']
+	#ordering_fields = ['id', 'created']
+	ordering = ['-created']
+
+
+class MediaListAPISearch(generics.ListAPIView):
+	queryset = File.objects.all()
+	serializer_class = MediaSerializerList
+	filter_backends = [filters.SearchFilter]
+	search_fields = ['title', 'description']
+	#ordering_fields = ['id', 'created']
+	ordering = ['-created']
+
+
+class MediaDetailAPI(generics.RetrieveAPIView):
+	queryset = File.objects.all()
+	serializer_class = MediaSerializerDetail
+

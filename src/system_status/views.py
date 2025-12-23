@@ -4,7 +4,7 @@ from files.models import Media
 
 
 # Check the system status for any activity
-# Return media objects and counts
+# Return media objects and counts across all users
 def system_status(request):
 	try:
 		videos_active = Media.objects.filter(is_video=True).exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY])

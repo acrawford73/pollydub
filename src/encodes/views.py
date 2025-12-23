@@ -19,9 +19,8 @@ from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
 from .models import Encode
 from files.models import Media
-from languages.models import Language
 
-from.tasks import encode_burnedin_task
+from .tasks import encode_caption_task, encode_subtitle_task
 
 from .forms import EncodeSelectForm
 
@@ -39,9 +38,8 @@ class EncodeQueueView(OwnerFormView):
 		return super().dispatch(request, *args, **kwargs)
 	
 	def form_valid(self, form):
-		lang = form.cleaned_data["language"]
-		logger.debug(f"EncodeQueueView, queueing encode task: media={self.media.id}, language={lang.code}, user={self.request.user.id}")
-		encode_burnedin_task.delay(str(self.media.id), lang.code, self.request.user.id)
+		logger.debug(f"EncodeQueueView, queueing encode task: media={self.media.id}, user={self.request.user.id}")
+		encode_caption_task.delay(str(self.media.id), self.request.user.id)
 		return redirect("media-detail", pk=self.media.id)
 
 	def get_context_data(self, **kwargs):
@@ -60,7 +58,7 @@ class EncodeListView(OwnerListView):
 	ordering = ['-created_at']
 
 	def get_queryset(self):
-		return Encode.objects.filter(media__owner=self.request.user).select_related("media", "target_language", "owner")
+		return Encode.objects.filter(media__owner=self.request.user).select_related("media", "owner")
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
@@ -74,7 +72,7 @@ class EncodeDetailView(OwnerDetailView):
 	context_object_name = "asset"
 
 	def get_queryset(self):
-		return Encode.objects.filter(media__owner=self.request.user).select_related("media", "target_language", "owner")
+		return Encode.objects.filter(media__owner=self.request.user).select_related("media", "owner")
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)

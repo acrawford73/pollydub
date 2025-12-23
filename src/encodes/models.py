@@ -11,12 +11,13 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 
 from languages.models import Language
 from files.models import Media
 
 
-ENCODE_RESOLUTIONS = (
+VIDEO_RESOLUTIONS = (
 	(1080, "1080"),
 	(720, "720"),
 	(480, "480"),
@@ -25,28 +26,27 @@ ENCODE_RESOLUTIONS = (
 )
 
 class EncodeProfile(models.Model):
-	"""Encode Profile model
-	Keeps information for each video encoding profile
-	"""
+	"""	Encoding profiles for each video encoding profile. """
 	class EncodeExtension(models.TextChoices):
 		MP4 = "mp4"
 
 	class EncodeCodec(models.TextChoices):
-		H264 = "h264"
-		# H265 = "h265"
-		
+		H264 = "H264"
+		H265 = "H265"
+		VP9 = "VP9"
+		AV1 = "AV1"
+
 	profile_name = models.CharField(max_length=100)
 	extension = models.CharField(max_length=10, choices=EncodeExtension.choices, default=EncodeExtension.MP4)
-	resolution = models.IntegerField(choices=ENCODE_RESOLUTIONS, default=720)
+	resolution = models.IntegerField(choices=VIDEO_RESOLUTIONS, default=720)
 	codec = models.CharField(max_length=10, choices=EncodeCodec.choices, default=EncodeCodec.H264)
 	description = models.TextField(blank=True)
 	enabled = models.BooleanField(default=True)
 
-	def __str__(self):
-		return self.profile_name
-
 	class Meta:
-		ordering = ["resolution"]
+		ordering = ['-resolution']
+	def __str__(self):
+		return f"{self.profile_name} - {self.resolution}p - {self.codec.upper()}"
 
 
 def encode_path(instance, filename):
@@ -56,9 +56,9 @@ def encode_path(instance, filename):
 
 class Encode(models.Model):
 	"""
-	Model for encoded videos with captions burnt-in
-	Refers back to original media
+	Model for encoded videos with captions
 	These videos will be available for download by the owner
+	Available for download on S3 compatible object storage CDN.
 	"""
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
@@ -69,9 +69,10 @@ class Encode(models.Model):
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='encode_users')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
-	target_language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='encode_target_languages')
 	file_name = models.FileField(upload_to=encode_path, null=True, blank=True)
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles')
+	metadata = models.JSONField(default=dict, blank=True)
+	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
 
 	created_at = models.DateTimeField(default=timezone.now)
 	started_at = models.DateTimeField(null=True, blank=True)
@@ -81,15 +82,19 @@ class Encode(models.Model):
 	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)
 	last_error = models.TextField(blank=True, null=True)
 
+	def get_absolute_url(self):
+		return reverse('media-detail', args=[str(self.media.id)])
+
 	class Meta:
 		ordering = ['-created_at']
-		# Constraint to ensure only one encode per media and target language is created
-		# NO, multiple encodes for same media and target language are allowed, because of the selected encode profile.
-		# constraints = [
-		# 	models.UniqueConstraint(fields=['media', 'target_language'], name='unique_encode_per_media_and_target_language')
-		# ]
 		indexes = [
-			models.Index(fields=['media', 'target_language'])
+			Index(fields=['media', 'file_name']),
+			Index(fields=['status']),
+			Index(fields=['-created_at']),
+			GinIndex(fields=['metadata']),
 		]
+
 	def __str__(self):
 		return str(self.id)
+
+
