@@ -24,8 +24,7 @@ class TranscriptionSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
 	class Meta:
 		model = Transcription
-		fields = ['id', 'original_language', 'started_at', 'finished_at', 
-			'runtime', 'created_at', 'updated_at', 'status']
+		fields = ['id', 'original_language', 'status']
 
 class TranscriptionSegmentSerializerList(serializers.ModelSerializer):
 	class Meta:
@@ -51,8 +50,7 @@ class TranslationSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
 	class Meta:
 		model = Translation
-		fields = ['id', 'target_language', 'started_at', 'finished_at', 
-			'runtime', 'created_at', 'updated_at', 'status']
+		fields = ['id', 'target_language', 'status']
 
 class TranslationSegmentSerializerList(serializers.ModelSerializer):
 	class Meta:
@@ -79,9 +77,7 @@ class EncodeSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
 	class Meta:
 		model = Encode
-		fields = ['id', 'file_name', 'encode_profile', 
-			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
-			'runtime', 'created_at', 'updated_at', 'status']
+		fields = ['id', 'status']
 
 class EncodeSerializerDetail(serializers.ModelSerializer):
 	class Meta:
