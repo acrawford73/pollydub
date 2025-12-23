@@ -54,7 +54,7 @@ class MediaListAPI(APIView):
 	renderer_classes = [BrowsableAPIRenderer]
 	#renderer_classes = [JSONRenderer]
 	pagination_class = None  # must paginate here
-	fields = ['title', 'media_file', 'file_size', 'is_video', 
+	fields = ['id', 'title', 'media_file', 'file_size', 'is_video', 
 		'checksum_sha256', 'created', 'updated', 'status']
 	def get(self, request, format=None):
 		feed = Media.objects.first()
