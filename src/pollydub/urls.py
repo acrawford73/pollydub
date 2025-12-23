@@ -26,13 +26,13 @@ urlpatterns = [
 	path('himitsu/', admin.site.urls),
 
 	#Apps (don't add path '' otherwise redirect_url() will break)
+	path('', include('apis.urls')),
 	path('', include('custom_auth.urls')),
 	path('', include('home.urls')),
 	path('', include('core.urls')),
 	path('', include('languages.urls')),
 	path('', include('uploads.urls')),
 	path('', include('files.urls')),
-	path('', include('files.api.urls')),
 	path('', include('encodes.urls')),
 	path('', include('transcriptions.urls')),
 	path('', include('translations.urls')),
