@@ -18,7 +18,7 @@ from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils import whisper_local, srt_tools
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('transcriptions')
 
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
