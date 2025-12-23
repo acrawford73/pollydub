@@ -18,9 +18,4 @@ urlpatterns = [
 	path('media/status.json', views.MediaTaskStatusJSONView.as_view(), name='media-status-json'),
 	#path('media/status/<uuid:pk>/', views.MediaTaskStatusJSONView.as_view(), name='media-status-json'),
 
-	path('api/media/', views.MediaListAPI.as_view(), name='media-list-api'),
-	path('api/media/search/', views.MediaListAPISearch.as_view()),
-	path('api/media/<uuid:pk>/', views.MediaDetailAPI.as_view(), name='media-detail-api'),
-	re_path('^api/media/(?P<status>.+)/$', views.MediaListAPI.as_view()),
-
 ]

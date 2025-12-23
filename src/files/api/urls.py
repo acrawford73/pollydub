@@ -44,8 +44,13 @@ urlpatterns = [
 
 	# path('api/languages/', views.LanguageListAPI.as_view(), name='language-api'),
 
-	path('api/media/', views.MediaListAPI.as_view(), name='media-api'),
 	# path('api/media/<uuid:pk>', views.MediaDetailAPI.as_view(), name='media-detail-api'),
+
+	path('api/media/', views.MediaListAPI.as_view(), name='media-list-api'),
+	path('api/media/<uuid:pk>/', views.MediaDetailAPI.as_view(), name='media-detail-api'),
+
+	path('api/media/search/', views.MediaListAPISearch.as_view()),
+	re_path('^api/media/(?P<status>.+)/$', views.MediaListAPI.as_view()),
 
 ]
 
