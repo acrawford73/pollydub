@@ -101,4 +101,4 @@ class LanguageSerializerList(serializers.ModelSerializer):
 	""" Languages supported by the platform. """
 	class Meta:
 		model = Language
-		fields = '__all__'
+		fields = ['language_name', 'code_iso_639_1', 'font_name', 'enabled']
