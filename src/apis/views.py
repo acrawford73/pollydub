@@ -96,7 +96,7 @@ class EncodeListAPI(generics.ListAPIView):
 	ordering_fields = ['created']
 	ordering = ['-created']
 
-class TranslationDetailAPI(generics.RetrieveAPIView):
+class EncodeDetailAPI(generics.RetrieveAPIView):
 	serializer_class = EncodeSerializerDetail
 	pagination_class = None
 	fields = '__all__'
