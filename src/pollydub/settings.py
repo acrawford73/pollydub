@@ -551,10 +551,10 @@ REST_FRAMEWORK = {
 		'rest_framework.renderers.BrowsableAPIRenderer',
 	],
 	'DEFAULT_THROTTLE_CLASSES': [
-		'roku_content.api.throttling.AnonSustainedThrottle',
-		'roku_content.api.throttling.AnonBurstThrottle',
-		'roku_content.api.throttling.UserSustainedThrottle',
-		'roku_content.api.throttling.UserBurstThrottle',
+		'files.api.throttling.AnonSustainedThrottle',
+		'files.api.throttling.AnonBurstThrottle',
+		'files.api.throttling.UserSustainedThrottle',
+		'files.api.throttling.UserBurstThrottle',
 	],
 	'DEFAULT_THROTTLE_RATES': {
 		'anon_sustained': '500/day',
