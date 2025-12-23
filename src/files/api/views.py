@@ -43,13 +43,13 @@ class MediaListAPI(generics.ListAPIView):
 # 	ordering = ['-created']
 
 
-class MediaDetailAPI(generics.RetrieveAPIView):
-	renderer_classes = [BrowsableAPIRenderer]
-	def get(self, request, pk):
-	#def get(self, request, pk, format=None):
-		media = Media.objects.get(pk=pk)
-		serializer = MediaSerializerDetail(media)
-		return Response(serializer.data)
+# class MediaDetailAPI(generics.RetrieveAPIView):
+# 	renderer_classes = [BrowsableAPIRenderer]
+# 	def get(self, request, pk):
+# 	#def get(self, request, pk, format=None):
+# 		media = Media.objects.get(pk=pk)
+# 		serializer = MediaSerializerDetail(media)
+# 		return Response(serializer.data)
 
 
 # class MediaListAPI(APIView):
@@ -69,18 +69,19 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 # 		return Response(serializer.data)
 
 
-# class MediaDetailAPI(generics.RetrieveAPIView):
-# 	""" API for specific media in a user's account """
-# 	serializer_class = MediaSerializerDetail
-# 	renderer_classes = [BrowsableAPIRenderer]
-# 	fields = '__all__'
+class MediaDetailAPI(generics.RetrieveAPIView):
+	""" API for specific media in a user's account """
+	serializer_class = MediaSerializerDetail
+	renderer_classes = [BrowsableAPIRenderer]
+	pagination_class = None
+	fields = '__all__'
 
-# 	def get(self, request, pk, format=None):
-# 		media = Media.objects.get(pk=pk)
-# 		serializer = MediaSerializerDetail(media)
-# 		# if feed is not None:
-# 		# 	logger.debug("Media detail object " + str(feed.media.id) + " returned.")
-# 		return Response(serializer.data)
+	def get(self, request, pk, format=None):
+		media = Media.objects.get(pk=pk)
+		serializer = MediaSerializerDetail(media)
+		# if feed is not None:
+		# 	logger.debug("Media detail object " + str(feed.media.id) + " returned.")
+		return Response(serializer.data)
 
 
 class LanguageListAPI(generics.ListAPIView):
