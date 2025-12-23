@@ -15,8 +15,8 @@ from django.db import transaction
 from files.models import Media
 from encodes.models import Encode
 from languages.models import Language, Font
-from transcriptions.models import Transcription, Segments
-from translations.models import Translation, Segments
+from transcriptions.models import Transcription, Segment
+from translations.models import Translation, Segment
 
 from transcriptions.utils.srt_tools import format_ts
 from encodes.utils import ffmpeg
