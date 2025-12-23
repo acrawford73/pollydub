@@ -139,6 +139,7 @@ INSTALLED_APPS = [
 	# Project Apps
 	'core',
 	'home',
+	'apis',
 	'languages',
 	'transcriptions',
 	'translations',
@@ -146,7 +147,6 @@ INSTALLED_APPS = [
 	'files',
 	'encodes',
 	'system_status',
-	'apis',
 	# 'subscriptions',
 ]
 
