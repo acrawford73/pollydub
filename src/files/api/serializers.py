@@ -32,3 +32,9 @@ class AudioFormatSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = AudioFormat
 		fields = '__all__'
+
+
+class LanguageSerializerList(serializers.ModelSerializer):
+	class Meta:
+		model = Language
+		fields = '__all__'
