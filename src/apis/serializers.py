@@ -55,7 +55,7 @@ class TranscriptionSegmentSerializerList(serializers.ModelSerializer):
 		fields = ['idx', 'start', 'end', 'text']
 
 class TranscriptionSerializerDetail(serializers.ModelSerializer):
-	segments = TranscriptionSegmentSerializerList(many=True)
+	segments = TranscriptionSegmentSerializerList(many=True, source='transcription_segments')
 	class Meta:
 		model = Transcription
 		fields = ['id', 'media', 'original_language', 'started_at', 'finished_at', 
@@ -75,7 +75,7 @@ class TranslationSegmentSerializerList(serializers.ModelSerializer):
 		fields = ['idx', 'start', 'end', 'text']
 
 class TranslationSerializerDetail(serializers.ModelSerializer):
-	segments = TranslationSegmentSerializerList(many=True)
+	segments = TranslationSegmentSerializerList(many=True, source='translation_segments')
 	class Meta:
 		model = Translation
 		fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
