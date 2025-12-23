@@ -131,7 +131,9 @@ INSTALLED_APPS = [
 	'storages',  # django-storages
 	'admin_honeypot',
 	'crispy_forms',
+	'crispy_bootstrap3', # DRF
 	'crispy_bootstrap5',
+	'django_filters',
 	'rest_framework',
 		
 	# Project Apps
