@@ -43,7 +43,7 @@ class AudioFormatSerializerList(serializers.ModelSerializer):
 
 
 # Transcriptions
-class TranscriptionSerializerList(serializers.HyperlinkedModelSerializer):
+class TranscriptionSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Transcription
 		fields = ['id', 'media', 'original_language', 'started_at', 'finished_at', 
@@ -54,7 +54,7 @@ class TranscriptionSegmentSerializerList(serializers.ModelSerializer):
 		model = TranscriptionSegment
 		fields = ['idx', 'start', 'end', 'text']
 
-class TranscriptionSerializerDetail(serializers.HyperlinkedModelSerializer):
+class TranscriptionSerializerDetail(serializers.ModelSerializer):
 	segments = TranscriptionSegmentSerializerList(many=True)
 	class Meta:
 		model = Transcription
