@@ -1,5 +1,5 @@
 from django import forms
-from .models import Transcription, Segment
+from .models import Transcription, TranscriptionSegment
 
 
 class TranscriptionForm(forms.ModelForm):
@@ -13,7 +13,7 @@ class TranscriptionForm(forms.ModelForm):
 
 class SegmentForm(forms.ModelForm):
 	class Meta:
-		model = Segment
+		model = TranscriptionSegment
 		fields = ['idx', 'start', 'end', 'text']
 		labels = {
 			'idx': 'Index',

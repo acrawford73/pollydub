@@ -15,6 +15,9 @@ from django_filters.rest_framework import DjangoFilterBackend
 
 from languages.models import Language
 from files.models import Media, VideoFormat, AudioFormat
+from transcriptions.models import Transcription, TranscriptionSegment
+from translations.models import Translation, TranslationSegment
+from encodes.models import Encode
 
 from .serializers import MediaSerializerList, MediaSerializerDetail
 from .serializers import VideoFormatSerializerList, AudioFormatSerializerList
@@ -37,19 +40,37 @@ class MediaListAPI(generics.ListAPIView):
 class MediaDetailAPI(generics.RetrieveAPIView):
 	""" API for specific media in a user's account """
 	serializer_class = MediaSerializerDetail
-	#renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
 	pagination_class = None
 	fields = '__all__'
 
 	def get(self, request, pk, format=None):
-		media = Media.objects.get(pk=pk)
-		serializer = MediaSerializerDetail(media)
+		query = Media.objects.get(pk=pk)
+		serializer = MediaSerializerDetail(query)
+		return Response(serializer.data)
+
+
+class TranscriptionListAPI(generics.ListAPIView):
+	queryset = Transcription.objects.all()
+	serializer_class = TranscriptionSerializerList
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['status']
+	ordering_fields = ['created']
+	ordering = ['-created']
+
+class TranscriptionDetailAPI(generics.RetrieveAPIView):
+	""" API for specific media in a user's account """
+	serializer_class = MediaSerializerDetail
+	pagination_class = None
+	fields = '__all__'
+
+	def get(self, request, pk, format=None):
+		query = Transcription.objects.get(pk=pk)
+		serializer = TranscriptionSerializerDetail(query)
 		return Response(serializer.data)
 
 
 class LanguageListAPI(generics.ListAPIView):
 	""" API for Supported Languages """
-	#renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
 	queryset = Language.objects.filter(enabled=True)
 	serializer_class = LanguageSerializerList
 	ordering_fields = ['code_iso_639_1', 'language_name']

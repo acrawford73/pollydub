@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Translation, Segment, TranslationMap
+from .models import Translation, TranslationSegment, TranslationMap
 from .models import WhisperModel, ArgosModel, MarianModel
 
 
@@ -45,10 +45,10 @@ class MarianModelAdmin(admin.ModelAdmin):
 		model = MarianModel
 
 
-@admin.register(Segment)
-class SegmentAdmin(admin.ModelAdmin):
+@admin.register(TranslationSegment)
+class TranslationSegmentAdmin(admin.ModelAdmin):
 	list_display = ['id', 'translation__media__title', 'translation__owner__email']
 	list_filter = ['translation__status', 'translation__target_language']
 	readonly_fields = ['id', 'translation', 'idx', 'start', 'end', 'text']
 	class Meta:
-		model = Segment
+		model = TranslationSegment

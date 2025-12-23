@@ -74,9 +74,10 @@ class Encode(models.Model):
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
 
-	created_at = models.DateTimeField(default=timezone.now)
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
 	runtime = models.FloatField(null=True, blank=True)
 	
 	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)

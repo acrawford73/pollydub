@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from files.models import Media
 from languages.models import Language
-from translations.models import Translation, Segment
+from translations.models import Translation, TranslationSegment
 
 from transcriptions.utils import srt_tools
 from translations.utils import whisper_local, translate_local
@@ -122,10 +122,10 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 				started_at = translation.started_at
 			
 			# 5. Persist segments
-			Segment.objects.filter(translation=translation).delete()
-			Segment.objects.bulk_create(
+			TranslationSegment.objects.filter(translation=translation).delete()
+			TranslationSegment.objects.bulk_create(
 				[
-					Segment(
+					TranslationSegment(
 						translation=translation,
 						idx=int(seg["idx"]),
 						start=round(float(seg["start"]), 3),

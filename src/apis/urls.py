@@ -52,6 +52,17 @@ urlpatterns = [
 #	path('api/media/search/', views.MediaListAPISearch.as_view()),
 	re_path('^api/media/(?P<status>.+)/$', views.MediaListAPI.as_view()),
 
+	path('api/transcriptions/', views.TranscriptionListAPI.as_view(), name='transcription-list-api'),
+	path('api/transcriptions/<uuid:pk>/', views.TranscriptionDetailAPI.as_view(), name='transcription-detail-api'),
+
+	path('api/translations/', views.TranslationListAPI.as_view(), name='translation-list-api'),
+	path('api/translations/<uuid:pk>/', views.TranslationDetailAPI.as_view(), name='translation-detail-api'),
+
+	path('api/encodes/', views.EncodeListAPI.as_view(), name='encode-list-api'),
+	path('api/encodes/<uuid:pk>/', views.EncodeDetailAPI.as_view(), name='encode-detail-api'),
+
+	path('api/languages/', views.LanguageListAPI.as_view(), name='languages-list-api'),
+
 ]
 
 # # Avoids using ending '/' on a URL

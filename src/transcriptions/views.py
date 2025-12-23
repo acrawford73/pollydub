@@ -8,7 +8,7 @@ from django.contrib.auth.decorators import login_required
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerUpdateView, OwnerDeleteView
 
-from .models import Transcription, Segment
+from .models import Transcription, TranscriptionSegment
 from files.models import Media
 from languages.models import Language
 
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 def TranscriptionDownload(request, pk):
 	""" Download Captions (SRT) """
 	transcription = get_object_or_404(Transcription, pk=pk)
-	segments = Segment.objects.filter(transcription=pk).order_by('idx')
+	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.srt"'
@@ -34,7 +34,7 @@ def TranscriptionDownload(request, pk):
 def TranscriptionDownloadText(request, pk):
 	""" Download Captions (TXT) """
 	transcription = get_object_or_404(Transcription, pk=pk)
-	segments = Segment.objects.filter(transcription=pk).order_by('idx')
+	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	segments_text = "\r\n\r\n".join([segment.text for segment in segments])
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.txt"'
@@ -124,7 +124,7 @@ class TranscriptionDeleteView(OwnerDeleteView):
 
 
 class SegmentListView(OwnerListView):
-	model = Segment
+	model = TranscriptionSegment
 	template_name = 'transcriptions/transcription_segment_list.html'
 	context_object_name = 'segments'
 	ordering = ['transcription__media__title', 'idx']
@@ -141,7 +141,7 @@ class SegmentListView(OwnerListView):
 
 
 class SegmentDetailView(OwnerDetailView):
-	model = Segment
+	model = TranscriptionSegment
 	template_name = 'transcriptions/transcription_segment_detail.html'
 	context_object_name = 'segment'
 
@@ -157,7 +157,7 @@ class SegmentDetailView(OwnerDetailView):
 
 
 class SegmentUpdateView(OwnerUpdateView):
-	model = Segment
+	model = TranscriptionSegment
 	form_class = SegmentForm
 	template_name = 'transcriptions/transcription_segment_form.html'
 	context_object_name = 'segment'
@@ -178,7 +178,7 @@ class SegmentUpdateView(OwnerUpdateView):
 
 
 class SegmentDeleteView(OwnerDeleteView):
-	model = Segment
+	model = TranscriptionSegment
 	template_name = 'transcriptions/transcription_segment_confirm_delete.html'
 	context_object_name = 'segment'
 

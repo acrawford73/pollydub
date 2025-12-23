@@ -69,7 +69,7 @@ class Transcription(models.Model):
 		return f"{self.media.title}"
 
 
-class Segment(models.Model):
+class TranscriptionSegment(models.Model):
 	""" Model for segments of a transcription. """
 	transcription = models.ForeignKey(Transcription, on_delete=models.CASCADE, related_name='segments')
 	idx = models.PositiveIntegerField(default=0)

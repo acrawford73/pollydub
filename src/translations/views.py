@@ -14,10 +14,10 @@ from django.urls import reverse_lazy
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
-from .models import Translation, Segment
+from .models import Translation, TranslationSegment
 from languages.models import Language
 from files.models import Media
-from transcriptions.models import Transcription, Segment
+from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils.srt_tools import format_ts
 
@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 def TranslationDownload(request, pk):
 	""" Download Captions (SRT) """
 	transcription = get_object_or_404(Translation, pk=pk)
-	segments = Segment.objects.filter(translation=pk).order_by('idx')
+	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language}.srt"'
@@ -42,7 +42,7 @@ def TranslationDownload(request, pk):
 def TranslationDownloadText(request, pk):
 	""" Download Captions (TXT) """
 	transcription = get_object_or_404(Translation, pk=pk)
-	segments = Segment.objects.filter(translation=pk).order_by('idx')
+	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
 	segments_text = "\r\n\r\n".join([segment.text for segment in segments])
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language}.txt"'
@@ -141,7 +141,7 @@ class TranslationDeleteView(OwnerDeleteView):
 
 
 class SegmentListView(OwnerListView):
-	model = Segment
+	model = TranslationSegment
 	template_name = 'translations/segment_list.html'
 	context_object_name = 'segments'
 	ordering = ['translation__media__title', 'idx']
@@ -158,7 +158,7 @@ class SegmentListView(OwnerListView):
 
 
 class SegmentDetailView(OwnerDetailView):
-	model = Segment
+	model = TranslationSegment
 	template_name = 'translations/translation_segment_detail.html'
 	context_object_name = 'segment'
 
@@ -174,7 +174,7 @@ class SegmentDetailView(OwnerDetailView):
 
 
 class SegmentUpdateView(OwnerUpdateView):
-	model = Segment
+	model = TranslationSegment
 	form_class = SegmentForm
 	template_name = 'translations/segment_form.html'
 	context_object_name = 'segment'
@@ -194,7 +194,7 @@ class SegmentUpdateView(OwnerUpdateView):
 
 
 class SegmentDeleteView(OwnerDeleteView):
-	model = Segment
+	model = TranslationSegment
 	template_name = 'translations/segment_confirm_delete.html'
 	context_object_name = 'segment'
 

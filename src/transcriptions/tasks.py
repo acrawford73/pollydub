@@ -14,7 +14,7 @@ from django.core.cache import caches
 
 from files.models import Media
 from languages.models import Language
-from transcriptions.models import Transcription, Segment
+from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils import whisper_local, srt_tools
 
@@ -125,10 +125,10 @@ def transcribe_captions_task(self, media_id, user_id):
 			)
 
 			# 5. Persist segments
-			Segment.objects.filter(transcription=transcription).delete()
-			Segment.objects.bulk_create(
+			TranscriptionSegment.objects.filter(transcription=transcription).delete()
+			TranscriptionSegment.objects.bulk_create(
 				[
-					Segment(
+					TranscriptionSegment(
 						transcription=transcription,
 						idx=int(seg["idx"]),
 						start=round(float(seg["start"]), 3),

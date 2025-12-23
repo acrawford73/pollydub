@@ -15,8 +15,8 @@ from django.db import transaction
 from files.models import Media
 from encodes.models import Encode
 from languages.models import Language, Font
-from transcriptions.models import Transcription, Segment
-from translations.models import Translation, Segment
+from transcriptions.models import Transcription, TranscriptionSegment
+from translations.models import Translation, TranslationSegment
 
 from transcriptions.utils.srt_tools import format_ts
 from encodes.utils import ffmpeg
@@ -111,9 +111,9 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 		
 		# Load segments
 		if is_translation:
-			segments = Translation.Segment.objects.filter(translation=captions.id)
+			segments = Translation.TranslationSegment.objects.filter(translation=captions.id)
 		else:
-			segments = Transcription.Segment.objects.filter(transcription=captions.id)
+			segments = Transcription.TranscriptionSegment.objects.filter(transcription=captions.id)
 
 		# load segment into segment_data file in srt format in /tmp directory, with filename media_id_lang_code.srt
 		srt_file_path = Path(f"/tmp/{media_id}_{lang_code}.srt")

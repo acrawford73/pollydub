@@ -536,6 +536,8 @@ CELERY_BEAT_SCHEDULE = {
 
 
 ### DJANGO REST FRAMEWORK
+DRF_PAGING_SIZE = int(config('DRF_PAGING_SIZE'))
+
 REST_FRAMEWORK = {
 	'DEFAULT_AUTHENTICATION_CLASSES': [
 		'rest_framework.authentication.BasicAuthentication',
@@ -560,17 +562,17 @@ REST_FRAMEWORK = {
 		'apis.throttling.UserBurstThrottle',
 	],
 	'DEFAULT_THROTTLE_RATES': {
-		'anon_sustained': '500/day',
+		'anon_sustained': '1000/day',
 		'anon_burst': '10/minute',
-		'user_sustained': '2000/day',
-		'user_burst': '100/minute',
+		'user_sustained': '5000/day',
+		'user_burst': '60/minute',
 	},
 	'DEFAULT_FILTER_BACKENDS': [
 		'django_filters.rest_framework.DjangoFilterBackend',
 		'rest_framework.filters.OrderingFilter',
 	],
 	'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
-	'PAGE_SIZE': 100,
+	'PAGE_SIZE': DRF_PAGING_SIZE,
 	'DEFAULT_LIMIT': 100,
 	'UNICODE_JSON': True,
 	'COMPACT_JSON': True,

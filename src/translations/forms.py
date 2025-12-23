@@ -4,7 +4,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit
 
 from languages.models import Language
-from translations.models import Translation, Segment
+from translations.models import Translation, TranslationSegment
 
 
 class TranslateSelectForm(forms.Form):
@@ -32,7 +32,7 @@ class TranslationForm(forms.ModelForm):
 
 class SegmentForm(forms.ModelForm):
 	class Meta:
-		model = Segment
+		model = TranslationSegment
 		fields = ['idx', 'start', 'end', 'text']
 		labels = {
 			'idx': 'Index',

@@ -55,7 +55,7 @@ class Translation(models.Model):
 		return self.media.title
 
 
-class Segment(models.Model):
+class TranslationSegment(models.Model):
 	""" Model for translated segments from transcribed segments. """
 	translation = models.ForeignKey(Translation, on_delete=models.CASCADE, related_name='segments')
 	idx = models.PositiveIntegerField()
