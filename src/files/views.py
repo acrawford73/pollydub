@@ -32,8 +32,8 @@ from rest_framework import generics
 from rest_framework import filters
 from django_filters.rest_framework import DjangoFilterBackend
 
-from api.serializers import MediaSerializerList, MediaSerializerDetail
-from api.serializers import VideoFormatSerializerList, AudioFormatSerializerList
+from files.api.serializers import MediaSerializerList, MediaSerializerDetail
+from files.api.serializers import VideoFormatSerializerList, AudioFormatSerializerList
 
 logger = logging.getLogger(__name__)
 
