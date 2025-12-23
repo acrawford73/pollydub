@@ -17,11 +17,34 @@ from languages.models import Language
 from files.models import Media, VideoFormat, AudioFormat
 
 from .serializers import MediaSerializerList, MediaSerializerDetail
-#from .serializers import VideoFormatSerializerList, AudioFormatSerializerList
+from .serializers import VideoFormatSerializerList, AudioFormatSerializerList
 from .serializers import LanguageSerializerList
 
 
 # Include APIs for media that is processing - search by media.id and status
+
+
+# class MediaListAPI(generics.ListAPIView):
+# 	queryset = Media.objects.all()
+# 	serializer_class = MediaSerializerList
+# 	filter_backends = [DjangoFilterBackend]
+# 	filterset_fields = ['status', 'is_video']
+# 	ordering_fields = ['created']
+# 	ordering = ['-created']
+
+
+# # class MediaListAPISearch(generics.ListAPIView):
+# # 	queryset = Media.objects.all()
+# # 	serializer_class = MediaSerializerList
+# # 	filter_backends = [filters.SearchFilter]
+# # 	search_fields = ['title', 'description']
+# # 	ordering_fields = ['created']
+# # 	ordering = ['-created']
+
+
+# class MediaDetailAPI(generics.RetrieveAPIView):
+# 	queryset = Media.objects.all()
+# 	serializer_class = MediaSerializerDetail
 
 
 class MediaListAPI(APIView):
@@ -60,7 +83,7 @@ class LanguageListAPI(generics.ListAPIView):
 	""" API for Supported Languages """
 	queryset = Language.objects.filter(enabled=True)
 	serializer_class = LanguageSerializerList
-	ordering_fields = ['id', 'code_iso_639_1', 'language_name']
+	ordering_fields = ['code_iso_639_1', 'language_name']
 	ordering = ['language_name']
 
 
