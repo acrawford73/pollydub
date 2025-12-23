@@ -47,8 +47,8 @@ class AudioFormatSerializerList(serializers.ModelSerializer):
 class TranscriptionSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Transcription
-		fields = ['id', 'media__id', 'media__title', 'original_language', 
-			'started_at', 'finished_at', 'runtime', 'created_at', 'updated_at', 'status']
+		fields = ['id', 'media', 'original_language', 'started_at', 'finished_at', 
+			'runtime', 'created_at', 'updated_at', 'status']
 
 class TranscriptionSegmentSerializerList(serializers.ModelSerializer):
 	class Meta:
@@ -59,16 +59,16 @@ class TranscriptionSerializerDetail(serializers.ModelSerializer):
 	segments = TranscriptionSegmentSerializerList(many=True)
 	class Meta:
 		model = Transcription
-		fields = ['id', 'media__id', 'media__title', 'original_language', 
-			'started_at', 'finished_at', 'runtime', 'created_at', 'updated_at', 'status', 'segments']
+		fields = ['id', 'media', 'original_language', 'started_at', 'finished_at', 
+			'runtime', 'created_at', 'updated_at', 'status', 'segments']
 
 
 # Translations
 class TranslationSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Translation
-		fields = ['id', 'media__id', 'media__title', 'target_language', 
-			'started_at', 'finished_at', 'runtime', 'created_at', 'updated_at', 'status']
+		fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
+			'runtime', 'created_at', 'updated_at', 'status']
 
 class TranslationSegmentSerializerList(serializers.ModelSerializer):
 	class Meta:
@@ -79,15 +79,15 @@ class TranslationSerializerDetail(serializers.ModelSerializer):
 	segments = TranslationSegmentSerializerList(many=True)
 	class Meta:
 		model = Translation
-		fields = ['id', 'media__id', 'media__title', 'target_language', 
-			'started_at', 'finished_at', 'runtime', 'created_at', 'updated_at', 'status', 'segments']
+		fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
+			'runtime', 'created_at', 'updated_at', 'status', 'segments']
 
 
 # Encodes
 class EncodeSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Encode
-		fields = ['id', 'media__id', 'media__title', 'file_name', 'encode_profile', 
+		fields = ['id', 'media', 'file_name', 'encode_profile', 
 			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
 
