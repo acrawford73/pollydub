@@ -51,7 +51,8 @@ class MediaListAPI(APIView):
 	"""
 	Media fields for ListAPIView :model:`files.Media`.
 	"""
-	renderer_classes = [JSONRenderer]
+	renderer_classes = [BrowsableAPIRenderer]
+	#renderer_classes = [JSONRenderer]
 	pagination_class = None  # must paginate here
 	fields = ['title', 'media_file', 'file_size', 'is_video', 
 		'checksum_sha256', 'created', 'updated', 'status']
@@ -64,10 +65,9 @@ class MediaListAPI(APIView):
 
 
 class MediaDetailAPI(generics.RetrieveAPIView):
-	""" API for media in a user's account """
-	# queryset = RokuContentFeed.objects.all().filter(is_public=True)
-	# serializer_class = RokuContentFeedSerializerDetail
-	renderer_classes = [JSONRenderer]
+	""" API for specific media in a user's account """
+	serializer_class = MediaFeedSerializerDetail
+	renderer_classes = [BrowsableAPIRenderer]
 	pagination_class = None
 	fields = '__all__'
 
@@ -81,6 +81,7 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 
 class LanguageListAPI(generics.ListAPIView):
 	""" API for Supported Languages """
+	renderer_classes = [BrowsableAPIRenderer]
 	queryset = Language.objects.filter(enabled=True)
 	serializer_class = LanguageSerializerList
 	ordering_fields = ['code_iso_639_1', 'language_name']
