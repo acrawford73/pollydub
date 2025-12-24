@@ -18,6 +18,7 @@ from files.models import Media, VideoFormat, AudioFormat
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 from encodes.models import Encode
+from uploads.models import ChunkedUpload
 
 from .serializers import MediaSerializerList, MediaSerializerDetail, MediaSerializerStatus, VideoFormatSerializerList, AudioFormatSerializerList
 from .serializers import TranscriptionSerializerList, TranscriptionSerializerDetail, TranscriptionSerializerStatus, TranscriptionSegmentSerializerList
