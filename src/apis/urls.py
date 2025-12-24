@@ -55,12 +55,15 @@ urlpatterns = [
 
 	path('api/transcriptions/', views.TranscriptionListAPI.as_view(), name='transcription-list-api'),
 	path('api/transcriptions/<uuid:pk>/', views.TranscriptionDetailAPI.as_view(), name='transcription-detail-api'),
-
+	path('api/transcriptions/<uuid:pk>/status/', views.TranscriptionStatusAPI.as_view(), name='transcription-status-api'),
+	
 	path('api/translations/', views.TranslationListAPI.as_view(), name='translation-list-api'),
 	path('api/translations/<uuid:pk>/', views.TranslationDetailAPI.as_view(), name='translation-detail-api'),
+	path('api/translations/<uuid:pk>/status/', views.TranslationStatusAPI.as_view(), name='translation-status-api'),
 
 	path('api/encodes/', views.EncodeListAPI.as_view(), name='encode-list-api'),
 	path('api/encodes/<uuid:pk>/', views.EncodeDetailAPI.as_view(), name='encode-detail-api'),
+	path('api/encodes/<uuid:pk>/status/', views.EncodeStatusAPI.as_view(), name='encode-status-api'),
 
 	path('api/languages/', views.LanguageListAPI.as_view(), name='languages-list-api'),
 
