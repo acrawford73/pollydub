@@ -13,12 +13,12 @@ from rest_framework import filters
 from rest_framework.renderers import JSONRenderer, BrowsableAPIRenderer
 from django_filters.rest_framework import DjangoFilterBackend
 
-from languages.models import Language
 from files.models import Media, VideoFormat, AudioFormat
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 from encodes.models import Encode
 from uploads.models import ChunkedUpload
+from languages.models import Language
 
 from .serializers import MediaSerializerList, MediaSerializerDetail, MediaSerializerStatus, VideoFormatSerializerList, AudioFormatSerializerList
 from .serializers import TranscriptionSerializerList, TranscriptionSerializerDetail, TranscriptionSerializerStatus, TranscriptionSegmentSerializerList
