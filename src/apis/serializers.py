@@ -14,6 +14,17 @@ from rest_framework.permissions import IsAdminUser
 
 
 # Uploads
+class ChunkedUploadSerializerList(serializers.ModelSerializer):
+	class Meta:
+		model = ChunkedUpload
+		fields = ['id', 'title', 'file_name', 'final_file_path', 
+			'created_at', 'updated_at', 'completed_at', 'status', 'is_validated']
+
+class ChunkedUploadSerializerDetail(serializers.ModelSerializer):
+	class Meta:
+		model = ChunkedUpload
+		fields = '__all__'
+
 class ChunkedUploadSerializerStatus(serializers.ModelSerializer):
 	""" Transcription model status. """
 	class Meta:

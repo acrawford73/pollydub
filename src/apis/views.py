@@ -23,15 +23,34 @@ from .serializers import MediaSerializerList, MediaSerializerDetail, MediaSerial
 from .serializers import TranscriptionSerializerList, TranscriptionSerializerDetail, TranscriptionSerializerStatus, TranscriptionSegmentSerializerList
 from .serializers import TranslationSerializerList, TranslationSerializerDetail, TranslationSerializerStatus, TranslationSegmentSerializerList
 from .serializers import EncodeSerializerList, EncodeSerializerDetail, EncodeSerializerStatus
+from .serializers import ChunkedUploadSerializerList, ChunkedUploadSerializerDetail, ChunkedUploadSerializerStatus
 from .serializers import LanguageSerializerList
-from .serializers import ChunkedUploadSerializerStatus
 
 
 # Include APIs for media that is processing - search by media.id and status
 
 
+class ChunkedUploadListAPI(generics.ListAPIView):
+	""" API for media upload in a user's account """
+	queryset = ChunkedUpload.objects.all()
+	serializer_class = ChunkedUploadSerializerList
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['status', 'is_validated']
+	ordering_fields = ['created']
+	ordering = ['-created']
+
+class ChunkedUploadDetailAPI(generics.RetrieveAPIView):
+	""" API for specific media upload detail in a user's account """
+	serializer_class = ChunkedUploadSerializerDetail
+	pagination_class = None
+	fields = '__all__'
+	def get(self, request, pk, format=None):
+		query = ChunkedUpload.objects.get(pk=pk)
+		serializer = ChunkedUploadSerializerDetail(query)
+		return Response(serializer.data)
+
 class ChunkedUploadStatusAPI(generics.RetrieveAPIView):
-	""" API for specific media status in a user's account """
+	""" API for specific media upload status in a user's account """
 	serializer_class = ChunkedUploadSerializerStatus
 	pagination_class = None
 	fields = ['id', 'status']
