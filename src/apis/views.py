@@ -29,6 +29,7 @@ from .serializers import LanguageSerializerList
 
 
 class MediaListAPI(generics.ListAPIView):
+	""" API for media list in a user's account """
 	queryset = Media.objects.all()
 	serializer_class = MediaSerializerList
 	#renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
@@ -37,9 +38,8 @@ class MediaListAPI(generics.ListAPIView):
 	ordering_fields = ['created']
 	ordering = ['-created']
 
-
 class MediaDetailAPI(generics.RetrieveAPIView):
-	""" API for specific media in a user's account """
+	""" API for specific media detail in a user's account """
 	serializer_class = MediaSerializerDetail
 	pagination_class = None
 	fields = '__all__'
@@ -50,7 +50,7 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 		return Response(serializer.data)
 
 class MediaStatusAPI(generics.RetrieveAPIView):
-	""" API for specific media in a user's account """
+	""" API for specific media status in a user's account """
 	serializer_class = MediaSerializerStatus
 	pagination_class = None
 	fields = ['id', 'status']
@@ -61,6 +61,7 @@ class MediaStatusAPI(generics.RetrieveAPIView):
 
 
 class TranscriptionListAPI(generics.ListAPIView):
+	""" API for list of transcriptions. """
 	queryset = Transcription.objects.all()
 	serializer_class = TranscriptionSerializerList
 	filter_backends = [DjangoFilterBackend]
@@ -69,6 +70,7 @@ class TranscriptionListAPI(generics.ListAPIView):
 	ordering = ['-created']
 
 class TranscriptionDetailAPI(generics.RetrieveAPIView):
+	""" API for specific transcription detail. """
 	serializer_class = TranscriptionSerializerDetail
 	pagination_class = None
 	fields = '__all__'
@@ -80,6 +82,7 @@ class TranscriptionDetailAPI(generics.RetrieveAPIView):
 
 
 class TranslationListAPI(generics.ListAPIView):
+	""" API for list of translations. """
 	queryset = Translation.objects.all()
 	serializer_class = TranslationSerializerList
 	filter_backends = [DjangoFilterBackend]
@@ -88,6 +91,7 @@ class TranslationListAPI(generics.ListAPIView):
 	ordering = ['-created']
 
 class TranslationDetailAPI(generics.RetrieveAPIView):
+	""" API for specific translation detail. """
 	serializer_class = TranslationSerializerDetail
 	pagination_class = None
 	fields = '__all__'
@@ -99,6 +103,7 @@ class TranslationDetailAPI(generics.RetrieveAPIView):
 
 
 class EncodeListAPI(generics.ListAPIView):
+	""" API for list of encodes. """
 	queryset = Encode.objects.all()
 	serializer_class = EncodeSerializerList
 	filter_backends = [DjangoFilterBackend]
@@ -107,6 +112,7 @@ class EncodeListAPI(generics.ListAPIView):
 	ordering = ['-created']
 
 class EncodeDetailAPI(generics.RetrieveAPIView):
+	""" API for specific encode detail. """
 	serializer_class = EncodeSerializerDetail
 	pagination_class = None
 	fields = '__all__'
@@ -118,7 +124,7 @@ class EncodeDetailAPI(generics.RetrieveAPIView):
 
 
 class LanguageListAPI(generics.ListAPIView):
-	""" API for Supported Languages """
+	""" API for supported languages. """
 	queryset = Language.objects.filter(enabled=True)
 	serializer_class = LanguageSerializerList
 	ordering_fields = ['code_iso_639_1', 'language_name']
