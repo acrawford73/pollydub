@@ -12,7 +12,6 @@ from rest_framework.renderers import JSONRenderer, BrowsableAPIRenderer
 from rest_framework.permissions import IsAdminUser
 
 
-
 # Transcriptions
 class TranscriptionSerializerList(serializers.ModelSerializer):
 	class Meta:
@@ -37,6 +36,12 @@ class TranscriptionSerializerDetail(serializers.ModelSerializer):
 		model = Transcription
 		fields = ['id', 'media', 'original_language', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status', 'segments']
+
+class TranscriptionSerializerStatus(serializers.ModelSerializer):
+	""" Transcription model status. """
+	class Meta:
+		model = Transcription
+		fields = ['id', 'status']
 
 
 # Translations
@@ -64,6 +69,12 @@ class TranslationSerializerDetail(serializers.ModelSerializer):
 		fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status', 'segments']
 
+class TranslationSerializerStatus(serializers.ModelSerializer):
+	""" Translation model status. """
+	class Meta:
+		model = Translation
+		fields = ['id', 'status']
+
 
 # Encodes
 class EncodeSerializerList(serializers.ModelSerializer):
@@ -84,13 +95,19 @@ class EncodeSerializerDetail(serializers.ModelSerializer):
 		model = Encode
 		fields = '__all__'
 
+class EncodeSerializerStatus(serializers.ModelSerializer):
+	""" Encode model status. """
+	class Meta:
+		model = Encode
+		fields = ['id', 'status']
 
+
+# Languages
 class LanguageFontSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Font
 		fields = ['font_name']
 
-# Languages
 class LanguageSerializerList(serializers.ModelSerializer):
 	""" Languages supported by the platform. """
 	font = LanguageFontSerializerList(source='font_name')

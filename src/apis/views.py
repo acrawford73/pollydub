@@ -20,9 +20,9 @@ from translations.models import Translation, TranslationSegment
 from encodes.models import Encode
 
 from .serializers import MediaSerializerList, MediaSerializerDetail, MediaSerializerStatus, VideoFormatSerializerList, AudioFormatSerializerList
-from .serializers import TranscriptionSerializerList, TranscriptionSerializerDetail, TranscriptionSegmentSerializerList
-from .serializers import TranslationSerializerList, TranslationSerializerDetail, TranslationSegmentSerializerList
-from .serializers import EncodeSerializerList, EncodeSerializerDetail
+from .serializers import TranscriptionSerializerList, TranscriptionSerializerDetail, TranscriptionSerializerStatus, TranscriptionSegmentSerializerList
+from .serializers import TranslationSerializerList, TranslationSerializerDetail, TranslationSerializerStatus, TranslationSegmentSerializerList
+from .serializers import EncodeSerializerList, EncodeSerializerDetail, EncodeSerializerStatus
 from .serializers import LanguageSerializerList
 
 # Include APIs for media that is processing - search by media.id and status
@@ -43,7 +43,6 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 	serializer_class = MediaSerializerDetail
 	pagination_class = None
 	fields = '__all__'
-
 	def get(self, request, pk, format=None):
 		query = Media.objects.get(pk=pk)
 		serializer = MediaSerializerDetail(query)
@@ -74,10 +73,19 @@ class TranscriptionDetailAPI(generics.RetrieveAPIView):
 	serializer_class = TranscriptionSerializerDetail
 	pagination_class = None
 	fields = '__all__'
-
 	def get(self, request, pk, format=None):
 		query = Transcription.objects.get(pk=pk)
 		serializer = TranscriptionSerializerDetail(query)
+		return Response(serializer.data)
+
+class TranscriptionStatusAPI(generics.RetrieveAPIView):
+	""" API for specific transcription status. """
+	serializer_class = TranscriptionSerializerStatus
+	pagination_class = None
+	fields = ['id', 'status']
+	def get(self, request, pk, format=None):
+		query = Transcription.objects.get(pk=pk)
+		serializer = TranscriptionSerializerStatus(query)
 		return Response(serializer.data)
 
 
@@ -95,10 +103,19 @@ class TranslationDetailAPI(generics.RetrieveAPIView):
 	serializer_class = TranslationSerializerDetail
 	pagination_class = None
 	fields = '__all__'
-
 	def get(self, request, pk, format=None):
 		query = Translation.objects.get(pk=pk)
 		serializer = TranslationSerializerDetail(query)
+		return Response(serializer.data)
+
+class TranslationStatusAPI(generics.RetrieveAPIView):
+	""" API for specific translation status. """
+	serializer_class = TranslationSerializerStatus
+	pagination_class = None
+	fields = ['id', 'status']
+	def get(self, request, pk, format=None):
+		query = Translation.objects.get(pk=pk)
+		serializer = TranslationSerializerStatus(query)
 		return Response(serializer.data)
 
 
@@ -116,10 +133,19 @@ class EncodeDetailAPI(generics.RetrieveAPIView):
 	serializer_class = EncodeSerializerDetail
 	pagination_class = None
 	fields = '__all__'
-
 	def get(self, request, pk, format=None):
 		query = Encode.objects.get(pk=pk)
 		serializer = EncodeSerializerDetail(query)
+		return Response(serializer.data)
+
+class EncodeStatusAPI(generics.RetrieveAPIView):
+	""" API for specific encode status. """
+	serializer_class = EncodeSerializerStatus
+	pagination_class = None
+	fields = ['id', 'status']
+	def get(self, request, pk, format=None):
+		query = Encode.objects.get(pk=pk)
+		serializer = EncodeSerializerStatus(query)
 		return Response(serializer.data)
 
 
