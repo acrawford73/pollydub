@@ -19,7 +19,7 @@ from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 from encodes.models import Encode
 
-from .serializers import MediaSerializerList, MediaSerializerDetail, VideoFormatSerializerList, AudioFormatSerializerList
+from .serializers import MediaSerializerList, MediaSerializerDetail, MediaSerializerStatus, VideoFormatSerializerList, AudioFormatSerializerList
 from .serializers import TranscriptionSerializerList, TranscriptionSerializerDetail, TranscriptionSegmentSerializerList
 from .serializers import TranslationSerializerList, TranslationSerializerDetail, TranslationSegmentSerializerList
 from .serializers import EncodeSerializerList, EncodeSerializerDetail
