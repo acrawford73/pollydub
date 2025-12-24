@@ -64,7 +64,7 @@ class TranscriptionListAPI(generics.ListAPIView):
 	queryset = Transcription.objects.all()
 	serializer_class = TranscriptionSerializerList
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['status']
+	filterset_fields = ['status', 'original_language']
 	ordering_fields = ['created']
 	ordering = ['-created']
 
@@ -94,7 +94,7 @@ class TranslationListAPI(generics.ListAPIView):
 	queryset = Translation.objects.all()
 	serializer_class = TranslationSerializerList
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['status']
+	filterset_fields = ['status', 'target_language']
 	ordering_fields = ['created']
 	ordering = ['-created']
 
