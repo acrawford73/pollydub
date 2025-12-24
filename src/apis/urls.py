@@ -67,6 +67,7 @@ urlpatterns = [
 
 	path('api/languages/', views.LanguageListAPI.as_view(), name='languages-list-api'),
 
+	path('api/uploads/<uuid:pk>/status/', views.ChunkedUploadStatusAPI.as_view(), name='upload-status-api'),
 ]
 
 # # Avoids using ending '/' on a URL

@@ -24,8 +24,21 @@ from .serializers import TranscriptionSerializerList, TranscriptionSerializerDet
 from .serializers import TranslationSerializerList, TranslationSerializerDetail, TranslationSerializerStatus, TranslationSegmentSerializerList
 from .serializers import EncodeSerializerList, EncodeSerializerDetail, EncodeSerializerStatus
 from .serializers import LanguageSerializerList
+from .serializers import ChunkedUploadSerializerStatus
+
 
 # Include APIs for media that is processing - search by media.id and status
+
+
+class ChunkedUploadStatusAPI(generics.RetrieveAPIView):
+	""" API for specific media status in a user's account """
+	serializer_class = ChunkedUploadSerializerStatus
+	pagination_class = None
+	fields = ['id', 'status']
+	def get(self, request, pk, format=None):
+		query = ChunkedUpload.objects.get(pk=pk)
+		serializer = ChunkedUploadSerializerStatus(query)
+		return Response(serializer.data)
 
 
 class MediaListAPI(generics.ListAPIView):

@@ -2,6 +2,7 @@ from datetime import datetime
 from collections import OrderedDict
 
 from encodes.models import Encode
+from uploads.models import ChunkedUpload
 from languages.models import Language, Font
 from files.models import Media, VideoFormat, AudioFormat
 from transcriptions.models import Transcription, TranscriptionSegment
@@ -10,6 +11,14 @@ from translations.models import Translation, TranslationSegment
 from rest_framework import serializers
 from rest_framework.renderers import JSONRenderer, BrowsableAPIRenderer
 from rest_framework.permissions import IsAdminUser
+
+
+# Uploads
+class ChunkedUploadSerializerStatus(serializers.ModelSerializer):
+	""" Transcription model status. """
+	class Meta:
+		model = ChunkedUpload
+		fields = ['id', 'status']
 
 
 # Transcriptions
