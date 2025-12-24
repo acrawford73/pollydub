@@ -102,7 +102,7 @@ class TranslationDetailView(OwnerDetailView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related('media', 'owner', 'transcription')
+		qs = qs.select_related('media', 'owner', 'target_language')
 		return qs
 	
 	def get_context_data(self, **kwargs):

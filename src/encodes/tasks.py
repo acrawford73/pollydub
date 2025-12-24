@@ -68,8 +68,7 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 				raise RuntimeError("Transcription not found for requested language.")
 		
 		enc, created = Encode.objects.get_or_create(
-			media=media, 
-			target_language=lang, 
+			media=media,
 			defaults={
 				"status": Encode.Status.PENDING, 
 				"owner": media.owner

@@ -119,6 +119,12 @@ class MediaSerializerDetail(serializers.ModelSerializer):
 			'checksum_sha256', 'created', 'updated', 'status', 
 			'transcription', 'translation', 'encode']
 
+class MediaSerializerStatus(serializers.ModelSerializer):
+	""" Media model status. """
+	class Meta:
+		model = Media
+		fields = ['id', 'status']
+
 class VideoFormatSerializerList(serializers.ModelSerializer):
 	""" Video formats supported by the platform. """
 	class Meta:

@@ -138,8 +138,8 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 		data = {
 			"status": media.status,
 			# "progress": 'media_progress',
-			"captions": Transcription.objects.filter(media=media_id).exists(),
-			"translations": list(Translation.objects.filter(media=media_id).values_list("target_language__code_iso_639_1", flat=True)),
+			"captions": Transcription.objects.filter(media=media_id, owner=request.user).exists(),
+			"translations": list(Translation.objects.filter(media=media_id, owner=request.user).values_list("target_language__code_iso_639_1", flat=True)),
 		}
 
 		# Include encodes list for a video

@@ -49,6 +49,16 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 		serializer = MediaSerializerDetail(query)
 		return Response(serializer.data)
 
+class MediaStatusAPI(generics.RetrieveAPIView):
+	""" API for specific media in a user's account """
+	serializer_class = MediaSerializerStatus
+	pagination_class = None
+	fields = ['id', 'status']
+	def get(self, request, pk, format=None):
+		query = Media.objects.get(pk=pk)
+		serializer = MediaSerializerStatus(query)
+		return Response(serializer.data)
+
 
 class TranscriptionListAPI(generics.ListAPIView):
 	queryset = Transcription.objects.all()
