@@ -574,7 +574,6 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 
 			# Update upload session
 			upload_session.status = ChunkedUpload.Status.COMPLETED
-			upload_session.media = media_id
 			upload_session.final_file_path = str(final_file_path)
 			upload_session.completed_at = timezone.now()
 			upload_session.bytes_uploaded = upload_session.file_size
