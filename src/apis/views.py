@@ -32,7 +32,7 @@ from .serializers import LanguageSerializerList
 
 
 class ChunkedUploadListAPI(generics.ListAPIView):
-	""" API for media upload in a user's account """
+	""" API for media upload in a user's account. """
 	queryset = ChunkedUpload.objects.all()
 	serializer_class = ChunkedUploadSerializerList
 	filter_backends = [DjangoFilterBackend]
@@ -41,7 +41,7 @@ class ChunkedUploadListAPI(generics.ListAPIView):
 	ordering = ['-created']
 
 class ChunkedUploadDetailAPI(generics.RetrieveAPIView):
-	""" API for specific media upload detail in a user's account """
+	""" API for specific media upload detail in a user's account. """
 	serializer_class = ChunkedUploadSerializerDetail
 	pagination_class = None
 	fields = '__all__'
@@ -51,7 +51,7 @@ class ChunkedUploadDetailAPI(generics.RetrieveAPIView):
 		return Response(serializer.data)
 
 class ChunkedUploadStatusAPI(generics.RetrieveAPIView):
-	""" API for specific media upload status in a user's account """
+	""" API for specific media upload status in a user's account. """
 	serializer_class = ChunkedUploadSerializerStatus
 	pagination_class = None
 	fields = ['id', 'status']
@@ -62,7 +62,7 @@ class ChunkedUploadStatusAPI(generics.RetrieveAPIView):
 
 
 class MediaListAPI(generics.ListAPIView):
-	""" API for media list in a user's account """
+	""" API for media list in a user's account. """
 	queryset = Media.objects.all()
 	serializer_class = MediaSerializerList
 	#renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
@@ -72,7 +72,7 @@ class MediaListAPI(generics.ListAPIView):
 	ordering = ['-created']
 
 class MediaDetailAPI(generics.RetrieveAPIView):
-	""" API for specific media detail in a user's account """
+	""" API for specific media detail in a user's account. """
 	serializer_class = MediaSerializerDetail
 	pagination_class = None
 	fields = '__all__'
@@ -82,7 +82,7 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 		return Response(serializer.data)
 
 class MediaStatusAPI(generics.RetrieveAPIView):
-	""" API for specific media status in a user's account """
+	""" API for specific media status in a user's account. """
 	serializer_class = MediaSerializerStatus
 	pagination_class = None
 	fields = ['id', 'status']

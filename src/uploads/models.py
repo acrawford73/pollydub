@@ -9,6 +9,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
 
+from files.models import Media
 
 
 class ChunkedUpload(models.Model):
@@ -25,6 +26,7 @@ class ChunkedUpload(models.Model):
 	
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='chunked_uploads')
+	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='uploads')
 	
 	# File metadata
 	# original_file_name = models.CharField(max_length=512)

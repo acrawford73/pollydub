@@ -77,7 +77,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		logger.error("Media not found: media=%s, task=transcribe_captions_task, user=%s", media_id, user_id)
 		return None
 
-	logger.debug("Starting transcription task: task=transcribe_captions_task, media=%s, user=%s", media_id, user_id)
+	logger.debug("Starting transcription task: task=transcribe_captions_task, media=%s, user=%s", media.id, user_id)
 
 	# Idempotency guard - is this media transcription already done or in progress?
 	# For this transcription task, idempotent means:
@@ -86,7 +86,7 @@ def transcribe_captions_task(self, media_id, user_id):
 	# - A completed transcription is not reprocessed
 	# - A failed transcription can be safely retried
 
-	existing = (Transcription.objects.filter(media=media, original_language=media.original_language).only("id", "status").first())
+	existing = (Transcription.objects.filter(media=media, original_language=media.original_language).only('id', 'status').first())
 	if existing:
 		if existing.status == Transcription.Status.COMPLETE:
 			logger.info("Skipping transcription, already complete: media=%s, transcription=%s", media.id, existing.id)

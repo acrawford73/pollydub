@@ -146,7 +146,6 @@ class MediaSerializerList(serializers.ModelSerializer):
 
 class MediaSerializerDetail(serializers.ModelSerializer):
 	""" Media model detail. """
-	# Also add the transcription and translation models to the detail serializer
 	transcription = TranscriptionSerializerNested(many=True, source='captions', read_only=True)
 	translation = TranslationSerializerNested(many=True, source='translations', read_only=True)
 	encode = EncodeSerializerNested(many=True, source='encodes', read_only=True)
