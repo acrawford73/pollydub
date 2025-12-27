@@ -130,7 +130,7 @@ class LanguageFontSerializerList(serializers.ModelSerializer):
 
 class LanguageSerializerList(serializers.ModelSerializer):
 	""" Languages supported by the platform. """
-	font_name = LanguageFontSerializerList()
+	#font_name = LanguageFontSerializerList()
 	class Meta:
 		model = Language
 		fields = ['language_name', 'language_code', 'font_name']
