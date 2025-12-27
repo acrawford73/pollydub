@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import Media
-from .models import VideoFormat, AudioFormat
+from .models import MediaFormat #VideoFormat, AudioFormat
 
 
 @admin.register(Media)
