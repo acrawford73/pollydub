@@ -96,7 +96,7 @@ class MediaFormatAPI(generics.ListAPIView):
 	queryset = MediaFormat.objects.all()
 	serializer_class = MediaFormatSerializerList
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['is_video']
+	filterset_fields = ['media_format_type']
 	ordering_fields = ['media_format']
 	ordering = ['media_format']
 

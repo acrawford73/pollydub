@@ -165,4 +165,4 @@ class MediaFormatSerializerList(serializers.ModelSerializer):
 	""" Video formats supported by the platform. """
 	class Meta:
 		model = MediaFormat
-		fields = ['media_format', 'media_format_name', 'is_video']
+		fields = ['media_format', 'media_format_name', 'media_format_type']
