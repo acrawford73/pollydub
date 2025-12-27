@@ -4,7 +4,7 @@ from collections import OrderedDict
 from encodes.models import Encode
 from uploads.models import ChunkedUpload
 from languages.models import Language, Font
-from files.models import Media, VideoFormat, AudioFormat
+from files.models import Media, MediaFormat
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 
@@ -161,14 +161,8 @@ class MediaSerializerStatus(serializers.ModelSerializer):
 		model = Media
 		fields = ['id', 'status']
 
-class VideoFormatSerializerList(serializers.ModelSerializer):
+class MediaFormatSerializerList(serializers.ModelSerializer):
 	""" Video formats supported by the platform. """
 	class Meta:
-		model = VideoFormat
-		fields = ['video_format', 'video_format_name']
-
-class AudioFormatSerializerList(serializers.ModelSerializer):
-	""" Audio formats supported by the platform. """
-	class Meta:
-		model = AudioFormat
-		fields = ['vaudio_format', 'audio_format_name']
+		model = MediaFormat
+		fields = ['media_format', 'media_format_name', 'is_video']

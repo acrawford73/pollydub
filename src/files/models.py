@@ -99,21 +99,3 @@ class MediaFormat(models.Model):
 		ordering = ['media_format']
 	def __str__(self):
 		return str(self.media_format) + " (" + str(self.media_format_name) + ")"
-
-
-class VideoFormat(models.Model):
-	video_format = models.CharField(max_length=32, null=False, blank=False, unique=True)
-	video_format_name = models.CharField(max_length=64, null=False, blank=False)
-	class Meta:
-		ordering = ['video_format']
-	def __str__(self):
-		return str(self.video_format) + " (" + str(self.video_format_name) + ")"
-
-
-class AudioFormat(models.Model):
-	audio_format = models.CharField(max_length=32, null=False, blank=False, unique=True)
-	audio_format_name = models.CharField(max_length=64, null=False, blank=False)
-	class Meta:
-		ordering = ['audio_format']
-	def __str__(self):
-		return str(self.audio_format) + " (" + str(self.audio_format_name) + ")"

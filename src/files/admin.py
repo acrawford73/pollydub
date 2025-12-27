@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import Media
-from .models import MediaFormat #VideoFormat, AudioFormat
+from .models import MediaFormat
 
 
 @admin.register(Media)
@@ -23,21 +23,3 @@ class MediaFormatAdmin(admin.ModelAdmin):
 	readonly_fields = ['id']
 	class Meta:
 		model = MediaFormat
-
-
-# @admin.register(VideoFormat)
-# class VideoFormatAdmin(admin.ModelAdmin):
-# 	list_display = ['video_format', 'video_format_name']
-# 	search_fields = ['video_format', 'video_format_name']
-# 	readonly_fields = ['id']
-# 	class Meta:
-# 		model = VideoFormat
-
-
-# @admin.register(AudioFormat)
-# class AudioFormatAdmin(admin.ModelAdmin):
-# 	list_display = ['audio_format', 'audio_format_name']
-# 	search_fields = ['audio_format', 'audio_format_name']
-# 	readonly_fields = ['id']
-# 	class Meta:
-# 		model = AudioFormat
