@@ -54,22 +54,22 @@ urlpatterns = [
 	re_path('^api/media/(?P<status>.+)/$', views.MediaListAPI.as_view()),
 
 	path('api/transcriptions/', views.TranscriptionListAPI.as_view(), name='transcription-list-api'),
-	path('api/transcriptions/<uuid:pk>/', views.TranscriptionDetailAPI.as_view(), name='transcription-detail-api'),
-	path('api/transcriptions/<uuid:pk>/status/', views.TranscriptionStatusAPI.as_view(), name='transcription-status-api'),
+	path('api/transcription/<uuid:pk>/', views.TranscriptionDetailAPI.as_view(), name='transcription-detail-api'),
+	path('api/transcription/<uuid:pk>/status/', views.TranscriptionStatusAPI.as_view(), name='transcription-status-api'),
 	
 	path('api/translations/', views.TranslationListAPI.as_view(), name='translation-list-api'),
-	path('api/translations/<uuid:pk>/', views.TranslationDetailAPI.as_view(), name='translation-detail-api'),
-	path('api/translations/<uuid:pk>/status/', views.TranslationStatusAPI.as_view(), name='translation-status-api'),
+	path('api/translation/<uuid:pk>/', views.TranslationDetailAPI.as_view(), name='translation-detail-api'),
+	path('api/translation/<uuid:pk>/status/', views.TranslationStatusAPI.as_view(), name='translation-status-api'),
 
 	path('api/encodes/', views.EncodeListAPI.as_view(), name='encode-list-api'),
-	path('api/encodes/<uuid:pk>/', views.EncodeDetailAPI.as_view(), name='encode-detail-api'),
-	path('api/encodes/<uuid:pk>/status/', views.EncodeStatusAPI.as_view(), name='encode-status-api'),
+	path('api/encode/<uuid:pk>/', views.EncodeDetailAPI.as_view(), name='encode-detail-api'),
+	path('api/encode/<uuid:pk>/status/', views.EncodeStatusAPI.as_view(), name='encode-status-api'),
 
 	path('api/languages/', views.LanguageListAPI.as_view(), name='languages-list-api'),
 
 	path('api/uploads/', views.ChunkedUploadListAPI.as_view(), name='upload-list-api'),
-	path('api/uploads/<uuid:pk>/', views.ChunkedUploadDetailAPI.as_view(), name='upload-detail-api'),
-	path('api/uploads/<uuid:pk>/status/', views.ChunkedUploadStatusAPI.as_view(), name='upload-status-api'),
+	path('api/upload/<uuid:pk>/', views.ChunkedUploadDetailAPI.as_view(), name='upload-detail-api'),
+	path('api/upload/<uuid:pk>/status/', views.ChunkedUploadStatusAPI.as_view(), name='upload-status-api'),
 
 ]
 
