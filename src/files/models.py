@@ -33,14 +33,14 @@ class Media(models.Model):
 	"""
 
 	class Status(models.TextChoices):
-		READY = "Ready"
-		PENDING = "Pending"
-		PROCESSING = "Processing"
-		TRANSCRIBING = "Transcribing"
-		TRANSLATING = "Translating"
-		ENCODING = "Encoding"
-		COMPLETE = "Complete"
-		FAILED = "Failed"
+		READY = 'Ready'
+		PENDING = 'Pending'
+		PROCESSING = 'Processing'
+		TRANSCRIBING = 'Transcribing'
+		TRANSLATING = 'Translating'
+		ENCODING = 'Encoding'
+		COMPLETE = 'Complete'
+		FAILED = 'Failed'
 
 	class OriginalLanguage(models.TextChoices):
 		ORIGINAL_EN = 'en'
@@ -89,6 +89,16 @@ class Media(models.Model):
 
 	def __str__(self):
 		return self.title
+
+
+class MediaFormat(models.Model):
+	media_format = models.CharField(max_length=32, null=False, blank=False, unique=True)
+	media_format_name = models.CharField(max_length=64, null=False, blank=False)
+	is_video = models.BooleanField(default=True)
+	class Meta:
+		ordering = ['media_format']
+	def __str__(self):
+		return str(self.media_format) + " (" + str(self.media_format_name) + ")"
 
 
 class VideoFormat(models.Model):

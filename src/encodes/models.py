@@ -13,28 +13,27 @@ from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.indexes import GinIndex
 
-from languages.models import Language
 from files.models import Media
 
 
 VIDEO_RESOLUTIONS = (
-	(1080, "1080"),
-	(720, "720"),
-	(480, "480"),
-	(360, "360"),
-	(240, "240"),
+	(1080, '1080'),
+	(720, '720'),
+	(480, '480'),
+	(360, '360'),
+	(240, '240'),
 )
 
 class EncodeProfile(models.Model):
 	"""	Encoding profiles for each video encoding profile. """
 	class EncodeExtension(models.TextChoices):
-		MP4 = "mp4"
+		MP4 = 'mp4'
 
 	class EncodeCodec(models.TextChoices):
-		H264 = "H264"
-		H265 = "H265"
-		VP9 = "VP9"
-		AV1 = "AV1"
+		H264 = 'H264'
+		H265 = 'H265'
+		VP9 = 'VP9'
+		AV1 = 'AV1'
 
 	profile_name = models.CharField(max_length=100)
 	extension = models.CharField(max_length=10, choices=EncodeExtension.choices, default=EncodeExtension.MP4)
@@ -69,7 +68,7 @@ class Encode(models.Model):
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='encode_users')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
-	file_name = models.FileField(upload_to=encode_path, null=True, blank=True)
+	encode_file_path = models.FileField(upload_to=encode_path, null=True, blank=True)
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles')
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
@@ -89,7 +88,7 @@ class Encode(models.Model):
 	class Meta:
 		ordering = ['-created_at']
 		indexes = [
-			Index(fields=['media', 'file_name']),
+			Index(fields=['media', 'encode_file_path']),
 			Index(fields=['status']),
 			Index(fields=['-created_at']),
 			GinIndex(fields=['metadata']),
