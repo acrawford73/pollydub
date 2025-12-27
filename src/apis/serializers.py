@@ -15,18 +15,20 @@ from rest_framework.permissions import IsAdminUser
 
 # Uploads
 class ChunkedUploadSerializerList(serializers.ModelSerializer):
+	""" Upload list for a user's account. """
 	class Meta:
 		model = ChunkedUpload
 		fields = ['id', 'title', 'file_name', 'final_file_path', 
 			'created_at', 'updated_at', 'completed_at', 'status', 'is_validated']
 
 class ChunkedUploadSerializerDetail(serializers.ModelSerializer):
+	""" Upload detail for a user's account. """
 	class Meta:
 		model = ChunkedUpload
 		fields = '__all__'
 
 class ChunkedUploadSerializerStatus(serializers.ModelSerializer):
-	""" Transcription model status. """
+	""" Upload status for a user's account. """
 	class Meta:
 		model = ChunkedUpload
 		fields = ['id', 'status']
@@ -34,6 +36,7 @@ class ChunkedUploadSerializerStatus(serializers.ModelSerializer):
 
 # Transcriptions
 class TranscriptionSerializerList(serializers.ModelSerializer):
+	""" Transcription list from a user's account. """
 	class Meta:
 		model = Transcription
 		fields = ['id', 'media', 'original_language', 'started_at', 'finished_at', 
@@ -46,11 +49,13 @@ class TranscriptionSerializerNested(serializers.ModelSerializer):
 		fields = ['id', 'original_language', 'status']
 
 class TranscriptionSegmentSerializerList(serializers.ModelSerializer):
+	""" Transcription segment list from a user's account. """
 	class Meta:
 		model = TranscriptionSegment
 		fields = ['idx', 'start', 'end', 'text']
 
 class TranscriptionSerializerDetail(serializers.ModelSerializer):
+	""" Transcription detail from a user's account. """
 	segments = TranscriptionSegmentSerializerList(many=True, source='transcription_segments')
 	class Meta:
 		model = Transcription
@@ -58,7 +63,7 @@ class TranscriptionSerializerDetail(serializers.ModelSerializer):
 			'runtime', 'created_at', 'updated_at', 'status', 'segments']
 
 class TranscriptionSerializerStatus(serializers.ModelSerializer):
-	""" Transcription model status. """
+	""" Transcription status from a user's account. """
 	class Meta:
 		model = Transcription
 		fields = ['id', 'status']
@@ -66,6 +71,7 @@ class TranscriptionSerializerStatus(serializers.ModelSerializer):
 
 # Translations
 class TranslationSerializerList(serializers.ModelSerializer):
+	""" Translation list from a user's account. """
 	class Meta:
 		model = Translation
 		fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
@@ -78,11 +84,13 @@ class TranslationSerializerNested(serializers.ModelSerializer):
 		fields = ['id', 'target_language', 'status']
 
 class TranslationSegmentSerializerList(serializers.ModelSerializer):
+	""" Translated segment list from a user's account. """
 	class Meta:
 		model = TranslationSegment
 		fields = ['idx', 'start', 'end', 'text']
 
 class TranslationSerializerDetail(serializers.ModelSerializer):
+	""" Translation detail from a user's account. """
 	segments = TranslationSegmentSerializerList(many=True, source='translation_segments')
 	class Meta:
 		model = Translation
@@ -90,7 +98,7 @@ class TranslationSerializerDetail(serializers.ModelSerializer):
 			'runtime', 'created_at', 'updated_at', 'status', 'segments']
 
 class TranslationSerializerStatus(serializers.ModelSerializer):
-	""" Translation model status. """
+	""" Translation status from a user's account. """
 	class Meta:
 		model = Translation
 		fields = ['id', 'status']
@@ -98,6 +106,7 @@ class TranslationSerializerStatus(serializers.ModelSerializer):
 
 # Encodes
 class EncodeSerializerList(serializers.ModelSerializer):
+	""" Encode list from a user's account."""
 	class Meta:
 		model = Encode
 		fields = ['id', 'media', 'file_name', 'encode_profile', 
@@ -111,42 +120,38 @@ class EncodeSerializerNested(serializers.ModelSerializer):
 		fields = ['id', 'status']
 
 class EncodeSerializerDetail(serializers.ModelSerializer):
+	""" Encode detail from a user's account. """
 	class Meta:
 		model = Encode
 		fields = '__all__'
 
 class EncodeSerializerStatus(serializers.ModelSerializer):
-	""" Encode model status. """
+	""" Encode status from a user's account. """
 	class Meta:
 		model = Encode
 		fields = ['id', 'status']
 
 
 # Languages
-class LanguageFontSerializerList(serializers.ModelSerializer):
-	class Meta:
-		model = Font
-		fields = ['font_name']
-
 class LanguageSerializerList(serializers.ModelSerializer):
 	""" Languages supported by the platform. """
-	#font_name = LanguageFontSerializerList()
 	font = serializers.StringRelatedField()
+	# voice = serializers.StringRelatedField()
 	class Meta:
 		model = Language
-		fields = ['language_name', 'language_code', 'font']
+		fields = ['language_name', 'language_code', 'font'] #, 'voice']
 
 
 # Media Files
 class MediaSerializerList(serializers.ModelSerializer):
-	""" Media model list. """
+	""" Media model list from a user's account. """
 	class Meta:
 		model = Media
 		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
 			'checksum_sha256', 'created', 'updated', 'status']
 
 class MediaSerializerDetail(serializers.ModelSerializer):
-	""" Media model detail. """
+	""" Media model detail from a user's account. """
 	transcription = TranscriptionSerializerNested(many=True, source='captions', read_only=True)
 	translation = TranslationSerializerNested(many=True, source='translations', read_only=True)
 	encode = EncodeSerializerNested(many=True, source='encodes', read_only=True)
@@ -157,7 +162,7 @@ class MediaSerializerDetail(serializers.ModelSerializer):
 			'transcription', 'translation', 'encode']
 
 class MediaSerializerStatus(serializers.ModelSerializer):
-	""" Media model status. """
+	""" Media model status from a user's account. """
 	class Meta:
 		model = Media
 		fields = ['id', 'status']
