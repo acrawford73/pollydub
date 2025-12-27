@@ -139,7 +139,7 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 			"status": media.status,
 			# "progress": 'media_progress',
 			"captions": Transcription.objects.filter(media=media_id, owner=request.user).exists(),
-			"translations": list(Translation.objects.filter(media=media_id, owner=request.user).values_list("target_language__code_iso_639_1", flat=True)),
+			"translations": list(Translation.objects.filter(media=media_id, owner=request.user).values_list("target_language__language_code", flat=True)),
 		}
 
 		# # Include encodes list for a video
@@ -147,7 +147,7 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 		# 	encodes = Encode.objects.filter(media=media_id, owner=request.user)
 		# 	encodes_dict = {}
 		# 	for encode in encodes:
-		# 		encodes_dict[encode.target_language.code_iso_639_1] = {
+		# 		encodes_dict[encode.target_language.language_code] = {
 		# 			"status": encode.status,
 		# 			"url": encode.file_name.url if encode.status == Encode.Status.COMPLETE and encode.file_name else None,
 		# 		}

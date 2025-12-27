@@ -17,7 +17,7 @@ def burn_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, ta
 	
 	Path(os.path.dirname(encode_path)).mkdir(parents=True, exist_ok=True)
 	
-	language = Language.objects.get(code_iso_639_1=target_language)
+	language = Language.objects.get(language_code=target_language)
 	if not language:
 		logger.error(f"Target language not found or not enabled: language={target_language}")
 		raise ValueError(f"Target language not found or not enabled: language={target_language}")

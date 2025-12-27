@@ -154,7 +154,7 @@ def process_media_pipeline(self, media_id):
 		# # Step 4 - Translate in parallel
 		# logger.debug(f"Step 4: Starting parallel translation for {len(langs)} languages: media={media.id}, user={media.owner.id}")
 		# from translations.tasks import translate_caption_task
-		# translation_jobs = group(translate_caption_task.s(media.id, lang.code_iso_639_1) for lang in langs)
+		# translation_jobs = group(translate_caption_task.s(media.id, lang.language_code) for lang in langs)
 		# translation_results = translation_jobs.apply_async().get()
 		# logger.info(f"Step 4 completed, translations completed: media={media.id}, user={media.owner.id}")
 

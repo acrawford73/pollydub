@@ -70,8 +70,8 @@ class TranslationQueueView(OwnerFormView):
 		lang = form.cleaned_data["language"]
 		
 		# Begin translation task
-		translate_captions_task.delay(self.media.id, self.request.user.id, lang.id, lang.code_iso_639_1)
-		logger.debug(f"TranslateQueueView, translation task queued: media={self.media.id}, from language={self.media.original_language.upper()}, to language={lang.code_iso_639_1.upper()}, user={self.request.user.id}")
+		translate_captions_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
+		logger.debug(f"TranslateQueueView, translation task queued: media={self.media.id}, from language={self.media.original_language.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
 
 		return redirect("media-detail", pk=self.media.id)
 
@@ -91,7 +91,7 @@ class TranslationTriggerView(LoginRequiredMixin, View):
 		if not isinstance(pk, uuid.UUID):
 			return JsonResponse({"error": "Invalid UUID format"}, status=400)
 		transcription = get_object_or_404(Transcription, pk=pk)
-		translate_captions_task.delay(str(transcription.media.id), request.user.id, transcription.target_language, transcription.target_language.code_iso_639_1)
+		translate_captions_task.delay(str(transcription.media.id), request.user.id, transcription.target_language, transcription.target_language.language_code)
 		return JsonResponse({"status": "Translating"}, status=202)
 
 

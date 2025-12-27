@@ -29,7 +29,7 @@ class Voice(models.Model):
 class Language(models.Model):
 	""" For any app models containing a language field. """
 	language_name = models.CharField(max_length=64, null=False, blank=False)  # English
-	code_iso_639_1 = models.CharField(max_length=8, null=False, blank=False, unique=True)  # "en"
+	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True)  # "en"
 	font_name = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names')
 	voice_name = models.ForeignKey(Voice, on_delete=models.PROTECT, null=True, blank=True, related_name='voice_names')
 	original_supported = models.BooleanField(default=False)
@@ -41,4 +41,4 @@ class Language(models.Model):
 		ordering = ['language_name']
 	def __str__(self):
 		# return str(self.language_name)
-		return f"{self.language_name} - {self.code_iso_639_1.upper()}"
+		return f"{self.language_name} - {self.language_code.upper()}"

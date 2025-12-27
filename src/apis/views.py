@@ -195,7 +195,7 @@ class LanguageListAPI(generics.ListAPIView):
 	""" API for supported languages. """
 	queryset = Language.objects.filter(enabled=True)
 	serializer_class = LanguageSerializerList
-	ordering_fields = ['code_iso_639_1', 'language_name']
+	ordering_fields = ['language_code', 'language_name']
 	ordering = ['language_name']
 
 

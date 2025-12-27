@@ -46,7 +46,7 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 	try:
 		media = Media.objects.get(pk=media_id)
 		user_id = media.owner.id
-		lang = Language.objects.get(code_iso_639_1=lang_code)  # Language ID
+		lang = Language.objects.get(language_code=lang_code)  # Language ID
 		lang_id = lang.id
 		logger.debug(f"Media record retrieved: media={media_id}, language={lang_code}, user={user_id}")
 		
