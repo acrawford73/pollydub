@@ -91,6 +91,15 @@ class MediaStatusAPI(generics.RetrieveAPIView):
 		serializer = MediaSerializerStatus(query)
 		return Response(serializer.data)
 
+class MediaFormatAPI(generics.ListAPIView):
+	""" API for media list in a user's account. """
+	queryset = MediaFormat.objects.all()
+	serializer_class = MediaFormatSerializerList
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['is_video']
+	ordering_fields = ['is_video', 'media_format']
+	ordering = ['media_format']
+
 
 class TranscriptionListAPI(generics.ListAPIView):
 	""" API for list of transcriptions. """
