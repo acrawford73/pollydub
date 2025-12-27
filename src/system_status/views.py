@@ -7,9 +7,9 @@ from files.models import Media
 # Return media objects and counts across all users
 def system_status(request):
 	try:
-		videos_active = Media.objects.filter(is_video=True).exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY])
+		videos_active = Media.objects.filter(media_type='Video').exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY])
 		videos_count = len(videos_active)
-		audios_active = Media.objects.filter(is_video=False).exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY])
+		audios_active = Media.objects.filter(media_type='Audio').exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY])
 		audios_count = len(audios_active)
 		total_count = videos_count + audios_count
 		

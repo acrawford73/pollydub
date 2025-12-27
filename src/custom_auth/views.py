@@ -93,8 +93,8 @@ class CustomLoginView(LoginView):
 
 @login_required
 def profile(request):
-	video_count = Media.objects.filter(owner=request.user, is_video=True).count()
-	audio_count = Media.objects.filter(owner=request.user, is_video=False).count()
+	video_count = Media.objects.filter(owner=request.user, media_type="Video").count()
+	audio_count = Media.objects.filter(owner=request.user, media_type="Audio").count()
 	return render(request, 'custom_auth/profile.html', {'page_title': 'Profile', 'video_count': video_count, 'audio_count': audio_count})
 
 

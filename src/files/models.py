@@ -49,6 +49,10 @@ class Media(models.Model):
 		ORIGINAL_IT = 'it'
 		ORIGINAL_ES = 'es'
 
+	class MediaType(models.TextChoices):
+		VIDEO = 'Video'
+		AUDIO = 'Audio'
+
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='medias')
 	title = models.CharField(default="", max_length=255, null=False, blank=False)
@@ -61,7 +65,7 @@ class Media(models.Model):
 	file_path = models.CharField(max_length=4096, default="", help_text='Path to the original media file.')
 	file_size = models.BigIntegerField(default=0)
 
-	is_video = models.BooleanField(default=True)
+	media_type = models.CharField(max_length=5, choices=MediaType.choices, default=MediaType.VIDEO)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
 
@@ -88,13 +92,13 @@ class Media(models.Model):
 
 
 class MediaFormat(models.Model):
-	class MediaTypes(models.TextChoices):
+	class MediaType(models.TextChoices):
 		VIDEO = 'Video'
 		AUDIO = 'Audio'
 
 	media_format = models.CharField(max_length=32, null=False, blank=False, unique=True)
 	media_format_name = models.CharField(max_length=64, null=False, blank=False)
-	media_format_type = models.CharField(max_length=8, choices=MediaTypes.choices, default=MediaTypes.VIDEO, null=False, blank=False)
+	media_type = models.CharField(max_length=8, choices=MediaType.choices, default=MediaType.VIDEO, null=False, blank=False)
 	
 	class Meta:
 		ordering = ['media_format']

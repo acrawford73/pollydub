@@ -513,7 +513,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 						file_name=str(final_file_path).split('/')[-1],
 						file_path=str(final_file_path),
 						file_size=upload_session.file_size,
-						is_video=is_video,
+						media_type=media_type.capitalize(),
 						metadata=upload_session.metadata,
 					)
 					media_id = media_record.id

@@ -143,7 +143,7 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 		}
 
 		# # Include encodes list for a video
-		# if media.is_video:
+		# if media.media_type == "Video":
 		# 	encodes = Encode.objects.filter(media=media_id, owner=request.user)
 		# 	encodes_dict = {}
 		# 	for encode in encodes:
@@ -180,7 +180,7 @@ class MediaTriggerProcessView(LoginRequiredMixin, View):
 			return JsonResponse({"error": "not found"}, status=404)
 
 		try:
-			process_media_pipeline.delay(str(media.id), media.is_video)
+			process_media_pipeline.delay(str(media.id), media.media_type)
 			# let the user select language for translations and encodes later on detail page
 
 			logger.debug(f"MediaTriggerProcessView, triggered media pipeline: media={media.id}, user={request.user.id}")

@@ -34,7 +34,7 @@
               {% for asset in assets %}
               <tr align="center">
                 <td align="left"><a href="{% url 'media-detail' asset.id %}">{{ asset.title }}</a></td>
-                <td>{{ asset.is_video|yesno:"Video,Audio" }}</td>
+                <td>{{ asset.media_type }}</td>
                 <td>{{ asset.metadata.duration|duration_format }}</td>
                 <td>{{ asset.created|date:"M j, Y g:iA" }}</td>
                 <td>{{ asset.status }}</td>

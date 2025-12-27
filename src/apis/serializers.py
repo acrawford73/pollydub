@@ -141,7 +141,7 @@ class MediaSerializerList(serializers.ModelSerializer):
 	""" Media model list. """
 	class Meta:
 		model = Media
-		fields = ['id', 'title', 'media_file', 'audio_file', 'is_video',
+		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
 			'checksum_sha256', 'created', 'updated', 'status']
 
 class MediaSerializerDetail(serializers.ModelSerializer):
@@ -151,7 +151,7 @@ class MediaSerializerDetail(serializers.ModelSerializer):
 	encode = EncodeSerializerNested(many=True, source='encodes', read_only=True)
 	class Meta:
 		model = Media
-		fields = ['id', 'title', 'media_file', 'audio_file', 'is_video',
+		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
 			'checksum_sha256', 'created', 'updated', 'status', 
 			'transcription', 'translation', 'encode']
 
@@ -165,4 +165,4 @@ class MediaFormatSerializerList(serializers.ModelSerializer):
 	""" Video formats supported by the platform. """
 	class Meta:
 		model = MediaFormat
-		fields = ['media_format', 'media_format_name', 'media_format_type']
+		fields = ['media_format', 'media_format_name', 'media_type']

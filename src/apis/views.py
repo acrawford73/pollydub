@@ -67,7 +67,7 @@ class MediaListAPI(generics.ListAPIView):
 	serializer_class = MediaSerializerList
 	#renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['status', 'is_video']
+	filterset_fields = ['status', 'media_type']
 	ordering_fields = ['created']
 	ordering = ['-created']
 
@@ -96,7 +96,7 @@ class MediaFormatAPI(generics.ListAPIView):
 	queryset = MediaFormat.objects.all()
 	serializer_class = MediaFormatSerializerList
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['media_format_type']
+	filterset_fields = ['media_type']
 	ordering_fields = ['media_format']
 	ordering = ['media_format']
 
