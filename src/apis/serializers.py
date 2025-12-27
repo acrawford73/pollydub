@@ -133,7 +133,7 @@ class LanguageSerializerList(serializers.ModelSerializer):
 	#font_name = LanguageFontSerializerList()
 	class Meta:
 		model = Language
-		fields = ['language_name', 'language_code', 'font_name']
+		fields = ['language_name', 'language_code', 'font__font_name']
 
 
 # Media Files

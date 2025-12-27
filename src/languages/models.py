@@ -30,7 +30,7 @@ class Language(models.Model):
 	""" For any app models containing a language field. """
 	language_name = models.CharField(max_length=64, null=False, blank=False)  # English
 	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True)  # "en"
-	font_name = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names')
+	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names')
 	voice_name = models.ForeignKey(Voice, on_delete=models.PROTECT, null=True, blank=True, related_name='voice_names')
 	original_supported = models.BooleanField(default=False)
 	enabled = models.BooleanField(default=True)
