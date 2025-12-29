@@ -58,7 +58,7 @@ class Media(models.Model):
 	title = models.CharField(default="", max_length=255, null=False, blank=False)
 	description = models.CharField(max_length=500, null=True, blank=True, help_text='500 characters max.')
 	#original_language = models.CharField(max_length=32, choices=OriginalLanguage.choices, default=OriginalLanguage.ORIGINAL_EN, help_text='If the detected language is incorrect, please change it to the correct language.')
-	original_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='languages_original', help_text='If the detected language is incorrect, please change it to the correct language.')
+	original_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='media_original', help_text='If the detected language is incorrect, please change it to the correct language.')
 	
 	media_file = models.FileField(upload_to=media_path, null=True, blank=True, help_text='Original media file, video or audio.')  # stored as media_id.extension
 	audio_file = models.FileField(upload_to=audio_path, null=True, blank=True, help_text='Extracted audio file.')  # stored as media_id.wav
