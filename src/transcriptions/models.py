@@ -42,7 +42,7 @@ class Transcription(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='captions_owner')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='captions')  # delete captions if video is deleted
 	#original_language = models.CharField(max_length=32, choices=OriginalLanguages.choices, default=OriginalLanguages.ORIGINAL_EN)
-	original_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='originallanguages')
+	original_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='languages_original')
 	srt_text = models.TextField(default="", null=True, blank=True)
 
 	started_at = models.DateTimeField(null=True, blank=True)

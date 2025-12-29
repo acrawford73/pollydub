@@ -31,7 +31,7 @@ class Language(models.Model):
 	language_name = models.CharField(max_length=64, null=False, blank=False)  # English, French
 	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True)  # en, fr, etc.
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names', help_text='The font used for burned captions.')
-	voice_name = models.ForeignKey(Voice, on_delete=models.PROTECT, null=True, blank=True, related_name='voice_names')
+	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, null=True, blank=True, related_name='voice_names')
 	original_supported = models.BooleanField(default=False, help_text='Original detected language that can be translated from.')
 	enabled = models.BooleanField(default=True)
 
