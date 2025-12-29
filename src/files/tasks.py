@@ -94,21 +94,22 @@ def extract_audio_task(self, media_id, user_id):
 
 		# Also detect the native language while we're at it
 		logger.debug(f"Starting language detection: media={media.id}, task=extract_audio_task, user={user_id}")
-		original_language = 'en'
+		# original_language = 'en'
 		# Get duration from metadata (JSONField is a dict)
 		audio_duration = int(media.metadata.get('duration', 0)) if media.metadata else 0
 		# Avoid language detection if duration is 0
 		if audio_duration > 0:
-			original_language = whisper_local.detect_language(media_id, user_id, media.audio_file.path, audio_duration)
-			if original_language:
-				logger.info(f"Original language detected: language={original_language}, task=extract_audio_task, media={media.id}, user={user_id}")
+			original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, audio_duration)
+			original_language = Language.objects.get(language_code=original_language_detected) if original_language_detected else None
+			if original_language.language_code == original_language_detected:
+				logger.info(f"Original language detected: language={original_language_detected.lower()}, task=extract_audio_task, media={media.id}, user={user_id}")
 		else:
 			logger.warning(f"Duration not found in metadata or 0, media={media.id}, task=extract_audio_task, user={user_id}")
 
-		media.original_language = original_language
+		media.original_language = original_language.id
 		media.status = Media.Status.READY
 		media.save(update_fields=["status", "original_language"])
-		logger.debug(f"Media record updated: status={media.status}, original_language={original_language}, task=extract_audio_task, media={media_id}, user={user_id}")
+		logger.debug(f"Media record updated: status={media.status}, original_language={original_language_detected}, task=extract_audio_task, media={media_id}, user={user_id}")
 
 		logger.info(f"Audio extraction task completed: task=extract_audio_task, media={media_id}, path={audio_path}, user={user_id}")
 		return str(media.id)

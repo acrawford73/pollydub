@@ -60,7 +60,7 @@ class BaseTaskWithRetry(Task):
 def translate_captions_task(self, media_id, user_id, target_language, target_language_iso):
 
 	# Remember: target_language is a foreign key
-	
+
 	media = None
 	translation = None
 
@@ -72,7 +72,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		logger.error("Media not found: media=%s, task=translate_captions_task, user=%s", media_id, user_id)
 		return None
 
-	logger.debug("Starting translation task: task=translate_captions_task, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language.upper(), target_language_iso.upper(), media_id, user_id)
+	logger.debug("Starting translation task: task=translate_captions_task, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language.language_code.upper(), target_language_iso.upper(), media_id, user_id)
 
 	# Idempotency guard - is this media translation already done or in progress?
 	# For this translation task, idempotent means:
@@ -81,7 +81,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	# - A completed translation is not reprocessed
 	# - A failed translation can be safely retried
 
-	existing = (Translation.objects.filter(media=media, target_language=target_language).only("id", "status").first())
+	existing = Translation.objects.filter(media=media, target_language=target_language).only('id', 'status').first()
 	if existing:
 		if existing.status == Translation.Status.COMPLETE:
 			logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)

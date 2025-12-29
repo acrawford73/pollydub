@@ -7,6 +7,8 @@ from pathlib import Path
 from django.conf import settings
 
 from files.models import Media
+from languages.models import Language
+
 from files.utils.ffmpeg import extract_audio_segment
 
 from transcriptions.utils import srt_tools
@@ -125,18 +127,13 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		# 	logger.debug(f"Detected segment={idx}|{start_time}|{end_time}|{text}, media={media_id}, user={user_id}")
 		# 	idx += 1
 
-		if original_language not in Media.OriginalLanguage.values:
+		# is this original_language supported in the Language model?
+		original_language_supported = Language.objects.filter(original_supported=True, language_code=original_language).exists()
+		if not original_language_supported:
 			logger.error(f"Unsupported language detected: language={original_language}, media={media_id}, user={user_id}")
-			
-			# Instead must cancel transcription and display a message that the language was not detected
-			# User can set the language then rerun the transcription
-			# UI displays a 'Transcribe' button when the transcription fails
-
-			# forcing to english for testing
-			# found a video that was british english that didn't detect as english
-			original_language = "en"  # Force it to English if not supported
-			logger.warning(f"Forcing original language to 'en' due to unsupported language. media={media_id}, user={user_id}")
-
+			raise ValueError(f"Unsupported language detected: language={original_language}, media={media_id}, user={user_id}")
+		logger.debug(f"Supported language detected: language={original_language}, media={media_id}, user={user_id}")
+	
 	except Exception as e:
 		logger.error(f"Error detecting original language: audio_path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise

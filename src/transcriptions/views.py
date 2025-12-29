@@ -26,7 +26,7 @@ def TranscriptionDownload(request, pk):
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.srt"'
+	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.srt"'
 	return response
 
 
@@ -37,7 +37,7 @@ def TranscriptionDownloadText(request, pk):
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	segments_text = "\r\n\r\n".join([segment.text for segment in segments])
 	response = HttpResponse(segments_text, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language}.txt"'
+	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.txt"'
 	return response
 
 

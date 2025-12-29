@@ -20,9 +20,9 @@ from files.models import Media
 
 class Transcription(models.Model):
 	'''
-	Model for transcriptions (captions) for the selected language.
-	Transcriptions for media (video or audio) stored here.
-	Text saved in SRT format.
+	Model for transcriptions (captions) of a detected language.
+	Transcriptions for media (video or audio) are stored here.
+	Text saved as segmented text with timestamps and confidence scores.
 	'''
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
@@ -30,18 +30,19 @@ class Transcription(models.Model):
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
 
-	class OriginalLanguages(models.TextChoices):
-		# Supported languages for transcription
-		ORIGINAL_EN = 'en'
-		ORIGINAL_FR = 'fr'
-		ORIGINAL_DE = 'de'
-		ORIGINAL_IT = 'it'
-		ORIGINAL_ES = 'es'
+	# class OriginalLanguages(models.TextChoices):
+	# 	# Supported languages for transcription
+	# 	ORIGINAL_EN = 'en'
+	# 	ORIGINAL_FR = 'fr'
+	# 	ORIGINAL_DE = 'de'
+	# 	ORIGINAL_IT = 'it'
+	# 	ORIGINAL_ES = 'es'
 
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='captions_owner')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='captions')  # delete captions if video is deleted
-	original_language = models.CharField(max_length=32, choices=OriginalLanguages.choices, default=OriginalLanguages.ORIGINAL_EN)
+	#original_language = models.CharField(max_length=32, choices=OriginalLanguages.choices, default=OriginalLanguages.ORIGINAL_EN)
+	original_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='originallanguages')
 	srt_text = models.TextField(default="", null=True, blank=True)
 
 	started_at = models.DateTimeField(null=True, blank=True)
@@ -70,7 +71,7 @@ class Transcription(models.Model):
 
 
 class TranscriptionSegment(models.Model):
-	""" Model for segments of a transcription. """
+	""" Model for storing transcribed segments. """
 	transcription = models.ForeignKey(Transcription, on_delete=models.CASCADE, related_name='transcription_segments')
 	idx = models.PositiveIntegerField(default=0)
 	start = models.FloatField(default=0.0)

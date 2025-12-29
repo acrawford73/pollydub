@@ -86,7 +86,7 @@ def transcribe_captions_task(self, media_id, user_id):
 	# - A completed transcription is not reprocessed
 	# - A failed transcription can be safely retried
 
-	existing = (Transcription.objects.filter(media=media, original_language=media.original_language).only('id', 'status').first())
+	existing = Transcription.objects.filter(media=media.id, original_language=media.original_language).only('id', 'status').first()
 	if existing:
 		if existing.status == Transcription.Status.COMPLETE:
 			logger.info("Skipping transcription, already complete: media=%s, transcription=%s", media.id, existing.id)
@@ -104,7 +104,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		# 3. Transcribe audio
 		started_at = timezone.now()
 
-		segment_data = whisper_local.transcribe_to_srt(media.id, user_id, media.audio_file.path, media.original_language)
+		segment_data = whisper_local.transcribe_to_srt(media.id, user_id, media.audio_file.path, media.original_language.language_code)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)

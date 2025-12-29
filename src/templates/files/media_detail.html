@@ -15,7 +15,7 @@
     <h4 class="mt-5"><strong>Title: </strong>{{ asset.title }}</h4>
 
     <p><strong>Status: </strong><span id="mstatus">{{ asset.status }}</span></p>
-    <p><strong>Original Language: </strong>{{ asset.original_language|upper }}</p>
+    <p><strong>Original Language: </strong>{{ asset.original_language.language_code|upper }}</p>
 
     <div class="mb-3">
       <a class="btn btn-outline-secondary" href="{{ asset.media_file.url }}" download>Download Original Media</a>
@@ -29,7 +29,7 @@
         {% for c in asset.captions.all %}
           <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
           <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
-          {{ c.original_language|upper }} - <a href="{% url 'transcription-update' c.id %}">Edit</a><br /><br />
+          {{ c.original_language.language_code|upper }} - <a href="{% url 'transcription-update' c.id %}">Edit</a><br /><br />
           <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br /><br />
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
         {% empty %}

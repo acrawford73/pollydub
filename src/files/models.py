@@ -42,12 +42,12 @@ class Media(models.Model):
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
 
-	class OriginalLanguage(models.TextChoices):
-		ORIGINAL_EN = 'en'
-		ORIGINAL_FR = 'fr'
-		ORIGINAL_DE = 'de'
-		ORIGINAL_IT = 'it'
-		ORIGINAL_ES = 'es'
+	# class OriginalLanguage(models.TextChoices):
+	# 	ORIGINAL_EN = 'en'
+	# 	ORIGINAL_FR = 'fr'
+	# 	ORIGINAL_DE = 'de'
+	# 	ORIGINAL_IT = 'it'
+	# 	ORIGINAL_ES = 'es'
 
 	class MediaType(models.TextChoices):
 		VIDEO = 'Video'
@@ -57,8 +57,9 @@ class Media(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='medias')
 	title = models.CharField(default="", max_length=255, null=False, blank=False)
 	description = models.CharField(max_length=500, null=True, blank=True, help_text='500 characters max.')
-	original_language = models.CharField(max_length=32, choices=OriginalLanguage.choices, default=OriginalLanguage.ORIGINAL_EN, help_text='If the detected language is incorrect, please change it to the correct language.')
-
+	#original_language = models.CharField(max_length=32, choices=OriginalLanguage.choices, default=OriginalLanguage.ORIGINAL_EN, help_text='If the detected language is incorrect, please change it to the correct language.')
+	original_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='originallanguages', help_text='If the detected language is incorrect, please change it to the correct language.')
+	
 	media_file = models.FileField(upload_to=media_path, null=True, blank=True, help_text='Original media file, video or audio.')  # stored as media_id.extension
 	audio_file = models.FileField(upload_to=audio_path, null=True, blank=True, help_text='Extracted audio file.')  # stored as media_id.wav
 	file_name = models.CharField(max_length=255, default="", help_text='File name of the original media file.')  # media_id.extension
