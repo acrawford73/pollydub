@@ -97,16 +97,29 @@ def extract_audio_task(self, media_id, user_id):
 		# original_language = 'en'
 		# Get duration from metadata (JSONField is a dict)
 		audio_duration = int(media.metadata.get('duration', 0)) if media.metadata else 0
+		original_language = None
+		original_language_detected = None
+		
 		# Avoid language detection if duration is 0
-		if audio_duration > 0:
-			original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, audio_duration)
-			original_language = Language.objects.get(language_code=original_language_detected) if original_language_detected else None
-			if original_language.language_code == original_language_detected:
-				logger.info(f"Original language detected: language={original_language_detected.lower()}, task=extract_audio_task, media={media.id}, user={user_id}")
-		else:
+		if audio_duration == 0:
 			logger.warning(f"Duration not found in metadata or 0, media={media.id}, task=extract_audio_task, user={user_id}")
+			raise ValueError(f"Duration not found in metadata or 0, media={media.id}, task=extract_audio_task, user={user_id}")
 
-		media.original_language = original_language.id
+		original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, audio_duration)
+		if original_language_detected:
+			try:
+				original_language = Language.objects.get(language_code=original_language_detected)
+				logger.info(f"Original language detected: language={original_language_detected.lower()}, task=extract_audio_task, media={media.id}, user={user_id}")
+			except Language.DoesNotExist:
+				logger.warning(f"Language not found for code={original_language_detected}, task=extract_audio_task, media={media.id}, user={user_id}")
+				original_language = None
+			
+		if original_language:
+			media.original_language = original_language
+		else:
+			# Force to EN if not found
+			media.original_language = Language.objects.get(language_code="en")
+
 		media.status = Media.Status.READY
 		media.save(update_fields=["status", "original_language"])
 		logger.debug(f"Media record updated: status={media.status}, original_language={original_language_detected}, task=extract_audio_task, media={media_id}, user={user_id}")
