@@ -34,20 +34,26 @@ from .serializers import LanguageSerializerList
 
 class ChunkedUploadListAPI(generics.ListAPIView):
 	""" API for media upload in a user's account. """
-	queryset = ChunkedUpload.objects.filter(owner=request.user)
 	serializer_class = ChunkedUploadSerializerList
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'is_validated']
 	ordering_fields = ['created']
 	ordering = ['-created']
+	
+	def get_queryset(self):
+		return ChunkedUpload.objects.filter(owner=self.request.user)
 
 class ChunkedUploadDetailAPI(generics.RetrieveAPIView):
 	""" API for specific media upload detail in a user's account. """
 	serializer_class = ChunkedUploadSerializerDetail
 	pagination_class = None
 	fields = '__all__'
+	
+	def get_queryset(self):
+		return ChunkedUpload.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = ChunkedUpload.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = ChunkedUploadSerializerDetail(query)
 		return Response(serializer.data)
 
@@ -56,29 +62,39 @@ class ChunkedUploadStatusAPI(generics.RetrieveAPIView):
 	serializer_class = ChunkedUploadSerializerStatus
 	pagination_class = None
 	fields = ['id', 'status']
+	
+	def get_queryset(self):
+		return ChunkedUpload.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = ChunkedUpload.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = ChunkedUploadSerializerStatus(query)
 		return Response(serializer.data)
 
 
 class MediaListAPI(generics.ListAPIView):
 	""" API for media list in a user's account. """
-	queryset = Media.objects.filter(owner=request.user)
 	serializer_class = MediaSerializerList
 	#renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'media_type']
 	ordering_fields = ['created']
 	ordering = ['-created']
+	
+	def get_queryset(self):
+		return Media.objects.filter(owner=self.request.user)
 
 class MediaDetailAPI(generics.RetrieveAPIView):
 	""" API for specific media detail in a user's account. """
 	serializer_class = MediaSerializerDetail
 	pagination_class = None
 	fields = '__all__'
+	
+	def get_queryset(self):
+		return Media.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = Media.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = MediaSerializerDetail(query)
 		return Response(serializer.data)
 
@@ -87,14 +103,18 @@ class MediaStatusAPI(generics.RetrieveAPIView):
 	serializer_class = MediaSerializerStatus
 	pagination_class = None
 	fields = ['id', 'status']
+	
+	def get_queryset(self):
+		return Media.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = Media.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = MediaSerializerStatus(query)
 		return Response(serializer.data)
 
 class MediaFormatAPI(generics.ListAPIView):
 	""" API for media formats. """
-	queryset = MediaFormat.objects.filter(owner=request.user)
+	queryset = MediaFormat.objects.all()
 	serializer_class = MediaFormatSerializerList
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['media_type']
@@ -104,20 +124,26 @@ class MediaFormatAPI(generics.ListAPIView):
 
 class TranscriptionListAPI(generics.ListAPIView):
 	""" API for list of transcriptions. """
-	queryset = Transcription.objects.filter(owner=request.user)
 	serializer_class = TranscriptionSerializerList
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'original_language__language_code']
 	ordering_fields = ['created']
 	ordering = ['-created']
+	
+	def get_queryset(self):
+		return Transcription.objects.filter(owner=self.request.user)
 
 class TranscriptionDetailAPI(generics.RetrieveAPIView):
 	""" API for specific transcription detail. """
 	serializer_class = TranscriptionSerializerDetail
 	pagination_class = None
 	fields = '__all__'
+	
+	def get_queryset(self):
+		return Transcription.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = Transcription.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = TranscriptionSerializerDetail(query)
 		return Response(serializer.data)
 
@@ -126,28 +152,38 @@ class TranscriptionStatusAPI(generics.RetrieveAPIView):
 	serializer_class = TranscriptionSerializerStatus
 	pagination_class = None
 	fields = ['id', 'status']
+	
+	def get_queryset(self):
+		return Transcription.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = Transcription.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = TranscriptionSerializerStatus(query)
 		return Response(serializer.data)
 
 
 class TranslationListAPI(generics.ListAPIView):
 	""" API for list of translations. """
-	queryset = Translation.objects.filter(owner=request.user)
 	serializer_class = TranslationSerializerList
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'target_language']
 	ordering_fields = ['created']
 	ordering = ['-created']
+	
+	def get_queryset(self):
+		return Translation.objects.filter(owner=self.request.user)
 
 class TranslationDetailAPI(generics.RetrieveAPIView):
 	""" API for specific translation detail. """
 	serializer_class = TranslationSerializerDetail
 	pagination_class = None
 	fields = '__all__'
+	
+	def get_queryset(self):
+		return Translation.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = Translation.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = TranslationSerializerDetail(query)
 		return Response(serializer.data)
 
@@ -156,28 +192,38 @@ class TranslationStatusAPI(generics.RetrieveAPIView):
 	serializer_class = TranslationSerializerStatus
 	pagination_class = None
 	fields = ['id', 'status']
+	
+	def get_queryset(self):
+		return Translation.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = Translation.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = TranslationSerializerStatus(query)
 		return Response(serializer.data)
 
 
 class EncodeListAPI(generics.ListAPIView):
 	""" API for list of encodes. """
-	queryset = Encode.objects.filter(owner=request.user)
 	serializer_class = EncodeSerializerList
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status']
 	ordering_fields = ['created']
 	ordering = ['-created']
+	
+	def get_queryset(self):
+		return Encode.objects.filter(owner=self.request.user)
 
 class EncodeDetailAPI(generics.RetrieveAPIView):
 	""" API for specific encode detail. """
 	serializer_class = EncodeSerializerDetail
 	pagination_class = None
 	fields = '__all__'
+	
+	def get_queryset(self):
+		return Encode.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = Encode.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = EncodeSerializerDetail(query)
 		return Response(serializer.data)
 
@@ -186,8 +232,12 @@ class EncodeStatusAPI(generics.RetrieveAPIView):
 	serializer_class = EncodeSerializerStatus
 	pagination_class = None
 	fields = ['id', 'status']
+	
+	def get_queryset(self):
+		return Encode.objects.filter(owner=self.request.user)
+	
 	def get(self, request, pk, format=None):
-		query = Encode.objects.get(pk=pk, owner=request.user)
+		query = self.get_object()
 		serializer = EncodeSerializerStatus(query)
 		return Response(serializer.data)
 
