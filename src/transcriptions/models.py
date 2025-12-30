@@ -12,11 +12,9 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
-from django.contrib.postgres.indexes import GinIndex
 
 from languages.models import Language
 from files.models import Media
-
 
 
 class Transcription(models.Model):
@@ -79,7 +77,7 @@ class TranscriptionSegment(models.Model):
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['transcription', 'idx'], name='unique_segment_per_transcription'),
-			models.CheckConstraint(check=Q(end__gt=F('start')), name='segment_end_gt_start'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='transcription_segment_end_gt_start'),
 		]
 	def __str__(self):
 		return f"{self.transcription.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
@@ -99,8 +97,8 @@ class TranscriptionWord(models.Model):
 			models.Index(fields=['start', 'end']),
 		]
 		constraints = [
-			models.UniqueConstraint(fields=['segment', 'idx'], name='unique_word_per_segment'),
-			models.CheckConstraint(check=Q(end__gt=F('start')), name='word_end_gt_start'),
+			models.UniqueConstraint(fields=['segment', 'idx'], name='transcription_unique_word_per_segment'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='transcription_word_end_gt_start'),
 		]
 	def __str__(self):
 		return f"{self.id}"

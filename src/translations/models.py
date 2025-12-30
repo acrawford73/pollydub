@@ -72,7 +72,7 @@ class TranslationSegment(models.Model):
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['translation', 'idx'], name='unique_segment_per_translation'),
-			models.CheckConstraint(check=Q(end__gt=F('start')), name='segment_end_gt_start'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='translation_segment_end_gt_start'),
 		]
 
 	def __str__(self):
@@ -93,8 +93,8 @@ class TranslationWord(models.Model):
 			models.Index(fields=['start', 'end']),
 		]
 		constraints = [
-			models.UniqueConstraint(fields=['segment', 'idx'], name='unique_word_per_segment'),
-			models.CheckConstraint(check=Q(end__gt=F('start')), name='word_end_gt_start'),
+			models.UniqueConstraint(fields=['segment', 'idx'], name='translation_unique_word_per_segment'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='translation_word_end_gt_start'),
 		]
 	def __str__(self):
 		return f"{self.id}"
