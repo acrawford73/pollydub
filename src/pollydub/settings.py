@@ -636,42 +636,42 @@ LOGGING = {
 		'django': {
 			'handlers': ['file', 'console'],
 			#'handlers': ['console'],
-			'level': LOG_LEVEL_DJANGO,
+			'level': config('LOG_LEVEL_DJANGO', default='INFO')
 			'propagate': True,
 		},
 		'core': {
 			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
+			'level': config('LOG_LEVEL_CORE', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
 		'encodes': {
 			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
+			'level': config('LOG_LEVEL_ENCODES', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
 		'files': {
 			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
+			'level': config('LOG_LEVEL_FILES', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
 		'transcriptions': {
 			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
+			'level': config('LOG_LEVEL_TRANSCRIPTIONS', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
 		'translations': {
 			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
+			'level': config('LOG_LEVEL_TRANSLATIONS', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
 		'uploads': {
 			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
+			'level': config('LOG_LEVEL_UPLOADS', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
 		'apis': {
 			'handlers': ['file', 'console'],
-			'level': LOG_LEVEL_APPS,
+			'level': config('LOG_LEVEL_APIS', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
 	},
