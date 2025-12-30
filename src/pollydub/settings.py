@@ -636,7 +636,7 @@ LOGGING = {
 		'django': {
 			'handlers': ['file', 'console'],
 			#'handlers': ['console'],
-			'level': config('LOG_LEVEL_DJANGO', default='INFO')
+			'level': config('LOG_LEVEL_DJANGO', default='INFO'),
 			'propagate': True,
 		},
 		'core': {
