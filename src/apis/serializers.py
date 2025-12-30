@@ -151,7 +151,7 @@ class LanguageSerializerList(serializers.ModelSerializer):
 # Media Files
 class MediaSerializerList(serializers.ModelSerializer):
 	""" Media model list from a user's account. """
-	original_language = serializers.StringRelatedField(source=Media.original_language.language_code)
+	original_language = serializers.StringRelatedField(source=original_language.language_code)
 	class Meta:
 		model = Media
 		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
