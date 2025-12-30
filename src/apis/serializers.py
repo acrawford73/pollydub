@@ -37,6 +37,7 @@ class ChunkedUploadSerializerStatus(serializers.ModelSerializer):
 # Transcriptions
 class TranscriptionSerializerList(serializers.ModelSerializer):
 	""" Transcription list from a user's account. """
+	original_language = serializers.StringRelatedField(source='language_code')
 	class Meta:
 		model = Transcription
 		fields = ['id', 'media', 'original_language', 'started_at', 'finished_at', 
@@ -44,6 +45,7 @@ class TranscriptionSerializerList(serializers.ModelSerializer):
 
 class TranscriptionSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
+	original_language = serializers.StringRelatedField(source='language_code')
 	class Meta:
 		model = Transcription
 		fields = ['id', 'original_language', 'status']
@@ -57,6 +59,7 @@ class TranscriptionSegmentSerializerList(serializers.ModelSerializer):
 class TranscriptionSerializerDetail(serializers.ModelSerializer):
 	""" Transcription detail from a user's account. """
 	segments = TranscriptionSegmentSerializerList(many=True, source='transcription_segments')
+	original_language = serializers.StringRelatedField(source='language_code')
 	class Meta:
 		model = Transcription
 		fields = ['id', 'media', 'original_language', 'started_at', 'finished_at', 
@@ -72,6 +75,7 @@ class TranscriptionSerializerStatus(serializers.ModelSerializer):
 # Translations
 class TranslationSerializerList(serializers.ModelSerializer):
 	""" Translation list from a user's account. """
+	target_language = serializers.StringRelatedField(source='language_code')
 	class Meta:
 		model = Translation
 		fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
@@ -79,6 +83,7 @@ class TranslationSerializerList(serializers.ModelSerializer):
 
 class TranslationSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
+	target_language = serializers.StringRelatedField(source='language_code')
 	class Meta:
 		model = Translation
 		fields = ['id', 'target_language', 'status']
@@ -91,6 +96,7 @@ class TranslationSegmentSerializerList(serializers.ModelSerializer):
 
 class TranslationSerializerDetail(serializers.ModelSerializer):
 	""" Translation detail from a user's account. """
+	target_language = serializers.StringRelatedField(source='language_code')
 	segments = TranslationSegmentSerializerList(many=True, source='translation_segments')
 	class Meta:
 		model = Translation
@@ -145,17 +151,17 @@ class LanguageSerializerList(serializers.ModelSerializer):
 # Media Files
 class MediaSerializerList(serializers.ModelSerializer):
 	""" Media model list from a user's account. """
+	original_language = serializers.StringRelatedField(source='language_code')
 	class Meta:
 		model = Media
 		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
-			'checksum_sha256', 'created', 'updated', 'status']
+			'original_language', 'checksum_sha256', 'created', 'updated', 'status']
 
 class MediaSerializerDetail(serializers.ModelSerializer):
 	""" Media model detail from a user's account. """
 	transcription = TranscriptionSerializerNested(many=True, source='captions', read_only=True)
 	translation = TranslationSerializerNested(many=True, source='translations', read_only=True)
 	encode = EncodeSerializerNested(many=True, source='encodes', read_only=True)
-	original_language = serializers.StringRelatedField(source='language_code')
 	class Meta:
 		model = Media
 		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
