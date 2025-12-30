@@ -70,11 +70,33 @@ class TranslationSegment(models.Model):
 			models.Index(fields=['start', 'end']),
 		]
 		constraints = [
-			models.UniqueConstraint(fields=['translation', 'idx'], name='unique_segment_per_translation')
+			models.UniqueConstraint(fields=['translation', 'idx'], name='unique_segment_per_translation'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='segment_end_gt_start'),
 		]
 
 	def __str__(self):
 		return f"{self.translation.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
+
+
+class TranslationWord(models.Model):
+	segment = models.ForeignKey(TranslationSegment, on_delete=models.CASCADE, related_name="translationwords")
+	idx = models.PositiveIntegerField(default=0)
+	start = models.FloatField(default=0.0)
+	end = models.FloatField(default=0.0)
+	text = models.CharField(max_length=100, default="")
+
+	class Meta:
+		ordering = ['idx']
+		indexes = [
+			models.Index(fields=['segment', 'idx']),
+			models.Index(fields=['start', 'end']),
+		]
+		constraints = [
+			models.UniqueConstraint(fields=['segment', 'idx'], name='unique_word_per_segment'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='word_end_gt_start'),
+		]
+	def __str__(self):
+		return f"{self.id}"
 
 
 class TranslationMap(models.Model):

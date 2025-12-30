@@ -155,10 +155,11 @@ class MediaSerializerDetail(serializers.ModelSerializer):
 	transcription = TranscriptionSerializerNested(many=True, source='captions', read_only=True)
 	translation = TranslationSerializerNested(many=True, source='translations', read_only=True)
 	encode = EncodeSerializerNested(many=True, source='encodes', read_only=True)
+	original_language = serializers.StringRelatedField(source='language_code')
 	class Meta:
 		model = Media
 		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
-			'checksum_sha256', 'created', 'updated', 'status', 
+			'original_language', 'checksum_sha256', 'created', 'updated', 'status', 
 			'transcription', 'translation', 'encode']
 
 class MediaSerializerStatus(serializers.ModelSerializer):

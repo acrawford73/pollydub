@@ -3,6 +3,7 @@ import datetime
 
 from django.db import models
 from django.db.models import Index
+from django.db.models import Q, F
 from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
@@ -30,18 +31,9 @@ class Transcription(models.Model):
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
 
-	# class OriginalLanguages(models.TextChoices):
-	# 	# Supported languages for transcription
-	# 	ORIGINAL_EN = 'en'
-	# 	ORIGINAL_FR = 'fr'
-	# 	ORIGINAL_DE = 'de'
-	# 	ORIGINAL_IT = 'it'
-	# 	ORIGINAL_ES = 'es'
-
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='captions_owner')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='captions')  # delete captions if video is deleted
-	#original_language = models.CharField(max_length=32, choices=OriginalLanguages.choices, default=OriginalLanguages.ORIGINAL_EN)
 	original_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='captions_originals')
 	srt_text = models.TextField(default="", null=True, blank=True)
 
@@ -86,7 +78,29 @@ class TranscriptionSegment(models.Model):
 			models.Index(fields=['start', 'end']),
 		]
 		constraints = [
-			models.UniqueConstraint(fields=['transcription', 'idx'], name='unique_segment_per_transcription')
+			models.UniqueConstraint(fields=['transcription', 'idx'], name='unique_segment_per_transcription'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='segment_end_gt_start'),
 		]
 	def __str__(self):
 		return f"{self.transcription.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
+
+
+class TranscriptionWord(models.Model):
+	segment = models.ForeignKey(TranscriptionSegment, on_delete=models.CASCADE, related_name="transcriptionwords")
+	idx = models.PositiveIntegerField(default=0)
+	start = models.FloatField(default=0.0)
+	end = models.FloatField(default=0.0)
+	text = models.CharField(max_length=100, default="")
+
+	class Meta:
+		ordering = ['idx']
+		indexes = [
+			models.Index(fields=['segment', 'idx']),
+			models.Index(fields=['start', 'end']),
+		]
+		constraints = [
+			models.UniqueConstraint(fields=['segment', 'idx'], name='unique_word_per_segment'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='word_end_gt_start'),
+		]
+	def __str__(self):
+		return f"{self.id}"

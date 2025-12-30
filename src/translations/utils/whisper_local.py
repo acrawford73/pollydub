@@ -59,7 +59,7 @@ def get_whisper_model(model_size, device_type, compute_type):
 	return _models_cache[key]
 
 
-def translate_to_srt(media_id, user_id, audio_path, target_language_iso):
+def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	"""
 	Translate audio to SRT using Whisper model.
 	Translates from English to the target language.
@@ -76,7 +76,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_iso):
 
 	segments, info = model.transcribe(
 		audio_path,
-		language=target_language_iso,
+		language=target_language_code,
 		temperature=0,  # if temp higher than 0, beam_size not used
 		best_of=2,
 		compression_ratio_threshold=1.3,
@@ -85,7 +85,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_iso):
 		task='translate',
 		beam_size=5,
 		vad_filter=True,
-		vad_parameters=vad_params,
+		# vad_parameters=vad_params,
 	)
 	
 	# Show what metadata comes back from whisper translation
