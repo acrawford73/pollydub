@@ -17,7 +17,7 @@ class MediaAdmin(admin.ModelAdmin):
 
 @admin.register(MediaFormat)
 class MediaFormatAdmin(admin.ModelAdmin):
-	list_display = ['media_format', 'media_format_name', 'media_type']
+	list_display = ['media_format', 'media_extension', 'media_format_name', 'media_type']
 	search_fields = ['media_format', 'media_format_name']
 	list_filter = ['media_type']
 	readonly_fields = ['id']
