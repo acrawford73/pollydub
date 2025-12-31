@@ -47,6 +47,7 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 		ctx = super().get_context_data(**kwargs)
 		ctx['max_file_size'] = 4 * 1024 * 1024 * 1024  # 4GB
 		media_formats = MediaFormat.objects.all()
+		# Use use media_format (mp4 not .mp4)
 		ctx['allowed_video_extensions'] = [format.media_format for format in media_formats if format.media_type == 'video']
 		ctx['allowed_audio_extensions'] = [format.media_format for format in media_formats if format.media_type == 'audio']
 		ctx['allowed_extensions'] = ctx['allowed_video_extensions'] + ctx['allowed_audio_extensions']
@@ -87,8 +88,9 @@ class ChunkedUploadInitView(LoginRequiredMixin, View):
 
 			# Pull these from DB or cache instead of hardcoding
 			media_formats = MediaFormat.objects.all()
-			ALLOWED_VIDEO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'video']
-			ALLOWED_AUDIO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'audio']
+			# Use use media_extension (.mp4 not mp4)
+			ALLOWED_VIDEO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'video']
+			ALLOWED_AUDIO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'audio']
 			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS + ALLOWED_AUDIO_EXTENSIONS
 
 			media_formats_video_str = ', '.join(ALLOWED_VIDEO_EXTENSIONS).upper()
@@ -424,10 +426,12 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			
 			# Determine media type from extension
 			file_ext = upload_session.file_extension.lower()
+
 			media_formats = MediaFormat.objects.all()
-			ALLOWED_VIDEO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'video']
-			ALLOWED_AUDIO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'audio']
-			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS + ALLOWED_AUDIO_EXTENSIONS
+			# Use use media_extension (.mp4 not mp4)
+			ALLOWED_VIDEO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'video']
+			# ALLOWED_AUDIO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'audio']
+			# ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS + ALLOWED_AUDIO_EXTENSIONS
 			is_video = file_ext in ALLOWED_VIDEO_EXTENSIONS
 			# is_audio = file_ext in allowed_audio_extensions
 			
