@@ -98,7 +98,7 @@ class MediaFormat(models.Model):
 		AUDIO = 'audio'
 
 	media_format = models.CharField(max_length=32, null=False, blank=False, unique=True)
-	#media_extension = models.CharField(max_length=32, null=False, blank=False)
+	media_extension = models.CharField(max_length=32, null=False, blank=False)
 	media_format_name = models.CharField(max_length=64, null=False, blank=False)
 	media_type = models.CharField(max_length=5, choices=MediaType.choices, default=MediaType.VIDEO, null=False, blank=False)
 	
