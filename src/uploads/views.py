@@ -49,7 +49,7 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 		media_formats = MediaFormat.objects.all()
 		ctx['allowed_video_extensions'] = [format.media_format for format in media_formats if format.media_type == 'video']
 		ctx['allowed_audio_extensions'] = [format.media_format for format in media_formats if format.media_type == 'audio']
-		ctx['allowed_extensions'] = ctx['allowed_video_extensions'] | ctx['allowed_audio_extensions']
+		ctx['allowed_extensions'] = ctx['allowed_video_extensions'] + ctx['allowed_audio_extensions']
 		ctx['page_title'] = 'Upload Media'
 		return ctx
 
@@ -89,7 +89,7 @@ class ChunkedUploadInitView(LoginRequiredMixin, View):
 			media_formats = MediaFormat.objects.all()
 			ALLOWED_VIDEO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'video']
 			ALLOWED_AUDIO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'audio']
-			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS | ALLOWED_AUDIO_EXTENSIONS
+			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS + ALLOWED_AUDIO_EXTENSIONS
 
 			media_formats_video_str = ', '.join(ALLOWED_VIDEO_EXTENSIONS).upper()
 			media_formats_audio_str = ', '.join(ALLOWED_AUDIO_EXTENSIONS).upper()
@@ -427,7 +427,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			media_formats = MediaFormat.objects.all()
 			ALLOWED_VIDEO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'video']
 			ALLOWED_AUDIO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'audio']
-			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS | ALLOWED_AUDIO_EXTENSIONS
+			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS + ALLOWED_AUDIO_EXTENSIONS
 			is_video = file_ext in ALLOWED_VIDEO_EXTENSIONS
 			# is_audio = file_ext in allowed_audio_extensions
 			
