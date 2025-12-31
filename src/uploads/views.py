@@ -47,9 +47,9 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 		ctx = super().get_context_data(**kwargs)
 		ctx['max_file_size'] = 4 * 1024 * 1024 * 1024  # 4GB
 		media_formats = MediaFormat.objects.all()
-		# Use use media_format (mp4 not .mp4)
-		ctx['allowed_video_extensions'] = [format.media_format for format in media_formats if format.media_type == 'video']
-		ctx['allowed_audio_extensions'] = [format.media_format for format in media_formats if format.media_type == 'audio']
+		# Use use media_extension (.mp4 not mp4)
+		ctx['allowed_video_extensions'] = [format.media_extension for format in media_formats if format.media_type == 'video']
+		ctx['allowed_audio_extensions'] = [format.media_extension for format in media_formats if format.media_type == 'audio']
 		ctx['allowed_extensions'] = ctx['allowed_video_extensions'] + ctx['allowed_audio_extensions']
 		ctx['page_title'] = 'Upload Media'
 		return ctx
