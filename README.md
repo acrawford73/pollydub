@@ -11,8 +11,9 @@ Redesign with single 'files' app with 'Media' model for audio and video files.
 - detect spoken language
 - transcribe audio to captions
 - translate captions
-- compress video
 - burn captions into video
+- add subtitles into video
+- compress video
 
 ## Documentation
 

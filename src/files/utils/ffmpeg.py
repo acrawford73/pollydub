@@ -124,8 +124,11 @@ def validate_video_file(file_path):
 	- Check file format
 	- Verify codec information
 	"""
-	ALLOWED_EXTENSIONS = {'.mp4', '.mov', '.qt', '.mkv'}
-	ALLOWED_MIME_TYPES = {'video/mp4', 'video/quicktime', 'video/x-matroska', 'video/mp4v-es', 'video/x-m4v'}
+	media_formats = MediaFormat.objects.filter(media_type='video')
+	allowed_video_extensions = [format.media_format for format in media_formats]
+	media_formats_video_str = ', '.join(allowed_video_extensions).upper()
+	ALLOWED_EXTENSIONS = allowed_video_extensions
+	# ALLOWED_MIME_TYPES = {'video/mp4', 'video/quicktime', 'video/x-matroska', 'video/mp4v-es', 'video/x-m4v'}
 	
 	file_path = Path(file_path)
 
@@ -144,7 +147,7 @@ def validate_video_file(file_path):
 		file_ext = file_path.suffix.lower()
 		if file_ext not in ALLOWED_EXTENSIONS:
 			logger.warning(f"File extension '{file_ext}' is not allowed: path={file_path}")
-			return False, f"File extension '{file_ext}' is not allowed. Allowed: MP4, MOV, QT, MKV", None
+			return False, f"File extension '{file_ext}' is not allowed. Allowed: {media_formats_video_str}.", None
 		
 		# Use FFprobe to validate file format and extract metadata
 		try:
@@ -220,8 +223,11 @@ def validate_audio_file(file_path):
 	- Check file format
 	- Verify codec information
 	"""
-	ALLOWED_EXTENSIONS = {'.mp3', '.m4a', '.wav', '.ogg', '.flac'}
-	ALLOWED_MIME_TYPES = {'audio/mp3', 'audio/mpeg', 'audio/m4a', 'audio/wav', 'audio/ogg', 'audio/vorbis', 'audio/x-wav', 'audio/flac'}
+	media_formats = MediaFormat.objects.filter(media_type='audio')
+	allowed_audio_extensions = [format.media_format for format in media_formats]
+	media_formats_audio_str = ', '.join(allowed_audio_extensions).upper()
+	ALLOWED_EXTENSIONS = allowed_audio_extensions
+	# ALLOWED_MIME_TYPES = {'audio/mp3', 'audio/mpeg', 'audio/m4a', 'audio/wav', 'audio/ogg', 'audio/vorbis', 'audio/x-wav', 'audio/flac'}
 	
 	file_path = Path(file_path)
 
@@ -240,7 +246,7 @@ def validate_audio_file(file_path):
 		file_ext = file_path.suffix.lower()
 		if file_ext not in ALLOWED_EXTENSIONS:
 			logger.warning(f"File extension '{file_ext}' is not allowed: path={file_path}")
-			return False, f"File extension '{file_ext}' is not allowed. Allowed: MP3, M4A, WAV, OGG, FLAC", None
+			return False, f"File extension '{file_ext}' is not allowed. Allowed: {media_formats_audio_str}.", None
 		
 		# Use FFprobe to validate file format and extract metadata
 		try:

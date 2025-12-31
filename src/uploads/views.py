@@ -18,7 +18,7 @@ from django.core.cache import caches
 from django.conf import settings
 from django.core.files import File
 
-from files.models import Media
+from files.models import Media, MediaFormat
 from .models import ChunkedUpload
 
 from files.tasks import extract_audio_task, calculate_checksum_task
@@ -46,8 +46,10 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 	def get_context_data(self, **kwargs):
 		ctx = super().get_context_data(**kwargs)
 		ctx['max_file_size'] = 4 * 1024 * 1024 * 1024  # 4GB
-		ctx['allowed_video_extensions'] = ['mp4', 'mov', 'qt', 'mkv']
-		ctx['allowed_audio_extensions'] = ['mp3', 'm4a', 'wav', 'ogg', 'flac']
+		media_formats = MediaFormat.objects.all()
+		ctx['allowed_video_extensions'] = [format.media_format for format in media_formats if format.media_type == 'video']
+		ctx['allowed_audio_extensions'] = [format.media_format for format in media_formats if format.media_type == 'audio']
+		ctx['allowed_extensions'] = ctx['allowed_video_extensions'] | ctx['allowed_audio_extensions']
 		ctx['page_title'] = 'Upload Media'
 		return ctx
 
@@ -84,13 +86,17 @@ class ChunkedUploadInitView(LoginRequiredMixin, View):
 			file_ext = os.path.splitext(file_name)[1].lower()
 
 			# Pull these from DB or cache instead of hardcoding
-			ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.qt', '.mkv'}
-			ALLOWED_AUDIO_EXTENSIONS = {'.mp3', '.m4a', '.wav', '.ogg', '.flac'}
+			media_formats = MediaFormat.objects.all()
+			ALLOWED_VIDEO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'video']
+			ALLOWED_AUDIO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'audio']
 			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS | ALLOWED_AUDIO_EXTENSIONS
-			
+
+			media_formats_video_str = ', '.join(ALLOWED_VIDEO_EXTENSIONS).upper()
+			media_formats_audio_str = ', '.join(ALLOWED_AUDIO_EXTENSIONS).upper()
+
 			if file_ext not in ALLOWED_EXTENSIONS:
 				logger.warning(f"Upload initialization failed, invalid extension: extension={file_ext}, user={user_id}")
-				return JsonResponse({'error': f'File extension={file_ext} is not allowed. Allowed video: MP4, MOV, QT, MKV. Allowed audio: MP3, M4A, WAV, OGG, FLAC.'}, status=400)
+				return JsonResponse({'error': f'File extension={file_ext} is not allowed. Allowed video: {media_formats_video_str}. Allowed audio: {media_formats_audio_str}.'}, status=400)
 			
 			# Title is the file name, until the user changes it in the UI
 			title = os.path.splitext(file_name)[0]
@@ -418,18 +424,12 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			
 			# Determine media type from extension
 			file_ext = upload_session.file_extension.lower()
-			ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.qt', '.mkv'}
-			ALLOWED_AUDIO_EXTENSIONS = {'.mp3', '.m4a', '.wav', '.ogg', '.flac'}
+			media_formats = MediaFormat.objects.all()
+			ALLOWED_VIDEO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'video']
+			ALLOWED_AUDIO_EXTENSIONS = [format.media_format for format in media_formats if format.media_type == 'audio']
+			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS | ALLOWED_AUDIO_EXTENSIONS
 			is_video = file_ext in ALLOWED_VIDEO_EXTENSIONS
-			is_audio = file_ext in ALLOWED_AUDIO_EXTENSIONS
-			
-			# redundant - already checked in input check
-			# if not (is_video or is_audio):
-			# 	logger.error(f"Upload complete failed, unknown media type: extension={file_ext}, upload_id={upload_id}, user={user_id}")
-			# 	upload_session.status = ChunkedUpload.Status.FAILED
-			# 	upload_session.validation_error = f'Unknown media type: extension={file_ext}'
-			# 	upload_session.save()
-			# 	return JsonResponse({'error': f'Unknown media type: extension={file_ext}'}, status=400)
+			# is_audio = file_ext in allowed_audio_extensions
 			
 			# Validate file using FFprobe (OWASP: validate file content)
 			# Get media metadata

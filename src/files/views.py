@@ -143,7 +143,7 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 		}
 
 		# # Include encodes list for a video
-		# if media.media_type == "Video":
+		# if media.media_type == "video":
 		# 	encodes = Encode.objects.filter(media=media_id, owner=request.user)
 		# 	encodes_dict = {}
 		# 	for encode in encodes:
