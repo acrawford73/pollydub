@@ -1,1 +1,102 @@
-[{"model": "files.mediaformat", "pk": 1, "fields": {"media_format": "mp4", "media_format_name": "MPEG-4", "media_type": "video"}}, {"model": "files.mediaformat", "pk": 2, "fields": {"media_format": "m4v", "media_format_name": "MPEG-4 Video", "media_type": "video"}}, {"model": "files.mediaformat", "pk": 3, "fields": {"media_format": "mkv", "media_format_name": "Matroska", "media_type": "video"}}, {"model": "files.mediaformat", "pk": 4, "fields": {"media_format": "mov", "media_format_name": "Quicktime", "media_type": "video"}}, {"model": "files.mediaformat", "pk": 5, "fields": {"media_format": "qt", "media_format_name": "Quicktime", "media_type": "video"}}, {"model": "files.mediaformat", "pk": 6, "fields": {"media_format": "mp3", "media_format_name": "MPEG-2 Audio Layer 3", "media_type": "audio"}}, {"model": "files.mediaformat", "pk": 7, "fields": {"media_format": "m4a", "media_format_name": "MPEG-4 Audio", "media_type": "audio"}}, {"model": "files.mediaformat", "pk": 8, "fields": {"media_format": "wav", "media_format_name": "Waveform Audio", "media_type": "audio"}}, {"model": "files.mediaformat", "pk": 9, "fields": {"media_format": "ogg", "media_format_name": "Ogg Vorbis", "media_type": "audio"}}, {"model": "files.mediaformat", "pk": 10, "fields": {"media_format": "flac", "media_format_name": "Free Lossless Audio Codec", "media_type": "audio"}}]
+[
+    {
+        "fields": {
+            "media_format": "mp4",
+            "media_format_name": "MPEG-4",
+            "media_type": "video",
+            "media_extension": ".mp4"
+        },
+        "model": "files.mediaformat",
+        "pk": 1
+    },
+    {
+        "fields": {
+            "media_format": "m4v",
+            "media_format_name": "MPEG-4 Video",
+            "media_type": "video",
+            "media_extension": ".m4v"
+        },
+        "model": "files.mediaformat",
+        "pk": 2
+    },
+    {
+        "fields": {
+            "media_format": "mkv",
+            "media_format_name": "Matroska",
+            "media_type": "video",
+            "media_extension": ".mkv"
+        },
+        "model": "files.mediaformat",
+        "pk": 3
+    },
+    {
+        "fields": {
+            "media_format": "mov",
+            "media_format_name": "Quicktime",
+            "media_type": "video",
+            "media_extension": ".mov"
+        },
+        "model": "files.mediaformat",
+        "pk": 4
+    },
+    {
+        "fields": {
+            "media_format": "qt",
+            "media_format_name": "Quicktime",
+            "media_type": "video",
+            "media_extension": ".qt"
+        },
+        "model": "files.mediaformat",
+        "pk": 5
+    },
+    {
+        "fields": {
+            "media_format": "mp3",
+            "media_format_name": "MPEG-2 Audio Layer 3",
+            "media_type": "audio",
+            "media_extension": ".mp3"
+        },
+        "model": "files.mediaformat",
+        "pk": 6
+    },
+    {
+        "fields": {
+            "media_format": "m4a",
+            "media_format_name": "MPEG-4 Audio",
+            "media_type": "audio",
+            "media_extension": ".m4a"
+        },
+        "model": "files.mediaformat",
+        "pk": 7
+    },
+    {
+        "fields": {
+            "media_format": "wav",
+            "media_format_name": "Waveform Audio",
+            "media_type": "audio",
+            "media_extension": ".wav"
+        },
+        "model": "files.mediaformat",
+        "pk": 8
+    },
+    {
+        "fields": {
+            "media_format": "ogg",
+            "media_format_name": "Ogg Vorbis",
+            "media_type": "audio",
+            "media_extension": ".ogg"
+        },
+        "model": "files.mediaformat",
+        "pk": 9
+    },
+    {
+        "fields": {
+            "media_format": "flac",
+            "media_format_name": "Free Lossless Audio Codec",
+            "media_type": "audio",
+            "media_extension": ".flac"
+        },
+        "model": "files.mediaformat",
+        "pk": 10
+    }
+]
