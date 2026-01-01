@@ -135,7 +135,7 @@ def validate_video_file(file_path):
 	# display with no ext
 	allowed_video_extensions = [format.media_format for format in media_formats]
 	allowed_video_extensions_str = ', '.join(allowed_video_extensions).upper()
-	
+
 	# ALLOWED_MIME_TYPES = {'video/mp4', 'video/quicktime', 'video/x-matroska', 'video/mp4v-es', 'video/x-m4v'}
 	
 	file_path = Path(file_path)
@@ -232,9 +232,15 @@ def validate_audio_file(file_path):
 	- Verify codec information
 	"""
 	media_formats = MediaFormat.objects.filter(media_type='audio')
+
+	# validation with .ext
+	allowed_audio_extensions_ext = [format.media_extension for format in media_formats]
+	ALLOWED_EXTENSIONS = allowed_audio_extensions_ext
+	
+	# display with no ext
 	allowed_audio_extensions = [format.media_format for format in media_formats]
-	media_formats_audio_str = ', '.join(allowed_audio_extensions).upper()
-	ALLOWED_EXTENSIONS = allowed_audio_extensions
+	allowed_audio_extensions_str = ', '.join(allowed_audio_extensions).upper()
+
 	# ALLOWED_MIME_TYPES = {'audio/mp3', 'audio/mpeg', 'audio/m4a', 'audio/wav', 'audio/ogg', 'audio/vorbis', 'audio/x-wav', 'audio/flac'}
 	
 	file_path = Path(file_path)
@@ -254,7 +260,7 @@ def validate_audio_file(file_path):
 		file_ext = file_path.suffix.lower()
 		if file_ext not in ALLOWED_EXTENSIONS:
 			logger.warning(f"File extension '{file_ext}' is not allowed: path={file_path}")
-			return False, f"File extension '{file_ext}' is not allowed. Allowed: {media_formats_audio_str}.", None
+			return False, f"File extension '{file_ext}' is not allowed. Allowed: {allowed_audio_extensions_str}.", None
 		
 		# Use FFprobe to validate file format and extract metadata
 		try:
