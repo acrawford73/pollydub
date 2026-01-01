@@ -51,8 +51,8 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 
 		# For display in UI
 		# mp4 not .mp4
-		ctx['allowed_video_extensions'] = allowed_video_extensions = [format.media_format for format in media_formats if format.media_type == 'video']
-		ctx['allowed_audio_extensions'] = allowed_audio_extensions = [format.media_format for format in media_formats if format.media_type == 'audio']
+		ctx['allowed_video_extensions'] = allowed_video_extensions = [format.media_format for format in media_formats if format.media_type == Media.MediaType.VIDEO]
+		ctx['allowed_audio_extensions'] = allowed_audio_extensions = [format.media_format for format in media_formats if format.media_type == Media.MediaType.AUDIO]
 		# ctx['allowed_extensions'] = allowed_video_extensions + allowed_audio_extensions
 		ctx['allowed_video_extensions_str'] = ', '.join(allowed_video_extensions)
 		ctx['allowed_audio_extensions_str'] = ', '.join(allowed_audio_extensions)
@@ -60,8 +60,8 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 
 		# For validation lists in javascript
 		# .mp4 not mp4
-		ctx['allowed_video_extensions_ext'] = allowed_video_extensions_ext = [format.media_extension for format in media_formats if format.media_type == 'video']
-		ctx['allowed_audio_extensions_ext'] = allowed_audio_extensions_ext = [format.media_extension for format in media_formats if format.media_type == 'audio']
+		ctx['allowed_video_extensions_ext'] = allowed_video_extensions_ext = [format.media_extension for format in media_formats if format.media_type == Media.MediaType.VIDEO]
+		ctx['allowed_audio_extensions_ext'] = allowed_audio_extensions_ext = [format.media_extension for format in media_formats if format.media_type == Media.MediaType.AUDIO]
 		# ctx['allowed_extensions_ext'] = allowed_video_extensions_ext + allowed_audio_extensions_ext
 		ctx['allowed_extensions_ext'] = ','.join(allowed_video_extensions_ext) + ',' + ','.join(allowed_audio_extensions_ext)
 
@@ -106,14 +106,14 @@ class ChunkedUploadInitView(LoginRequiredMixin, View):
 			# Pull these from DB or cache instead of hardcoding
 			media_formats = MediaFormat.objects.all()
 			# Use use media_extension (.mp4 not mp4)
-			ALLOWED_VIDEO_EXTENSIONS = {format.media_extension for format in media_formats if format.media_type == 'video'}
-			ALLOWED_AUDIO_EXTENSIONS = {format.media_extension for format in media_formats if format.media_type == 'audio'}
+			ALLOWED_VIDEO_EXTENSIONS = {format.media_extension for format in media_formats if format.media_type == Media.MediaType.VIDEO}
+			ALLOWED_AUDIO_EXTENSIONS = {format.media_extension for format in media_formats if format.media_type == Media.MediaType.AUDIO}
 			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS | ALLOWED_AUDIO_EXTENSIONS
 
-			allowed_video = [format.media_format for format in media_formats if format.media_type == 'video']
+			allowed_video = [format.media_format for format in media_formats if format.media_type == Media.MediaType.VIDEO]
 			media_formats_video_str = ', '.join(allowed_video).upper()
 
-			allowed_audio = [format.media_format for format in media_formats if format.media_type == 'audio']
+			allowed_audio = [format.media_format for format in media_formats if format.media_type == Media.MediaType.AUDIO]
 			media_formats_audio_str = ', '.join(allowed_audio).upper()
 
 			# ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.qt', '.mkv'}
@@ -543,7 +543,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 						file_name=str(final_file_path).split('/')[-1],
 						file_path=str(final_file_path),
 						file_size=upload_session.file_size,
-						media_type=Media.MediaType(media_type.capitalize()),
+						media_type=media_type,
 						metadata=upload_session.metadata,
 					)
 					media_id = media_record.id
