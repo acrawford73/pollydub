@@ -14,12 +14,10 @@
 
     <h4 class="mt-5"><strong>Title: </strong>{{ asset.title }}</h4>
 
-    <p>
-      <strong>Status: </strong><span id="mstatus">{{ asset.status }}</span>
-      {% if asset.status == "Failed" %}
-        <br /><strong>Error: </strong>{{ asset.last_error }}
-      {% endif %}
-    </p>
+    <p><strong>Status: </strong><span id="mstatus">{{ asset.status }}</span></p>
+    {% if asset.status == "Failed" %}
+      <p><strong>Error: </strong>{{ asset.last_error }}</p>
+    {% endif %}
     <p><strong>Original Language: </strong>{{ asset.original_language.language_code|upper }}</p>
 
     <div class="mb-3">
@@ -38,7 +36,7 @@
           <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br /><br />
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
         {% empty %}
-          No captions yet
+          No captions are available.
         {% endfor %}
       </div> 
 
@@ -49,7 +47,7 @@
           {% for t in asset.translations.all %}
             <li>✅ {{ t.target_language|upper }} <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-update' t.id %}">Edit</a></li>
           {% empty %}
-            <li>No translations yet</li>
+            <li>No translations are available.</li>
           {% endfor %}
         </ul>
         <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to another Language</a>
@@ -63,7 +61,7 @@
           {% for e in asset.encodes.all %}
             <li>{{ e.target_language.language_name }} - {{ e.status }} {% if e.status == "Complete" %} - <a href="{{ e.file_name.url }}" download>Download{% endif %}</a></li>
           {% empty %}
-            <li>No encoded videos yet</li>
+            <li>No encoded videos are available.</li>
           {% endfor %}
         </ul>
         <a class="btn btn-primary" href="{% url 'encode-trigger' asset.id %}">Burn Captions into Video</a>
