@@ -14,7 +14,12 @@
 
     <h4 class="mt-5"><strong>Title: </strong>{{ asset.title }}</h4>
 
-    <p><strong>Status: </strong><span id="mstatus">{{ asset.status }}</span></p>
+    <p>
+      <strong>Status: </strong><span id="mstatus">{{ asset.status }}</span>
+      {% if asset.status == "Failed" %}
+        <br /><strong>Error: </strong>{{ asset.last_error }}
+      {% endif %}
+    </p>
     <p><strong>Original Language: </strong>{{ asset.original_language.language_code|upper }}</p>
 
     <div class="mb-3">
