@@ -155,8 +155,8 @@
 			// grab the allowed video and audio extensions from the context
 			const allowedVideoExtensionsString = {{ allowed_video_extensions_str }};
 			const allowedAudioExtensionsString = {{ allowed_audio_extensions_str }};
-			const allowedVideoExtensions = {{ allowed_video_extensions_ext }};
-			const allowedAudioExtensions = {{ allowed_audio_extensions_ext }};
+			const allowedVideoExtensions = {{ allowed_video_extensions_ext|safe }};
+			const allowedAudioExtensions = {{ allowed_audio_extensions_ext|safe }};
 			// const allowedVideoExtensions = ['.mp4', '.mov', '.qt', '.mkv'];
 			// const allowedAudioExtensions = ['.mp3', '.m4a', '.wav', '.ogg', '.flac'];
 			const allowedExtensions = [...allowedVideoExtensions, ...allowedAudioExtensions];
