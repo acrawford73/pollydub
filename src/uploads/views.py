@@ -48,16 +48,21 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 		ctx['max_file_size'] = 4 * 1024 * 1024 * 1024  # 4GB
 
 		media_formats = MediaFormat.objects.all()
-		# Use use media_format (mp4 not .mp4)
+		# Use use media_format
+		# mp4 not .mp4
 		ctx['allowed_video_extensions'] = allowed_video_extensions = [format.media_format for format in media_formats if format.media_type == 'video']
 		ctx['allowed_audio_extensions'] = allowed_audio_extensions = [format.media_format for format in media_formats if format.media_type == 'audio']
 		# ctx['allowed_extensions'] = allowed_video_extensions + allowed_audio_extensions
 		ctx['allowed_extensions'] = ','.join(allowed_video_extensions) + ','.join(allowed_audio_extensions)
 		
+		# .mp4 not mp4
 		ctx['allowed_video_extensions_ext'] = allowed_video_extensions_ext = [format.media_extension for format in media_formats if format.media_type == 'video']
 		ctx['allowed_audio_extensions_ext'] = allowed_audio_extensions_ext = [format.media_extension for format in media_formats if format.media_type == 'audio']
 		# ctx['allowed_extensions_ext'] = allowed_video_extensions_ext + allowed_audio_extensions_ext
 		ctx['allowed_extensions_ext'] = ','.join(allowed_video_extensions_ext) + ','.join(allowed_audio_extensions_ext)
+
+		# ctx['allowed_video_extensions'] = ['mp4', 'mov', 'qt', 'mkv']
+		# ctx['allowed_audio_extensions'] = ['mp3', 'm4a', 'wav', 'ogg', 'flac']
 
 		ctx['page_title'] = 'Upload Media'
 		return ctx
@@ -100,6 +105,10 @@ class ChunkedUploadInitView(LoginRequiredMixin, View):
 			ALLOWED_VIDEO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'video']
 			ALLOWED_AUDIO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'audio']
 			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS + ALLOWED_AUDIO_EXTENSIONS
+
+			# ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.qt', '.mkv'}
+			# ALLOWED_AUDIO_EXTENSIONS = {'.mp3', '.m4a', '.wav', '.ogg', '.flac'}
+			# ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS | ALLOWED_AUDIO_EXTENSIONS
 
 			media_formats_video_str = ', '.join(ALLOWED_VIDEO_EXTENSIONS).upper()
 			media_formats_audio_str = ', '.join(ALLOWED_AUDIO_EXTENSIONS).upper()
@@ -435,14 +444,16 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			# Determine media type from extension
 			file_ext = upload_session.file_extension.lower()
 
-			media_formats = MediaFormat.objects.all()
+			media_formats = MediaFormat.objects.filter(media_type='video')
 			# Use use media_extension (.mp4 not mp4)
-			ALLOWED_VIDEO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'video']
-			# ALLOWED_AUDIO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'audio']
-			# ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS + ALLOWED_AUDIO_EXTENSIONS
+			ALLOWED_VIDEO_EXTENSIONS = [format.media_extension for format in media_formats]
 			is_video = file_ext in ALLOWED_VIDEO_EXTENSIONS
-			# is_audio = file_ext in allowed_audio_extensions
-			
+
+			# ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.qt', '.mkv'}
+			# ALLOWED_AUDIO_EXTENSIONS = {'.mp3', '.m4a', '.wav', '.ogg', '.flac'}
+			# is_video = file_ext in ALLOWED_VIDEO_EXTENSIONS
+			# is_audio = file_ext in ALLOWED_AUDIO_EXTENSIONS
+
 			# Validate file using FFprobe (OWASP: validate file content)
 			# Get media metadata
 			if is_video:
