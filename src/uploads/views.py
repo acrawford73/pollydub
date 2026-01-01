@@ -53,13 +53,13 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 		ctx['allowed_video_extensions'] = allowed_video_extensions = [format.media_format for format in media_formats if format.media_type == 'video']
 		ctx['allowed_audio_extensions'] = allowed_audio_extensions = [format.media_format for format in media_formats if format.media_type == 'audio']
 		# ctx['allowed_extensions'] = allowed_video_extensions + allowed_audio_extensions
-		ctx['allowed_extensions'] = ','.join(allowed_video_extensions) + ','.join(allowed_audio_extensions)
+		ctx['allowed_extensions'] = ','.join(allowed_video_extensions) + ',' + ','.join(allowed_audio_extensions)
 		
 		# .mp4 not mp4
 		ctx['allowed_video_extensions_ext'] = allowed_video_extensions_ext = [format.media_extension for format in media_formats if format.media_type == 'video']
 		ctx['allowed_audio_extensions_ext'] = allowed_audio_extensions_ext = [format.media_extension for format in media_formats if format.media_type == 'audio']
 		# ctx['allowed_extensions_ext'] = allowed_video_extensions_ext + allowed_audio_extensions_ext
-		ctx['allowed_extensions_ext'] = ','.join(allowed_video_extensions_ext) + ','.join(allowed_audio_extensions_ext)
+		ctx['allowed_extensions_ext'] = ','.join(allowed_video_extensions_ext) + ',' + ','.join(allowed_audio_extensions_ext)
 
 		# ctx['allowed_video_extensions'] = ['mp4', 'mov', 'qt', 'mkv']
 		# ctx['allowed_audio_extensions'] = ['mp3', 'm4a', 'wav', 'ogg', 'flac']
@@ -102,16 +102,19 @@ class ChunkedUploadInitView(LoginRequiredMixin, View):
 			# Pull these from DB or cache instead of hardcoding
 			media_formats = MediaFormat.objects.all()
 			# Use use media_extension (.mp4 not mp4)
-			ALLOWED_VIDEO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'video']
-			ALLOWED_AUDIO_EXTENSIONS = [format.media_extension for format in media_formats if format.media_type == 'audio']
-			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS + ALLOWED_AUDIO_EXTENSIONS
+			ALLOWED_VIDEO_EXTENSIONS = {format.media_extension for format in media_formats if format.media_type == 'video'}
+			ALLOWED_AUDIO_EXTENSIONS = {format.media_extension for format in media_formats if format.media_type == 'audio'}
+			ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS | ALLOWED_AUDIO_EXTENSIONS
+
+			allowed_video = [format.media_format for format in media_formats if format.media_type == 'video']
+			media_formats_video_str = ', '.join(allowed_video).upper()
+
+			allowed_audio = [format.media_format for format in media_formats if format.media_type == 'audio']
+			media_formats_audio_str = ', '.join(allowed_audio).upper()
 
 			# ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.qt', '.mkv'}
 			# ALLOWED_AUDIO_EXTENSIONS = {'.mp3', '.m4a', '.wav', '.ogg', '.flac'}
 			# ALLOWED_EXTENSIONS = ALLOWED_VIDEO_EXTENSIONS | ALLOWED_AUDIO_EXTENSIONS
-
-			media_formats_video_str = ', '.join(ALLOWED_VIDEO_EXTENSIONS).upper()
-			media_formats_audio_str = ', '.join(ALLOWED_AUDIO_EXTENSIONS).upper()
 
 			if file_ext not in ALLOWED_EXTENSIONS:
 				logger.warning(f"Upload initialization failed, invalid extension: extension={file_ext}, user={user_id}")
