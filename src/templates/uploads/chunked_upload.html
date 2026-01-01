@@ -153,8 +153,8 @@
 			
 			// Validate file
 			// grab the allowed video and audio extensions from the context
-			const allowedVideoExtensionsString = '{{ allowed_video_extensions_str }}'.toUpperCase();
-			const allowedAudioExtensionsString = '{{ allowed_audio_extensions_str }}'.toUpperCase();
+			const allowedVideoExtensionsString = '{{ allowed_video_extensions_str }}';
+			const allowedAudioExtensionsString = '{{ allowed_audio_extensions_str }}';
 			const allowedVideoExtensions = {{ allowed_video_extensions_ext|safe }};
 			const allowedAudioExtensions = {{ allowed_audio_extensions_ext|safe }};
 			// const allowedVideoExtensions = ['.mp4', '.mov', '.qt', '.mkv'];
@@ -162,7 +162,7 @@
 			const allowedExtensions = [...allowedVideoExtensions, ...allowedAudioExtensions];
 			const fileExt = '.' + file.name.split('.').pop().toLowerCase();
 			if (!allowedExtensions.includes(fileExt)) {
-				addMessage(`Invalid file extension. Allowed video: ${allowedVideoExtensionsString}. Allowed audio: ${allowedAudioExtensionsString}`, 'danger');
+				addMessage(`Invalid file extension. Allowed video: ${allowedVideoExtensionsString.toUpperCase()}. Allowed audio: ${allowedAudioExtensionsString.toUpperCase()}`, 'danger');
 				fileInput.value = '';
 				selectedFile = null;
 				selectFileBtn.disabled = true;
