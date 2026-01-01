@@ -48,17 +48,17 @@ class ChunkedUploader {
 		}
 		
 		// Validate file extension
-		// const allowedExtensions = ['.mp4', '.mov', '.qt', '.mkv', '.mp3', '.m4a', '.wav', '.ogg', '.flac'];
-		const allowedVideoExtensionsString = '{{ allowed_video_extensions_str }}';
-		const allowedAudioExtensionsString = '{{ allowed_audio_extensions_str }}';
-		const allowedVideoExtensions = {{ allowed_video_extensions_ext|safe }};
-		const allowedAudioExtensions = {{ allowed_audio_extensions_ext|safe }};
-		const allowedExtensions = [...allowedVideoExtensions, ...allowedAudioExtensions];
+		const allowedExtensions = ['.mp4', '.mov', '.qt', '.mkv', '.mp3', '.m4a', '.wav', '.ogg', '.flac'];
+		// const allowedVideoExtensionsString = '{{ allowed_video_extensions_str }}';
+		// const allowedAudioExtensionsString = '{{ allowed_audio_extensions_str }}';
+		// const allowedVideoExtensions = {{ allowed_video_extensions_ext|safe }};
+		// const allowedAudioExtensions = {{ allowed_audio_extensions_ext|safe }};
+		// const allowedExtensions = [...allowedVideoExtensions, ...allowedAudioExtensions];
 		
 		const fileExt = '.' + file.name.split('.').pop().toLowerCase();
 		if (!allowedExtensions.includes(fileExt)) {
-			//throw new Error(`File extension ${fileExt} is not allowed. Allowed: MP4, MOV, QT, MKV, MP3, M4A, WAV, OGG, FLAC`);
-			throw new Error(`File extension ${fileExt} is not allowed. Allowed video: ${allowedVideoExtensionsString.toUpperCase()}. Allowed audio: ${allowedAudioExtensionsString.toUpperCase()}`, 'danger');
+			throw new Error(`File extension ${fileExt} is not allowed. Allowed: MP4, MOV, QT, MKV, MP3, M4A, WAV, OGG, FLAC`);
+		//	throw new Error(`File extension ${fileExt} is not allowed. Allowed video: ${allowedVideoExtensionsString.toUpperCase()}. Allowed audio: ${allowedAudioExtensionsString.toUpperCase()}`, 'danger');
 		}
 		
 		// Validate file size (max 2GB)
