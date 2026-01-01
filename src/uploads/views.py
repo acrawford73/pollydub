@@ -53,8 +53,10 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 		ctx['allowed_video_extensions'] = allowed_video_extensions = [format.media_format for format in media_formats if format.media_type == 'video']
 		ctx['allowed_audio_extensions'] = allowed_audio_extensions = [format.media_format for format in media_formats if format.media_type == 'audio']
 		# ctx['allowed_extensions'] = allowed_video_extensions + allowed_audio_extensions
+		ctx['allowed_video_extensions_str'] = ','.join(allowed_video_extensions)
+		ctx['allowed_audio_extensions_str'] = ','.join(allowed_audio_extensions)
 		ctx['allowed_extensions'] = ','.join(allowed_video_extensions) + ',' + ','.join(allowed_audio_extensions)
-		
+
 		# .mp4 not mp4
 		ctx['allowed_video_extensions_ext'] = allowed_video_extensions_ext = [format.media_extension for format in media_formats if format.media_type == 'video']
 		ctx['allowed_audio_extensions_ext'] = allowed_audio_extensions_ext = [format.media_extension for format in media_formats if format.media_type == 'audio']
