@@ -451,7 +451,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			# Determine media type from extension
 			file_ext = upload_session.file_extension.lower()
 
-			media_formats = MediaFormat.objects.filter(media_type='video')
+			media_formats = MediaFormat.objects.filter(media_type=Media.MediaType.VIDEO)
 			# Use use media_extension (.mp4 not mp4)
 			ALLOWED_VIDEO_EXTENSIONS = [format.media_extension for format in media_formats]
 			is_video = file_ext in ALLOWED_VIDEO_EXTENSIONS
@@ -543,7 +543,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 						file_name=str(final_file_path).split('/')[-1],
 						file_path=str(final_file_path),
 						file_size=upload_session.file_size,
-						media_type=media_type,
+						media_type=Media.MediaType(media_type.capitalize()),
 						metadata=upload_session.metadata,
 					)
 					media_id = media_record.id

@@ -16,13 +16,7 @@ def system_status(request):
 		audios_count = audios_active.count()
 		
 		total_count = videos_count + audios_count
-		
-		# videos_active = Media.objects.filter(media_type='video').exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY, Media.Status.FAILED])
-		# videos_count = len(videos_active)
-		# audios_active = Media.objects.filter(media_type='audio').exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY, Media.Status.FAILED])
-		# audios_count = len(audios_active)
-		# total_count = videos_count + audios_count
-		
+	
 		return render(request, 'system_status/system_status.html', {
 			'videos': videos_active,
 			'video_count': videos_count,

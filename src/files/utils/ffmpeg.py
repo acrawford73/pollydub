@@ -4,7 +4,7 @@ from django.conf import settings
 from pathlib import Path
 import tempfile
 
-from files.models import MediaFormat
+from files.models import Media, MediaFormat
 
 logger = logging.getLogger(__name__)
 
@@ -126,7 +126,7 @@ def validate_video_file(file_path):
 	- Check file format
 	- Verify codec information
 	"""
-	media_formats = MediaFormat.objects.filter(media_type='video')
+	media_formats = MediaFormat.objects.filter(media_type=Media.MediaType.VIDEO)
 
 	# validation with .ext
 	allowed_video_extensions_ext = [format.media_extension for format in media_formats]
@@ -231,7 +231,7 @@ def validate_audio_file(file_path):
 	- Check file format
 	- Verify codec information
 	"""
-	media_formats = MediaFormat.objects.filter(media_type='audio')
+	media_formats = MediaFormat.objects.filter(media_type=Media.MediaType.AUDIO)
 
 	# validation with .ext
 	allowed_audio_extensions_ext = [format.media_extension for format in media_formats]
