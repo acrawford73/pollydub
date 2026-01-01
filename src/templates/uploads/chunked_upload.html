@@ -19,7 +19,7 @@
 				<div id="file-selection" class="mb-4">
 					<div class="mb-3">
 						<label for="file-input" class="form-label">Select Media File</label>
-						<input type="file" class="form-control" id="file-input" accept="{{ allowed_extensions }}">
+						<input type="file" class="form-control" id="file-input" accept="{{ allowed_extensions_str }}">
 						<!-- <input type="file" class="form-control" id="file-input" accept=".mp4,.mov,.qt,.mkv,.mp3,.m4a,.wav,.ogg,.flac,video/mp4,video/quicktime,video/x-matroska,audio/mpeg,audio/mp3,audio/m4a,audio/wav,audio/x-wav,audio/ogg,audio/vorbis,audio/flac"> -->
 						<div class="form-text">Accepted video formats: {{ allowed_video_extensions|upper }}.<br>Accepted audio formats: {{ allowed_audio_extensions|upper }}.</div>
 					</div>
