@@ -4,6 +4,8 @@ from django.conf import settings
 from pathlib import Path
 import tempfile
 
+from files.models import MediaFormat
+
 logger = logging.getLogger(__name__)
 
 
