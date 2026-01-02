@@ -130,6 +130,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		# is this original_language supported in the Language model?
 		original_language_supported = Language.objects.filter(original_supported=True, language_code=original_language).exists()
 		if not original_language_supported:
+			original_language = Language.objects.get(language_code='en').first()
 			logger.error(f"Unsupported language detected: language={original_language}, media={media_id}, user={user_id}")
 			raise ValueError(f"Unsupported language detected: language={original_language}, media={media_id}, user={user_id}")
 		logger.debug(f"Supported language detected: language={original_language}, media={media_id}, user={user_id}")
@@ -139,7 +140,6 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		media.last_error = str(e)
 		media.save(update_fields=["status", "last_error"])
 		logger.error(f"Error detecting original language: audio_path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
-		original_language = Language.objects.get(language_code='en')
 	finally:
 		# Clean up the temporary audio file
 		if temp_audio_path and os.path.exists(temp_audio_path):
