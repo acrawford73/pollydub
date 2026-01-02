@@ -135,8 +135,11 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		logger.debug(f"Supported language detected: language={original_language}, media={media_id}, user={user_id}")
 	
 	except Exception as e:
+		media.status = Media.Status.FAILED
+		media.last_error = str(e)
+		media.save(update_fields=["status", "last_error"])
 		logger.error(f"Error detecting original language: audio_path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise
+		original_language = Language.objects.get(language_code='en')
 	finally:
 		# Clean up the temporary audio file
 		if temp_audio_path and os.path.exists(temp_audio_path):
