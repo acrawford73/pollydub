@@ -36,9 +36,10 @@
           <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br /><br />
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
         {% empty %}
-          No captions are available.
           {% if asset.status == "Failed" %}
             <p><a class="btn btn-primary" href="{% url 'media-trigger' asset.id %}">Transcribe</a></p>
+          {% else %}
+            No captions are available.
           {% endif %}
         {% endfor %}
       </div> 
