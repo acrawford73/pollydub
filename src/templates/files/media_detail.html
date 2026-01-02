@@ -37,7 +37,10 @@
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
         {% empty %}
           {% if asset.status == "Failed" %}
-            <p><a class="btn btn-primary" href="{% url 'media-trigger' asset.id %}">Transcribe</a></p>
+            <form method="post" action="{% url 'media-trigger' asset.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary">Transcribe</button>
+            </form>
           {% else %}
             No captions are available.
           {% endif %}
