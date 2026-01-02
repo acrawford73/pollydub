@@ -10,7 +10,7 @@ class MediaAdmin(admin.ModelAdmin):
 	list_filter = ['status', 'media_type', 'original_language']
 	readonly_fields = ['id', 'media_file', 'file_name', 'file_size', 
 		'audio_file', 'media_type', 'metadata', 'checksum_sha256',
-		'status', 'last_error', 'created', 'updated']
+		'last_error', 'created', 'updated']
 	class Meta:
 		model = Media
 
