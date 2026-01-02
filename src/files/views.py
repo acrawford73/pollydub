@@ -26,6 +26,8 @@ from translations.models import Translation
 from encodes.models import Encode
 from languages.models import Language, Font
 
+from transcriptions.tasks import transcribe_captions_task
+
 from .tasks import process_media_pipeline, update_cache_status
 
 logger = logging.getLogger(__name__)
@@ -174,19 +176,30 @@ class MediaTriggerProcessView(LoginRequiredMixin, View):
 		logger.debug(f"MediaTriggerProcessView POST request received: media={pk}, user={request.user.id}")
 		try:
 			media = get_object_or_404(Media, pk=pk, owner=request.user)
+			media_id = media.id
+			user_id = media.owner.id
 			logger.debug(f"Media retrieved for processing: media={media.id}, user={request.user.id}")
 		except Media.DoesNotExist:
 			logger.warning(f"MediaTriggerProcessView failed, media not found: media={pk}, user={request.user.id}")
+			media.status = Media.Status.FAILED
+			media.last_error = "Media not found"
+			media.save(update_fields=["status", "last_error"])
 			return JsonResponse({"error": "not found"}, status=404)
 
 		try:
-			process_media_pipeline.delay(str(media.id), media.media_type)
+			# Kick off a manual transcribe
+			transcribe_captions_task.delay(media_id, user_id)
+
+			#process_media_pipeline.delay(str(media.id), media.media_type)
 			# let the user select language for translations and encodes later on detail page
 
-			logger.debug(f"MediaTriggerProcessView, triggered media pipeline: media={media.id}, user={request.user.id}")
+			logger.debug(f"MediaTriggerProcessView, triggered transcription task: media={media.id}, user={request.user.id}")
 			return JsonResponse({'status': 'Processing'}, status=202)
 		except Exception as e:
-			logger.exception(f"Error triggering task pipeline: media={media.id}, user={request.user.id}, error='{e}'")
+			media.status = Media.Status.FAILED
+			media.last_error = str(e)
+			media.save(update_fields=["status", "last_error"])
+			logger.exception(f"Error triggering transcription task: media={media.id}, user={request.user.id}, error='{e}'")
 			return JsonResponse({'status': 'Failed', 'error': 'Failed to trigger media pipeline task'}, status=500)
 
 
