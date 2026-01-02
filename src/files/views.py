@@ -201,5 +201,3 @@ class MediaTriggerProcessView(LoginRequiredMixin, View):
 			media.save(update_fields=["status", "last_error"])
 			logger.exception(f"Error triggering transcription task: media={media.id}, user={request.user.id}, error='{e}'")
 			return JsonResponse({'status': 'Failed', 'error': 'Failed to trigger media pipeline task'}, status=500)
-
-
