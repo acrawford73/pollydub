@@ -193,7 +193,7 @@ class MediaTriggerProcessView(LoginRequiredMixin, View):
 			#process_media_pipeline.delay(str(media.id), media.media_type)
 			# let the user select language for translations and encodes later on detail page
 
-			logger.debug(f"MediaTriggerProcessView, triggered transcription task: media={media.id}, user={request.user.id}")
+			logger.debug(f"MediaTriggerProcessView, triggered transcription task: media={media_id}, user={user_id}")
 			return JsonResponse({'status': 'Processing'}, status=202)
 		except Exception as e:
 			media.status = Media.Status.FAILED
