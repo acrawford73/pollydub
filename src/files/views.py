@@ -167,11 +167,12 @@ class MediaTriggerProcessView(LoginRequiredMixin, View):
 	Example: POST /videos/uuid/trigger/
 	"""
 	def post(self, request, pk):
-		try:
-			uuid.UUID(pk)
-		except (ValueError, TypeError):
-			logger.warning(f"MediaTriggerProcessView failed, invalid media parameter, not a valid UUID: user={request.user.id}")
-			return JsonResponse({"error": "Invalid Media ID, not a valid UUID"}, status=400)
+
+		# try:
+		# 	uuid.UUID(pk)
+		# except (ValueError, TypeError):
+		# 	logger.warning(f"MediaTriggerProcessView failed, invalid media parameter, not a valid UUID: user={request.user.id}")
+		# 	return JsonResponse({"error": "Invalid Media ID, not a valid UUID"}, status=400)
 		
 		logger.debug(f"MediaTriggerProcessView POST request received: media={pk}, user={request.user.id}")
 		try:
