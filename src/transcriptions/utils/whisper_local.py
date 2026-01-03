@@ -112,7 +112,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		# The detected language is in the info object
 		detected_language = info.language.lower()
 		probability = info.language_probability * 100
-		logger.debug(f"Language detected: language={original_language}, probability={probability:.2f}%, media={media_id}, user={user_id}")
+		logger.debug(f"Language detected: language={detected_language}, probability={probability:.2f}%, media={media_id}, user={user_id}")
 
 		# DEBUG: Show the initial segments used to detect the language
 		# idx = 1
