@@ -135,6 +135,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		logger.debug(f"Supported language detected: language={detected_language}, media={media_id}, user={user_id}")
 	
 	except Exception as e:
+		media = Media.objects.get(pk=media_id)
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
 		media.save(update_fields=["status", "last_error"])
