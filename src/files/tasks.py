@@ -83,7 +83,7 @@ def extract_audio_task(self, media_id, user_id):
 		try:
 			extract_audio_to_wav(src_path, str(audio_path), media.owner.id)
 			if not audio_path.exists():
-				raise FileNotFoundError(f"FFMPEG did not extract audio file: from path={src_path}, to path={audio_path}, video={media_id}, user={user_id}")
+				raise FileNotFoundError(f"FFmpeg did not extract audio file: from path={src_path}, to path={audio_path}, video={media_id}, user={user_id}")
 			with audio_path.open("rb") as f:
 				media.audio_file.save(audio_path.name, File(f), save=False)
 			media.save(update_fields=['audio_file'])
@@ -120,9 +120,9 @@ def extract_audio_task(self, media_id, user_id):
 			# Force to EN if not found
 			media.original_language = Language.objects.get(language_code="en")
 
-		media.status = Media.Status.READY
-		media.save(update_fields=["status", "original_language"])
-		logger.debug(f"Media record updated: status={media.status}, original_language={original_language_detected}, task=extract_audio_task, media={media_id}, user={user_id}")
+		# media.status = Media.Status.READY
+		# media.save(update_fields=["status", "original_language"])
+		# logger.debug(f"Media record updated: status={media.status}, original_language={original_language_detected}, task=extract_audio_task, media={media_id}, user={user_id}")
 
 		logger.info(f"Audio extraction task completed: task=extract_audio_task, media={media_id}, path={audio_path}, user={user_id}")
 		return str(media.id)
@@ -152,12 +152,12 @@ def process_media_pipeline(self, media_id):
 		
 		# Step 1 - Extract Audio
 		logger.debug(f"Step 1: Extracting audio: task=process_media_pipeline, media={media.id}, user={user_id}")
-		extract_audio_task.delay(media.id, user_id).get(timeout=600) # 10 minutes audio extraction time limit
+		extract_audio_task.delay(media.id, user_id)
 		logger.info(f"Step 1 completed, audio extracted: task=process_media_pipeline, media={media.id}, user={user_id}")
 		
 		# Step 2 - Transcribe (ENGLISH ONLY)
 		logger.debug(f"Step 2: Transcribing audio: task=process_media_pipeline, media={media.id}, user={user_id}")
-		transcribe_captions_task.delay(media.id, user_id).get(timeout=3600) # 1 hour transcription time limit
+		transcribe_captions_task.delay(media.id, user_id)
 		logger.info(f"Step 2 completed, audio transcribed: task=process_media_pipeline, media={media.id}, user={user_id}")
 		
 		# # Step 3 - Load target languages (exclude original 'en' if present)

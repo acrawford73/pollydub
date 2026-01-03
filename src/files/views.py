@@ -161,19 +161,13 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 		return JsonResponse(data)
 
 
+# this needs to be moved to transcriptions/views.py
 class MediaTriggerProcessView(LoginRequiredMixin, View):
 	"""
 	Manual trigger to re-run pipeline for media.
 	Example: POST /videos/uuid/trigger/
 	"""
 	def post(self, request, pk):
-
-		# try:
-		# 	uuid.UUID(pk)
-		# except (ValueError, TypeError):
-		# 	logger.warning(f"MediaTriggerProcessView failed, invalid media parameter, not a valid UUID: user={request.user.id}")
-		# 	return JsonResponse({"error": "Invalid Media ID, not a valid UUID"}, status=400)
-		
 		logger.debug(f"MediaTriggerProcessView POST request received: media={pk}, user={request.user.id}")
 		try:
 			media = get_object_or_404(Media, pk=pk, owner=request.user)

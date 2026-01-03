@@ -79,22 +79,19 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 	"""
 	temp_audio_path = None
 	audio_limit = settings.EXTRACT_AUDIO_LIMIT
+#	if audio_duration >= audio_limit:
 	try:
-		if audio_duration > audio_limit:
-			# Create a temporary file audio segment
-			with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
-				temp_audio_path = temp_file.name
+		# Create a temporary file audio segment
+		with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+			temp_audio_path = temp_file.name
 
-			logger.debug(f"Extracting first {audio_limit}s for language detection: source={audio_path}, path={temp_audio_path}, media={media_id}, user={user_id}")
-			# Use FFMPEG to extract the first audio up to EXTRACT_AUDIO_LIMIT (seconds)
-			# Format: WAV, PCM 16 bit, 16 kHz, Mono (optimal for Whisper)
-			extract_audio_segment(audio_path, temp_audio_path, audio_limit)
-			logger.debug(f"Successfully extracted {audio_limit}s audio segment for language detection: path={temp_audio_path}, media={media_id}, user={user_id}")
-		else:
-			temp_audio_path = audio_path
-		
+		logger.debug(f"Extracting first {audio_limit}s for language detection: source={audio_path}, path={temp_audio_path}, media={media_id}, user={user_id}")
+		# Use FFMPEG to extract the first audio up to EXTRACT_AUDIO_LIMIT (seconds)
+		# Format: WAV, PCM 16 bit, 16 kHz, Mono (optimal for Whisper)
+		extract_audio_segment(audio_path, temp_audio_path, audio_limit)
+		logger.debug(f"Successfully extracted {audio_limit}s audio segment for language detection: path={temp_audio_path}, media={media_id}, user={user_id}")
+
 		# Use a multi-language model for language detection
-		# Base seems to work ok too
 		model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 
 		# Don't specify language to enable automatic detection
@@ -108,11 +105,12 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			no_speech_threshold=0.6, 
 			condition_on_previous_text=False,
 			task='transcribe', 
-			beam_size=5
+			beam_size=5,
+			vad_filter=True
 		)
 		
 		# The detected language is in the info object
-		original_language = info.language.lower()
+		detected_language = info.language.lower()
 		probability = info.language_probability * 100
 		logger.debug(f"Language detected: language={original_language}, probability={probability:.2f}%, media={media_id}, user={user_id}")
 
@@ -128,12 +126,12 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		# 	idx += 1
 
 		# is this original_language supported in the Language model?
-		original_language_supported = Language.objects.filter(original_supported=True, language_code=original_language).exists()
+		original_language_supported = Language.objects.filter(original_supported=True, language_code=detected_language).exists()
 		if not original_language_supported:
 			original_language = Language.objects.get(language_code='en').first()
-			logger.error(f"Unsupported language detected: language={original_language}, media={media_id}, user={user_id}")
-			raise ValueError(f"Unsupported language detected: language={original_language}, media={media_id}, user={user_id}")
-		logger.debug(f"Supported language detected: language={original_language}, media={media_id}, user={user_id}")
+			logger.error(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
+			raise ValueError(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
+		logger.debug(f"Supported language detected: language={detected_language}, media={media_id}, user={user_id}")
 	
 	except Exception as e:
 		media.status = Media.Status.FAILED
@@ -181,8 +179,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		task='transcribe',
 		beam_size=5,
 		vad_filter=True,
-		vad_parameters=vad_params,
-		#vad_parameters=dict(min_silence_duration_ms=500)
+		# vad_parameters=vad_params
 	)
 
 	# Show what metadata comes back from whisper transcription
