@@ -18,7 +18,7 @@ from .models import Dub
 from languages.models import Language
 from files.models import Media
 
-from .forms import DubSelectForm
+from .forms import DubForm
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 
 class DubQueueView(OwnerFormView):
 	model = Dub
-	form_class = DubSelectForm
+	form_class = DubForm
 	template_name = "dubs/dub_form.html"
 
 	# must check if transcription is already completed for media
