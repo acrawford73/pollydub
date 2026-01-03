@@ -7,10 +7,10 @@ src/custom_auth/migrations/0*
 src/dubs/migrations/0*
 src/encodes/migrations/0*
 src/files/migrations/0*
+src/languages/migrations/0*
 src/subscriptions/migrations/0*
 src/transcriptions/migrations/0*
 src/translations/migrations/0*
-src/languages/migrations/0*
 src/uploads/migrations/0*
 src/logs/
 static_cdn/
