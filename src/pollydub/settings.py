@@ -640,6 +640,16 @@ LOGGING = {
 			'level': config('LOG_LEVEL_DJANGO', default='INFO'),
 			'propagate': True,
 		},
+		'apis': {
+			'handlers': ['file', 'console'],
+			'level': config('LOG_LEVEL_APIS', default=LOG_LEVEL_APPS),
+			'propagate': False,
+		},
+		'dubs': {
+			'handlers': ['file', 'console'],
+			'level': config('LOG_LEVEL_DUBS', default=LOG_LEVEL_APPS),
+			'propagate': False,
+		},
 		'core': {
 			'handlers': ['file', 'console'],
 			'level': config('LOG_LEVEL_CORE', default=LOG_LEVEL_APPS),
@@ -668,11 +678,6 @@ LOGGING = {
 		'uploads': {
 			'handlers': ['file', 'console'],
 			'level': config('LOG_LEVEL_UPLOADS', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'apis': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_APIS', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
 	},

@@ -18,7 +18,7 @@ from .models import Dub
 from languages.models import Language
 from files.models import Media
 
-from translations.forms import DubSelectForm
+from .forms import DubSelectForm
 
 logger = logging.getLogger(__name__)
 
