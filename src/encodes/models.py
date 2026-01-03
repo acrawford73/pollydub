@@ -68,7 +68,7 @@ class Encode(models.Model):
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='encode_users')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
-	encode_file_path = models.FileField(upload_to=encode_path, null=True, blank=True)
+	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles')
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
@@ -96,5 +96,3 @@ class Encode(models.Model):
 
 	def __str__(self):
 		return str(self.id)
-
-
