@@ -10,6 +10,8 @@ from django.contrib.auth.models import User
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
+from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 
 from files.models import Media
 from languages.models import Language
@@ -28,11 +30,19 @@ class Dub(models.Model):
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
 
+	class MediaType(models.TextChoices):
+		VIDEO = 'video'
+		AUDIO = 'audio'
+
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')  # delete dubs if video is deleted
 	dub_file = models.FileField(upload_to=dub_path, null=True, blank=True)
-	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
+	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_target_languages')
+
+	media_type = models.CharField(max_length=5, choices=MediaType.choices, default=MediaType.VIDEO)
+	metadata = models.JSONField(default=dict, blank=True)
+	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
 
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
@@ -48,12 +58,13 @@ class Dub(models.Model):
 	
 	class Meta:
 		ordering = ['-created_at']
-		# constraints = [
-		# 	models.UniqueConstraint(fields=["media", "target_language"], name="unique_media_target_language_translation")
-		# ]
+		constraints = [
+			models.UniqueConstraint(fields=['media', 'target_language'], name='unique_media_target_language_dub')
+		]
 		indexes = [
-			Index(fields=["media"]),
-			Index(fields=['-created']),
+			Index(fields=['media']),
+			Index(fields=['-created_at']),
+			GinIndex(fields=['metadata']),
 		]
 
 	def __str__(self):

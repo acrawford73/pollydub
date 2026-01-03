@@ -147,6 +147,7 @@ INSTALLED_APPS = [
 	'files',
 	'encodes',
 	'system_status',
+	'dubs',
 	# 'subscriptions',
 ]
 

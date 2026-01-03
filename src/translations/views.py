@@ -95,6 +95,23 @@ class TranslationTriggerView(LoginRequiredMixin, View):
 		return JsonResponse({"status": "Translating"}, status=202)
 
 
+class TranslationListView(OwnerListView):
+	model = Translation
+	template_name = 'translations/translation_list.html'
+	context_object_name = 'translations'
+	ordering = ['-created_at']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('media', 'owner')
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Translations'
+		return context
+
+
 class TranslationDetailView(OwnerDetailView):
 	model = Translation
 	template_name = 'translations/translation_detail.html'

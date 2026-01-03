@@ -88,7 +88,7 @@ class Encode(models.Model):
 	class Meta:
 		ordering = ['-created_at']
 		indexes = [
-			Index(fields=['media', 'encode_file_path']),
+			Index(fields=['media', 'encode_file']),
 			Index(fields=['status']),
 			Index(fields=['-created_at']),
 			GinIndex(fields=['metadata']),

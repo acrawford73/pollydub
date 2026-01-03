@@ -6,7 +6,7 @@ from .models import MediaFormat
 @admin.register(Media)
 class MediaAdmin(admin.ModelAdmin):
 	list_display = ['title', 'media_type', 'original_language', 'created', 'status']
-	search_fields = ['file_name', 'last_error']
+	search_fields = ['media__title', 'owner__email', 'last_error']
 	list_filter = ['status', 'media_type', 'original_language']
 	readonly_fields = ['id', 'media_file', 'file_name', 'file_size', 
 		'audio_file', 'media_type', 'metadata', 'checksum_sha256',

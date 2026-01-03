@@ -37,8 +37,9 @@ urlpatterns = [
 	path('', include('transcriptions.urls')),
 	path('', include('translations.urls')),
 	path('', include('system_status.urls')),
+	path('', include('dubs.urls')),
 	# path('', include('subscriptions.urls')),
-
+	
 ]
 
 admin.site.site_header = "PollyDub Administration"

@@ -1,3 +1,140 @@
-from django.shortcuts import render
+import uuid
+import logging
 
-# Create your views here.
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views import View
+from django.views.generic import CreateView, ListView, DetailView, UpdateView, DeleteView, FormView
+from django.utils.decorators import method_decorator
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, JsonResponse
+from django.contrib import messages
+from django.urls import reverse_lazy
+
+from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
+from custom_auth.owner import OwnerTemplateView, OwnerFormView
+
+from .models import Dub
+from languages.models import Language
+from files.models import Media
+
+from translations.forms import DubSelectForm
+
+logger = logging.getLogger(__name__)
+
+
+# @login_required
+# def DubDownload(request, pk):
+# 	""" Download Captions (SRT) """
+# 	transcription = get_object_or_404(Dub, pk=pk)
+# 	segments = DubSegment.objects.filter(translation=pk).order_by('idx')
+# 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
+# 	response = HttpResponse(captions, content_type='text/plain')
+# 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language}.srt"'
+# 	return response
+
+
+class DubQueueView(OwnerFormView):
+	model = Dub
+	form_class = DubSelectForm
+	template_name = "dubs/dub_form.html"
+
+	# must check if transcription is already completed for media
+
+	def dispatch(self, request, *args, **kwargs):
+		self.dub = get_object_or_404(Dub, pk=kwargs["pk"], owner=request.user)
+		# Get dub for the media's original language ???
+		dub = self.media.dubs.filter(original_language=self.media.original_language.id).first()
+		if not dub or dub.status != Dub.Status.COMPLETE:
+			# if transcription is not complete, show error message
+			messages.error(request, "Dub hasn't been completed yet.")
+			return redirect("media-detail", pk=self.media.id)
+		return super().dispatch(request, *args, **kwargs)
+
+	def form_valid(self, form):
+		lang = form.cleaned_data["language"]
+
+		# Begin Dub task
+		dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
+
+		logger.debug(f"DubQueueView, dubbing task queued: media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
+		return redirect("media-detail", pk=self.media.id)
+
+	def get_context_data(self, **kwargs):
+		ctx = super().get_context_data(**kwargs)
+		ctx['page_title'] = 'Dub - Select Language'
+		ctx['media'] = self.media
+		return ctx
+
+
+class DubTriggerProcessView(LoginRequiredMixin, View):
+	"""
+	Manual trigger to re-run dubbing for a media.
+	Example: POST /dub/<uuid:pk>/trigger/
+	"""
+	def post(self, request, pk):
+		dub = get_object_or_404(Dub, pk=pk, owner=request.user)
+		dub_task.delay(str(dub.media.id), request.user.id, dub.target_language, dub.target_language.language_code)
+		return JsonResponse({"status": "Dubbing"}, status=202)
+
+
+class DubListView(OwnerListView):
+	model = Dub
+	template_name = 'dubs/dub_list.html'
+	context_object_name = 'assets'
+	ordering = ['-created_at']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('media', 'owner')
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Captions'
+		return context
+
+
+class DubDetailView(OwnerDetailView):
+	model = Dub
+	template_name = 'dub/dub_detail.html'
+	context_object_name = 'asset'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('media', 'owner', 'target_language')
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Dub Detail'
+		return context
+
+
+class DubUpdateView(OwnerUpdateView):
+	model = Dub
+	form_class = DubForm
+	template_name = 'dubs/dub_form.html'
+	context_object_name = 'asset'
+	
+	def get_success_url(self):
+		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Dub Update'
+		return context
+
+
+class DubDeleteView(OwnerDeleteView):
+	model = Dub
+	template_name = 'dubs/dub_delete.html'
+	context_object_name = 'asset'
+
+	def get_success_url(self):
+		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Dub Delete'
+		return context

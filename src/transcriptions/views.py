@@ -52,7 +52,7 @@ class TranscriptionListView(OwnerListView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related()
+		qs = qs.select_related('media', 'owner')
 		return qs
 
 	def get_context_data(self, **kwargs):
