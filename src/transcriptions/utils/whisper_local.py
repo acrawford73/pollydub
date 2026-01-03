@@ -126,7 +126,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		# 	idx += 1
 
 		# is this original_language supported in the Language model?
-		original_language_supported = Language.objects.filter(original_supported=True, language_code=detected_language).exists()
+		original_language_supported = Language.objects.filter(original_supported=True, language_code=detected_language)
 		if not original_language_supported:
 			original_language = Language.objects.get(language_code='en').first()
 			logger.error(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
