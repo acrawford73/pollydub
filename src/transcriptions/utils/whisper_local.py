@@ -131,6 +131,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			original_language = Language.objects.get(language_code='en').first()
 			logger.error(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
 			raise ValueError(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
+		original_language = original_language_supported
 		logger.debug(f"Supported language detected: language={detected_language}, media={media_id}, user={user_id}")
 	
 	except Exception as e:
