@@ -72,7 +72,7 @@ def transcribe_captions_task(self, media_id, user_id):
 	# 1. Load media
 	try:
 		media = Media.objects.select_related("owner", "original_language").get(pk=media_id)
-		user_id = media.owner_id
+		user_id = media.owner.id
 	except Media.DoesNotExist:
 		logger.error("Media not found: media=%s, task=transcribe_captions_task, user=%s", media_id, user_id)
 		return None
@@ -94,8 +94,8 @@ def transcribe_captions_task(self, media_id, user_id):
 	# - Retries do not duplicate segments
 	# - A completed transcription is not reprocessed
 	# - A failed transcription can be safely retried
-
-	existing = Transcription.objects.filter(media=media.id, original_language=media.original_language).only('id', 'status').first()
+	#existing = Transcription.objects.filter(media=media.id, original_language=media.original_language).only('id', 'status').first()
+	existing = Transcription.objects.filter(media=media.id).only('id', 'status').first()
 	if existing:
 		if existing.status == Transcription.Status.COMPLETE:
 			logger.info("Skipping transcription, already complete: media=%s, transcription=%s", media.id, existing.id)
