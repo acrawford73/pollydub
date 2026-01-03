@@ -71,16 +71,22 @@ def transcribe_captions_task(self, media_id, user_id):
 
 	# 1. Load media
 	try:
-		media = Media.objects.select_related("owner").get(pk=media_id)
+		media = Media.objects.select_related("owner", "original_language").get(pk=media_id)
 		user_id = media.owner_id
 	except Media.DoesNotExist:
 		logger.error("Media not found: media=%s, task=transcribe_captions_task, user=%s", media_id, user_id)
-		media.status = Media.Status.FAILED
-		media.last_error = "Media not found"
-		media.save(update_fields=["status", "last_error"])
 		return None
 
 	logger.debug("Starting transcription task: task=transcribe_captions_task, media=%s, user=%s", media.id, user_id)
+
+	# Check if original_language is set
+	if not media.original_language:
+		error_msg = "Original language is not set for this media. Please set the original language before transcribing."
+		logger.error("Transcription failed: media=%s, user=%s, error=%s", media_id, user_id, error_msg)
+		media.status = Media.Status.FAILED
+		media.last_error = error_msg
+		media.save(update_fields=["status", "last_error"])
+		raise ValueError(error_msg)
 
 	# Idempotency guard - is this media transcription already done or in progress?
 	# For this transcription task, idempotent means:
