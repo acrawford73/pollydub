@@ -108,17 +108,26 @@ def extract_audio_task(self, media_id, user_id):
 		original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, audio_duration)
 		if original_language_detected:
 			try:
-				original_language = Language.objects.get(language_code=original_language_detected)
-				logger.info(f"Original language detected: language={original_language_detected.lower()}, task=extract_audio_task, media={media.id}, user={user_id}")
+				# Ensure we have a string value (handle case where it might be a list/QuerySet)
+				language_code = str(original_language_detected).lower().strip()
+				original_language = Language.objects.filter(original_supported=True, language_code=language_code).first()
+				logger.info(f"Original language detected: language={language_code}, task=extract_audio_task, media={media.id}, user={user_id}")
 			except Language.DoesNotExist:
 				logger.warning(f"Language not found for code={original_language_detected}, task=extract_audio_task, media={media.id}, user={user_id}")
+				original_language = None
+			except (ValueError, TypeError) as e:
+				logger.warning(f"Invalid language code format: code={original_language_detected}, error={e}, task=extract_audio_task, media={media.id}, user={user_id}")
 				original_language = None
 			
 		if original_language:
 			media.original_language = original_language
 		else:
 			# Force to EN if not found
-			media.original_language = Language.objects.get(language_code='e').first()
+			# try:
+			media.original_language = Language.objects.get(language_code='en')
+			# except Language.DoesNotExist:
+			# 	logger.warning(f"Default language 'en' not found in database, task=extract_audio_task, media={media.id}, user={user_id}")
+			# 	media.original_language = None
 
 		# media.status = Media.Status.READY
 		# media.save(update_fields=["status", "original_language"])
