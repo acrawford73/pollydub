@@ -165,7 +165,7 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 class MediaTriggerProcessView(LoginRequiredMixin, View):
 	"""
 	Manual trigger to re-run pipeline for media.
-	Example: POST /videos/uuid/trigger/
+	Example: POST /media/uuid/trigger/
 	"""
 	def post(self, request, pk):
 		logger.debug(f"MediaTriggerProcessView POST request received: media={pk}, user={request.user.id}")

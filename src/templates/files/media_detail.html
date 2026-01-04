@@ -35,6 +35,12 @@
           {{ c.original_language.language_code|upper }} - <a href="{% url 'transcription-update' c.id %}">Edit</a><br /><br />
           <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br /><br />
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
+          {% if asset.status == "Failed" or asset.status == "Complete" %}
+            <form method="post" action="{% url 'media-trigger' asset.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary">Re-Transcribe</button>
+            </form>
+          {% endif %}
         {% empty %}
           {% if asset.status == "Failed" %}
             <form method="post" action="{% url 'media-trigger' asset.id %}">
