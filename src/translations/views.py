@@ -34,7 +34,7 @@ def TranslationDownload(request, pk):
 	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language}.srt"'
+	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.srt"'
 	return response
 
 
@@ -43,9 +43,12 @@ def TranslationDownloadText(request, pk):
 	""" Download Captions (TXT) """
 	transcription = get_object_or_404(Translation, pk=pk)
 	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
-	segments_text = "\r\n\r\n".join([segment.text for segment in segments])
+	segments_text = "\r\n".join([segment.text for segment in segments])
+	# arrange the text to have one complete sentence per line
+	segments_text = segments_text.replace("\r\n", " ")
+	segments_text = segments_text.replace(". ", ".\r\n")
 	response = HttpResponse(segments_text, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language}.txt"'
+	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.txt"'
 	return response
 
 
