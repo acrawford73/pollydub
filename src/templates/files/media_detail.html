@@ -57,15 +57,16 @@
       {% if asset.captions.all.count > 0 %}
       <div class="col-md-4">
         <h5>Translations</h5>
+        {% for t in asset.translations.all %}
+        {{ t.target_language.language_code|upper }} ✅ <br />
         <ul>
-          {% for t in asset.translations.all %}
-            <li>{{ t.target_language.language_code|upper }} ✅</li>
             <li><a href="{% url 'translation-detail' t.id %}">View SRT</a> | <a href="{% url 'translation-download' t.id %}">Download SRT</a></li>
             <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
           {% empty %}
             <li>No translations are available.</li>
-          {% endfor %}
         </ul>
+        {% endfor %}
+
         <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to another Language</a>
       </div>
       {% endif %}
