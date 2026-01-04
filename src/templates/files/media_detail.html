@@ -75,12 +75,20 @@
         <h5>Encoded Videos</h5>
         <ul id="encodesList">
           {% for e in asset.encodes.all %}
-            <li>{{ e.target_language.language_name }} - {{ e.status }} {% if e.status == "Complete" %} - <a href="{{ e.file_name.url }}" download>Download{% endif %}</a></li>
+            <li>✅ {{ e.target_language.language_name }} - {{ e.status }} {% if e.status == "Complete" %} - <a href="{{ e.encode_file.url }}" download>Download{% endif %}</a></li>
           {% empty %}
             <li>No encoded videos are available.</li>
           {% endfor %}
         </ul>
-        <a class="btn btn-primary" href="{% url 'encode-trigger' asset.id %}">Burn Captions into Video</a>
+        <br />
+        {% if asset.status == "Ready" %}
+          <a class="btn btn-primary" href="{% url 'encode-queue-captions' asset.id %}">Create Video with Captions</a><br /><br />
+          <a class="btn btn-primary" href="{% url 'encode-queue-subtitles' asset.id %}">Create Video with Subtitles</a>
+<!--           <form method="post" action="{% url 'encode-queue' asset.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Burn Captions into Video</button>
+          </form> -->
+        {% endif %}
       </div>
       {% else %}
       <div class="col-md-4">

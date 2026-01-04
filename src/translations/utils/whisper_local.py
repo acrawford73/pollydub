@@ -85,7 +85,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 		task='translate',
 		beam_size=5,
 		vad_filter=True,
-		# vad_parameters=vad_params,
+		vad_parameters=vad_params,
 	)
 	
 	# Show what metadata comes back from whisper translation

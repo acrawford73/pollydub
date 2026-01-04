@@ -67,28 +67,19 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 				logger.error(f"Transcription not found: media={media_id}, language={lang_code}, user={user_id}")
 				raise RuntimeError("Transcription not found for requested language.")
 		
-		enc, created = Encode.objects.get_or_create(
-			media=media,
-			defaults={
-				"status": Encode.Status.PENDING, 
-				"owner": media.owner
-			}
-		)
+		# enc.status = Encode.Status.ENCODING
+		# enc.save(update_fields=["status"])
+		# logger.debug(f"Encode status updated: status={enc.status}, media={media_id}, language={lang_code}, user={user_id}")
+		
+		media.status = Media.Status.ENCODING
+		media.save(update_fields=["status"])
+		logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={lang_code}, user={user_id}")
 
-		if created:
-			logger.info(f"Created new Encode record: media={media_id}, language={lang_code}, user={user_id}")
-		else:
-			logger.debug(f"Using existing Encode: media={media_id}, language={lang_code}, user={user_id}")
-		
-		enc.status = Encode.Status.ENCODING
-		enc.save(update_fields=["status"])
-		logger.debug(f"Encode status updated: status={enc.status}, media={media_id}, language={lang_code}, user={user_id}")
-		
 		# Save encoded video in user's video folder
-		# encode_dir = os.path.join(settings.MEDIA_ROOT, str(user_id), 'encodes')
-		# encode_file = str(media_id) + '_' + lang_code + '.mp4'
-		# encode_path = os.path.join(encode_dir, encode_file)
-		# encode_path = Path(encode_path)
+		encode_dir = os.path.join(settings.MEDIA_ROOT, str(user_id), 'encodes')
+		encode_file = str(media_id) + '_' + lang_code + '.mp4'
+		encode_path = os.path.join(encode_dir, encode_file)
+		encode_path = Path(encode_path)
 		
 		# # Get source path: prefer file_path (absolute path), fallback to original_video_file.path
 		# if media.file_path and os.path.exists(media.file_path):
@@ -98,28 +89,12 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 		# else:
 		# 	raise ValueError(f"No video file found: media={media_id}, path={media.file_path}, user={user_id}")
 		
-		# Get SRT file path from the saved transcription or translationfile
-		# if lang_code == "en":
-		# 	captions_dir = os.path.join(settings.MEDIA_ROOT, str(user_id), 'transcriptions')
-		# 	captions_path = Path(captions_dir)
-		# 	srt_file_path = captions_path / f"{media.id}_en.srt"
-		# else:
-		# 	captions_dir = os.path.join(settings.MEDIA_ROOT, str(user_id), 'translations')
-		# 	captions_path = Path(captions_dir)
-		# 	srt_file_path = captions_path / f"{media.id}_{lang_code}.srt"
-		
 		# Load segments
 		if is_translation:
 			segments = Translation.TranslationSegment.objects.filter(translation=captions.id)
 		else:
 			segments = Transcription.TranscriptionSegment.objects.filter(transcription=captions.id)
 
-		# load segment into segment_data file in srt format in /tmp directory, with filename media_id_lang_code.srt
-		srt_file_path = Path(f"/tmp/{media_id}_{lang_code}.srt")
-		with open(srt_file_path, "w") as f:
-			for segment in segments:
-				f.write(f"{segment.idx}\n{format_ts(segment.start)} --> {format_ts(segment.end)}\n{segment.text}\n\n")
-		
 		logger.debug(f"Burning subtitles into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={lang_code}, srt={srt_file_path}, user={user_id}")
 		try:
 			started_at = timezone.now()
@@ -132,8 +107,22 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 			finished_at = timezone.now()
 			runtime = round((finished_at - started_at).total_seconds(), 3)
 
+			# Save the encoded file
 			with open(encode_path, "rb") as f:
-				enc.file_name.save(encode_path.name, File(f), save=False)
+				enc.encode_file.save(encode_path.name, File(f), save=False)
+			
+			# enc, created = Encode.objects.get_or_create(
+			# 	media=media,
+			# 	defaults={
+			# 		"status": Encode.Status.PENDING, 
+			# 		"owner": media.owner
+			# 	}
+			# )
+
+			# if created:
+			# 	logger.info(f"Created new Encode record: media={media_id}, language={lang_code}, user={user_id}")
+			# else:
+			# 	logger.debug(f"Using existing Encode: media={media_id}, language={lang_code}, user={user_id}")
 			
 			enc.status = Encode.Status.COMPLETE
 			enc.started_at = started_at
@@ -164,7 +153,7 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def encode_subtitle_task(self, media_id, lang_code, user_id):
 	"""
-	Add captions into video as subtitles.
+	Add captions into video as subtitles. TBD
 	"""
 	return True
 
@@ -182,30 +171,30 @@ def calculate_checksum_task(self, encode_id):
 		raise
 
 	# Get file path: prefer file_path (absolute path), fallback to media_file.path
-	file_path = "None"
-	if encode.file_path and encode.file_path.exists():
-		file_path = encode.file_name.path
+	encode_file = None
+	if encode.encode_file and encode.encode_file.exists():
+		encode_file = encode.encode_file.path
 	else:
-		logger.error(f"No media file found: encode={media.id}, task=calculate_checksum_task, path={file_path}, media_file={media.media_file}")
-		raise ValueError(f"No media file found: encode={media.id}, task=calculate_checksum_task, path={file_path}, user={media.owner.id}")
+		logger.error(f"No media file found: encode={media.id}, task=calculate_checksum_task, path={encode_file}, media_file={media.media_file}")
+		raise ValueError(f"No media file found: encode={media.id}, task=calculate_checksum_task, path={encode_file}, user={media.owner.id}")
 
-	logger.debug(f"Calculating SHA256 checksum: encode={encode.id}, task=calculate_checksum_task, path={file_path}, user={encode.owner.id}")
+	logger.debug(f"Calculating SHA256 checksum: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, user={encode.owner.id}")
 	try:
 		checksum = ""
-		cmd = ["sha256sum", file_path]
+		cmd = ["sha256sum", encode_file]
 		stdout = run_cmd(cmd)
 		if stdout:
 			checksum = stdout.split()[0]
-			logger.debug(f"Encode checksum calculated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={file_path}, user={encode.owner.id}")
+			logger.debug(f"Encode checksum calculated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, user={encode.owner.id}")
 			media.checksum_sha256 = checksum
 			media.save(update_fields=["checksum_sha256"])
-			logger.debug(f"Encode checksum updated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={file_path}, user={encode.owner.id}")
+			logger.debug(f"Encode checksum updated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, user={encode.owner.id}")
 			return checksum
 		else:
-			logger.error(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={file_path}, user={encode.owner.id}")
-			raise Exception(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={file_path}, user={encode.owner.id}")
+			logger.error(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, user={encode.owner.id}")
+			raise Exception(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, user={encode.owner.id}")
 	except Exception as e:
-		logger.exception(f"Error calculating checksum: encode{encode.id}, task=calculate_checksum_task, path={file_path}, error='{e}'")
+		logger.exception(f"Error calculating checksum: encode{encode.id}, task=calculate_checksum_task, path={encode_file}, error='{e}'")
 		media.last_error = str(e)
 		media.save(update_fields=["last_error"])
 		return None

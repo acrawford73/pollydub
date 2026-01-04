@@ -28,25 +28,63 @@ logger = logging.getLogger(__name__)
 
 
 
-class EncodeQueueView(OwnerFormView):
-	model = Encode
+class EncodeQueueCaptionsView(OwnerFormView):
+	model = Media
 	form_class = EncodeSelectForm
 	template_name = "encodes/encode_modal.html"
 
 	def dispatch(self, request, *args, **kwargs):
 		self.media = get_object_or_404(Media, pk=kwargs["pk"], owner=request.user)
+		# For transcriptions of translations
+		# Get transcription for the media's original language
+		transcription = self.media.captions.filter(original_language=self.media.original_language.id).first()
+		#translation = self.media.translations.filter(target_language=self.media.original_language.id).first()
+		if not transcription or transcription.status != Transcription.Status.COMPLETE:
+			messages.error(request, "Transcription hasn't been completed yet.")
+			return redirect("media-detail", pk=self.media.id)
+		# elif not translation or translation.status != Translation.Status.COMPLETE:
+		# 	messages.error(request, "Translation hasn't been completed yet.")
+		# 	return redirect("media-detail", pk=self.media.id)
 		return super().dispatch(request, *args, **kwargs)
 	
 	def form_valid(self, form):
-		logger.debug(f"EncodeQueueView, queueing encode task: media={self.media.id}, user={self.request.user.id}")
+		lang = form.cleaned_data["language"]
 		encode_caption_task.delay(str(self.media.id), self.request.user.id)
+		logger.debug(f"EncodeQueueView, queueing encode task: media={self.media.id}, user={self.request.user.id}")
 		return redirect("media-detail", pk=self.media.id)
 
 	def get_context_data(self, **kwargs):
 		ctx = super().get_context_data(**kwargs)
 		ctx["media"] = self.media
 		ctx["encode_mode"] = True
-		ctx["page_title"] = 'Encode Queue'
+		ctx["page_title"] = 'Encode Queue: Captions'
+		return ctx
+
+
+class EncodeQueueSubtitlesView(OwnerFormView):
+	model = Media
+	form_class = EncodeSelectForm
+	template_name = "encodes/encode_modal.html"
+
+	def dispatch(self, request, *args, **kwargs):
+		self.media = get_object_or_404(Media, pk=kwargs["pk"], owner=request.user)
+		transcription = self.media.captions.filter(original_language=self.media.original_language.id).first()
+		if not transcription or transcription.status != Transcription.Status.COMPLETE:
+			messages.error(request, "Transcription hasn't been completed yet.")
+			return redirect("media-detail", pk=self.media.id)
+		return super().dispatch(request, *args, **kwargs)
+	
+	def form_valid(self, form):
+		lang = form.cleaned_data["language"]
+		encode_subtitle_task.delay(str(self.media.id), self.request.user.id)
+		logger.debug(f"EncodeQueueView, queueing encode task: media={self.media.id}, user={self.request.user.id}")
+		return redirect("media-detail", pk=self.media.id)
+
+	def get_context_data(self, **kwargs):
+		ctx = super().get_context_data(**kwargs)
+		ctx["media"] = self.media
+		ctx["encode_mode"] = True
+		ctx["page_title"] = 'Encode Queue: Subtitles'
 		return ctx
 
 

@@ -100,7 +100,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			temp_audio_path, 
 			language=None, 
 			temperature=0, 
-			best_of=2,
+			best_of=3,
 			compression_ratio_threshold=1.3, 
 			no_speech_threshold=0.6, 
 			condition_on_previous_text=False,
@@ -181,7 +181,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		task='transcribe',
 		beam_size=5,
 		vad_filter=True,
-		# vad_parameters=vad_params
+		vad_parameters=vad_params
 	)
 
 	# Show what metadata comes back from whisper transcription
