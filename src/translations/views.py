@@ -68,7 +68,7 @@ class TranslationQueueView(OwnerFormView):
 
 	def form_valid(self, form):
 		lang = form.cleaned_data["language"]
-		language = Language.objects.get(language_code=lang.language_code)
+		language = Language.objects.filter(language_code=lang.language_code, enabled=True)
 
 		# Begin translation task
 		# translate_captions_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)

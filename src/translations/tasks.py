@@ -81,14 +81,22 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	# - A completed translation is not reprocessed
 	# - A failed translation can be safely retried
 
-	existing = Translation.objects.filter(media=media, target_language=target_language).only('id', 'status').first()
-	if existing:
-		if existing.status == Translation.Status.COMPLETE:
+	translation = Translation.objects.filter(media=media.id).only('id', 'status', 'target_language').first()
+	if translation:
+		if translation.status == Translation.Status.COMPLETE:
 			logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
-			return existing.id
+			return translation.id
 
-		if existing.status == Translation.Status.TRANSLATING:
+		if translation.status == Translation.Status.TRANSLATING:
 			logger.warning("Skipping translation, already in progress: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
+			return None
+
+	# 1.5. Normalize target_language to Language instance (it may be passed as an ID)
+	if isinstance(target_language, (int, str)):
+		try:
+			target_language = Language.objects.get(pk=target_language)
+		except Language.DoesNotExist:
+			logger.error("Target language not found: target_language=%s, task=translate_captions_task, media=%s, user=%s", target_language, media_id, user_id)
 			return None
 
 	try:
@@ -96,7 +104,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		media.status = Media.Status.TRANSLATING
 		media.save(update_fields=["status"])
 
-		# 3. Transcribe audio
+		# 3. Translate audio
 		started_at = timezone.now()
 
 		segment_data = whisper_local.translate_to_srt(media.id, user_id, media.audio_file.path, target_language_code)
@@ -107,7 +115,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		with transaction.atomic():
 			
 			# 4. Create or update translation
-			translation, created = Translation.objects.select_for_update().update_or_create(
+			translation, _ = Translation.objects.select_for_update().update_or_create(
 				media=media,
 				target_language=target_language,
 				defaults={
@@ -118,11 +126,12 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 					"status": Translation.Status.TRANSLATING,
 				},
 			)
-			if not created and translation.started_at:
-				started_at = translation.started_at
+			# if not created and translation.started_at:
+			# 	started_at = translation.started_at
 			
 			# 5. Persist segments
 			TranslationSegment.objects.filter(translation=translation).delete()
+
 			TranslationSegment.objects.bulk_create(
 				[
 					TranslationSegment(
