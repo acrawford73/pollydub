@@ -130,7 +130,6 @@ class TranslationDetailView(OwnerDetailView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Captions SRT'
-		context['segments'] = (self.object.translation_segments.all().order_by('idx'))
 		return context
 
 
@@ -148,7 +147,6 @@ class TranslationTextDetailView(OwnerDetailView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Captions Text'
-		context['segments'] = list(self.object.translation_segments.all().order_by('idx').values_list('text', flat=True))
 		return context
 
 

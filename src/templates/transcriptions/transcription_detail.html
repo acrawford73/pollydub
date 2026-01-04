@@ -24,7 +24,7 @@
     <div class="row">
       <div class="col-md-10">
         <h5>Captions</h5>
-        {% for segment in segments %}
+        {% for segment in transcription.transcription_segments.all %}
         <div class="segment">
           <span>{{ segment.idx }}</span><br />
           <span>{{ segment.start|srt_timestamp_format }} --&gt; {{ segment.end|srt_timestamp_format }}</span><br />
