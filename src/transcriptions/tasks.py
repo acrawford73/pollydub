@@ -97,9 +97,10 @@ def transcribe_captions_task(self, media_id, user_id):
 	#existing = Transcription.objects.filter(media=media.id, original_language=media.original_language).only('id', 'status').first()
 	existing = Transcription.objects.filter(media=media.id).only('id', 'status').first()
 	if existing:
-		if existing.status == Transcription.Status.COMPLETE:
-			logger.info("Skipping transcription, already complete: media=%s, transcription=%s", media.id, existing.id)
-			return existing.id
+		# Allow for re-transcribing
+		# if existing.status == Transcription.Status.COMPLETE:
+		# 	logger.info("Skipping transcription, already complete: media=%s, transcription=%s", media.id, existing.id)
+		# 	return existing.id
 
 		if existing.status == Transcription.Status.TRANSCRIBING:
 			logger.warning("Skipping transcription, already in progress: media=%s, transcription=%s", media.id, existing.id)
