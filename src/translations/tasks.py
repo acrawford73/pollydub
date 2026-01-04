@@ -74,6 +74,14 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 	logger.debug("Starting translation task: task=translate_captions_task, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language.language_code.upper(), target_language_code.upper(), media_id, user_id)
 
+	# Normalize target_language to Language instance (it may be passed as an ID)
+	if isinstance(target_language, (int, str)):
+		try:
+			target_language = Language.objects.get(pk=target_language)
+		except Language.DoesNotExist:
+			logger.error("Target language not found: target_language=%s, task=translate_captions_task, media=%s, user=%s", target_language, media_id, user_id)
+			return None
+
 	# Idempotency guard - is this media translation already done or in progress?
 	# For this translation task, idempotent means:
 	# - The same media is never transcribed twice concurrently
@@ -81,22 +89,14 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	# - A completed translation is not reprocessed
 	# - A failed translation can be safely retried
 
-	translation = Translation.objects.get(media=media).only('id', 'status', 'target_language')
-	if translation:
-		if translation.status == Translation.Status.COMPLETE:
+	existing = Translation.objects.filter(media=media, target_language=target_language).only('id', 'status').first()
+	if existing:
+		if existing.status == Translation.Status.COMPLETE:
 			logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
-			return translation.id
+			return existing.id
 
-		if translation.status == Translation.Status.TRANSLATING:
+		if existing.status == Translation.Status.TRANSLATING:
 			logger.warning("Skipping translation, already in progress: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
-			return None
-
-	# Normalize target_language to Language instance (it may be passed as an ID)
-	if isinstance(target_language, (int, str)):
-		try:
-			target_language = Language.objects.get(pk=target_language)
-		except Language.DoesNotExist:
-			logger.error("Target language not found: target_language=%s, task=translate_captions_task, media=%s, user=%s", target_language, media_id, user_id)
 			return None
 
 	try:
