@@ -19,6 +19,8 @@ from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
 from .models import Encode
 from files.models import Media
+from transcriptions.models import Transcription
+from translations.models import Translation
 
 from .tasks import encode_caption_task, encode_subtitle_task
 

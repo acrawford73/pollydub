@@ -6,11 +6,11 @@ from languages.models import Language
 
 
 class EncodeSelectForm(forms.Form):
-	""" Form for selecting which translated captions to burn into the video. """
+	""" Form for selecting which captions to burn into the video. """
 	language = forms.ModelChoiceField(
 		queryset=Language.objects.filter(enabled=True).order_by("language_name"),
 		required=True,
-		label="Translated captions to burn-in",
+		label="Transcribed captions to burn-in",
 	)
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
