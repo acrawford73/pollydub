@@ -11,7 +11,7 @@ urlpatterns = [
 	path('encode/delete/<uuid:pk>/', views.EncodeDeleteView.as_view(), name='encode-delete'),
 
 	path('encode/<uuid:pk>/captions/', views.EncodeQueueCaptionsView.as_view(), name='encode-queue-captions'),
-	path('encode/<uuid:pk>/subtitles/', views.EncodeQueueSubtitlesView.as_view(), name='encode-queue-captions'),
+	path('encode/<uuid:pk>/subtitles/', views.EncodeQueueSubtitlesView.as_view(), name='encode-queue-subtitles'),
 
 	path('encode/status.json', views.EncodeTaskStatusJSONView.as_view(), name='encode-status-json'),
 	

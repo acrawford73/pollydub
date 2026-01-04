@@ -80,14 +80,17 @@
             <li>No encoded videos are available.</li>
           {% endfor %}
         </ul>
-        <br />
         {% if asset.status == "Ready" %}
-          <a class="btn btn-primary" href="{% url 'encode-queue-captions' asset.id %}">Create Video with Captions</a><br /><br />
-          <a class="btn btn-primary" href="{% url 'encode-queue-subtitles' asset.id %}">Create Video with Subtitles</a>
-<!--           <form method="post" action="{% url 'encode-queue' asset.id %}">
+          <br /><br />
+          <form method="post" action="{% url 'encode-queue-captions' asset.id %}">
             {% csrf_token %}
-            <button type="submit" class="btn btn-primary">Burn Captions into Video</button>
-          </form> -->
+            <button type="submit" class="btn btn-primary">Create Video with Captions</button>
+          </form>
+          <br /><br />
+          <form method="post" action="{% url 'encode-queue-subtitles' asset.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Create Video with Subtitles</button>
+          </form>
         {% endif %}
       </div>
       {% else %}
