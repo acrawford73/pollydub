@@ -64,11 +64,15 @@
         <ul>
             <li><a href="{% url 'translation-detail' t.id %}">View SRT</a> | <a href="{% url 'translation-download' t.id %}">Download SRT</a></li>
             <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
-          {% empty %}
-            <li>No translations are available.</li>
         </ul>
         <br />
         <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to another Language</a>
+        {% empty %}
+        <ul>
+          <li>No translations are available.</li>
+        </ul>
+        <br />
+        <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate</a>
         {% endfor %}
       </div>
       {% endif %}
@@ -85,7 +89,6 @@
           {% endfor %}
         </ul>
         {% if asset.status == "Ready" %}
-          <br />
           <form method="post" action="{% url 'encode-queue-captions' asset.id %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-primary">Create Video with Captions</button>
