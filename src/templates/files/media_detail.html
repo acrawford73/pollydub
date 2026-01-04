@@ -59,7 +59,8 @@
         <h5>Translations</h5>
         <ul>
           {% for t in asset.translations.all %}
-            <li>✅ {{ t.target_language|upper }} <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-update' t.id %}">Edit</a></li>
+            <li>{{ t.target_language|upper }} <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-update' t.id %}">Edit</a></li>
+            <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
           {% empty %}
             <li>No translations are available.</li>
           {% endfor %}

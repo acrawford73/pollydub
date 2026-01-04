@@ -11,6 +11,7 @@ urlpatterns = [
 	path('translation/download/<uuid:pk>/text/', views.TranslationDownloadText, name='translation-download-text'),
 
 	path('translation/<uuid:pk>/', views.TranslationDetailView.as_view(), name='translation-detail'),
+	path('translation/<uuid:pk>/text/', views.TranslationTextDetailView.as_view(), name='translation-detail-text'),
 	path('translation/edit/<uuid:pk>/', views.TranslationUpdateView.as_view(), name='translation-update'),
 	path('translation/delete/<uuid:pk>/', views.TranslationDeleteView.as_view(), name='translation-delete'),
 

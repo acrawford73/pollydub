@@ -79,7 +79,7 @@ class TranscriptionDetailView(OwnerDetailView):
 		return context
 
 
-class TranscriptionDetailTextView(OwnerDetailView):
+class TranscriptionTextDetailView(OwnerDetailView):
 	model = Transcription
 	template_name = 'transcriptions/transcription_detail_text.html'
 	context_object_name = 'transcription'

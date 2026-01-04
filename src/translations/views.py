@@ -131,6 +131,24 @@ class TranslationDetailView(OwnerDetailView):
 		return context
 
 
+class TranslationTextDetailView(OwnerDetailView):
+	model = Translation
+	template_name = 'translations/translation_detail_text.html'
+	context_object_name = 'translation'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('media', 'owner')
+		qs = qs.prefetch_related('translation_segments')
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Captions Text'
+		context['segments'] = list(self.object.translation_segments.all().order_by('idx').values_list('text', flat=True))
+		return context
+
+
 class TranslationUpdateView(OwnerUpdateView):
 	model = Translation
 	form_class = TranslationForm
