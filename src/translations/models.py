@@ -63,6 +63,7 @@ class TranslationSegment(models.Model):
 	start = models.FloatField()
 	end = models.FloatField()
 	text = models.TextField()
+	confidence = models.FloatField(default=0.0)
 
 	class Meta:
 		ordering = ['idx']
