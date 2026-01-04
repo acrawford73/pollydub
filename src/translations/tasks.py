@@ -81,7 +81,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	# - A completed translation is not reprocessed
 	# - A failed translation can be safely retried
 
-	translation = Translation.objects.filter(media=media.id).only('id', 'status', 'target_language').first()
+	translation = Translation.objects.get(media=media).only('id', 'status', 'target_language')
 	if translation:
 		if translation.status == Translation.Status.COMPLETE:
 			logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
@@ -91,7 +91,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 			logger.warning("Skipping translation, already in progress: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
 			return None
 
-	# 1.5. Normalize target_language to Language instance (it may be passed as an ID)
+	# Normalize target_language to Language instance (it may be passed as an ID)
 	if isinstance(target_language, (int, str)):
 		try:
 			target_language = Language.objects.get(pk=target_language)
@@ -115,7 +115,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		with transaction.atomic():
 			
 			# 4. Create or update translation
-			translation, _ = Translation.objects.select_for_update().update_or_create(
+			translation, created = Translation.objects.select_for_update().update_or_create(
 				media=media,
 				target_language=target_language,
 				defaults={
@@ -126,8 +126,8 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 					"status": Translation.Status.TRANSLATING,
 				},
 			)
-			# if not created and translation.started_at:
-			# 	started_at = translation.started_at
+			if not created and translation.started_at:
+				started_at = translation.started_at
 			
 			# 5. Persist segments
 			TranslationSegment.objects.filter(translation=translation).delete()
