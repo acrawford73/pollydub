@@ -45,8 +45,9 @@ def TranslationDownloadText(request, pk):
 	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
 	segments_text = "\r\n".join([segment.text for segment in segments])
 	# arrange the text to have one complete sentence per line
-	segments_text = segments_text.replace("\r\n", " ")
-	segments_text = segments_text.replace(". ", ".\r\n")
+	#  this doesn't work well for non-english languages due to lack of punctuation (periods)
+	# segments_text = segments_text.replace("\r\n", " ")
+	# segments_text = segments_text.replace(". ", ".\r\n")
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.txt"'
 	return response
