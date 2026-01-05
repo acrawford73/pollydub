@@ -52,32 +52,32 @@ def TranscriptionDownloadText(request, pk):
 
 class TranscriptionQueueView(OwnerFormView):
 	model = Media
-	form_class = TranslateSelectForm
-	#template_name = "transcriptions/transcription_form.html"
+	form_class = TranscriptionSelectForm
+	template_name = "transcriptions/transcription_form.html"
 
 	# must check if transcription is already completed for media
-	def dispatch(self, request, *args, **kwargs):
-		self.media = get_object_or_404(Media, pk=kwargs["pk"], owner=request.user)
-		# Get transcription for the media's original language
-		transcription = self.media.captions.filter(original_language=self.media.original_language.id).first()
-		if not transcription or transcription.status != Transcription.Status.COMPLETE:
-			# if transcription is not complete, show error message
-			messages.error(request, "Transcription hasn't been completed yet.")
-			return redirect("media-detail", pk=self.media.id)
-		return super().dispatch(request, *args, **kwargs)
+	# def dispatch(self, request, *args, **kwargs):
+	# 	self.media = get_object_or_404(Media, pk=kwargs["pk"], owner=request.user)
+	# 	# Get transcription for the media's original language
+	# 	transcription = self.media.captions.filter(original_language=self.media.original_language.id).first()
+	# 	if not transcription or transcription.status != Transcription.Status.COMPLETE:
+	# 		# if transcription is not complete, show error message
+	# 		messages.error(request, "Transcription hasn't been completed yet.")
+	# 		return redirect("media-detail", pk=self.media.id)
+	# 	return super().dispatch(request, *args, **kwargs)
 
-	# def form_valid(self, form):
-	# 	lang = form.cleaned_data["language"]
+	def form_valid(self, form):
+		lang = form.cleaned_data["language"]
 		
-	# 	# Begin translation task
-	# 	translate_captions_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
+		# Begin translation task
+		transcribe_captions_task.delay(self.media.id, self.request.user.id)
 
-	# 	logger.debug(f"TranslateQueueView, translation task queued: media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
-	# 	return redirect("media-detail", pk=self.media.id)
+		logger.debug(f"TranscriptionQueueView, transcription task queued: media={self.media.id}, language={self.media.original_language.language_code.upper()}, user={self.request.user.id}")
+		return redirect("media-detail", pk=self.media.id)
 
 	def get_context_data(self, **kwargs):
 		ctx = super().get_context_data(**kwargs)
-		ctx['page_title'] = 'Translation - Select Language'
+		ctx['page_title'] = 'Transcription - Select Language'
 		ctx['media'] = self.media
 		return ctx
 

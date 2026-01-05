@@ -4,7 +4,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit
 
 from languages.models import Language
-from translations.models import Translation, TranslationSegment
+from .models import Translation, TranslationSegment
 
 
 class TranslateSelectForm(forms.Form):
