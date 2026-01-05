@@ -14,6 +14,7 @@ python manage.py loaddata encodes/fixtures/encodes/encodeprofile.json
 python manage.py loaddata files/fixtures/files/mediaformat.json
 
 python manage.py loaddata languages/fixtures/languages/font.json
+python manage.py loaddata languages/fixtures/languages/fontstyle.json
 python manage.py loaddata languages/fixtures/languages/language.json
 
 python manage.py loaddata translations/fixtures/translations/whispermodel.json

@@ -5,7 +5,10 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 
 
 class FontStyle(models.Model):
-	""" Supported system Font styles """
+	""" 
+	Supported system Font styles.
+	These styled fonts must be installed under /home/user/.fonts/
+	"""
 	style = models.CharField(max_length=50, default="", null=False, blank=False)
 	class Meta:
 		ordering = ['style']
@@ -14,7 +17,10 @@ class FontStyle(models.Model):
 
 
 class Font(models.Model):
-	""" Supported system Fonts for captions burn-in """
+	"""
+	Supported system Fonts for captions burn-in.
+	These fonts must be installed under /home/user/.fonts/
+	"""
 	font_name = models.CharField(max_length=50, default="", null=False, blank=False)
 	style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='fonts')
 	enabled = models.BooleanField(default=True)
@@ -23,6 +29,18 @@ class Font(models.Model):
 		ordering = ['font_name']
 	def __str__(self):
 		return self.font_name
+
+
+class FontMap(models.Model):
+	""" 
+	Supported fonts and styles.
+	"""
+	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='map_fonts')
+	style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='map_styles')
+	class Meta:
+		ordering = ['font', 'style']
+	def __str__(self):
+		return self.font.font_name
 
 
 class Voice(models.Model):
