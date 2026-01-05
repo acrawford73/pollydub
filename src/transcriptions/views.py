@@ -20,7 +20,7 @@ from languages.models import Language
 
 from transcriptions.utils.srt_tools import format_ts
 
-from .forms import TranscriptionForm, SegmentForm
+from .forms import TranscriptionSelectForm, TranscriptionForm, SegmentForm
 
 logger = logging.getLogger(__name__)
 
