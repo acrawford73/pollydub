@@ -3,8 +3,8 @@
 ### ------------------------------------------------------------------------
 ### !!! WARNING !!! ONLY RUN THIS SCRIPT AT INITIAL INSTALLATION !!!
 ### ------------------------------------------------------------------------
-### It restores each table to initial values.
-### It will wipe out any additional values added after project installation!
+### It restores each database model to initial values.
+### It will wipe out any additional values added after the project setup!
 ### ------------------------------------------------------------------------
 
 ## Deploy project fixtures to database by importing fixture data
@@ -20,3 +20,5 @@ python manage.py loaddata translations/fixtures/translations/whispermodel.json
 python manage.py loaddata translations/fixtures/translations/marianmodel.json
 python manage.py loaddata translations/fixtures/translations/argosmodel.json
 python manage.py loaddata translations/fixtures/translations/translationmap.json
+
+# python manage.py loaddata dictionaries/fixtures/dictionaries/dictionary.json

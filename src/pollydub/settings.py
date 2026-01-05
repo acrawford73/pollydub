@@ -148,6 +148,7 @@ INSTALLED_APPS = [
 	'encodes',
 	'system_status',
 	'dubs',
+	'dictionaries',
 	# 'subscriptions',
 ]
 

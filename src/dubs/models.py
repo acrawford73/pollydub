@@ -37,8 +37,8 @@ class Dub(models.Model):
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')  # delete dubs if video is deleted
+	language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
 	dub_file = models.FileField(upload_to=dub_path, null=True, blank=True)
-	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_target_languages')
 
 	media_type = models.CharField(max_length=5, choices=MediaType.choices, default=MediaType.VIDEO)
 	metadata = models.JSONField(default=dict, blank=True)
@@ -49,13 +49,13 @@ class Dub(models.Model):
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 	runtime = models.FloatField(null=True, blank=True)
-	
+
 	status = models.CharField(max_length=32, choices=Status.choices, default=Status.COMPLETE)
 	last_error = models.TextField(null=True, blank=True)
 
 	def get_absolute_url(self):
 		return reverse('media-detail', args=[self.media.id])
-	
+
 	class Meta:
 		ordering = ['-created_at']
 		constraints = [
