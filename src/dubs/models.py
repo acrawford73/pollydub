@@ -37,7 +37,7 @@ class Dub(models.Model):
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')  # delete dubs if video is deleted
-	language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
+	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
 	dub_file = models.FileField(upload_to=dub_path, null=True, blank=True)
 
 	media_type = models.CharField(max_length=5, choices=MediaType.choices, default=MediaType.VIDEO)
