@@ -20,7 +20,7 @@
             {{ form|crispy }}
           </fieldset>
           <div class="form-group">
-            <button class="btn btn-primary" type="submit">Save</button>&nbsp;&nbsp;<a href="{% url 'media-detail' transcription.media.id %}" class="btn btn-secondary">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save</button>&nbsp;&nbsp;<a href="{% url 'media-detail' media.id %}" class="btn btn-secondary">Cancel</a>
           </div>
         </form>
       </div>
