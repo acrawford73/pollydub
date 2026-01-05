@@ -42,6 +42,7 @@
               {% csrf_token %}
               <button type="submit" class="btn btn-primary">Re-Transcribe</button>
             </form>
+            <br /><br />
           {% endif %}
         {% empty %}
           {% if asset.status == "Failed" %}
@@ -67,6 +68,7 @@
         </ul>
         <br />
         <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to another Language</a>
+        <br /><br />
         {% empty %}
         <ul>
           <li>No translations are available.</li>
