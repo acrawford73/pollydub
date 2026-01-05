@@ -38,7 +38,7 @@
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
           <br />
           {% if asset.status == "Failed" or asset.status == "Ready" %}
-            <form method="post" action="{% url 'media-trigger' asset.id %}">
+            <form method="post" action="{% url 'transcription-queue' asset.id %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-primary">Re-Transcribe</button>
             </form>
@@ -46,7 +46,7 @@
           {% endif %}
         {% empty %}
           {% if asset.status == "Failed" %}
-            <form method="post" action="{% url 'media-trigger' asset.id %}">
+            <form method="post" action="{% url 'transcription-queue' asset.id %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-primary">Transcribe</button>
             </form>
