@@ -37,6 +37,7 @@ class FontMap(models.Model):
 	"""
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='map_fonts')
 	style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='map_styles')
+	enabled = models.BooleanField(default=True)
 	class Meta:
 		ordering = ['font', 'style']
 	def __str__(self):
