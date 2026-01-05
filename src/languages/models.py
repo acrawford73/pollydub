@@ -3,9 +3,20 @@ from django.urls import reverse
 from django.contrib.contenttypes.fields import GenericForeignKey
 
 
+
+class FontStyle(models.Model):
+	""" Supported system Font styles """
+	style = models.CharField(max_length=50, default="", null=False, blank=False)
+	class Meta:
+		ordering = ['style']
+	def __str__(self):
+		return self.style
+
+
 class Font(models.Model):
 	""" Supported system Fonts for captions burn-in """
 	font_name = models.CharField(max_length=50, default="", null=False, blank=False)
+	style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='fonts')
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
