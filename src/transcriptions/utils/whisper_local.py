@@ -110,7 +110,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		)
 		
 		# The detected language is in the info object
-		detected_language = info.language.lower()
+		detected_language = info.language.lower()  # 'en'
 		probability = info.language_probability * 100
 		logger.debug(f"Language detected: language={detected_language}, probability={probability:.2f}%, media={media_id}, user={user_id}")
 
@@ -126,12 +126,13 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		# 	idx += 1
 
 		# is this original_language supported in the Language model?
-		original_language_supported = Language.objects.filter(original_supported=True, language_code=detected_language)
+		original_language_supported = Language.objects.filter(original_supported=True, language_code=detected_language).exists()
 		if not original_language_supported:
-			original_language = Language.objects.get(language_code='en').first()
+			# original_language = Language.objects.get(language_code='en').first()
 			logger.error(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
 			raise ValueError(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
-		original_language = original_language_supported
+		
+		original_language = detected_language
 		logger.debug(f"Supported language detected: language={detected_language}, media={media_id}, user={user_id}")
 	
 	except Exception as e:

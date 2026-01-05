@@ -105,12 +105,14 @@ def extract_audio_task(self, media_id, user_id):
 			logger.warning(f"Duration not found in metadata or 0, media={media.id}, task=extract_audio_task, user={user_id}")
 			raise ValueError(f"Duration not found in metadata or 0, media={media.id}, task=extract_audio_task, user={user_id}")
 
+		# Detect original language
+		# string returned "en"
 		original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, audio_duration)
 		if original_language_detected:
 			try:
 				# Ensure we have a string value (handle case where it might be a list/QuerySet)
 				language_code = str(original_language_detected).lower().strip()
-				original_language = Language.objects.filter(original_supported=True, language_code=language_code).first()
+				original_language = Language.objects.get(language_code=language_code)
 				logger.info(f"Original language detected: language={language_code}, task=extract_audio_task, media={media.id}, user={user_id}")
 			except Language.DoesNotExist:
 				logger.warning(f"Language not found for code={original_language_detected}, task=extract_audio_task, media={media.id}, user={user_id}")
