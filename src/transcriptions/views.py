@@ -56,15 +56,15 @@ class TranscriptionQueueView(OwnerFormView):
 	template_name = "transcriptions/transcription_form.html"
 
 	# must check if transcription is already completed for media
-	# def dispatch(self, request, *args, **kwargs):
-	# 	self.media = get_object_or_404(Media, pk=kwargs["pk"], owner=request.user)
-	# 	# Get transcription for the media's original language
-	# 	transcription = self.media.captions.filter(original_language=self.media.original_language.id).first()
-	# 	if not transcription or transcription.status != Transcription.Status.COMPLETE:
-	# 		# if transcription is not complete, show error message
-	# 		messages.error(request, "Transcription hasn't been completed yet.")
-	# 		return redirect("media-detail", pk=self.media.id)
-	# 	return super().dispatch(request, *args, **kwargs)
+	def dispatch(self, request, *args, **kwargs):
+		self.media = get_object_or_404(Media, pk=kwargs["pk"], owner=request.user)
+		# Get transcription for the media's original language
+		transcription = self.media.captions.filter(original_language=self.media.original_language.id).first()
+		if not transcription or transcription.status != Transcription.Status.COMPLETE:
+			# if transcription is not complete, show error message
+			messages.error(request, "Transcription hasn't been completed yet.")
+			return redirect("media-detail", pk=self.media.id)
+		return super().dispatch(request, *args, **kwargs)
 
 	def form_valid(self, form):
 		lang = form.cleaned_data["language"]
