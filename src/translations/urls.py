@@ -10,8 +10,8 @@ urlpatterns = [
 	path('translation/edit/<uuid:pk>/', views.TranslationUpdateView.as_view(), name='translation-update'),
 	path('translation/delete/<uuid:pk>/', views.TranslationDeleteView.as_view(), name='translation-delete'),
 
-	path('translation/<uuid:pk>/trigger/', views.TranslationTriggerView.as_view(), name='translation-trigger'),
 	path('translation/<uuid:pk>/queue/', views.TranslationQueueView.as_view(), name='translation-queue'),
+	path('translation/<uuid:pk>/trigger/', views.TranslationTriggerView.as_view(), name='translation-trigger'),
 
 	path('translation/download/<uuid:pk>/', views.TranslationDownload, name='translation-download'),
 	path('translation/download/<uuid:pk>/text/', views.TranslationDownloadText, name='translation-download-text'),
