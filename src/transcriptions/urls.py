@@ -11,7 +11,7 @@ urlpatterns = [
 	path('transcription/edit/<uuid:pk>/', views.TranscriptionUpdateView.as_view(), name='transcription-update'),
 	path('transcription/delete/<uuid:pk>/', views.TranscriptionDeleteView.as_view(), name='transcription-delete'),
 
-	path('translation/<uuid:pk>/queue/', views.TranscriptionQueueView.as_view(), name='transcription-queue'),
+	path('transcription/<uuid:pk>/queue/', views.TranscriptionQueueView.as_view(), name='transcription-queue'),
 	
 	path('transcription/download/<uuid:pk>/srt/', views.TranscriptionDownload, name='transcription-download'),
 	path('transcription/download/<uuid:pk>/text/', views.TranscriptionDownloadText, name='transcription-download-text'),
