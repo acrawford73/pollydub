@@ -9,7 +9,7 @@ from .models import Translation, TranslationSegment
 
 class TranslateSelectForm(forms.Form):
 	model = Translation
-	target_language = forms.ModelChoiceField(
+	language = forms.ModelChoiceField(
 		queryset=Language.objects.filter(enabled=True).order_by("language_name"),
 		required=True,
 		label="Target Language",
