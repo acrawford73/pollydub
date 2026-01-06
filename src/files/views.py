@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 class MediaSelectView(LoginRequiredMixin, View):
 	""" Upload media portal page. """
 	def get(self, request):
-		return render(request, "files/media_select.html")
+		return render(request, 'files/media_select.html')
 
 
 class MediaListView(OwnerListView):
@@ -61,12 +61,12 @@ class MediaListView(OwnerListView):
 
 class MediaDetailView(OwnerDetailView):
 	model = Media
-	template_name = "files/media_detail.html"
-	context_object_name = "asset"
+	template_name = 'files/media_detail.html'
+	context_object_name = 'asset'
 	
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.prefetch_related("captions")
+		qs = qs.prefetch_related('captions')
 		return qs
 	
 	def get_context_data(self, **kwargs):
@@ -105,7 +105,7 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 	# Change this to use Redis cache instead of database queries
 		
 		# Check if media parameter was received
-		media = request.GET.get("media")
+		media = request.GET.get('media')
 		if not media:
 			logger.warning(f"MediaTaskStatusJSONView, missing media parameter: user={request.user.id}")
 			return JsonResponse({"error": "missing video"}, status=400)
