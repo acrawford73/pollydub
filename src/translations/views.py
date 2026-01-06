@@ -21,8 +21,8 @@ from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils.srt_tools import format_ts
 
-from translations.forms import TranslateSelectForm, TranslationForm, SegmentForm
-from translations.tasks import translate_captions_task
+from .forms import TranslateSelectForm, TranslationForm, SegmentForm
+from .tasks import translate_captions_task
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +57,7 @@ class TranslationQueueView(OwnerFormView):
 	model = Media
 	form_class = TranslateSelectForm
 	template_name = "translations/translation_form.html"
+	context_object_name = 'media'
 
 	# must check if transcription is already completed for media
 
@@ -67,7 +68,7 @@ class TranslationQueueView(OwnerFormView):
 		if not transcription or transcription.status != Transcription.Status.COMPLETE:
 			# if transcription is not complete, show error message
 			messages.error(request, "Transcription hasn't been completed yet.")
-			return redirect("media-detail", pk=self.media.id)
+			return redirect('media-detail', pk=self.media.id)
 		return super().dispatch(request, *args, **kwargs)
 
 	def form_valid(self, form):
