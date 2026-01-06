@@ -9,10 +9,10 @@ from .models import Translation, TranslationSegment
 
 class TranslateSelectForm(forms.Form):
 	model = Translation
-	language = forms.ModelChoiceField(
+	target_language = forms.ModelChoiceField(
 		queryset=Language.objects.filter(enabled=True).order_by("language_name"),
 		required=True,
-		label="Target language",
+		label="Target Language",
 	)
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
