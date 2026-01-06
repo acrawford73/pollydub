@@ -22,7 +22,6 @@ class Font(models.Model):
 	These fonts must be installed under /home/user/.fonts/
 	"""
 	font_name = models.CharField(max_length=50, default="", null=False, blank=False)
-	style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='fonts')
 	enabled = models.BooleanField(default=True)
 
 	class Meta:

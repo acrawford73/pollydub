@@ -13,7 +13,7 @@ class LanguageAdmin(admin.ModelAdmin):
 
 @admin.register(Font)
 class FontAdmin(admin.ModelAdmin):
-	list_display = ['font_name', 'style', 'enabled']
+	list_display = ['font_name', 'enabled']
 	search_fields = ['font_name']
 	list_filter = ['enabled']
 	class Meta:
