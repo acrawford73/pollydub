@@ -70,4 +70,4 @@ class Language(models.Model):
 		ordering = ['language_name']
 	def __str__(self):
 		# return str(self.language_name)
-		return f"{self.language_name} - {self.language_code.upper()}"
+		return f"{self.language_name} ({self.language_code.upper()})"
