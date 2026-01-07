@@ -18,8 +18,8 @@
     {% if asset.status == "Failed" %}
       <p><strong>Error: </strong>{{ asset.last_error }}</p>
     {% endif %}
-    <p><strong>Original Language: </strong>{{ asset.original_language.language_code|upper }}</p>
     <p><strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}</p>
+    <p><strong>Original Language: </strong>{{ asset.original_language.language_code|upper }}</p>
 
     <div class="mb-3">
       <a class="btn btn-outline-secondary" href="{{ asset.media_file.url }}" download>Download Original Media</a>
@@ -33,9 +33,8 @@
         <h5>Captions</h5>
         {% for c in asset.captions.all %}
           <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
-          <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
-          {{ c.original_language.language_code|upper }} - <a href="{% url 'transcription-update' c.id %}">Edit</a><br /><br />
-          <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br /><br />
+          <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br /><br />
+          <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br />
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
           <br />
           {% if asset.status == "Failed" or asset.status == "Ready" %}
