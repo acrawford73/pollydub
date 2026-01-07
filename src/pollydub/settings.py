@@ -248,7 +248,7 @@ USE_TZ = True
 
 # DigitalOcean Spaces configuration
 CDN_PROVIDER=config('CDN_PROVIDER')
-CDN_DOMAIN = config('DO_SPACES_CDN_ENDPOINT_URL')
+CDN_DOMAIN = config('DO_SPACES_CDN_ENDPOINT_URL', default=None)
 AWS_STORAGE_BUCKET_NAME = config('DO_SPACES_BUCKET')
 AWS_ACCESS_KEY_ID = config('DO_SPACES_KEY')
 AWS_SECRET_ACCESS_KEY = config('DO_SPACES_SECRET')
@@ -267,9 +267,12 @@ CF_API_TOKEN=config('CF_API_TOKEN')
 if PRODUCTION_ENABLED == True:
 	from . import backends
 	CDN_CUSTOM_DOMAIN = config('CDN_CUSTOM_DOMAIN', default=None)
-	if CDN_DOMAIN:
+	if CDN_CUSTOM_DOMAIN is not None:
 		STATIC_URL = f"https://{CDN_CUSTOM_DOMAIN}/static/"
 		MEDIA_URL = f"https://{CDN_CUSTOM_DOMAIN}/media/"
+	elif CDN_DOMAIN is not None:
+		STATIC_URL = f"https://{CDN_DOMAIN}/static/"
+		MEDIA_URL = f"https://{CDN_DOMAIN}/media/"
 	else:
 		STATIC_URL = f"{AWS_S3_ENDPOINT_URL}/{AWS_STORAGE_BUCKET_NAME}/static/"
 		MEDIA_URL = f"{AWS_S3_ENDPOINT_URL}/{AWS_STORAGE_BUCKET_NAME}/media/"
@@ -582,7 +585,8 @@ REST_FRAMEWORK = {
 
 
 ### Logging Configuration
-LOGS_DIR = os.path.join(BASE_DIR, 'logs')
+LOGS_DIR = os.path.join(os.path.dirname(BASE_DIR), 'logs')
+# LOGS_DIR = os.path.join(BASE_DIR, 'logs')
 error_filename = os.path.join(LOGS_DIR, 'django.log')
 if not os.path.exists(LOGS_DIR):
 	try:
