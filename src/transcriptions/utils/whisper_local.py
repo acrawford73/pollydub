@@ -152,6 +152,22 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 	return original_language
 
 
+# Buld write of transcription segments
+# def save_segments(transcription, whisper_segments):
+# 	""" When faster-whisper returns segments, write them immediately. """
+# 	Segment.objects.bulk_create([
+# 		Segment(
+# 			transcription=transcription,
+# 			idx=seg["index"],
+# 			start=seg["start"],
+# 			end=seg["end"],
+# 			text=seg["text"].strip(),
+#			confidence=compute_confidence(seg),
+# 		)
+# 		for seg in whisper_segments
+# 	])
+
+
 # Primarily transcribe to English, but will also transcribe to other languages
 # Use the English-only models if the original language is English
 # Original foreign languages: French, German, Italian, Spanish
@@ -192,7 +208,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
 	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
-	
+		
 	srt_lines = []
 	idx = 1
 	for seg in segments:

@@ -30,7 +30,7 @@ class FontStyleAdmin(admin.ModelAdmin):
 
 @admin.register(FontMap)
 class FontMapAdmin(admin.ModelAdmin):
-	list_display = ['font__font_name', 'style__style', 'enabled']
+	list_display = ['font', 'style', 'enabled']
 	# search_fields = ['style']
 	list_filter = ['style', 'enabled']
 	class Meta:

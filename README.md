@@ -1,8 +1,16 @@
 # PollyDub
 
-Transcribe to Captions, Translate, then burn Captions into video.
+Main features:
 
-Redesign with single 'files' app with 'Media' model for audio and video files.
+- Transcription to SRT captions or text
+
+- Translation to SRT captions or text
+
+- Voice dubbing (optional)
+
+- Encode video with captions
+
+- Encode video with subtitles
 
 ## Main functions
 
@@ -17,5 +25,9 @@ Redesign with single 'files' app with 'Media' model for audio and video files.
 - compress video
 
 ## Documentation
+
+Located in the `docs` folder.
+
+## Configuration Defaults
 
 Located in the `deploy` folder.
