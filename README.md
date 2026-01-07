@@ -1,16 +1,6 @@
 # PollyDub
 
-Main features:
-
-- Transcription to SRT captions or text
-
-- Translation to SRT captions or text
-
-- Voice dubbing (optional)
-
-- Encode video with captions
-
-- Encode video with subtitles
+Transcribe or translate spoken audio into text or SRT captions.
 
 ## Main functions
 
