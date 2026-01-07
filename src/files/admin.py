@@ -1,7 +1,18 @@
 from django.contrib import admin
 
+from .models import ContentType
 from .models import Media
 from .models import MediaFormat
+
+
+@admin.register(ContentType)
+class ContentTypeAdmin(admin.ModelAdmin):
+	list_display = ['content']
+	search_fields = ['content']
+	list_filter = ['content']
+	readonly_fields = ['id']
+	class Meta:
+		model = ContentType
 
 
 @admin.register(Media)

@@ -26,6 +26,14 @@ def audio_path(instance, filename):
 	return f"{user_id}/audio/{filename}"
 
 
+class ContentType(models.Model):
+	content = models.CharField(max_length=50, default="", null=False, blank=False)
+	class Meta:
+		ordering = ['content']
+	def __str__(self):
+		return self.content
+
+
 class Media(models.Model):
 	"""
 	Model for original video and audio assets.
@@ -66,6 +74,7 @@ class Media(models.Model):
 	file_path = models.CharField(max_length=4096, default="", help_text='Path to the original media file.')
 	file_size = models.BigIntegerField(default=0)
 
+	content_type = models.ForeignKey(ContentType, on_delete=models.PROTECT, null=True, blank=True, related_name='media_content_types')
 	media_type = models.CharField(max_length=5, choices=MediaType.choices, default=MediaType.VIDEO)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)

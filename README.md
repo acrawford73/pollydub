@@ -1,6 +1,6 @@
 # PollyDub
 
-Transcribe or translate spoken audio into text or SRT captions.
+Transcribe or translate spoken audio into text and SRT captions.
 
 ## Main functions
 
