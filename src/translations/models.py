@@ -29,7 +29,6 @@ class Translation(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='translations_owner')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='translations')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='translate_targets')
-	srt_text = models.TextField(default="", null=True, blank=True)
 
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
