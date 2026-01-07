@@ -17,11 +17,11 @@ from custom_auth.owner import OwnerTemplateView, OwnerFormView
 from .models import Translation, TranslationSegment
 from languages.models import Language
 from files.models import Media
-from transcriptions.models import Transcription, TranslationForm, TranscriptionSegment
+from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils.srt_tools import format_ts
 
-from .forms import TranslateSelectForm, SegmentForm
+from .forms import TranslateSelectForm, TranslationForm, SegmentForm
 
 from .tasks import translate_captions_task
 
