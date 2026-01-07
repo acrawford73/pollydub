@@ -9,8 +9,6 @@ from .models import MediaFormat
 class ContentTypeAdmin(admin.ModelAdmin):
 	list_display = ['content']
 	search_fields = ['content']
-	list_filter = ['content']
-	readonly_fields = ['id']
 	class Meta:
 		model = ContentType
 
