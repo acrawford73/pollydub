@@ -20,7 +20,7 @@ from languages.models import Language
 
 from transcriptions.utils.srt_tools import format_ts
 
-from .forms import TranscriptionSelectForm, SegmentForm
+from .forms import TranscriptionSelectForm, TranscriptionForm, SegmentForm
 
 logger = logging.getLogger(__name__)
 
@@ -133,19 +133,19 @@ class TranscriptionTextDetailView(OwnerDetailView):
 		return context
 
 
-# class TranscriptionUpdateView(OwnerUpdateView):
-# 	model = Transcription
-# 	form_class = TranscriptionForm
-# 	template_name = 'transcriptions/transcription_form.html'
-# 	context_object_name = 'transcription'
+class TranscriptionUpdateView(OwnerUpdateView):
+	model = Transcription
+	form_class = TranscriptionForm
+	template_name = 'transcriptions/transcription_form.html'
+	context_object_name = 'transcription'
 
-# 	def get_success_url(self):
-# 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+	def get_success_url(self):
+		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
 
-# 	def get_context_data(self, **kwargs):
-# 		context = super().get_context_data(**kwargs)
-# 		context['page_title'] = 'Captions Update'
-# 		return context
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Captions Update'
+		return context
 
 
 class TranscriptionDeleteView(OwnerDeleteView):
