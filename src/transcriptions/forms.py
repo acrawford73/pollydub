@@ -1,3 +1,4 @@
+
 from django import forms
 
 from crispy_forms.helper import FormHelper
@@ -21,13 +22,13 @@ class TranscriptionSelectForm(forms.Form):
 		self.helper.add_input(Submit("submit", "Start Transcription"))
 
 
-class TranscriptionForm(forms.ModelForm):
-	class Meta:
-		model = Transcription
-		fields = ['srt_text']
-		labels = {
-			'srt_text': 'Captions Text',
-		}
+# class TranscriptionForm(forms.ModelForm):
+# 	class Meta:
+# 		model = Transcription
+# 		fields = ['srt_text']
+# 		labels = {
+# 			'srt_text': 'Transcribed Captions Text',
+# 		}
 
 
 class SegmentForm(forms.ModelForm):

@@ -21,7 +21,7 @@ from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils.srt_tools import format_ts
 
-from .forms import TranslateSelectForm, TranslationForm, SegmentForm
+from .forms import TranslateSelectForm, SegmentForm
 
 from .tasks import translate_captions_task
 
@@ -152,19 +152,19 @@ class TranslationTextDetailView(OwnerDetailView):
 		return context
 
 
-class TranslationUpdateView(OwnerUpdateView):
-	model = Translation
-	form_class = TranslationForm
-	template_name = 'translations/translation_form.html'
-	context_object_name = 'translation'
+# class TranslationUpdateView(OwnerUpdateView):
+# 	model = Translation
+# 	form_class = TranslationForm
+# 	template_name = 'translations/translation_form.html'
+# 	context_object_name = 'translation'
 	
-	def get_success_url(self):
-		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+# 	def get_success_url(self):
+# 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Translation Update'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Translation Update'
+# 		return context
 
 
 class TranslationDeleteView(OwnerDeleteView):

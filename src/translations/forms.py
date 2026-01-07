@@ -21,13 +21,13 @@ class TranslateSelectForm(forms.Form):
 		self.helper.add_input(Submit("submit", "Start Translation"))
 
 
-class TranslationForm(forms.ModelForm):
-	class Meta:
-		model = Translation
-		fields = ['srt_text']
-		labels = {
-			'srt_text': 'Translated Captions Text',
-		}
+# class TranslationForm(forms.ModelForm):
+# 	class Meta:
+# 		model = Translation
+# 		fields = ['srt_text']
+# 		labels = {
+# 			'srt_text': 'Translated Captions Text',
+# 		}
 
 
 class SegmentForm(forms.ModelForm):
