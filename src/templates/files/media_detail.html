@@ -19,6 +19,7 @@
       <p><strong>Error: </strong>{{ asset.last_error }}</p>
     {% endif %}
     <p><strong>Original Language: </strong>{{ asset.original_language.language_code|upper }}</p>
+    <p><strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}</p>
 
     <div class="mb-3">
       <a class="btn btn-outline-secondary" href="{{ asset.media_file.url }}" download>Download Original Media</a>
