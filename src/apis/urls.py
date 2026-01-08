@@ -42,10 +42,7 @@ urlpatterns = [
 	#path("", include(router.urls)),
 	#path("posts/by-time/<str:period_name>/", PostViewSet.as_view({"get": "list"}), name="posts-by-time",),
 
-	# path('api/languages/', views.LanguageListAPI.as_view(), name='language-api'),
-
-	# path('api/media/<uuid:pk>', views.MediaDetailAPI.as_view(), name='media-detail-api'),
-
+	path('api/', views.MediaListAPI.as_view(), name='media-list-api'),
 	path('api/media/', views.MediaListAPI.as_view(), name='media-list-api'),
 	path('api/media/<uuid:pk>/', views.MediaDetailAPI.as_view(), name='media-detail-api'),
 	path('api/media/<uuid:pk>/status/', views.MediaStatusAPI.as_view(), name='media-status-api'),
