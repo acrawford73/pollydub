@@ -1,12 +1,14 @@
 from datetime import datetime
 from collections import OrderedDict
 
-from encodes.models import Encode
+
 from uploads.models import ChunkedUpload
 from languages.models import Language, Font
 from files.models import Media, MediaFormat
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
+from dubs.models import Dub
+from encodes.models import Encode, EncodeProfile
 
 from rest_framework import serializers
 from rest_framework.renderers import JSONRenderer, BrowsableAPIRenderer
@@ -118,6 +120,26 @@ class EncodeSerializerList(serializers.ModelSerializer):
 		fields = ['id', 'media', 'file_name', 'encode_profile', 
 			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
+
+
+class DubSerializerNested(serializers.ModelSerializer):
+	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
+	class Meta:
+		model = Dub
+		fields = ['id', 'status']
+
+class DubSerializerDetail(serializers.ModelSerializer):
+	""" Encode detail from a user's account. """
+	class Meta:
+		model = Dub
+		fields = '__all__'
+
+class DubSerializerStatus(serializers.ModelSerializer):
+	""" Encode status from a user's account. """
+	class Meta:
+		model = Dub
+		fields = ['id', 'status']
+
 
 class EncodeSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """

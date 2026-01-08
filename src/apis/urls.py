@@ -61,6 +61,10 @@ urlpatterns = [
 	path('api/translation/<uuid:pk>/', views.TranslationDetailAPI.as_view(), name='translation-detail-api'),
 	path('api/translation/<uuid:pk>/status/', views.TranslationStatusAPI.as_view(), name='translation-status-api'),
 
+	path('api/dubs/', views.DubListAPI.as_view(), name='dub-list-api'),
+	path('api/dub/<uuid:pk>/', views.DubDetailAPI.as_view(), name='dub-detail-api'),
+	path('api/dub/<uuid:pk>/status/', views.DubStatusAPI.as_view(), name='dub-status-api'),
+
 	path('api/encodes/', views.EncodeListAPI.as_view(), name='encode-list-api'),
 	path('api/encode/<uuid:pk>/', views.EncodeDetailAPI.as_view(), name='encode-detail-api'),
 	path('api/encode/<uuid:pk>/status/', views.EncodeStatusAPI.as_view(), name='encode-status-api'),

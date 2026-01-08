@@ -202,6 +202,46 @@ class TranslationStatusAPI(generics.RetrieveAPIView):
 		return Response(serializer.data)
 
 
+class DubListAPI(generics.ListAPIView):
+	""" API for list of encodes. """
+	serializer_class = DubSerializerList
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['status']
+	ordering_fields = ['created_at']
+	ordering = ['-created_at']
+	
+	def get_queryset(self):
+		return Dub.objects.filter(owner=self.request.user)
+
+class DubDetailAPI(generics.RetrieveAPIView):
+	""" API for specific encode detail. """
+	serializer_class = DubSerializerDetail
+	pagination_class = None
+	fields = '__all__'
+	
+	def get_queryset(self):
+		return Dub.objects.filter(owner=self.request.user)
+	
+	def get(self, request, pk, format=None):
+		query = self.get_object()
+		serializer = DubSerializerDetail(query)
+		return Response(serializer.data)
+
+class DubStatusAPI(generics.RetrieveAPIView):
+	""" API for specific encode status. """
+	serializer_class = DubSerializerStatus
+	pagination_class = None
+	fields = ['id', 'status']
+	
+	def get_queryset(self):
+		return Dub.objects.filter(owner=self.request.user)
+	
+	def get(self, request, pk, format=None):
+		query = self.get_object()
+		serializer = DuberializerStatus(query)
+		return Response(serializer.data)
+
+
 class EncodeListAPI(generics.ListAPIView):
 	""" API for list of encodes. """
 	serializer_class = EncodeSerializerList
