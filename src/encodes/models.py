@@ -68,6 +68,7 @@ class Encode(models.Model):
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='encode_users')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
+	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
 	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles')
 	metadata = models.JSONField(default=dict, blank=True)
@@ -87,6 +88,9 @@ class Encode(models.Model):
 
 	class Meta:
 		ordering = ['-created_at']
+		constraints = [
+			models.UniqueConstraint(fields=['media', 'target_language'], name='unique_media_target_language_encode')
+		]
 		indexes = [
 			Index(fields=['media', 'encode_file']),
 			Index(fields=['status']),

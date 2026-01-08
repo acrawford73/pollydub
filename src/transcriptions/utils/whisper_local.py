@@ -94,6 +94,14 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		# Use a multi-language model for language detection
 		model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 
+		# Improve transcription quality
+		vad_params = {
+			'min_silence_duration_ms': 500,
+		# 	'speech_duration_ms': 30,
+		# 	'threshold': 0.5,
+		# 	'overlap': 0.5,
+		}
+
 		# Don't specify language to enable automatic detection
 		# Use the temporary 2-minute file instead of the full audio file
 		segments, info = model.transcribe(
@@ -106,7 +114,8 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			condition_on_previous_text=False,
 			task='transcribe', 
 			beam_size=5,
-			vad_filter=True
+			vad_filter=True,
+			vad_parameters=vad_params
 		)
 		
 		# The detected language is in the info object

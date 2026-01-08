@@ -50,7 +50,7 @@ urlpatterns = [
 #	path('api/media/search/', views.MediaListAPISearch.as_view()),
 	re_path('^api/media/(?P<status>.+)/$', views.MediaListAPI.as_view()),
 	re_path('^api/media/(?P<media_type>.+)/$', views.MediaListAPI.as_view()),
-	re_path('^api/media/(?P<original_language>.+)/$', views.MediaListAPI.as_view()),
+	# re_path('^api/media/(?P<original_language>.+)/$', views.MediaListAPI.as_view()),
 
 	path('api/transcriptions/', views.TranscriptionListAPI.as_view(), name='transcription-list-api'),
 	path('api/transcription/<uuid:pk>/', views.TranscriptionDetailAPI.as_view(), name='transcription-detail-api'),

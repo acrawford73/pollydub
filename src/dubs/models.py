@@ -62,7 +62,8 @@ class Dub(models.Model):
 			models.UniqueConstraint(fields=['media', 'target_language'], name='unique_media_target_language_dub')
 		]
 		indexes = [
-			Index(fields=['media']),
+			Index(fields=['media', 'dub_file']),
+			Index(fields=['status']),
 			Index(fields=['-created_at']),
 			GinIndex(fields=['metadata']),
 		]
