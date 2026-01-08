@@ -61,26 +61,28 @@
       <div class="col-md-4">
         <h5>Translations</h5>
         {% for t in asset.translations.all %}
-        {{ t.target_language.language_code|upper }} ✅ <br />
-        <ul>
-            <li><a href="{% url 'translation-detail' t.id %}">View SRT</a> | <a href="{% url 'translation-download' t.id %}">Download SRT</a></li>
-            <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
-        </ul>
-        <br />
-        <!-- If the original language is a foreign language, translate to English -->
-        <!-- Otherwise, prompt to select the target language -->
-        {% if asset.original_language.language_code != "en" %}
-          <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
-        {% else %}
-          <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to another language</a>
-        {% endif %}
-        <br /><br />
+          {{ t.target_language.language_code|upper }} ✅ <br />
+          <ul>
+              <li><a href="{% url 'translation-detail' t.id %}">View SRT</a> | <a href="{% url 'translation-download' t.id %}">Download SRT</a></li>
+              <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
+          </ul>
+          <br />
+          <!-- If the original language is a foreign language, translate to English -->
+          <!-- Otherwise, prompt to select the target language -->
+          {% if asset.original_language.language_code == "en" %}
+            <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language (Not Supported Yet)</a>
+          {% endif %}
+          <br /><br />
         {% empty %}
-        <ul>
-          <li>No translations are available.</li>
-        </ul>
-        <br />
-        <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate</a>
+          <ul>
+            <li>No translations are available.</li>
+          </ul>
+          <br />(Not Supported Yet)
+          {% if asset.original_language.language_code != "en" %}
+            <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
+          {% else %}
+            <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language (Not Supported Yet)</a>
+          {% endif %}
         {% endfor %}
       </div>
       {% endif %}
