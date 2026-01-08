@@ -14,6 +14,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.indexes import GinIndex
 
 from files.models import Media
+from languages.models import Language
 
 
 VIDEO_RESOLUTIONS = (
