@@ -112,15 +112,14 @@ class TranslationSerializerStatus(serializers.ModelSerializer):
 		fields = ['id', 'status']
 
 
-# Encodes
-class EncodeSerializerList(serializers.ModelSerializer):
+# Dubs
+class DubSerializerList(serializers.ModelSerializer):
 	""" Encode list from a user's account."""
 	class Meta:
-		model = Encode
-		fields = ['id', 'media', 'file_name', 'encode_profile', 
+		model = Dub
+		fields = ['id', 'media', 'dub_file', 'target_language', 'media_type', 
 			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
-
 
 class DubSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
@@ -140,6 +139,15 @@ class DubSerializerStatus(serializers.ModelSerializer):
 		model = Dub
 		fields = ['id', 'status']
 
+
+# Encodes
+class EncodeSerializerList(serializers.ModelSerializer):
+	""" Encode list from a user's account."""
+	class Meta:
+		model = Encode
+		fields = ['id', 'media', 'encode_file', 'encode_profile', 
+			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
+			'runtime', 'created_at', 'updated_at', 'status']
 
 class EncodeSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
