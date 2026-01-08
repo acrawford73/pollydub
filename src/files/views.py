@@ -148,7 +148,7 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 
 		# Include encodes list only for videos
 		encodes_list = None
-		if media.media_type == Media.Status.VIDEO:
+		if media.media_type == Media.MediaType.VIDEO:
 			encodes_list = list(Encode.objects.filter(media=media_id, owner=request.user).values_list('target_language__language_code', flat=True))
 			if encodes_list is not None:
 				data['encodes'] = encodes_list
