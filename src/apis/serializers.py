@@ -192,13 +192,13 @@ class MediaSerializerDetail(serializers.ModelSerializer):
 	transcription = TranscriptionSerializerNested(many=True, source='captions', read_only=True)
 	translation = TranslationSerializerNested(many=True, source='translations', read_only=True)
 	encode = EncodeSerializerNested(many=True, source='encodes', read_only=True)
-	dubs = DubSerializerNested(many=True, source='dubs', read_only=True)
+	dub = DubSerializerNested(many=True, source='dubs', read_only=True)
 	original_language = serializers.CharField(source='original_language.language_code', read_only=True)
 	class Meta:
 		model = Media
 		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
 			'original_language', 'checksum_sha256', 'created', 'updated', 'status', 
-			'transcription', 'translation', 'encode']
+			'transcription', 'translation', 'encode', 'dub']
 
 class MediaSerializerStatus(serializers.ModelSerializer):
 	""" Media model status from a user's account. """
