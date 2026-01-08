@@ -23,6 +23,7 @@ from custom_auth.owner import OwnerTemplateView, OwnerFormView
 from .models import Media
 from transcriptions.models import Transcription
 from translations.models import Translation
+from dubs.models import Dub
 from encodes.models import Encode
 from languages.models import Language, Font
 
@@ -128,34 +129,33 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 		# 	media_progress = media_cache_result['progress']
 		# 	logger.debug(f"MediaTaskStatusJSONView, status retrieved from cache: status={media_status}, progress={media_progress}%, media={media_id}, user={request.user.id}")
 		# 	return JsonResponse({"status": media_status, "progress": media_progress})
-		
+
 		# Fallback to database query
 		try:
 			media = Media.objects.get(pk=media_id, owner=request.user)
 		except Media.DoesNotExist:
 			logger.warning(f"MediaTaskStatusJSONView, media not found: media={media_id}, user={request.user.id}")
 			return JsonResponse({"error": "not found"}, status=404)
-		
+
 		# Return lean status
 		data = {
-			"status": media.status,
+			'status': media.status,
 			# "progress": 'media_progress',
-			"captions": Transcription.objects.filter(media=media_id, owner=request.user).exists(),
-			"translations": list(Translation.objects.filter(media=media_id, owner=request.user).values_list("target_language__language_code", flat=True)),
+			'captions': Transcription.objects.filter(media=media_id, owner=request.user).exists(),
+			'translations': list(Translation.objects.filter(media=media_id, owner=request.user).values_list('target_language__language_code', flat=True)),
+			'dubs': list(Dub.objects.filter(media=media_id, owner=request.user).values_list('target_language__language_code', flat=True)),
 		}
 
-		# # Include encodes list for a video
-		# if media.media_type == "video":
-		# 	encodes = Encode.objects.filter(media=media_id, owner=request.user)
-		# 	encodes_dict = {}
-		# 	for encode in encodes:
-		# 		encodes_dict[encode.target_language.language_code] = {
-		# 			"status": encode.status,
-		# 			"url": encode.file_name.url if encode.status == Encode.Status.COMPLETE and encode.file_name else None,
-		# 		}
-		# 	data["encodes"] = encodes_dict
-		# else:
-		# 	data["encodes"] = {}
+		# Include encodes list only for videos
+		encodes_list = None
+		if media.media_type == Media.Status.VIDEO:
+			encodes_list = list(Encode.objects.filter(media=media_id, owner=request.user).values_list('target_language__language_code', flat=True))
+			if encodes_list is not None:
+				data['encodes'] = encodes_list
+			else:
+				data['encodes'] = []
+		else:
+			data['encodes'] = []
 
 		logger.debug(f"MediaTaskStatusJSONView, retrieved status: status={media.status}, media={media.id}, user={request.user.id}")
 		return JsonResponse(data)
