@@ -77,7 +77,7 @@
           <ul>
             <li>No translations are available.</li>
           </ul>
-          <br />(Not Supported Yet)
+          <br />
           {% if asset.original_language.language_code != "en" %}
             <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
           {% else %}
