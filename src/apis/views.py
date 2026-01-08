@@ -17,6 +17,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from files.models import Media, MediaFormat
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
+from dubs.models import Dub
 from encodes.models import Encode
 from uploads.models import ChunkedUpload
 from languages.models import Language
@@ -24,6 +25,7 @@ from languages.models import Language
 from .serializers import MediaSerializerList, MediaSerializerDetail, MediaSerializerStatus, MediaFormatSerializerList
 from .serializers import TranscriptionSerializerList, TranscriptionSerializerDetail, TranscriptionSerializerStatus, TranscriptionSegmentSerializerList
 from .serializers import TranslationSerializerList, TranslationSerializerDetail, TranslationSerializerStatus, TranslationSegmentSerializerList
+from .serializers import DubSerializerList, DubSerializerDetail, DubSerializerStatus
 from .serializers import EncodeSerializerList, EncodeSerializerDetail, EncodeSerializerStatus
 from .serializers import ChunkedUploadSerializerList, ChunkedUploadSerializerDetail, ChunkedUploadSerializerStatus
 from .serializers import LanguageSerializerList
