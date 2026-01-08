@@ -28,6 +28,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 
+# All tasks use these retry parameters
 class BaseTaskWithRetry(Task):
 	""" Class for retrying tasks with a delay and exponential backoff. """
 	autoretry_for = (Exception,)

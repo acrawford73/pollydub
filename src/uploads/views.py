@@ -516,9 +516,9 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 				# captures traceback, permissions, disk full, cross-device errors, etc.
 				logger.exception(f"Failed to move {media_type} file: from={temp_file_path}, to={final_file_path}, upload_id={upload_id}, user={user_id}")
 				upload_session.status = ChunkedUpload.Status.FAILED
-				upload_session.validation_error = f'Failed to move file to final location: {str(e)}'
+				upload_session.validation_error = f'Failed to move {media_type} file to final location: {str(e)}'
 				upload_session.save()
-				return JsonResponse({'error': f'Failed to move file to final location: {str(e)}'}, status=500)
+				return JsonResponse({'error': f'Failed to move {media_type} file to final location: {str(e)}'}, status=500)
 
 			# shutil.move(temp_file_path, final_file_path)
 			# if os.path.exists(final_file_path):
@@ -675,12 +675,12 @@ class ChunkedUploadCancelView(LoginRequiredMixin, View):
 	def post(self, request, upload_id):
 		user_id = str(request.user.id)
 		
-		try:
-			uuid_check = upload_id
-			uuid.UUID(str(uuid_check))
-		except (ValueError, TypeError):
-			logger.warning(f"Invalid upload_id format in ChunkedUploadCancelView: user={user_id}")
-			return JsonResponse({'error': 'Invalid upload_id format'}, status=400)
+		# try:
+		# 	uuid_check = upload_id
+		# 	uuid.UUID(str(uuid_check))
+		# except (ValueError, TypeError):
+		# 	logger.warning(f"Invalid upload_id format in ChunkedUploadCancelView: user={user_id}")
+		# 	return JsonResponse({'error': 'Invalid upload_id format'}, status=400)
 		
 		logger.debug(f"Cancelling chunked upload: upload_id={upload_id}, user={user_id}")
 		try:
