@@ -67,8 +67,8 @@
               <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
           </ul>
           <br />
-          <!-- If the original language is a foreign language, translate to English -->
-          <!-- Otherwise, prompt to select the target language -->
+          <!-- If the original language is English, prompt to translate to a foreign language -->
+          <!-- User can translate to more than one language -->
           {% if asset.original_language.language_code == "en" %}
             <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language (Not Supported Yet)</a>
           {% endif %}
@@ -78,6 +78,9 @@
             <li>No translations are available.</li>
           </ul>
           <br />
+          <!-- If the original language is a foreign language, just translate to English for now. -->
+          <!-- Otherwise, prompt to select the foreign target language -->
+          <!-- Foreign to Foreign translations may be supported later on. -->
           {% if asset.original_language.language_code != "en" %}
             <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
           {% else %}
