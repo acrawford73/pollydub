@@ -31,9 +31,7 @@ class Font(models.Model):
 
 
 class FontMap(models.Model):
-	""" 
-	Supported fonts and styles.
-	"""
+	""" Supported fonts and styles. """
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='map_fonts')
 	style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='map_styles')
 	enabled = models.BooleanField(default=True)
@@ -44,7 +42,7 @@ class FontMap(models.Model):
 
 
 class Voice(models.Model):
-	""" Voice models for dubbing """
+	""" Voice models for dubbing. """
 	voice_name = models.CharField(max_length=50, default="", null=False, blank=False)
 	voice_model = models.CharField(max_length=50, default="", null=True, blank=True)
 	enabled = models.BooleanField(default=True)
@@ -69,5 +67,4 @@ class Language(models.Model):
 	class Meta:
 		ordering = ['language_name']
 	def __str__(self):
-		# return str(self.language_name)
 		return f"{self.language_name} ({self.language_code.upper()})"

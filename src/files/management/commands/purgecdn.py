@@ -5,7 +5,7 @@ from django.conf import settings
 
 
 class Command(BaseCommand):
-	help = "Purge CDN cache after static collection"
+	help = 'Purge CDN cache after static collection'
 
 	def handle(self, *args, **options):
 		cdn_provider = settings.CDN_PROVIDER.lower()
