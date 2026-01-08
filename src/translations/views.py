@@ -88,6 +88,23 @@ class TranslationQueueView(OwnerFormView):
 		return ctx
 
 
+class TranslationQueueEnglishView(LoginRequiredMixin, View):
+	"""
+	Queue translation task for English only.
+	No form needed - automatically uses English language.
+	Example: GET /translation/<uuid:pk>/queue/english/
+	"""
+	def get(self, request, pk):
+		media = get_object_or_404(Media, pk=pk, owner=request.user)
+		english_lang = get_object_or_404(Language, language_code='en')
+		
+		# Begin translation task
+		translate_captions_task.delay(media.id, request.user.id, english_lang.id, english_lang.language_code)
+		
+		logger.debug(f"TranslationQueueEnglishView, translation task queued: media={media.id}, to language=EN, user={request.user.id}")
+		return redirect('media-detail', pk=media.id)
+
+
 class TranslationTriggerView(LoginRequiredMixin, View):
 	"""
 	Manual trigger to re-run translations for a caption.
