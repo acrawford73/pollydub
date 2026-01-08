@@ -81,7 +81,8 @@
           {% if asset.original_language.language_code != "en" %}
             <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
           {% else %}
-            <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language (Not Supported Yet)</a>
+            <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a>
+            <br />(Not Supported Yet)
           {% endif %}
         {% endfor %}
       </div>
