@@ -40,7 +40,7 @@ class EncodeProfile(models.Model):
 	extension = models.CharField(max_length=10, choices=EncodeExtension.choices, default=EncodeExtension.MP4)
 	resolution = models.IntegerField(choices=VIDEO_RESOLUTIONS, default=720)
 	codec = models.CharField(max_length=10, choices=EncodeCodec.choices, default=EncodeCodec.H264)
-	description = models.TextField(blank=True)
+	description = models.CharField(max_length=500, null=True, blank=True, help_text='500 characters max.')
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
@@ -70,8 +70,9 @@ class Encode(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='encode_users')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
-	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
+	
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles')
+	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
 
