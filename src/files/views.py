@@ -80,7 +80,7 @@ class MediaUpdateView(OwnerUpdateView):
 	model = Media
 	template_name = 'files/media_form.html'
 	context_object_name = 'asset'
-	fields = ['title', 'description', 'original_language']
+	fields = ['title', 'description', 'content_type', 'original_language']
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)

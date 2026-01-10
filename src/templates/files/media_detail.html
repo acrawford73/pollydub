@@ -173,9 +173,9 @@
   }
   
   // Only start polling if status is not Ready
-  {% if asset.status != "Ready" %}
+  //{% if asset.status != "Ready" %}
   pollInterval = setInterval(poll, 10000); // 10 seconds
-  {% endif %}
+  //{% endif %}
 </script>
 
 {% endblock %}
