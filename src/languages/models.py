@@ -21,7 +21,7 @@ class Font(models.Model):
 	Supported system Fonts for captions burn-in.
 	These fonts must be installed under /home/user/.fonts/
 	"""
-	font_name = models.CharField(max_length=50, default="", null=False, blank=False)
+	font_name = models.CharField(max_length=50, default="", null=False, blank=False, unique=True)
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
