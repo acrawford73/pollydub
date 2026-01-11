@@ -104,12 +104,12 @@
         </ul>
         <br />
         {% if asset.status == "Ready" %}
-          <form method="post" action="{% url 'encode-queue-captions' asset.id %}">
+          <form method="post" action="{% url 'encode-queue-transcription-captions' asset.id %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-primary">Create Video with Captions</button>
           </form>
           <br />
-          <form method="post" action="{% url 'encode-queue-subtitles' asset.id %}">
+          <form method="post" action="{% url 'encode-queue-transcription-subtitles' asset.id %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-primary">Create Video with Subtitles</button>
           </form>
