@@ -14,7 +14,7 @@
 
     <h4 class="mt-5"><strong>Title: </strong>{{ transcription.media.title }}</h4>
 
-    <p><strong>Original Language: </strong>{{ transcription.original_language.language_code|upper }}</p>
+    <p><strong>Original Language: </strong>{{ transcription.original_language }}</p>
 
     <div class="mb-3">      
       <a class="btn btn-outline-secondary" href="{% url 'transcription-download' transcription.id %}">Download Captions (SRT)</a> | 

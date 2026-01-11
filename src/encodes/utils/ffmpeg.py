@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 
 from files.utils.ffmpeg import run_cmd
-
+from languages.models import Language, Font, FontMap
 
 logger = logging.getLogger(__name__)
 
@@ -30,19 +30,20 @@ def burn_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, ta
 
 	# Use subtitles filter with UTF-8 and embedded font for libass
 	# On Linux, specify fontsdir so libass can find the font
-	filter_expr = f"subtitles={shlex.quote(srt_file_path)}:charenc=UTF-8:force_style='FontName={language_font}'"
+	# filter_expr = f"subtitles={shlex.quote(srt_file_path)}:charenc=UTF-8:force_style='FontName={language_font}'"
+	filter_expr = f"subtitles={shlex.quote(srt_file_path)}:charenc=UTF-8:force_style='FontName=Noto Sans Regular,FontSize=28,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1'"
 	# env = os.environ.copy()
 	# env["FONTCONFIG_FILE"] = env.get("FONTCONFIG_FILE", "")
-	fontconfig_file = settings.FONTCONFIG_FILE
+	# fontconfig_file = settings.FONTCONFIG_FILE
 	cmd = [
-		settings.FFMPEG_BIN, "-y",
-		"-i", src_media_path,
-		"-vf", filter_expr,
-		"-c:a", "copy",
-		"-c:v", "libx264", 
-		"-preset", "medium", 
-		"-crf", "20",
-		encode_path,
+		settings.FFMPEG_BIN, '-y', 
+		'-i', src_media_path,	# source media file
+		'-vf', filter_expr, 	# video filter expression, with font info
+		'-c:a', 'copy', 		# copy audio stream
+		'-c:v', 'libx264', 		# encode video stream
+		'-preset', 'medium', 	# preset
+		'-crf', '20', 			# constant rate factor
+		encode_path, 			# encode path
 	]
 
 	try:

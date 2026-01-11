@@ -38,7 +38,7 @@ class BaseTaskWithRetry(Task):
 
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, lang_code, user_id, is_translation: False):
+def encode_caption_task(self, media_id, user_id, lang_code):
 	"""
 	Add captions by burning into the video stream.
 	"""
@@ -53,33 +53,34 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 		
 		# Check if there is a transcription or translation for this target language
 		# Encoding occurs for a transcription only or translation only not both at the same time
-		if is_translation:
-			try:
-				captions = Translation.objects.select_related('media', 'owner')
-				logger.debug(f"Translation found: media={media_id}, language={lang_code}, user={user_id}")
-			except Transcription.DoesNotExist:
-				logger.error(f"Translation not found: media={media_id}, language={lang_code}, user={user_id}")
-				raise RuntimeError("Translation not found for requested language.")
-		else:
-			try:
-				captions = Transcription.objects.select_related('media', 'owner')
-				logger.debug(f"Transcription found: media={media_id}, language={lang_code}, user={user_id}")
-			except Transcription.DoesNotExist:
-				logger.error(f"Transcription not found: media={media_id}, language={lang_code}, user={user_id}")
-				raise RuntimeError("Transcription not found for requested language.")
+		# if is_translation:
+		# 	try:
+		# 		captions = Translation.objects.select_related('media', 'owner')
+		# 		logger.debug(f"Translation found: media={media_id}, language={lang_code}, user={user_id}")
+		# 	except Transcription.DoesNotExist:
+		# 		logger.error(f"Translation not found: media={media_id}, language={lang_code}, user={user_id}")
+		# 		raise RuntimeError("Translation not found for requested language.")
+		# else:
+		try:
+			captions = Transcription.objects.get(media=media, original_language=lang_code).select_related('media', 'owner')
+			logger.debug(f"Transcription found: media={media_id}, language={lang_code}, user={user_id}")
+		except Transcription.DoesNotExist:
+			logger.error(f"Transcription not found: media={media_id}, language={lang_code}, user={user_id}")
+			raise RuntimeError("Transcription not found for requested language.")
 		
 		# enc.status = Encode.Status.ENCODING
 		# enc.save(update_fields=["status"])
 		# logger.debug(f"Encode status updated: status={enc.status}, media={media_id}, language={lang_code}, user={user_id}")
 		
 		media.status = Media.Status.ENCODING
-		media.save(update_fields=["status"])
+		media.save(update_fields=['status'])
 		logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={lang_code}, user={user_id}")
-
+		
 		# Save encoded video in user's video folder
-		encode_dir = os.path.join(settings.MEDIA_ROOT, str(user_id), 'encodes')
+		encode_dir = BASE_MEDIA_ROOT / str(media.owner.id) / 'encodes'
+		encode_dir.mkdir(parents=True, exist_ok=True)
 		encode_file = str(media_id) + '_' + lang_code + '.mp4'
-		encode_path = os.path.join(encode_dir, encode_file)
+		encode_path = encode_dir / encode_file
 		encode_path = Path(encode_path)
 		
 		# # Get source path: prefer file_path (absolute path), fallback to original_video_file.path
@@ -90,11 +91,11 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 		# else:
 		# 	raise ValueError(f"No video file found: media={media_id}, path={media.file_path}, user={user_id}")
 		
-		# Load segments
-		if is_translation:
-			segments = Translation.TranslationSegment.objects.filter(translation=captions.id)
-		else:
-			segments = Transcription.TranscriptionSegment.objects.filter(transcription=captions.id)
+		# # Load segments
+		# if is_translation:
+		# 	segments = Translation.TranslationSegment.objects.filter(translation=captions.id)
+		# else:
+		segments = Transcription.TranscriptionSegment.objects.filter(media=media_id).order_by('idx')
 
 		logger.debug(f"Burning subtitles into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={lang_code}, srt={srt_file_path}, user={user_id}")
 		try:
@@ -103,13 +104,14 @@ def encode_caption_task(self, media_id, lang_code, user_id, is_translation: Fals
 			# if is_subtitles:
 			# 	encoded_path = ffmpeg.add_srt_into_video()
 			# else:
+			# Parameters: src_media_path, encode_path, segments, target_language, font_file=None
 			encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(media.media_file), str(srt_file_path), str(encode_path), lang_code, None)
 			
 			finished_at = timezone.now()
 			runtime = round((finished_at - started_at).total_seconds(), 3)
 
 			# Save the encoded file
-			with open(encode_path, "rb") as f:
+			with open(encoded_path, "rb") as f:
 				enc.encode_file.save(encode_path.name, File(f), save=False)
 			
 			# enc, created = Encode.objects.get_or_create(
