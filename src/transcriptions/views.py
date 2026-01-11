@@ -18,6 +18,8 @@ from .models import Transcription, TranscriptionSegment
 from files.models import Media
 from languages.models import Language
 
+from .tasks import transcribe_captions_task
+
 from transcriptions.utils.srt_tools import format_ts
 
 from .forms import TranscriptionSelectForm, TranscriptionForm, SegmentForm
