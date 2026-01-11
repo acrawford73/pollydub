@@ -62,6 +62,8 @@
         <h5>Translations</h5>
         {% for t in asset.translations.all %}
           {{ t.target_language }} ✅ <br />
+          <strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
+          <strong>Runtime: </strong>{{ t.runtime|duration_format }}<br /><br />
           <ul>
               <li><a href="{% url 'translation-detail' t.id %}">View SRT</a> | <a href="{% url 'translation-download' t.id %}">Download SRT</a></li>
               <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
