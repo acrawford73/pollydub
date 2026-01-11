@@ -13,7 +13,7 @@
   <div class="container">
 
     <h4 class="mt-5"><strong>Title: </strong>{{ translation.media.title }}</h4>
-    <p><strong>Original Language: </strong><a href="{% url 'transcription-detail' translation.media.captions.first.id %}">{{ translation.media.captions.first.original_language }}</a></p>
+    <p><strong>Original Language: </strong><a href="{% url 'transcription-detail-text' translation.media.captions.first.id %}">{{ translation.media.captions.first.original_language }}</a></p>
     <p><strong>Target Language: </strong>{{ translation.target_language }}</p>
 
     <div class="mb-3">      
