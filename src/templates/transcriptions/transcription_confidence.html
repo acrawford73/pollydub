@@ -13,17 +13,13 @@
   <div class="container">
 
     <h4 class="mt-5"><strong>Title: </strong>{{ transcription.media.title }}</h4>
-
     <p><strong>Original Language: </strong>{{ transcription.original_language }}</p>
-
     <p><strong>Runtime: </strong>{{ transcription.runtime|duration_format }}</p>
 
     <div class="row">
       <div class="col-md-12">
         <h5>Transcription Confidence Graph</h5>
-
-          <img src="{% url 'transcription-confidence-graph' transcription.id %}" alt="Transcription confidence over time" style="max-width: 100%; height: auto;">
-
+          <img src="{% url 'transcription-confidence-graph' transcription.id %}" alt="Transcription confidence over time" style="width: 100%; height: auto;">
       </div>
     </div>
     
