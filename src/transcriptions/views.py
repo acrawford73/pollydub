@@ -35,13 +35,12 @@ from matplotlib.ticker import PercentFormatter, FuncFormatter
 logger = logging.getLogger(__name__)
 
 
-def seconds_to_hhmmss_mmm(x, pos):
+def seconds_to_hhmmss(x, pos):
 	hours = int(x // 3600)
 	minutes = int((x % 3600) // 60)
 	seconds = int(x % 60)
 	milliseconds = int((x - int(x)) * 1000)
 	return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
-	# return f"{hours:02d}:{minutes:02d}:{seconds:02d}.{milliseconds:03d}"
 
 
 class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):
@@ -59,16 +58,15 @@ class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):
 		plt.figure()
 		plt.plot(timestamps, confidence_scores, marker='o')
 
-		plt.title("Transcription Confidence Over Time")
-		plt.xlabel("Time (hh:mm:ss)")
-		# plt.xlabel("Time (hh:mm:ss.mmm)")
-		plt.ylabel("Confidence")
+		plt.title('Transcription Confidence Over Time')
+		plt.xlabel('Time (hh:mm:ss)')
+		plt.ylabel('Confidence')
 
 		plt.gca().yaxis.set_major_formatter(
 			PercentFormatter(xmax=1.0, decimals=1)
 		)
 		plt.gca().xaxis.set_major_formatter(
-			FuncFormatter(seconds_to_hhmmss_mmm)
+			FuncFormatter(seconds_to_hhmmss)
 		)
 		plt.xticks(rotation=45)
 
@@ -92,7 +90,6 @@ class TranscriptionConfidenceView(OwnerDetailView):
 	def get_queryset(self):
 		qs = super().get_queryset()
 		qs = qs.select_related('media', 'owner')
-		#qs = qs.prefetch_related('transcription_segments').order_by('idx').values_list('start', 'confidence')
 		return qs
 	
 	def get_context_data(self, **kwargs):
