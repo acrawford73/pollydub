@@ -25,6 +25,8 @@ from transcriptions.utils.srt_tools import format_ts
 from .forms import TranscriptionSelectForm, TranscriptionForm, SegmentForm
 
 import io
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter, FuncFormatter
 
