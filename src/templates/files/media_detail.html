@@ -69,9 +69,9 @@
           <ul>
               <li><a href="{% url 'translation-detail' t.id %}">View SRT</a> | <a href="{% url 'translation-download' t.id %}">Download SRT</a></li>
               <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
+              <li><a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a></li>
           </ul>
-          <br />
-          <a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a><br />
+          <br />          
           <!-- If the original language is English, prompt to translate to a foreign language -->
           <!-- User can translate to more than one language -->
           {% if asset.original_language.language_code == "en" %}
