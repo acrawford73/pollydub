@@ -12,7 +12,6 @@ from django.utils import timezone
 from django.views import View
 from django.core.cache import caches
 
-
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
@@ -33,6 +32,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter, FuncFormatter
 
 logger = logging.getLogger(__name__)
+
 
 
 def seconds_to_hhmmss(x, pos):

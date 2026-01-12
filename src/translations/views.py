@@ -25,7 +25,77 @@ from .forms import TranslateSelectForm, TranslationForm, SegmentForm
 
 from .tasks import translate_captions_task
 
+import io
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter, FuncFormatter
+
 logger = logging.getLogger(__name__)
+
+
+
+def seconds_to_hhmmss(x, pos):
+	hours = int(x // 3600)
+	minutes = int((x % 3600) // 60)
+	seconds = int(x % 60)
+	milliseconds = int((x - int(x)) * 1000)
+	return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+
+class TranslationConfidenceGraphView(LoginRequiredMixin, View):
+	def get(self, request, pk):
+		segments = (
+			TranslationSegment.objects
+			.filter(translation_id=pk)
+			.order_by('idx')
+			.values_list('start', 'confidence')
+		)
+
+		timestamps = [s[0] for s in segments]
+		confidence_scores = [s[1] for s in segments]
+
+		plt.figure()
+		plt.plot(timestamps, confidence_scores, marker='o')
+
+		plt.title('Translation Confidence Over Time')
+		plt.xlabel('Time (hh:mm:ss)')
+		plt.ylabel('Confidence')
+
+		plt.gca().yaxis.set_major_formatter(
+			PercentFormatter(xmax=1.0, decimals=1)
+		)
+		plt.gca().xaxis.set_major_formatter(
+			FuncFormatter(seconds_to_hhmmss)
+		)
+		plt.xticks(rotation=45)
+
+		plt.ylim(0, 1)
+		plt.grid(True)
+		plt.tight_layout()
+
+		buffer = io.BytesIO()
+		plt.savefig(buffer, format='png', bbox_inches='tight')
+		plt.close()
+
+		buffer.seek(0)
+		return HttpResponse(buffer.getvalue(), content_type='image/png')
+
+
+class TranslationConfidenceView(OwnerDetailView):
+	model = Translation
+	template_name = 'translations/translation_confidence.html'
+	context_object_name = 'translation'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('media', 'owner')
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Translation Confidence'
+		return context
 
 
 @login_required

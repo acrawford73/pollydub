@@ -32,12 +32,13 @@
       <div class="col-md-4">
         <h5>Captions</h5>
         {% for c in asset.captions.all %}
+          <strong>Language: </strong>{{ c.original_language }}<br />
           <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
           <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
           <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br />
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
           <a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br />
-          <br /><br />
+          <br />
           {% if asset.status == "Failed" or asset.status == "Ready" %}
             <form method="post" action="{% url 'transcription-queue' asset.id %}">
               {% csrf_token %}
@@ -62,7 +63,7 @@
       <div class="col-md-4">
         <h5>Translations</h5>
         {% for t in asset.translations.all %}
-          <strong>{{ t.target_language }}</strong><br />
+          <strong>Language: </strong>{{ t.target_language }}<br />
           <strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
           <strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
           <ul>
@@ -70,6 +71,7 @@
               <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
           </ul>
           <br />
+          <a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a><br />
           <!-- If the original language is English, prompt to translate to a foreign language -->
           <!-- User can translate to more than one language -->
           {% if asset.original_language.language_code == "en" %}
@@ -100,6 +102,9 @@
         <h5>Encoded Videos</h5>
         <ul id="encodesList">
           {% for e in asset.encodes.all %}
+            <!-- <strong>Language: </strong>{{ e.target_language }}<br /> -->
+            <strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% endif %}<br />
+            <strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
             <li>✅ {{ e.target_language.language_name }} - {{ e.status }} {% if e.status == "Complete" %} - <a href="{{ e.encode_file.url }}" download>Download{% endif %}</a></li>
           {% empty %}
             <li>No encoded videos are available.</li>

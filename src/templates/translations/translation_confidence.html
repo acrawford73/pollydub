@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% load crispy_forms_tags %}
+
+{% load core_filters %}
+
+{% block content %}
+
+<!-- Begin page content -->
+<main class="flex-shrink-0">
+  <div class="container">
+
+    <h4>Translation Confidence Graph</h4>
+
+    <h5><strong>Title:</strong> {{ translation.media.title }}</h5>
+    <p><strong>Original Language:</strong> {{ translation.original_language }}</p>
+    <p><strong>Duration:</strong> {{ translation.media.metadata.duration|duration_format }}</p>
+    <p><strong>Runtime:</strong> {{ translation.runtime|duration_format }}</p>
+
+    <div class="row">
+      <div class="col-md-12">
+          <img src="{% url 'translation-confidence-graph' translation.id %}" alt="Translation confidence over time" style="max-width: 100%; height: auto;">
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+{% endblock %}
