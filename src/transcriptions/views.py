@@ -40,7 +40,7 @@ def seconds_to_hhmmss_mmm(x, pos):
 
 
 @login_required
-class TranscriptionConfidenceView(View):
+class TranscriptionConfidenceGraphView(View):
 	def get(self, request, pk):
 		segments = (
 			TranscriptionSegment.objects
@@ -75,6 +75,23 @@ class TranscriptionConfidenceView(View):
 
 		buffer.seek(0)
 		return HttpResponse(buffer.getvalue(), content_type='image/png')
+
+
+class TranscriptionConfidenceView(OwnerDetailView):
+	model = Transcription
+	template_name = 'transcriptions/transcription_confidence.html'
+	context_object_name = 'transcription'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('media', 'owner')
+		#qs = qs.prefetch_related('transcription_segments').order_by('idx').values_list('start', 'confidence')
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Transcription Confidence'
+		return context
 
 
 @login_required

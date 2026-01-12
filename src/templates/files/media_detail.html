@@ -36,7 +36,8 @@
           <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
           <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br />
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
-          <br />
+          <a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br />
+          <br /><br />
           {% if asset.status == "Failed" or asset.status == "Ready" %}
             <form method="post" action="{% url 'transcription-queue' asset.id %}">
               {% csrf_token %}

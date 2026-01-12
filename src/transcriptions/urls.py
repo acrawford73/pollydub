@@ -10,7 +10,8 @@ urlpatterns = [
 	path('transcription/<uuid:pk>/text/', views.TranscriptionTextDetailView.as_view(), name='transcription-detail-text'),
 	path('transcription/edit/<uuid:pk>/', views.TranscriptionUpdateView.as_view(), name='transcription-update'),
 	path('transcription/delete/<uuid:pk>/', views.TranscriptionDeleteView.as_view(), name='transcription-delete'),
-	path('transcription/<uuid:pk>/confidence/', views.TranscriptionConfidenceView, name='transcription-confidence'),
+	path('transcription/<uuid:pk>/confidence/', views.TranscriptionConfidenceView.as_view(), name='transcription-confidence'),
+	path('transcription/<uuid:pk>/confidence/graph/', views.TranscriptionConfidenceGraphView, name='transcription-confidence-graph'),
 
 	path('transcription/<uuid:pk>/queue/', views.TranscriptionQueueView.as_view(), name='transcription-queue'),
 	
