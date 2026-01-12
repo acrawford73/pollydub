@@ -9,7 +9,7 @@ urlpatterns = [
 	path('translation/<uuid:pk>/text/', views.TranslationTextDetailView.as_view(), name='translation-detail-text'),
 	path('translation/edit/<uuid:pk>/', views.TranslationUpdateView.as_view(), name='translation-update'),
 	path('translation/delete/<uuid:pk>/', views.TranslationDeleteView.as_view(), name='translation-delete'),
-	path('translation/<uuid:pk>/confidence/', views.TranslationfidenceView.as_view(), name='translation-confidence'),
+	path('translation/<uuid:pk>/confidence/', views.TranslationConfidenceView.as_view(), name='translation-confidence'),
 	path('translation/<uuid:pk>/confidence/graph/', views.TranslationConfidenceGraphView.as_view(), name='translation-confidence-graph'),
 
 	path('translation/<uuid:pk>/queue/', views.TranslationQueueView.as_view(), name='translation-queue'),
