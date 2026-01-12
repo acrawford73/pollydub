@@ -14,6 +14,7 @@
 
     <h4 class="mt-5"><strong>Title: </strong>{{ transcription.media.title }}</h4>
     <p><strong>Original Language: </strong>{{ transcription.original_language }}</p>
+    <p><strong>Duration: </strong>{{ transcription.metadata.duration|duration_format }}</p>
     <p><strong>Runtime: </strong>{{ transcription.runtime|duration_format }}</p>
 
     <div class="row">
