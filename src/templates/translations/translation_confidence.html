@@ -15,8 +15,7 @@
     <h4>Translation Confidence Graph</h4>
 
     <h5><strong>Title:</strong> {{ translation.media.title }}</h5>
-    <p><strong>Original Language:</strong> {{ translation.media.original_language }}</p>
-    <p><strong>Target Language:</strong> {{ translation.target_language }}</p>
+    <p>Translated from <strong>{{ translation.media.original_language }}</strong> to <strong>{{ translation.target_language }}</strong></p>
     <p><strong>Duration:</strong> {{ translation.media.metadata.duration|duration_format }}</p>
     <p><strong>Runtime:</strong> {{ translation.runtime|duration_format }}</p>
 
