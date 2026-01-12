@@ -68,9 +68,11 @@ class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):
 		plt.gca().xaxis.set_major_formatter(
 			FuncFormatter(seconds_to_hhmmss_mmm)
 		)
+		plt.xticks(rotation=45)
 
 		plt.ylim(0, 1)
 		plt.grid(True)
+		plt.tight_layout()
 
 		buffer = io.BytesIO()
 		plt.savefig(buffer, format='png', bbox_inches='tight')
