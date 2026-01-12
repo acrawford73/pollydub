@@ -33,7 +33,7 @@
         <h5>Captions</h5>
         {% for c in asset.captions.all %}
           <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
-          <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br /><br />
+          <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
           <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br />
           <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
           <br />
@@ -61,9 +61,9 @@
       <div class="col-md-4">
         <h5>Translations</h5>
         {% for t in asset.translations.all %}
-          {{ t.target_language }} ✅ <br />
+          <strong>{{ t.target_language }}</strong><br />
           <strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
-          <strong>Runtime: </strong>{{ t.runtime|duration_format }}<br /><br />
+          <strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
           <ul>
               <li><a href="{% url 'translation-detail' t.id %}">View SRT</a> | <a href="{% url 'translation-download' t.id %}">Download SRT</a></li>
               <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>

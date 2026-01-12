@@ -24,7 +24,57 @@ from transcriptions.utils.srt_tools import format_ts
 
 from .forms import TranscriptionSelectForm, TranscriptionForm, SegmentForm
 
+import io
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter, FuncFormatter
+
 logger = logging.getLogger(__name__)
+
+
+def seconds_to_hhmmss_mmm(x, pos):
+	hours = int(x // 3600)
+	minutes = int((x % 3600) // 60)
+	seconds = int(x % 60)
+	milliseconds = int((x - int(x)) * 1000)
+	return f"{hours:02d}:{minutes:02d}:{seconds:02d}.{milliseconds:03d}"
+
+
+@login_required
+class TranscriptionConfidenceView(View):
+	def get(self, request, pk):
+		segments = (
+			TranscriptionSegment.objects
+			.filter(transcription_id=pk)
+			.order_by('idx')
+			.values_list('start', 'confidence')
+		)
+
+		timestamps = [s[0] for s in segments]
+		confidence_scores = [s[1] for s in segments]
+
+		plt.figure()
+		plt.plot(timestamps, confidence_scores, marker='o')
+
+		plt.title("Transcription Confidence Over Time")
+		plt.xlabel("Time (hh:mm:ss.mmm)")
+		plt.ylabel("Confidence")
+
+		plt.gca().yaxis.set_major_formatter(
+			PercentFormatter(xmax=1.0, decimals=1)
+		)
+		plt.gca().xaxis.set_major_formatter(
+			FuncFormatter(seconds_to_hhmmss_mmm)
+		)
+
+		plt.ylim(0, 1)
+		plt.grid(True)
+
+		buffer = io.BytesIO()
+		plt.savefig(buffer, format='png', bbox_inches='tight')
+		plt.close()
+
+		buffer.seek(0)
+		return HttpResponse(buffer.getvalue(), content_type='image/png')
 
 
 @login_required
