@@ -9,7 +9,9 @@ from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
 from django.conf import settings
 from django.utils import timezone
+from django.views import View
 from django.core.cache import caches
+
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
