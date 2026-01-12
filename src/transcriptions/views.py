@@ -43,8 +43,7 @@ def seconds_to_hhmmss_mmm(x, pos):
 	return f"{hours:02d}:{minutes:02d}:{seconds:02d}.{milliseconds:03d}"
 
 
-@login_required
-class TranscriptionConfidenceGraphView(View):
+class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		segments = (
 			TranscriptionSegment.objects
