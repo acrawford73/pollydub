@@ -23,8 +23,6 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		language_code: Target language code
 		font_file: Font file name
 	"""
-	encode_path = None
-
 	logger.debug(f"Burning captions into video: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path})")
 	
 	language = Language.objects.filter(enabled=True).get(language_code=language_code)
@@ -35,20 +33,21 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 	# Use subtitles filter with UTF-8 and embedded font for libass
 	# On Linux, specify fontsdir so libass can find the font
-	filter_expr = f"subtitles={shlex.quote(srt_path)}:charenc=UTF-8:force_style='FontName={language_font},FontSize=28,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1'"
+	filter_expr = f"subtitles={shlex.quote(srt_path)}:charenc=UTF-8::fontsdir=./fonts:force_style='FontName={language_font},FontSize=24,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1,Shadow=0,Alignment=2'"
 	# filter_expr = f"subtitles={shlex.quote(srt_path)}:charenc=UTF-8:force_style='FontName=Noto Sans Regular,FontSize=28,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1'"
 	# env = os.environ.copy()
 	# env["FONTCONFIG_FILE"] = env.get("FONTCONFIG_FILE", "")
 	# fontconfig_file = settings.FONTCONFIG_FILE
 	cmd = [
-		settings.FFMPEG_BIN, '-y', 
+		settings.FFMPEG_BIN, 
+		'-y', 					# overwrite output file
 		'-i', src_media_path,	# source media file
 		'-vf', filter_expr, 	# video filter expression, with font info
 		'-c:a', 'copy', 		# copy audio stream
 		'-c:v', 'libx264', 		# encode video stream
-		'-preset', 'medium', 	# preset
-		'-crf', '20', 			# constant rate factor
-		encode_path, 			# encode path
+		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
+		'-crf', '18', 			# constant rate factor
+		str(encode_path),		# output encode file path
 	]
 
 	try:
@@ -91,8 +90,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 	encode.status = Encode.Status.COMPLETE
 	encode.save(update_fields=['status'])
 	logger.debug(f"Encode status updated: status={encode.status}, media={media.id}, target_language={target_language}, user={user_id}")
-
-	return encode_path
+	return True
 
 
 def add_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_language):
