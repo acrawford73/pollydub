@@ -31,16 +31,33 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		logger.error(f"Language not found or not enabled: language={language_code}")
 	logger.debug(f"Acquired font: font='{language_font}', language={language_code}, media={media_id}, user={user_id}")
 
-	# Use subtitles filter with UTF-8 and embedded font for libass
-	# On Linux, specify fontsdir so libass can find the font
-	filter_expr = f"subtitles={shlex.quote(srt_path)}:charenc=UTF-8::fontsdir=./fonts:force_style='FontName={language_font},FontSize=24,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1,Shadow=0,Alignment=2'"
-	# filter_expr = f"subtitles={shlex.quote(srt_path)}:charenc=UTF-8:force_style='FontName=Noto Sans Regular,FontSize=28,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1'"
-	# env = os.environ.copy()
-	# env["FONTCONFIG_FILE"] = env.get("FONTCONFIG_FILE", "")
-	# fontconfig_file = settings.FONTCONFIG_FILE
-
-	source_path = os.path.join(settings.MEDIA_ROOT, src_media_path)
-	output_path = os.path.join(settings.MEDIA_ROOT, encode_path)
+	# Convert paths to absolute Path objects and then to strings
+	srt_path_abs = str(Path(srt_path).resolve())
+	
+	# Handle source and output paths - they might already be absolute
+	if os.path.isabs(src_media_path):
+		source_path = src_media_path
+	else:
+		source_path = os.path.join(settings.MEDIA_ROOT, src_media_path)
+	
+	if os.path.isabs(encode_path):
+		output_path = encode_path
+	else:
+		output_path = os.path.join(settings.MEDIA_ROOT, encode_path)
+	
+	# Ensure paths are absolute
+	source_path = str(Path(source_path).resolve())
+	output_path = str(Path(output_path).resolve())
+	
+	# Verify SRT file exists
+	if not os.path.exists(srt_path_abs):
+		raise RuntimeError(f"SRT file not found: {srt_path_abs}")
+	
+	# Use subtitles filter with UTF-8 encoding
+	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:
+	# Backslashes need to be escaped as \\, and the path should be in single quotes
+	srt_path_escaped = srt_path_abs.replace('\\', '\\\\').replace(':', '\\:')
+	filter_expr = f"subtitles='{srt_path_escaped}':charenc=UTF-8:force_style='FontName={language_font},FontSize=24,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1,Shadow=0,Alignment=2'"
 
 	cmd = [
 		settings.FFMPEG_BIN, 

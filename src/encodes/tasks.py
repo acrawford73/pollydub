@@ -125,7 +125,7 @@ def encode_caption_task(self, media_id, is_transcription):
 		encoded_path = None
 		started_at = timezone.now()
 		
-		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(user_id), str(media.media_file), str(srt_path), str(encode_path), language_id, language_code)
+		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(user_id), src_media_path, str(srt_path), str(encode_path), language_id, language_code)
 		
 		if encoded_path is None:
 			media.status = Media.Status.FAILED
