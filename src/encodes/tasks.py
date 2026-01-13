@@ -123,9 +123,6 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 			defaults={
 				'status': Encode.Status.ENCODING, 
 				'owner': media.owner,
-				'started_at': started_at,
-				'finished_at': finished_at,
-				'runtime': runtime
 			}
 		)
 
