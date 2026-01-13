@@ -20,6 +20,7 @@ from translations.models import Translation, TranslationSegment
 
 from transcriptions.utils.srt_tools import format_ts
 from encodes.utils import ffmpeg
+from files.utils.ffmpeg import run_cmd
 
 logger = logging.getLogger(__name__)
 
@@ -125,7 +126,7 @@ def encode_caption_task(self, media_id, is_transcription):
 		encoded_path = None
 		started_at = timezone.now()
 		
-		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(user_id), src_media_path, str(srt_path), str(encode_path), language_id, language_code)
+		encoded_path = ffmpeg.burn_srt_into_video(media_id, user_id, src_media_path, str(srt_path), str(encode_path), language_id, language_code)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)

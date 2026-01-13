@@ -1,11 +1,13 @@
 import os, json, subprocess, shlex
 import logging
 from django.conf import settings
+from django.core.files import File
 from pathlib import Path
 import tempfile
 
 from files.utils.ffmpeg import run_cmd
 from languages.models import Language, Font, FontMap
+from encodes.models import Encode
 
 logger = logging.getLogger(__name__)
 
@@ -80,38 +82,41 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 	# Create a new encode record and set status to COMPLETE
 	try:
+		# Get the Language object from language_id
+		target_language = Language.objects.get(pk=language_id)
+		
 		encode, created = Encode.objects.get_or_create(
-			media=media_id, 
+			media_id=media_id, 
 			target_language=target_language, 
 			defaults={
 				"status": Encode.Status.COMPLETE, 
 				"owner": user_id,
 				"encode_file": encode_path,
-				"target_language": target_language,
 			})
 		if created:
-			logger.debug(f"Created new Encode record: encode.id={encode.id}, media={media_id}, target_language={target_language}, user={user_id}")
+			logger.debug(f"Created new Encode record: encode.id={encode.id}, media={media_id}, target_language={language_id}, user={user_id}")
 		else:
-			logger.debug(f"Using existing Encode record: encode.id={encode.id}, media={media_id}, target_language={target_language}, user={user_id}")
+			logger.debug(f"Using existing Encode record: encode.id={encode.id}, media={media_id}, target_language={language_id}, user={user_id}")
 
 	except Exception as e:
-		logger.error(f"Failed to create Encode record: media={media_id}, target_language={target_language}, user={user_id}, error='{e}'")
+		logger.error(f"Failed to create Encode record: media={media_id}, target_language={language_id}, user={user_id}, error='{e}'")
 		
-		encode.status = Encode.Status.FAILED
-		encode.save(update_fields=["status"])
-		logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, target_language={target_language}, user={user_id}")
+		if 'encode' in locals():
+			encode.status = Encode.Status.FAILED
+			encode.save(update_fields=["status"])
+			logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, target_language={language_id}, user={user_id}")
 		
-		raise RuntimeError(f"Failed to create Encode record: media={media_id}, target_language={target_language}, user={user_id}, error='{str(e)}'") from e
+		raise RuntimeError(f"Failed to create Encode record: media={media_id}, target_language={language_id}, user={user_id}, error='{str(e)}'") from e
 
 	# Save the encoded file in DB
-	with open(encode_path, 'rb') as f:
-		enc.encode_file.save(encode_path.name, File(f), save=False)
-	logger.info(f"Encode file saved: encode={enc.id}, task=encode_caption_task, path={encode_path}, language={language_code}, media={media_id}, user={user_id}")
+	with open(output_path, 'rb') as f:
+		encode.encode_file.save(Path(output_path).name, File(f), save=False)
+	logger.info(f"Encode file saved: encode={encode.id}, task=encode_caption_task, path={output_path}, language={language_code}, media={media_id}, user={user_id}")
 
 	encode.status = Encode.Status.COMPLETE
 	encode.save(update_fields=['status'])
-	logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, target_language={target_language}, user={user_id}")
-	return True
+	logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, target_language={language_id}, user={user_id}")
+	return output_path
 
 
 def add_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_language):
