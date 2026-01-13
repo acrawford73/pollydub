@@ -157,12 +157,8 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, encode={enc.id}, path={encode_path}, media={media_id}, user={user_id}")
 	
 	except Exception as e:
-		logger.error(f"Encoding failed: task=encode_caption_task, encode={enc.id}, media={media_id}, path={encode_path}, user={user_id}, error='{e}'")
-		enc.status = Encode.Status.FAILED
-		enc.meta = {'error': str(e)}
-		logger.error(f"Encode status updated: status={enc.status}, task=encode_caption_task, encode={enc.id}, media={media_id}, user={user_id}")
-
-		enc.save(update_fields=['status', 'meta'])
+		logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}, error='{e}'")
+	
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
