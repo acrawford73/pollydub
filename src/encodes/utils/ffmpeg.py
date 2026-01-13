@@ -8,6 +8,10 @@ import tempfile
 from files.utils.ffmpeg import run_cmd
 from languages.models import Language, Font, FontMap
 from encodes.models import Encode
+from files.models import Media
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 logger = logging.getLogger(__name__)
 
@@ -82,15 +86,17 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 	# Create a new encode record and set status to COMPLETE
 	try:
-		# Get the Language object from language_id
+		# Get the Language, Media, and User objects from their IDs
 		target_language = Language.objects.get(pk=language_id)
+		media_obj = Media.objects.get(pk=media_id)
+		owner_obj = User.objects.get(pk=user_id)
 		
 		encode, created = Encode.objects.get_or_create(
-			media=media_id, 
+			media=media_obj, 
 			target_language=target_language, 
 			defaults={
 				'status': Encode.Status.COMPLETE, 
-				'owner': user_id,
+				'owner': owner_obj,
 				'encode_file': encode_path,
 			})
 		if created:
