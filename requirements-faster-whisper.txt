@@ -39,7 +39,7 @@ djangorestframework==3.16.1
 drf-yasg==1.21.11
 faster-whisper==1.2.1
 ffmpeg-python==0.2.0
-filelock==3.20.1
+filelock==3.20.3
 flatbuffers==25.9.23
 flower==2.0.1
 fsspec==2025.12.0
