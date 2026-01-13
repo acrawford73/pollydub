@@ -87,12 +87,12 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 	# 	src_media_path = media.media_file.path
 	# else:
 	# 	raise ValueError(f"No video file found: media={media_id}, path={media.file_path}, user={user_id}")
-	
+
 	# Load segments
 	if is_transcription:
-		segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
+		segments = TranscriptionSegment.objects.filter(transcription_id=transcription.id).order_by('idx').values('idx', 'start', 'end', 'text')
 	else:
-		segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
+		segments = TranslationSegment.objects.filter(translation_id=translation.id).order_by('idx').values('idx', 'start', 'end', 'text')
 
 	# create temporary SRT file from segments
 	srt_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
@@ -108,10 +108,10 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 				f.write(f"{segment['idx']}\n")
 				f.write(f"{format_ts(segment['start'])} --> {format_ts(segment['end'])}\n")
 				f.write(f"{segment['text']}\n\n")
-		logger.debug(f"Temporary SRT file saved: path={srt_path}, media={media_id}, language={language_code}, user={user_id}")
+			logger.debug(f"Temporary SRT file saved: path={srt_path}, media={media_id}, language={language_code}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error saving temporary SRT file: path={srt_path}, media={media_id}, language={language_code}, user={user_id}, error='{e}'")
-		raise
+		raise RuntimeError(f"Error saving temporary SRT file: path={srt_path}, media={media_id}, language={language_code}, user={user_id}, error='{e}'") from e
 
 	logger.debug(f"Burning captions into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={srt_path}, user={user_id}")
 

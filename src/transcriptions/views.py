@@ -89,7 +89,7 @@ class TranscriptionConfidenceView(OwnerDetailView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related('media', 'owner')
+		qs = qs.select_related('media', 'owner', 'original_language')
 		return qs
 	
 	def get_context_data(self, **kwargs):
