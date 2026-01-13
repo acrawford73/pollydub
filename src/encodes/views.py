@@ -35,10 +35,13 @@ logger = logging.getLogger(__name__)
 
 class EncodeQueueTranscriptionCaptionsView(loginRequiredMixin, View):
 	""" Encode video with captions from the selected Transcription """
-	media = get_object_or_404(Media, pk=pk, owner=request.user)
-	is_transcription = True
-	encode_caption_task.delay(media.id, is_transcription)
-	return redirect('media-detail', pk=media.id)
+	def get(self, request, pk):
+		media = get_object_or_404(Media, pk=pk, owner=request.user)
+		language_id = media.original_language.id
+		language_code = media.original_language.language_code
+		is_transcription = True
+		encode_caption_task.delay(media.id, is_transcription, language_id, language_code)
+		return redirect('media-detail', pk=media.id)
 
 
 class EncodeQueueTranscriptionSubtitlesView(OwnerFormView):
