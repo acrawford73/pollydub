@@ -90,9 +90,9 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 	
 	# Load segments
 	if is_transcription:
-		segments = TranscriptionSegment.objects.filter(transcription=transcription.id).order_by('idx').values('idx', 'start', 'end', 'text')
+		segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
 	else:
-		segments = TranslationSegment.objects.filter(translation=translation.id).order_by('idx').values('idx', 'start', 'end', 'text')
+		segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 
 	# create temporary SRT file from segments
 	srt_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
