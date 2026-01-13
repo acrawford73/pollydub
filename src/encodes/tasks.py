@@ -159,9 +159,6 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 		enc.save(update_fields=["status", "meta"])
 		raise
 	return str(encode_path.relative_to(settings.MEDIA_ROOT))
-except Exception as e:
-	logger.exception(f"Error in task encode_caption_task: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
-	raise
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
