@@ -136,7 +136,7 @@ def encode_caption_task(self, media_id, is_transcription):
 		# 	media.save(update_fields=['status', 'last_error'])
 		# 	logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 		# 	logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}")
-		# 	raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}")
+		# 	raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
 
 		media.status = Media.Status.READY
 		media.save(update_fields=['status'])
@@ -146,12 +146,13 @@ def encode_caption_task(self, media_id, is_transcription):
 		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
 	
 	except Exception as e:
-		logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}, error='{e}'")
+		logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}, error='{e}'")
 	
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
 
 	#return str(encode_path.relative_to(settings.MEDIA_ROOT))
 	return encode_path

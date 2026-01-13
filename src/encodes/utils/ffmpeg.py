@@ -90,18 +90,18 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 				"target_language": target_language,
 			})
 		if created:
-			logger.debug(f"Created new Encode record: encode.id={encode.id}, media={media.id}, target_language={target_language}, user={user_id}")
+			logger.debug(f"Created new Encode record: encode.id={encode.id}, media={media_id}, target_language={target_language}, user={user_id}")
 		else:
-			logger.debug(f"Using existing Encode record: encode.id={encode.id}, media={media.id}, target_language={target_language}, user={user_id}")
+			logger.debug(f"Using existing Encode record: encode.id={encode.id}, media={media_id}, target_language={target_language}, user={user_id}")
 
 	except Exception as e:
-		logger.error(f"Failed to create Encode record: media={media.id}, target_language={target_language}, user={user_id}, error='{e}'")
+		logger.error(f"Failed to create Encode record: media={media_id}, target_language={target_language}, user={user_id}, error='{e}'")
 		
 		encode.status = Encode.Status.FAILED
 		encode.save(update_fields=["status"])
-		logger.debug(f"Encode status updated: status={encode.status}, media={media.id}, target_language={target_language}, user={user_id}")
+		logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, target_language={target_language}, user={user_id}")
 		
-		raise RuntimeError(f"Failed to create Encode record: media={media.id}, target_language={target_language}, user={user_id}, error='{str(e)}'") from e
+		raise RuntimeError(f"Failed to create Encode record: media={media_id}, target_language={target_language}, user={user_id}, error='{str(e)}'") from e
 
 	# Save the encoded file in DB
 	with open(encode_path, 'rb') as f:
@@ -110,7 +110,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 	encode.status = Encode.Status.COMPLETE
 	encode.save(update_fields=['status'])
-	logger.debug(f"Encode status updated: status={encode.status}, media={media.id}, target_language={target_language}, user={user_id}")
+	logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, target_language={target_language}, user={user_id}")
 	return True
 
 
