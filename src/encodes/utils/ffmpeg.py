@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 
-def burn_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_language, font_file=None):
+def burn_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_language):
 	"""
 	Burns captions into video file using FFmpeg.
 	Args:
@@ -22,14 +22,14 @@ def burn_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_
 		target_language: Target language
 		font_file: Font file name
 	"""
+	encode_path = None
+
 	logger.debug(f"Burning captions into video: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path})")
 	
 	language = Language.objects.get(language_code=target_language)
-	language_font = language.font.font_name
+	language_font = language.font.font_name if language else 'Noto Sans Regular'
 	if not language:
 		logger.error(f"Target language not found or not enabled: language={target_language}")
-		raise ValueError(f"Target language not found or not enabled: language={target_language}")
-	language_font = language.font_names.font_name
 	logger.debug(f"Acquired font: font='{language_font}', language={language}, media={media_id}, user={user_id}")
 
 	# Use subtitles filter with UTF-8 and embedded font for libass
@@ -60,7 +60,7 @@ def burn_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_
 
 	# Create a new encode record and set status to COMPLETE
 	try:
-		encode, _ = Encode.objects.create(
+		encode, created = Encode.objects.get_or_create(
 			media=media_id, 
 			target_language=target_language, 
 			defaults={
@@ -69,6 +69,11 @@ def burn_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_
 				"encode_file": encode_path,
 				"target_language": target_language,
 			})
+		if created:
+			logger.debug(f"Created new Encode record: encode.id={encode.id}, media={media.id}, target_language={target_language}, user={user_id}")
+		else:
+			logger.debug(f"Using existing Encode record: encode.id={encode.id}, media={media.id}, target_language={target_language}, user={user_id}")
+
 	except Exception as e:
 		logger.error(f"Failed to create Encode record: media={media.id}, target_language={target_language}, user={user_id}, error='{e}'")
 		
@@ -76,22 +81,17 @@ def burn_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_
 		encode.save(update_fields=["status"])
 		logger.debug(f"Encode status updated: status={encode.status}, media={media.id}, target_language={target_language}, user={user_id}")
 		
-		# media.status = Media.Status.FAILED
-		# media.last_error = str(e)
-		# media.save(update_fields=["status", "last_error"])
-		# logger.debug(f"Media status updated: status={media.status}, media={media.id}, user={user_id}")
-
 		raise RuntimeError(f"Failed to create Encode record: media={media.id}, target_language={target_language}, user={user_id}, error='{str(e)}'") from e
 
-	logger.debug(f"Created new Encode record: encode.id={encode.id}, media={media.id}, target_language={target_language}, user={user_id}")
+	# Save the encoded file in DB
+	with open(encode_path, 'rb') as f:
+		enc.encode_file.save(encode_path.name, File(f), save=False)
+	logger.info(f"Encode file saved: encode={enc.id}, task=encode_caption_task, path={encode_path}, language={language_code}, media={media_id}, user={user_id}")
+
 	encode.status = Encode.Status.COMPLETE
-	encode.save(update_fields=["status"])
+	encode.save(update_fields=['status'])
 	logger.debug(f"Encode status updated: status={encode.status}, media={media.id}, target_language={target_language}, user={user_id}")
 
-	# media.status = Media.Status.READY
-	# media.save(update_fields=["status"])
-	# logger.debug(f"Media status updated: status={media.status}, media={media.id}, user={user_id}")
-	# logger.info(f"Successfully burned captions into video: encode_file={encode_path}, target_language={target_language}, media={media_id}, user={user_id}")
 	return encode_path
 
 

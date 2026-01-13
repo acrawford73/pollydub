@@ -71,7 +71,7 @@ class Encode(models.Model):
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
 	
-	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles')
+	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
 	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
@@ -86,7 +86,7 @@ class Encode(models.Model):
 	last_error = models.TextField(blank=True, null=True)
 
 	def get_absolute_url(self):
-		return reverse('media-detail', args=[str(self.media.id)])
+		return reverse('media-detail', args=[self.media.id])
 
 	class Meta:
 		ordering = ['-created_at']

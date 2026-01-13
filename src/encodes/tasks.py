@@ -118,33 +118,29 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 	logger.debug(f"Burning captions into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={srt_path}, user={user_id}")
 
 	try:
-		enc, created = Encode.objects.create(
-			media=media,
-			defaults={
-				'status': Encode.Status.ENCODING, 
-				'owner': media.owner,
-			}
-		)
-
+		encoded_path = None
 		started_at = timezone.now()
 		
 		# Parameters: src_media_path, encode_path, segments, target_language, font_file=None
-		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(media.media_file), str(srt_path), str(encode_path), language_code, None)
+		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(media.media_file), str(srt_path), str(encode_path), language_code)
 		
+		if encoded_path is None:
+			media.status = Media.Status.FAILED
+			media.last_error = "Encoding failed"
+			media.save(update_fields=['status', 'last_error'])
+			logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+			logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}")
+			raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}")
+
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
-		# Save the encoded file
-		with open(encoded_path, 'rb') as f:
-			enc.encode_file.save(encode_path.name, File(f), save=False)
-		logger.info(f"Encode file saved: encode={enc.id}, task=encode_caption_task, path={encode_path}, language={language_code}, media={media_id}, user={user_id}")
-
-		enc.status = Encode.Status.COMPLETE
-		enc.started_at = started_at
-		enc.finished_at = finished_at
-		enc.runtime = runtime
-		enc.save(update_fields=['encoded_file', 'status', 'started_at', 'finished_at', 'runtime'])
-		logger.debug(f"Encode status updated: status={enc.status}, task=encode_caption_task, encode={enc.id}, media={media_id}, user={user_id}")
+		# enc.status = Encode.Status.COMPLETE
+		# enc.started_at = started_at
+		# enc.finished_at = finished_at
+		# enc.runtime = runtime
+		# enc.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
+		# logger.debug(f"Encode status updated: status={enc.status}, task=encode_caption_task, encode={enc.id}, media={media_id}, user={user_id}")
 
 		media.status = Media.Status.READY
 		media.save(update_fields=['status'])
