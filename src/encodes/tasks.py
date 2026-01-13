@@ -39,7 +39,12 @@ class BaseTaskWithRetry(Task):
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def encode_caption_task(self, media_id, is_transcription, language_id, language_code):
 	""" Add captions by burning into the video stream. """
-	media = Media.objects.get(pk=media_id).select_related('owner')
+	try:
+		media = Media.objects.get(pk=media_id).select_related('owner')
+	except Media.DoesNotExist:
+		logger.error(f"Media not found: media={media_id}, task=encode_caption_task")
+		raise RuntimeError("Media not found for requested ID.")
+
 	media_id = media.id
 	user_id = media.owner.id
 
@@ -154,12 +159,6 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 		enc.save(update_fields=["status", "meta"])
 		raise
 	return str(encode_path.relative_to(settings.MEDIA_ROOT))
-except Media.DoesNotExist:
-	logger.error(f"Media record not found: media={media_id}, user={user_id}")
-	raise
-except Language.DoesNotExist:
-	logger.error(f"Language not found: language={language_code}")
-	raise
 except Exception as e:
 	logger.exception(f"Error in task encode_caption_task: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
 	raise
