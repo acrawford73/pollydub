@@ -61,14 +61,13 @@ def burn_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, ta
 	# Create a new encode record and set status to COMPLETE
 	try:
 		encode, _ = Encode.objects.create(
-			media=media, 
+			media=media_id, 
 			target_language=target_language, 
 			defaults={
 				"status": Encode.Status.COMPLETE, 
 				"owner": user_id,
 				"encode_file": encode_path,
 				"target_language": target_language,
-				"media": media_id,
 			})
 	except Exception as e:
 		logger.error(f"Failed to create Encode record: media={media.id}, target_language={target_language}, user={user_id}, error='{e}'")
