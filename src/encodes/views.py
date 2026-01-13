@@ -33,37 +33,12 @@ logger = logging.getLogger(__name__)
 
 
 
-class EncodeQueueTranscriptionCaptionsView(OwnerFormView):
+class EncodeQueueTranscriptionCaptionsView(loginRequiredMixin, View):
 	""" Encode video with captions from the selected Transcription """
-	model = Media
-	form_class = EncodeSelectTranscriptionForm
-	template_name = 'encodes/encode_form.html'
-
-	def dispatch(self, request, *args, **kwargs):
-		self.media = get_object_or_404(Media, pk=kwargs['pk'], owner=request.user)
-		# Get transcription for the media's original language (remember there is only one transcription per media)
-		transcription = self.media.captions.filter(original_language=self.media.original_language.id).first()
-		#translation = self.media.translations.filter(target_language=self.media.original_language.id).first()
-		if not transcription or transcription.status != Transcription.Status.COMPLETE:
-			messages.error(request, "Transcription hasn't been completed yet.")
-			return redirect('media-detail', pk=self.media.id)
-		# elif not translation or translation.status != Translation.Status.COMPLETE:
-		# 	messages.error(request, "Translation hasn't been completed yet.")
-		# 	return redirect("media-detail", pk=self.media.id)
-		return super().dispatch(request, *args, **kwargs)
-	
-	def form_valid(self, form):
-		lang = form.cleaned_data['language']
-		encode_caption_task.delay(str(self.media.id), self.request.user.id, lang.language_code)
-		logger.debug(f"EncodeQueueView, queueing encode task: media={self.media.id}, user={self.request.user.id}")
-		return redirect('media-detail', pk=self.media.id)
-
-	def get_context_data(self, **kwargs):
-		ctx = super().get_context_data(**kwargs)
-		ctx['media'] = self.media
-		ctx['encode_mode'] = True
-		ctx['page_title'] = 'Encode Queue: Captions'
-		return ctx
+	media = get_object_or_404(Media, pk=pk, owner=request.user)
+	is_transcription = True
+	encode_caption_task.delay(media.id, is_transcription)
+	return redirect('media-detail', pk=media.id)
 
 
 class EncodeQueueTranscriptionSubtitlesView(OwnerFormView):
@@ -76,7 +51,7 @@ class EncodeQueueTranscriptionSubtitlesView(OwnerFormView):
 		self.media = get_object_or_404(Media, pk=kwargs['pk'], owner=request.user)
 		transcription = self.media.captions.filter(original_language=self.media.original_language.id).first()
 		if not transcription or transcription.status != Transcription.Status.COMPLETE:
-			messages.error(request, "Transcription hasn't been completed yet.")
+			messages.error(request, "The transcription for this language hasn't been completed yet.")
 			return redirect('media-detail', pk=self.media.id)
 		return super().dispatch(request, *args, **kwargs)
 	

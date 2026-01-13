@@ -18,7 +18,7 @@ from translations.models import Translation, TranslationSegment
 from transcriptions.utils import srt_tools
 from translations.utils import whisper_local, translate_local
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('translations')
 
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
@@ -59,7 +59,7 @@ class BaseTaskWithRetry(Task):
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_captions_task(self, media_id, user_id, target_language, target_language_code):
 
-	# Remember: target_language is a foreign key
+	# NOTE: target_language is a foreign key
 
 	media = None
 	translation = None
