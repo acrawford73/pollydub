@@ -88,6 +88,8 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 	# else:
 	# 	raise ValueError(f"No video file found: media={media_id}, path={media.file_path}, user={user_id}")
 
+	src_media_path = media.media_file.path
+	
 	# Load segments
 	if is_transcription:
 		segments = TranscriptionSegment.objects.filter(transcription_id=transcription.id).order_by('idx').values('idx', 'start', 'end', 'text')
