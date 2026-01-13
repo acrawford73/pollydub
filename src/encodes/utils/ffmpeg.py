@@ -11,18 +11,18 @@ logger = logging.getLogger(__name__)
 
 
 
-def burn_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, target_language, font_file=None):
+def burn_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_language, font_file=None):
 	"""
 	Burns captions into video file using FFmpeg.
 	Args:
 		media_id: Media ID
 		src_media_path: media_file path
-		srt_file_path: SRT file path
+		srt_path: SRT file path
 		encode_path: output encode_file path
 		target_language: Target language
 		font_file: Font file name
 	"""
-	logger.debug(f"Burning captions into video: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_file_path})")
+	logger.debug(f"Burning captions into video: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path})")
 	
 	language = Language.objects.get(language_code=target_language)
 	language_font = language.font.font_name
@@ -34,8 +34,8 @@ def burn_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, ta
 
 	# Use subtitles filter with UTF-8 and embedded font for libass
 	# On Linux, specify fontsdir so libass can find the font
-	filter_expr = f"subtitles={shlex.quote(srt_file_path)}:charenc=UTF-8:force_style='FontName={language_font},FontSize=28,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1'"
-	# filter_expr = f"subtitles={shlex.quote(srt_file_path)}:charenc=UTF-8:force_style='FontName=Noto Sans Regular,FontSize=28,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1'"
+	filter_expr = f"subtitles={shlex.quote(srt_path)}:charenc=UTF-8:force_style='FontName={language_font},FontSize=28,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1'"
+	# filter_expr = f"subtitles={shlex.quote(srt_path)}:charenc=UTF-8:force_style='FontName=Noto Sans Regular,FontSize=28,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=1'"
 	# env = os.environ.copy()
 	# env["FONTCONFIG_FILE"] = env.get("FONTCONFIG_FILE", "")
 	# fontconfig_file = settings.FONTCONFIG_FILE
@@ -55,8 +55,8 @@ def burn_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, ta
 		run_cmd(cmd)
 
 	except RuntimeError as e:
-		logger.error(f"Failed to burn captions into video: from path={src_media_path}, to path={encode_path}, srt_path={srt_file_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Captions burning failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_file_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"Failed to burn captions into video: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Captions burning failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 	# Create a new encode record and set status to COMPLETE
 	try:
@@ -95,7 +95,7 @@ def burn_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, ta
 	return encode_path
 
 
-def add_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, target_language):
+def add_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_language):
 	""" Add caption into video as subtitle stream. """
 	
 	return
