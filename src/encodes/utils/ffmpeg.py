@@ -47,7 +47,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		'-c:v', 'libx264', 		# encode video stream
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
 		'-crf', '18', 			# constant rate factor
-		str(encode_path),		# output encode file path
+		os.path.join(settings.MEDIA_ROOT, encode_path),		# output encode file path
 	]
 
 	try:
