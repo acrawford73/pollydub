@@ -86,12 +86,12 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		target_language = Language.objects.get(pk=language_id)
 		
 		encode, created = Encode.objects.get_or_create(
-			media_id=media_id, 
+			media=media_id, 
 			target_language=target_language, 
 			defaults={
-				"status": Encode.Status.COMPLETE, 
-				"owner": user_id,
-				"encode_file": encode_path,
+				'status': Encode.Status.COMPLETE, 
+				'owner': user_id,
+				'encode_file': encode_path,
 			})
 		if created:
 			logger.debug(f"Created new Encode record: encode.id={encode.id}, media={media_id}, target_language={language_id}, user={user_id}")
