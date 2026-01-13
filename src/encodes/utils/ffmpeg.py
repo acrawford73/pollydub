@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 
-def burn_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_language):
+def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, target_language):
 	"""
 	Burns captions into video file using FFmpeg.
 	Args:
