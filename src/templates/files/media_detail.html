@@ -111,16 +111,19 @@
           {% endfor %}
         </ul>
         <br />
-        {% if asset.status == "Ready" %}
-          <form method="post" action="{% url 'encode-queue-transcription-captions' asset.id %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary">Create Video with Captions</button>
-          </form>
+        {% if asset.status == "Ready" && c.status == "Complete" %}
+          <strong>Transcribed Video</strong><br />
+          <a class="btn btn-primary" href="{% url 'encode-queue-transcription-captions' asset.id %}">Create Video with Captions</a>
           <br />
-          <form method="post" action="{% url 'encode-queue-transcription-subtitles' asset.id %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary">Create Video with Subtitles</button>
-          </form>
+          <a class="btn btn-primary" href="{% url 'encode-queue-transcription-subtitles' asset.id %}">Create Video with Subtitles</a>
+          <br /><br />
+        {% endif %}
+        {% if asset.status == "Ready" && t.status == "Complete" %}
+          <strong>Translated Video</strong><br />
+          <a class="btn btn-primary" href="{% url 'encode-queue-translation-captions' asset.id %}">Create Video with Captions</a>
+          <br />
+          <a class="btn btn-primary" href="{% url 'encode-queue-translation-subtitles' asset.id %}">Create Video with Subtitles</a>
+          <br /><br />
         {% endif %}
       </div>
       {% else %}
