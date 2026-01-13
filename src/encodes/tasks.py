@@ -127,23 +127,16 @@ def encode_caption_task(self, media_id, is_transcription):
 		
 		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(user_id), src_media_path, str(srt_path), str(encode_path), language_id, language_code)
 		
-		if encoded_path is None:
-			media.status = Media.Status.FAILED
-			media.last_error = "Encoding failed"
-			media.save(update_fields=['status', 'last_error'])
-			logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-			logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}")
-			raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}")
-
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
-		# enc.status = Encode.Status.COMPLETE
-		# enc.started_at = started_at
-		# enc.finished_at = finished_at
-		# enc.runtime = runtime
-		# enc.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
-		# logger.debug(f"Encode status updated: status={enc.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+		# if encoded_path is None:
+		# 	media.status = Media.Status.FAILED
+		# 	media.last_error = "Encoding failed"
+		# 	media.save(update_fields=['status', 'last_error'])
+		# 	logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+		# 	logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}")
+		# 	raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}")
 
 		media.status = Media.Status.READY
 		media.save(update_fields=['status'])
