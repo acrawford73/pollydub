@@ -38,19 +38,20 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 	# env = os.environ.copy()
 	# env["FONTCONFIG_FILE"] = env.get("FONTCONFIG_FILE", "")
 	# fontconfig_file = settings.FONTCONFIG_FILE
-	
+
+	source_path = os.path.join(settings.MEDIA_ROOT, src_media_path)
 	output_path = os.path.join(settings.MEDIA_ROOT, encode_path)
 
 	cmd = [
 		settings.FFMPEG_BIN, 
 		'-y', 					# overwrite output file
-		'-i', src_media_path,	# source media file
+		'-i', source_path,		# source media file
 		'-vf', filter_expr, 	# video filter expression, with font info
 		'-c:a', 'copy', 		# copy audio stream
 		'-c:v', 'libx264', 		# encode video stream
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
 		'-crf', '18', 			# constant rate factor
-		output_path,				# output encode file path
+		output_path,			# output encode file path
 	]
 
 	try:
