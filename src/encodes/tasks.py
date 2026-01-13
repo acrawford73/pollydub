@@ -118,11 +118,19 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 	logger.debug(f"Burning captions into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={srt_path}, user={user_id}")
 
 	try:
-		started_at = timezone.now()
+		enc, created = Encode.objects.create(
+			media=media,
+			defaults={
+				'status': Encode.Status.ENCODING, 
+				'owner': media.owner,
+				'started_at': started_at,
+				'finished_at': finished_at,
+				'runtime': runtime
+			}
+		)
 
-		# if is_subtitles:
-		# 	encoded_path = ffmpeg.add_srt_into_video()
-		# else:
+		started_at = timezone.now()
+		
 		# Parameters: src_media_path, encode_path, segments, target_language, font_file=None
 		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(media.media_file), str(srt_path), str(encode_path), language_code, None)
 		
@@ -130,37 +138,38 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
 		# Save the encoded file
-		with open(encoded_path, "rb") as f:
+		with open(encoded_path, 'rb') as f:
 			enc.encode_file.save(encode_path.name, File(f), save=False)
-		
-		# enc, created = Encode.objects.get_or_create(
-		# 	media=media,
-		# 	defaults={
-		# 		"status": Encode.Status.PENDING, 
-		# 		"owner": media.owner
-		# 	}
-		# )
-
-		# if created:
-		# 	logger.info(f"Created new Encode record: media={media_id}, language={lang_code}, user={user_id}")
-		# else:
-		# 	logger.debug(f"Using existing Encode: media={media_id}, language={lang_code}, user={user_id}")
+		logger.info(f"Encode file saved: encode={enc.id}, task=encode_caption_task, path={encode_path}, language={language_code}, media={media_id}, user={user_id}")
 
 		enc.status = Encode.Status.COMPLETE
 		enc.started_at = started_at
 		enc.finished_at = finished_at
 		enc.runtime = runtime
-		enc.save(update_fields=["encoded_file", "status", "started_at", "finished_at", "runtime"])
-		
-		logger.info(f"Encode timing: start={start_time}, end={timezone.now()}")
-		logger.info(f"Encoding completed successfully: media={media_id}, path={encode_path}, language={language_code}, user={user_id}")
+		enc.save(update_fields=['encoded_file', 'status', 'started_at', 'finished_at', 'runtime'])
+		logger.debug(f"Encode status updated: status={enc.status}, task=encode_caption_task, encode={enc.id}, media={media_id}, user={user_id}")
+
+		media.status = Media.Status.READY
+		media.save(update_fields=['status'])
+		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+
+		logger.info(f"Encoding runtime: start={started_at}, end={finished_at}, runtime={runtime}s, task=encode_caption_task, encode={enc.id}, path={encode_path}, media={media_id}, user={user_id}")
+		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, encode={enc.id}, path={encode_path}, media={media_id}, user={user_id}")
+	
 	except Exception as e:
-		logger.error(f"Encoding failed: media={media_id}, path={encode_path}, language={language_code}, user={user_id}, error='{e}'")
+		logger.error(f"Encoding failed: task=encode_caption_task, encode={enc.id}, media={media_id}, path={encode_path}, user={user_id}, error='{e}'")
 		enc.status = Encode.Status.FAILED
-		enc.meta = {"error": str(e)}
-		enc.save(update_fields=["status", "meta"])
-		raise
-	return str(encode_path.relative_to(settings.MEDIA_ROOT))
+		enc.meta = {'error': str(e)}
+		logger.error(f"Encode status updated: status={enc.status}, task=encode_caption_task, encode={enc.id}, media={media_id}, user={user_id}")
+
+		enc.save(update_fields=['status', 'meta'])
+		media.status = Media.Status.FAILED
+		media.last_error = str(e)
+		media.save(update_fields=['status', 'last_error'])
+		logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+
+	#return str(encode_path.relative_to(settings.MEDIA_ROOT))
+	return encode_path
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
