@@ -37,10 +37,8 @@ class EncodeQueueTranscriptionCaptionsView(LoginRequiredMixin, View):
 	""" Encode video with captions from the selected Transcription """
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
-		language_id = media.original_language.id
-		language_code = media.original_language.language_code
 		is_transcription = True
-		encode_caption_task.delay(media.id, is_transcription, language_id, language_code)
+		encode_caption_task.delay(media.id, is_transcription)
 		return redirect('media-detail', pk=media.id)
 
 

@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 
-def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, target_language):
+def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_id, language_code):
 	"""
 	Burns captions into video file using FFmpeg.
 	Args:
@@ -19,18 +19,19 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		src_media_path: media_file path
 		srt_path: SRT file path
 		encode_path: output encode_file path
-		target_language: Target language
+		language_id: Target language by id
+		language_code: Target language code
 		font_file: Font file name
 	"""
 	encode_path = None
 
 	logger.debug(f"Burning captions into video: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path})")
 	
-	language = Language.objects.get(language_code=target_language)
+	language = Language.objects.filter(enabled=True).get(language_code=language_code)
 	language_font = language.font.font_name if language else 'Noto Sans Regular'
 	if not language:
-		logger.error(f"Target language not found or not enabled: language={target_language}")
-	logger.debug(f"Acquired font: font='{language_font}', language={language}, media={media_id}, user={user_id}")
+		logger.error(f"Language not found or not enabled: language={language_code}")
+	logger.debug(f"Acquired font: font='{language_font}', language={language_code}, media={media_id}, user={user_id}")
 
 	# Use subtitles filter with UTF-8 and embedded font for libass
 	# On Linux, specify fontsdir so libass can find the font

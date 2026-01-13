@@ -37,7 +37,7 @@ class BaseTaskWithRetry(Task):
 
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, is_transcription, language_id, language_code):
+def encode_caption_task(self, media_id, is_transcription):
 	""" Add captions by burning into the video stream. """
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -50,14 +50,18 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 
 	if is_transcription:
 		try:
-			transcription = Transcription.objects.select_related('owner', 'original_language').get(media=media_id, original_language=language_id)
+			transcription = Transcription.objects.select_related('owner', 'original_language').get(media=media_id)
+			language_id = translation.original_language.id
+			language_code = translation.original_language.language_code
 			logger.debug(f"Transcription found: media={media_id}, language={language_code}, user={user_id}")
 		except Transcription.DoesNotExist:
 			logger.error(f"Transcription not found: media={media_id}, language={language_code}, user={user_id}")
 			raise RuntimeError("Transcription not found for requested language.")
 	else:
 		try:
-			translation = Translation.objects.select_related('owner', 'target_language').get(media=media_id, target_language=language_id)
+			translation = Translation.objects.select_related('owner', 'target_language').get(media=media_id)
+			language_id = translation.target_language.id
+			language_code = translation.target_language.language_code
 			logger.debug(f"Translation found: media={media_id}, language={language_code}, user={user_id}")
 		except Translation.DoesNotExist:
 			logger.error(f"Translation not found: media={media_id}, language={language_code}, user={user_id}")
@@ -121,8 +125,7 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 		encoded_path = None
 		started_at = timezone.now()
 		
-		# Parameters: src_media_path, encode_path, segments, target_language, font_file=None
-		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(user_id), str(media.media_file), str(srt_path), str(encode_path), language_code)
+		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(user_id), str(media.media_file), str(srt_path), str(encode_path), language_id, language_code)
 		
 		if encoded_path is None:
 			media.status = Media.Status.FAILED
@@ -140,14 +143,14 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 		# enc.finished_at = finished_at
 		# enc.runtime = runtime
 		# enc.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
-		# logger.debug(f"Encode status updated: status={enc.status}, task=encode_caption_task, encode={enc.id}, media={media_id}, user={user_id}")
+		# logger.debug(f"Encode status updated: status={enc.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 
 		media.status = Media.Status.READY
 		media.save(update_fields=['status'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 
-		logger.info(f"Encoding runtime: start={started_at}, end={finished_at}, runtime={runtime}s, task=encode_caption_task, encode={enc.id}, path={encode_path}, media={media_id}, user={user_id}")
-		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, encode={enc.id}, path={encode_path}, media={media_id}, user={user_id}")
+		logger.info(f"Encoding runtime: start={started_at}, end={finished_at}, runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
+		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
 	
 	except Exception as e:
 		logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}, error='{e}'")
