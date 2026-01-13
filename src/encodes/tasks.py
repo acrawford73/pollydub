@@ -89,7 +89,7 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 	# 	raise ValueError(f"No video file found: media={media_id}, path={media.file_path}, user={user_id}")
 
 	src_media_path = media.media_file.path
-	
+
 	# Load segments
 	if is_transcription:
 		segments = TranscriptionSegment.objects.filter(transcription_id=transcription.id).order_by('idx').values('idx', 'start', 'end', 'text')
@@ -124,7 +124,7 @@ def encode_caption_task(self, media_id, is_transcription, language_id, language_
 		# 	encoded_path = ffmpeg.add_srt_into_video()
 		# else:
 		# Parameters: src_media_path, encode_path, segments, target_language, font_file=None
-		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(media.media_file), str(srt_file_path), str(encode_path), language_code, None)
+		encoded_path = ffmpeg.burn_srt_into_video(str(media_id), str(media.media_file), str(srt_path), str(encode_path), language_code, None)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)

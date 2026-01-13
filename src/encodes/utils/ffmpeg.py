@@ -92,7 +92,7 @@ def burn_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, ta
 	# media.save(update_fields=["status"])
 	# logger.debug(f"Media status updated: status={media.status}, media={media.id}, user={user_id}")
 	# logger.info(f"Successfully burned captions into video: encode_file={encode_path}, target_language={target_language}, media={media_id}, user={user_id}")
-	return
+	return encode_path
 
 
 def add_srt_into_video(media_id, src_media_path, srt_file_path, encode_path, target_language):
