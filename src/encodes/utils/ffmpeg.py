@@ -43,7 +43,6 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 	cmd = [
 		settings.FFMPEG_BIN, '-y', 
 		'-i', src_media_path,	# source media file
-		'-o', encode_path,		# output encode file
 		'-vf', filter_expr, 	# video filter expression, with font info
 		'-c:a', 'copy', 		# copy audio stream
 		'-c:v', 'libx264', 		# encode video stream
