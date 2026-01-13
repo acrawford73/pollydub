@@ -40,7 +40,7 @@ class BaseTaskWithRetry(Task):
 def encode_caption_task(self, media_id, is_transcription, language_id, language_code):
 	""" Add captions by burning into the video stream. """
 	try:
-		media = Media.objects.get(pk=media_id).select_related('owner')
+		media = Media.objects.get(pk=media_id)
 	except Media.DoesNotExist:
 		logger.error(f"Media not found: media={media_id}, task=encode_caption_task")
 		raise RuntimeError("Media not found for requested ID.")
