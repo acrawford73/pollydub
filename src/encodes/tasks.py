@@ -84,7 +84,10 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 	# Save encoded video in user's video folder
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
-	encode_file = str(media_id) + '_' + language_code + '.mp4'
+	if is_captions:
+		encode_file = str(media_id) + '_' + language_code + '_captions.mp4'
+	else:
+		encode_file = str(media_id) + '_' + language_code + '_subtitles.mp4'
 	encode_path = encode_dir / encode_file
 	encode_path = Path(encode_path)
 	
@@ -107,7 +110,10 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 	# create temporary SRT file from segments
 	srt_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
 	srt_dir.mkdir(parents=True, exist_ok=True)
-	srt_file = str(media_id) + '_' + language_code + '.srt'
+	if is_captions:
+		srt_file = str(media_id) + '_' + language_code + '_captions.srt'
+	else:
+		srt_file = str(media_id) + '_' + language_code + '_subtitles.srt'
 	srt_path = srt_dir / srt_file
 	srt_path = Path(srt_path)
 
