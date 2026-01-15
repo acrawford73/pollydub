@@ -25,7 +25,8 @@ from translations.models import Translation
 from dubs.models import Dub
 from languages.models import Language
 
-from .tasks import encode_caption_task, encode_subtitle_task
+from .tasks import encode_caption_task, encode_subtitle_task, calculate_checksum_task
+from celery import chain
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 
@@ -39,7 +40,8 @@ class EncodeQueueTranscriptionCaptionsView(LoginRequiredMixin, View):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		is_transcription = True
 		is_captions = True
-		encode_caption_task.delay(media.id, is_transcription, is_captions)
+		# encode_caption_task.delay(media.id, is_transcription, is_captions)
+		chain(encode_caption_task.s(media.id, is_transcription, is_captions), calculate_checksum_task.si(media.id)).delay()	
 		return redirect('media-detail', pk=media.id)
 
 
@@ -49,7 +51,8 @@ class EncodeQueueTranscriptionSubtitlesView(OwnerFormView):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		is_transcription = True
 		is_captions = False
-		encode_caption_task.delay(media.id, is_transcription, is_captions)
+		# encode_caption_task.delay(media.id, is_transcription, is_captions)
+		chain(encode_caption_task.s(media.id, is_transcription, is_captions), calculate_checksum_task.si(media.id)).delay()	
 		return redirect('media-detail', pk=media.id)
 
 	# model = Media

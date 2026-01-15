@@ -214,22 +214,12 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
 
 
-@shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_subtitle_task(self, media_id, language_id, language_code, user_id):
-	"""
-	Add captions into video as subtitles.
-	"""
-	logger.debug(f"Starting task encode_subtitle_task: media={media_id}, language={language_code}, user={user_id}")
-	return True
-
-
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
-def calculate_checksum_task(self, encode_id):
+def calculate_checksum_task(self, media_id):
 	"""Calculate SHA256 checksum for encode file and update checksum_sha256 field"""
-	logger.debug(f"Starting checksum calculation: encode={encode_id}")
-
 	try:
-		encode = Encode.objects.get(pk=encode_id).select_related('owner', 'media')
+		encode = Encode.objects.select_related('owner', 'media').get(pk=media_id)
+		logger.debug(f"Starting checksum calculation: encode={encode.id}")
 		logger.debug(f"Encode record retrieved: encode{encode.id}, task=calculate_checksum_task, user={encode.owner.id}")
 	except Encode.DoesNotExist:
 		logger.error(f"Encode record not found: encode={encode_id}, task=calculate_checksum_task")
