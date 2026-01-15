@@ -153,16 +153,16 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 					}
 				)
 			except Exception as e:
-				logger.error(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{e}'")
+				logger.error(f"Failed to create Encode record: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
 				media.status = Media.Status.FAILED
 				media.save(update_fields=['status'])
-				logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_id}, user={user_id}")
-				raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{str(e)}'") from e
+				logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
+				raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_code}, user={user_id}, error='{str(e)}'") from e
 
 			if created:
-				logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
+				logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
 			else:
-				logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
+				logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
 
 			# Save the encoded file in DB
 			with open(encoded_path, 'rb') as f:
