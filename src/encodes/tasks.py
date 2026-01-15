@@ -112,7 +112,6 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 	logger.debug(f"Burning captions into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={srt_path}, user={user_id}")
 
 	try:
-		encoded_path = None
 		started_at = timezone.now()
 		
 		if is_captions:
@@ -126,84 +125,83 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		# Convert absolute to relative exactly once
 		encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
 
-		if encoded_path is not None:
-			# Create a new encode record!
-			try:
-				encode, created = Encode.objects.get_or_create(
-					media=media,
-					target_language=language,
-					defaults={
-						'owner': media.owner,
-						'started_at': started_at,
-						'finished_at': finished_at,
-						'runtime': runtime,
-					}
-				)
-			except Exception as e:
-				logger.error(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{e}'")
-				media.status = Media.Status.FAILED
-				media.save(update_fields=['status'])
-				logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_id}, user={user_id}")
-				raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{str(e)}'") from e
+		# Create a new encode record!
+		try:
+			encode, created = Encode.objects.get_or_create(
+				media=media,
+				target_language=language,
+				defaults={
+					'owner': media.owner,
+					'started_at': started_at,
+					'finished_at': finished_at,
+					'runtime': runtime,
+				}
+			)
+		except Exception as e:
+			logger.error(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{e}'")
+			media.status = Media.Status.FAILED
+			media.save(update_fields=['status'])
+			logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_id}, user={user_id}")
+			raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{str(e)}'") from e
 
-			if created:
-				logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
+		if created:
+			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
+		else:
+			logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
+
+		# Save the encoded file in DB
+		with open(encoded_abs_path, 'rb') as f:
+			encode.encode_file.save(encoded_rel_path.name, File(f), save=False)
+		logger.info(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_path}, language={language_code}, media={media_id}, user={user_id}")
+
+		try:
+			# Use absolute path for metadata check
+			is_valid, error_message, metadata = get_video_metadata(absolute_encoded_path)
+		
+			if is_valid:
+				encode.status = Encode.Status.COMPLETE
+				encode.metadata = metadata or {}
+				encode.save(update_fields=['status', 'metadata'])
 			else:
-				logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
-
-			# Save the encoded file in DB
-			with open(encoded_abs_path, 'rb') as f:
-				encode.encode_file.save(encoded_rel_path.name, File(f), save=False)
-			logger.info(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_path}, language={language_code}, media={media_id}, user={user_id}")
-
-			try:
-				# Use absolute path for metadata check
-				is_valid, error_message, metadata = get_video_metadata(absolute_encoded_path)
-			
-				if is_valid:
-					encode.status = Encode.Status.COMPLETE
-					encode.metadata = metadata or {}
-					encode.save(update_fields=['status', 'metadata'])
-				else:
-					logger.error(f"Invalid encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{error_message}'")
-					
-					media.status = Media.Status.FAILED
-					media.last_error = error_message
-					media.save(update_fields=['status', 'last_error'])
-					logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
-					
-					encode.status = Encode.Status.FAILED
-					encode.last_error = error_message
-					encode.save(update_fields=['status', 'last_error'])
-					logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
-					raise RuntimeError(f"Invalid encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{error_message}'")
-
-			except Exception as e:
-				logger.error(f"Failed to get metadata from encoded video: path={encoded_path}, media={media_id}, user={user_id}")
+				logger.error(f"Invalid encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{error_message}'")
+				
+				media.status = Media.Status.FAILED
+				media.last_error = error_message
+				media.save(update_fields=['status', 'last_error'])
+				logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
+				
 				encode.status = Encode.Status.FAILED
-				encode.last_error = str(e)
+				encode.last_error = error_message
 				encode.save(update_fields=['status', 'last_error'])
 				logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
-				media.status = Media.Status.FAILED
-				media.save(update_fields=['status'])
-				logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
-				raise RuntimeError(f"Failed to get metadata from encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+				raise RuntimeError(f"Invalid encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{error_message}'")
 
-			# Delete the temporary SRT file
-			# srt_path.unlink()
-			# logger.debug(f"Temporary SRT file deleted: path={srt_path}, media={media_id}, user={user_id}")
-
-			# Delete the temporary encoded file
-			# encoded_path.unlink()
-			# logger.debug(f"Temporary encoded file deleted: path={encoded_path}, media={media_id}, user={user_id}")
-
-			media.status = Media.Status.READY
+		except Exception as e:
+			logger.error(f"Failed to get metadata from encoded video: path={encoded_path}, media={media_id}, user={user_id}")
+			encode.status = Encode.Status.FAILED
+			encode.last_error = str(e)
+			encode.save(update_fields=['status', 'last_error'])
+			logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
+			media.status = Media.Status.FAILED
 			media.save(update_fields=['status'])
-			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+			logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
+			raise RuntimeError(f"Failed to get metadata from encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
-			logger.debug(f"Encoding runtime: start={format_ts(started_at)}, finished={format_ts(finished_at)}, runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
-			logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
-			return str(encoded_rel_path)
+		# Delete the temporary SRT file
+		# srt_path.unlink()
+		# logger.debug(f"Temporary SRT file deleted: path={srt_path}, media={media_id}, user={user_id}")
+
+		# Delete the temporary encoded file
+		# encoded_path.unlink()
+		# logger.debug(f"Temporary encoded file deleted: path={encoded_path}, media={media_id}, user={user_id}")
+
+		media.status = Media.Status.READY
+		media.save(update_fields=['status'])
+		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+
+		logger.debug(f"Encoding runtime: start={format_ts(started_at)}, finished={format_ts(finished_at)}, runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
+		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
+		return str(encoded_rel_path)
 
 	except Exception as e:
 		logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}, error='{e}'")
