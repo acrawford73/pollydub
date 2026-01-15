@@ -145,7 +145,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
 		if encoded_path is not None:
-			# Create a new encode record and set status to COMPLETE
+			# Create a new encode record!
 			try:
 				encode, created = Encode.objects.get_or_create(
 					media=media,
@@ -197,6 +197,10 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 
 			except Exception as e:
 				logger.error(f"Failed to get metadata from encoded video: path={encoded_file}, media={media_id}, user={user_id}")
+				encode.status = Encode.Status.FAILED
+				encode.last_error = error_message
+				encode.save(update_fields=['status', 'last_error'])
+				logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
 				media.status = Media.Status.FAILED
 				media.save(update_fields=['status'])
 				logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")

@@ -111,7 +111,7 @@
           {% endfor %}
         </ul>
         <br />
-        {% if asset.status == "Ready" || asset.status == "Failed" %}
+        {% if asset.status == "Ready" or asset.status == "Failed" %}
           <strong>Transcribed Video</strong><br />
           <a class="btn btn-primary" href="{% url 'encode-queue-transcription-captions' asset.id %}">Create Video with Captions</a><br />
           <a class="btn btn-primary" href="{% url 'encode-queue-transcription-subtitles' asset.id %}">Create Video with Subtitles</a><br /><br />
