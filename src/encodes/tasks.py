@@ -153,24 +153,27 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 					}
 				)
 			except Exception as e:
-				logger.error(f"Failed to create Encode record: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
+				logger.error(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{e}'")
 				media.status = Media.Status.FAILED
 				media.save(update_fields=['status'])
-				logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
-				raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_code}, user={user_id}, error='{str(e)}'") from e
+				logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_id}, user={user_id}")
+				raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{str(e)}'") from e
 
 			if created:
-				logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
+				logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
 			else:
-				logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
+				logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
 
 			# Save the encoded file in DB
-			with open(encoded_path, 'rb') as f:
+			# encoded_path is relative to MEDIA_ROOT, so construct absolute path
+			absolute_encoded_path = BASE_MEDIA_ROOT / encoded_path
+			with open(absolute_encoded_path, 'rb') as f:
 				encode.encode_file.save(Path(encoded_path).name, File(f), save=False)
 			logger.info(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_path}, language={language_code}, media={media_id}, user={user_id}")
 
 			try:
-				is_valid, error_message, metadata = get_video_metadata(encoded_path)
+				# Use absolute path for metadata check
+				is_valid, error_message, metadata = get_video_metadata(absolute_encoded_path)
 			
 				if is_valid:
 					encode.status = Encode.Status.COMPLETE
@@ -191,15 +194,15 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 					raise RuntimeError(f"Invalid encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{error_message}'")
 
 			except Exception as e:
-				logger.error(f"Failed to get metadata from encoded video: path={encoded_file}, media={media_id}, user={user_id}")
+				logger.error(f"Failed to get metadata from encoded video: path={encoded_path}, media={media_id}, user={user_id}")
 				encode.status = Encode.Status.FAILED
-				encode.last_error = error_message
+				encode.last_error = str(e)
 				encode.save(update_fields=['status', 'last_error'])
 				logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
 				media.status = Media.Status.FAILED
 				media.save(update_fields=['status'])
 				logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
-				raise RuntimeError(f"Failed to get metadata from encoded video: path={encoded_file}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+				raise RuntimeError(f"Failed to get metadata from encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 			# Delete the temporary SRT file
 			# srt_path.unlink()

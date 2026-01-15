@@ -67,9 +67,9 @@
           <strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
           <strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
           <ul>
-              <li><a href="{% url 'translation-detail' t.id %}">View SRT</a> | <a href="{% url 'translation-download' t.id %}">Download SRT</a></li>
-              <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
-              <li><a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a></li>
+            <li><a href="{% url 'translation-detail' t.id %}">View SRT</a> | <a href="{% url 'translation-download' t.id %}">Download SRT</a></li>
+            <li><a href="{% url 'translation-detail-text' t.id %}">View Text</a> | <a href="{% url 'translation-download-text' t.id %}">Download Text</a></li>
+            <li><a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a></li>
           </ul>
           <br />          
           <!-- If the original language is English, prompt to translate to a foreign language -->
@@ -100,16 +100,19 @@
       {% if asset.media_type == "video" and asset.captions.all.count > 0 %}
       <div class="col-md-4">
         <h5>Encoded Videos</h5>
-        <ul id="encodesList">
           {% for e in asset.encodes.all %}
-            <!-- <strong>Language: </strong>{{ e.target_language }}<br /> -->
+            <strong>Language: </strong>{{ e.target_language }}<br />
             <strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% endif %}<br />
             <strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
-            <li>✅ {{ e.target_language.language_name }} - {{ e.status }} {% if e.status == "Complete" %} - <a href="{{ e.encode_file.url }}" download>Download{% endif %}</a></li>
+            <ul id="encodesList">
+              <li>{{ e.target_language.language_name }} - {{ e.status }} {% if e.status == "Complete" %} - <a href="{{ e.encode_file.url }}" download>Download{% endif %}</a></li>
+            </ul>
+            <br />
           {% empty %}
-            <li>No encoded videos are available.</li>
+            <ul>
+              <li>No encoded videos are available.</li>
+            </ul>
           {% endfor %}
-        </ul>
         <br />
         {% if asset.status == "Ready" or asset.status == "Failed" %}
           <strong>Transcribed Video</strong><br />
