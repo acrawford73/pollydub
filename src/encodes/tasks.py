@@ -146,13 +146,15 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		else:
 			logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
 
-		# Convert absolute to relative exactly once
+		# Convert absolute to relative path for saving to DB
 		encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
+		print();print(encoded_rel_path);print()
 				
 		# Save the encoded file in DB
 		with open(encoded_abs_path, 'rb') as f:
-			encode.encode_file.save(encoded_rel_path, File(f), save=False)
-			encode.save(update_fields=['encode_file'])
+			encode.encode_file.save(encoded_rel_path, File(f), save=False) # saves to file system
+			encode.encode_file = encoded_rel_path
+			encode.save(update_fields=['encode_file']) # saves to DB
 
 		try:
 			# Use absolute path for metadata check
