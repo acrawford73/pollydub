@@ -102,7 +102,7 @@
         <h5>Encoded Videos</h5>
           {% for e in asset.encodes.all %}
             <strong>Language: </strong>{{ e.target_language }}<br />
-            <strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% endif %}<br />
+            <strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% else %}❌{% endif %}<br />
             <strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
             <ul id="encodesList">
               <li>{{ e.target_language.language_name }} - {{ e.status }} {% if e.status == "Complete" %} - <a href="{{ e.encode_file.url }}" download>Download{% endif %}</a></li>
