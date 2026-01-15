@@ -76,6 +76,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		run_cmd(cmd)
 		logger.info(f"Successfully burned captions into video: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		# return the relative path
+		print();print(str(Path(output_path).relative_to(settings.MEDIA_ROOT)));print()
 		return str(Path(output_path).relative_to(settings.MEDIA_ROOT))
 	except RuntimeError as e:
 		logger.error(f"Failed to burn captions into video: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
