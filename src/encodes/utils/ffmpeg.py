@@ -35,9 +35,9 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
 	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
 
-	src_path = Path(src_media_path).resolve()
-	srt_path = Path(srt_path).resolve()
-	output_path = Path(encode_path).resolve()
+	src_path = source_path.resolve()
+	srt_path = srt_path.resolve()
+	output_path = output_path.resolve()
 
 	if not src_path.exists():
 		raise RuntimeError(f"Original media file not found: {src_path}")
@@ -48,11 +48,11 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 	# Use subtitles filter with UTF-8 encoding
 	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:
 	# Backslashes need to be escaped as \\, and the path should be in single quotes
-	srt_escaped = (str(srt_path).replace('\\', '\\\\').replace(':', '\\:'))
+	srt_path_escaped = (str(srt_path).replace('\\', '\\\\').replace(':', '\\:'))
 
 	filter_expr = (
 		"subtitles="
-		f"'{srt_escaped}':"
+		f"'{srt_path_escaped}':"
 		"charenc=UTF-8:"
 		"force_style="
 		f"'FontName={language_font},"
@@ -89,7 +89,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code):
 	""" Insert captions into video as subtitle stream. """
-	logger.debug(f"FFmpeg: Inserting captions into encoded video as subtitles: media={media_id}, media_file={src_path}, encode_file={output_path}, srt_path={srt_path}, user={user_id})")
+	logger.debug(f"FFmpeg: Inserting captions into encoded video as subtitles: media={media_id}, media_file={src_path}, encode_file={encode_path}, srt_path={srt_path}, user={user_id})")
 	
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
