@@ -199,7 +199,6 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		# encoded_abs_path.unlink()
 		# logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
 
-		logger.debug(f"Encoding runtime: start={format_ts(started_at)}, finished={format_ts(finished_at)}, runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
 		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
 		return str(encoded_rel_path)
 
