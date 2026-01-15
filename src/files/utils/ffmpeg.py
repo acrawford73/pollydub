@@ -145,6 +145,9 @@ def get_video_metadata(file_path):
 			logger.error(f"Invalid video file, no format information: path={file_path}")
 			return False, "Invalid video file, no format information.", None
 		
+		format_info = probe_data.get('format', {})
+		format_name = format_info.get('format_name', '').lower()
+		
 		# Check if file has video streams
 		streams = probe_data.get('streams', [])
 		video_streams = [s for s in streams if s.get('codec_type') == 'video']
