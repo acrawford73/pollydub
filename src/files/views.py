@@ -67,7 +67,10 @@ class MediaDetailView(OwnerDetailView):
 	
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.prefetch_related('captions')
+		qs = qs.prefetch_related(
+			'captions__transcription_segments',
+			'translations__translation_segments'
+		)
 		return qs
 	
 	def get_context_data(self, **kwargs):

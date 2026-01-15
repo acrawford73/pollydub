@@ -43,6 +43,17 @@ class Translation(models.Model):
 	def get_absolute_url(self):
 		return reverse('media-detail', args=[self.media.id])
 	
+	@property
+	def confidence_average(self):
+		"""Calculate average confidence from all translation segments. Returns percentage (0-100)."""
+		segments = self.translation_segments.all()
+		if not segments.exists():
+			return 0.0
+		confidence_values = [seg.confidence for seg in segments if seg.confidence is not None]
+		if not confidence_values:
+			return 0.0
+		return (sum(confidence_values) / len(confidence_values)) * 100
+	
 	class Meta:
 		ordering = ['-created_at']
 		constraints = [
