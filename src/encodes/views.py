@@ -52,7 +52,7 @@ class EncodeQueueTranscriptionSubtitlesView(OwnerFormView):
 		is_transcription = True
 		is_captions = False
 		# encode_caption_task.delay(media.id, is_transcription, is_captions)
-		chain(encode_caption_task.s(media.id, is_transcription, is_captions), calculate_checksum_task.si(media.id)).delay()	
+		chain(encode_caption_task.s(media.id, is_transcription, is_captions), calculate_checksum_task.s(encode.id)).delay()	
 		return redirect('media-detail', pk=media.id)
 
 	# model = Media

@@ -204,8 +204,9 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		# logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
 
 		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
-		encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
-		return str(encoded_rel_path)
+		# encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
+		# return str(encoded_rel_path)
+		return encode.id
 
 	except Exception as e:
 		logger.error(f"Encoding failed: task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'")
@@ -217,10 +218,10 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
-def calculate_checksum_task(self, media_id):
+def calculate_checksum_task(self, encode_id):
 	"""Calculate SHA256 checksum for encode file and update checksum_sha256 field"""
 	try:
-		encode = Encode.objects.select_related('owner', 'media').get(pk=media_id)
+		encode = Encode.objects.select_related('owner', 'media').get(pk=encode_id)
 		logger.debug(f"Starting checksum calculation: encode={encode.id}")
 		logger.debug(f"Encode record retrieved: encode{encode.id}, task=calculate_checksum_task, user={encode.owner.id}")
 	except Encode.DoesNotExist:
