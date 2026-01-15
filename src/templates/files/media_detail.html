@@ -108,7 +108,9 @@
             <strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
             {% if e.status == "Complete" %}
               <ul id="encodesList">
-                <li><a href="{{ e.encode_file.url }}" download>Download</a></li>
+                {% if e.encode_file %}
+                  <li><a href="{{ e.encode_file.url }}" download>Download</a></li>
+                {% endif %}
               </ul>
             {% endif %}
             <br />
