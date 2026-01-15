@@ -81,12 +81,65 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		raise RuntimeError(f"Captions burning failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
-def add_srt_into_video(media_id, user_id,src_media_path, srt_path, encode_path, language_code):
+def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code):
 	""" Insert captions into video as subtitle stream. """
-	logger.debug(f"Inserting captions into video: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path}, language_code={language_code}, user={user_id}")
+	logger.debug(f"FFmpeg: Inserting captions into encoded video as subtitles: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path}, user={user_id})")
+	
+	# Convert paths to absolute Path objects and then to strings
+	srt_path_abs = str(Path(srt_path).resolve())
+	
+	# Handle source and output paths - they might already be absolute
+	if os.path.isabs(src_media_path):
+		source_path = src_media_path
+	else:
+		source_path = os.path.join(settings.MEDIA_ROOT, src_media_path)
+	
+	if os.path.isabs(encode_path):
+		output_path = encode_path
+	else:
+		output_path = os.path.join(settings.MEDIA_ROOT, encode_path)
+	
+	# Ensure paths are absolute
+	source_path = str(Path(source_path).resolve())
+	output_path = str(Path(output_path).resolve())
+	
+	# Verify SRT file exists
+	if not os.path.exists(srt_path_abs):
+		raise RuntimeError(f"SRT file not found: {srt_path_abs}")
+	
+	cmd = [
+		settings.FFMPEG_BIN, 
+		'-y',
 
+		# Inputs
+		'-i', source_path,
+		'-i', srt_path_abs,
 
+		# Stream mapping
+		'-map', '0:v:0',
+		'-map', '0:a?',
+		'-map', '1:0',
+
+		# Codecs
+		#'-c:v', 'libx264',
+		'-c:v', 'copy',
+		#'-preset', 'medium',
+		#'-crf', '18',
+		'-c:a', 'copy',
+		'-c:s', 'mov_text',
+
+		# Subtitle metadata
+		'-metadata:s:s:0', f'language={language_code}',
+
+		# Performance
+		'-threads', '8',
+		output_path,
+	]
+
+	try:
+		run_cmd(cmd)
+		logger.info(f"FFmpeg: Successfully inserted subtitles into encoded video: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"Subtitles insertion into encoded video failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Subtitles insertion into encoded video failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"FFmpeg: Subtitles insertion into encoded video failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg: Subtitles insertion into encoded video failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e

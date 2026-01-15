@@ -38,7 +38,7 @@ class BaseTaskWithRetry(Task):
 
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, is_transcription):
+def encode_caption_task(self, media_id, is_transcription, is_captions):
 	""" Add captions by burning into the video stream. """
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -130,7 +130,10 @@ def encode_caption_task(self, media_id, is_transcription):
 		encoded_path = None
 		started_at = timezone.now()
 		
-		encoded_path = ffmpeg.burn_srt_into_video(media_id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_font)
+		if is_captions:
+			encoded_path = ffmpeg.burn_srt_into_video(media_id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_font)
+		else:
+			encoded_path = ffmpeg.insert_srt_into_video(media_id, user_id, src_media_path, str(srt_path), str(encode_path), language_code)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
@@ -221,7 +224,7 @@ def encode_caption_task(self, media_id, is_transcription):
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def encode_subtitle_task(self, media_id, language_id, language_code, user_id):
 	"""
-	Add captions into video as subtitles. TBD
+	Add captions into video as subtitles.
 	"""
 	logger.debug(f"Starting task encode_subtitle_task: media={media_id}, language={language_code}, user={user_id}")
 	return True
