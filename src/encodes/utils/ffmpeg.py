@@ -89,7 +89,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code):
 	""" Insert captions into video as subtitle stream. """
-	logger.debug(f"FFmpeg: Inserting captions into encoded video as subtitles: media={media_id}, media_file={src_path}, encode_file={encode_path}, srt_path={srt_path}, user={user_id})")
+	logger.debug(f"FFmpeg: Inserting captions into encoded video as subtitles: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path}, user={user_id})")
 	
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
