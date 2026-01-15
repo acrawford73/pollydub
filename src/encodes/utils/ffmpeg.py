@@ -17,26 +17,20 @@ logger = logging.getLogger(__name__)
 
 
 
-def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_id, language_code):
+def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font):
 	"""
 	Burns captions into video file using FFmpeg.
 	Args:
-		media_id: Media ID
+		media_id: Media ID (logs only)
+		user_id: User ID (logs only)
 		src_media_path: media_file path
-		srt_path: SRT file path
-		encode_path: output encode_file path
-		language_id: Target language by id
+		srt_path: temporary SRT file path
+		encode_path: final output encode_file path
 		language_code: Target language code
-		font_file: Font file name
+		language_font: Font name
 	"""
 	logger.debug(f"Burning captions into video: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path})")
 	
-	language = Language.objects.filter(enabled=True).get(language_code=language_code)
-	language_font = language.font.font_name if language else 'Noto Sans Regular'
-	if not language:
-		logger.error(f"Language not found or not enabled: language={language_code}")
-	logger.debug(f"Acquired font: font='{language_font}', language={language_code}, media={media_id}, user={user_id}")
-
 	# Convert paths to absolute Path objects and then to strings
 	srt_path_abs = str(Path(srt_path).resolve())
 	
@@ -67,66 +61,32 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 	cmd = [
 		settings.FFMPEG_BIN, 
-		'-y', 					# overwrite output file
-		'-i', source_path,		# source media file
+		'-y', 					# always overwrite output file
+		'-i', source_path,		# source original media file
 		'-vf', filter_expr, 	# video filter expression, with font info
 		'-c:a', 'copy', 		# copy audio stream
 		'-c:v', 'libx264', 		# encode video stream
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
-		'-crf', '18', 			# constant rate factor
+		'-crf', '18', 			# constant rate factor, don't want any loss from original video
+		'-threads', '8',		# number of threads to run
 		output_path,			# output encode file path
 	]
 
 	try:
 		run_cmd(cmd)
 		logger.info(f"Successfully burned captions into video: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
-		# return output_path
+		return output_path
 	except RuntimeError as e:
 		logger.error(f"Failed to burn captions into video: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"Captions burning failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
-	# Create a new encode record and set status to COMPLETE
-	try:
-		# Get the Language, Media, and User objects from their IDs
-		target_language = Language.objects.get(pk=language_id)
-		media_obj = Media.objects.get(pk=media_id)
-		owner_obj = User.objects.get(pk=user_id)
-		
-		encode, created = Encode.objects.get_or_create(
-			media=media_obj, 
-			target_language=target_language, 
-			defaults={
-				'status': Encode.Status.COMPLETE, 
-				'owner': owner_obj,
-				'encode_file': encode_path,
-			})
-		if created:
-			logger.debug(f"Created new Encode record: encode.id={encode.id}, media={media_id}, target_language={language_id}, user={user_id}")
-		else:
-			logger.debug(f"Using existing Encode record: encode.id={encode.id}, media={media_id}, target_language={language_id}, user={user_id}")
 
-	except Exception as e:
-		logger.error(f"Failed to create Encode record: media={media_id}, target_language={language_id}, user={user_id}, error='{e}'")
-		
-		if 'encode' in locals():
-			encode.status = Encode.Status.FAILED
-			encode.save(update_fields=["status"])
-			logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, target_language={language_id}, user={user_id}")
-		
-		raise RuntimeError(f"Failed to create Encode record: media={media_id}, target_language={language_id}, user={user_id}, error='{str(e)}'") from e
-
-	# Save the encoded file in DB
-	with open(output_path, 'rb') as f:
-		encode.encode_file.save(Path(output_path).name, File(f), save=False)
-	logger.info(f"Encode file saved: encode={encode.id}, task=encode_caption_task, path={output_path}, language={language_code}, media={media_id}, user={user_id}")
-
-	encode.status = Encode.Status.COMPLETE
-	encode.save(update_fields=['status'])
-	logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, target_language={language_id}, user={user_id}")
-	return output_path
+def add_srt_into_video(media_id, user_id,src_media_path, srt_path, encode_path, language_code):
+	""" Insert captions into video as subtitle stream. """
+	logger.debug(f"Inserting captions into video: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path}, language_code={language_code}, user={user_id}")
 
 
-def add_srt_into_video(media_id, src_media_path, srt_path, encode_path, target_language):
-	""" Add caption into video as subtitle stream. """
-	
-	return
+		return output_path
+	except RuntimeError as e:
+		logger.error(f"Subtitles insertion into encoded video failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Subtitles insertion into encoded video failed: from path={src_media_path}, to path={encode_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e

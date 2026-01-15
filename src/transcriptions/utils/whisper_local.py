@@ -217,7 +217,42 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
 	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
-		
+	
+
+	### FIX FOR INCORRECT PUNCTUATION PLACEMENT FOR REVERSE LANGUAGES
+
+	# FROM: https://stackoverflow.com/questions/69424382/fixing-rtl-texts-from-logical-to-visual-before-embedding-in-video-as-subtitle/77587568?noredirect=1#comment138344140_77587568
+	# Such preprocessing for FFmpeg's subtitles is possible. 
+	# Here is an example of a python script that parses an existing .srt file, 
+	# determines for every section if it is rtl or not, 
+	# and adds the Right to Left Embedding unicode character to the beginning of the section if it is indeed rtl, 
+	# and the Pop Directional Formatting to the section's end. 
+	# When burned in by FFmpeg, the result solves both broken sentences and punctuation placement.
+	
+	# # Source - https://stackoverflow.com/a
+	# # Posted by Ron Regev, modified by community. See post 'Timeline' for change history
+	# # Retrieved 2026-01-14, License - CC BY-SA 4.0
+	# import pysrt
+	# from collections import Counter
+	# import unicodedata as ud
+	
+	# # Function that detects the dominant writing direction of a string
+	# # https://stackoverflow.com/a/75739782/10327858
+	# def dominant_strong_direction(s):
+	# 	count = Counter([ud.bidirectional(c) for c in list(s)])
+	# 	rtl_count = count['R'] + count['AL'] + count['RLE'] + count["RLI"]
+	# 	ltr_count = count['L'] + count['LRE'] + count["LRI"] 
+	# 	return "rtl" if rtl_count > ltr_count else "ltr"
+	
+	# filename = "file.srt"
+	# subs = pysrt.open(filename)
+	# for sub in subs:
+	# 	if dominant_strong_direction(sub.text) == "rtl":
+	# 		sub.text = "\u202b"+sub.text+"\u202c"
+	
+	# subs.save(filename, encoding='utf-8')
+
+
 	srt_lines = []
 	idx = 1
 	for seg in segments:
@@ -234,6 +269,6 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		#logger.debug(f"Segment: idx={idx}, start={start_time}, end={end_time}, text={text}")
 		
 		# Progress could be tracked here
-
+		
 		idx += 1
 	return srt_lines

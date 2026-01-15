@@ -20,7 +20,7 @@ from translations.models import Translation, TranslationSegment
 
 from transcriptions.utils.srt_tools import format_ts
 from encodes.utils import ffmpeg
-from files.utils.ffmpeg import run_cmd
+from files.utils.ffmpeg import run_cmd, get_video_metadata
 
 logger = logging.getLogger(__name__)
 
@@ -49,11 +49,14 @@ def encode_caption_task(self, media_id, is_transcription):
 	media_id = media.id
 	user_id = media.owner.id
 
+	logger.debug(f"Starting task encode_caption_task: media={media_id}, user={user_id}")
+
 	if is_transcription:
 		try:
 			transcription = Transcription.objects.select_related('owner', 'original_language').get(media=media_id)
 			language_id = transcription.original_language.id
 			language_code = transcription.original_language.language_code
+			language_font = transcription.original_language.font.font_name
 			logger.debug(f"Transcription found: media={media_id}, language={language_code}, user={user_id}")
 		except Transcription.DoesNotExist:
 			logger.error(f"Transcription not found: media={media_id}, user={user_id}")
@@ -63,12 +66,12 @@ def encode_caption_task(self, media_id, is_transcription):
 			translation = Translation.objects.select_related('owner', 'target_language').get(media=media_id)
 			language_id = translation.target_language.id
 			language_code = translation.target_language.language_code
+			language_font = translation.target_language.font.font_name
 			logger.debug(f"Translation found: media={media_id}, language={language_code}, user={user_id}")
 		except Translation.DoesNotExist:
 			logger.error(f"Translation not found: media={media_id}, user={user_id}")
 			raise RuntimeError("Translation not found for requested language.")
 
-	logger.debug(f"Starting task encode_caption_task: media={media_id}, user={user_id}")
 
 	# enc.status = Encode.Status.ENCODING
 	# enc.save(update_fields=["status"])
@@ -109,6 +112,7 @@ def encode_caption_task(self, media_id, is_transcription):
 	srt_path = Path(srt_path)
 
 	# save the temporary SRT file
+	# written as UTF-8 by default
 	try:
 		with open(srt_path, 'w') as f:
 			for segment in segments:
@@ -126,37 +130,92 @@ def encode_caption_task(self, media_id, is_transcription):
 		encoded_path = None
 		started_at = timezone.now()
 		
-		encoded_path = ffmpeg.burn_srt_into_video(media_id, user_id, src_media_path, str(srt_path), str(encode_path), language_id, language_code)
+		encoded_path = ffmpeg.burn_srt_into_video(media_id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_font)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
-		# if encoded_path is None:
-		# 	media.status = Media.Status.FAILED
-		# 	media.last_error = "Encoding failed"
-		# 	media.save(update_fields=['status', 'last_error'])
-		# 	logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-		# 	logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path},media={media_id}, user={user_id}")
-		# 	raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
+		if encoded_path is not None:
+			# Create a new encode record and set status to COMPLETE
+			try:
+				encode, created = Encode.objects.get_or_create(
+					media=media_id,
+					target_language=language_id,
+					defaults={
+						'owner': user_id,
+						'started_at': started_at,
+						'finished_at': finished_at,
+						'runtime': runtime,
+					}
+				)
+			except Exception as e:
+				logger.error(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{e}'")
+				media.status = Media.Status.FAILED
+				media.save(update_fields=['status'])
+				logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_id}, user={user_id}")
+				raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{str(e)}'") from e
 
-		media.status = Media.Status.READY
-		media.save(update_fields=['status'])
-		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+			if created:
+				logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
+			else:
+				logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
 
-		logger.info(f"Encoding runtime: start={started_at}, end={finished_at}, runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
-		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
-	
+			# Save the encoded file in DB
+			with open(encoded_path, 'rb') as f:
+				encode.encode_file.save(Path(encoded_path).name, File(f), save=False)
+			logger.info(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_path}, language={language_code}, media={media_id}, user={user_id}")
+
+			try:
+				is_valid, error_message, metadata = get_video_metadata(encoded_path)
+			
+				if is_valid:
+					encode.status = Encode.Status.COMPLETE
+					encode.metadata = metadata or {}
+					encode.save(update_fields=['status', 'metadata'])
+				else:
+					logger.error(f"Invalid encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{error_message}'")
+					
+					media.status = Media.Status.FAILED
+					media.last_error = error_message
+					media.save(update_fields=['status', 'last_error'])
+					logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
+					
+					encode.status = Encode.Status.FAILED
+					encode.last_error = error_message
+					encode.save(update_fields=['status', 'last_error'])
+					logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
+					raise RuntimeError(f"Invalid encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{error_message}'")
+
+			except Exception as e:
+				logger.error(f"Failed to get metadata from encoded video: path={encoded_file}, media={media_id}, user={user_id}")
+				media.status = Media.Status.FAILED
+				media.save(update_fields=['status'])
+				logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
+				raise RuntimeError(f"Failed to get metadata from encoded video: path={encoded_file}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+			# Delete the temporary SRT file
+			# srt_path.unlink()
+			# logger.debug(f"Temporary SRT file deleted: path={srt_path}, media={media_id}, user={user_id}")
+
+			# Delete the temporary encoded file
+			# encoded_path.unlink()
+			# logger.debug(f"Temporary encoded file deleted: path={encoded_path}, media={media_id}, user={user_id}")
+
+			media.status = Media.Status.READY
+			media.save(update_fields=['status'])
+			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+
+			logger.debug(f"Encoding runtime: start={format_ts(started_at)}, finished={format_ts(finished_at)}, runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
+			logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
+			return encoded_path
+
 	except Exception as e:
 		logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}, error='{e}'")
-	
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
-
-	#return str(encode_path.relative_to(settings.MEDIA_ROOT))
-	return encode_path
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)

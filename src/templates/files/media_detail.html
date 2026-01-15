@@ -14,12 +14,12 @@
 
     <h4 class="mt-5"><strong>Title: </strong>{{ asset.title }}</h4>
 
+    <p><strong>Original Language: </strong>{{ asset.original_language }}</p>
+    <p><strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}</p>
     <p><strong>Status: </strong><span id="mstatus">{{ asset.status }}</span></p>
     {% if asset.status == "Failed" %}
       <p><strong>Error: </strong>{{ asset.last_error }}</p>
     {% endif %}
-    <p><strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}</p>
-    <p><strong>Original Language: </strong>{{ asset.original_language }}</p>
 
     <div class="mb-3">
       <a class="btn btn-outline-info" href="{{ asset.media_file.url }}" download>Download Original Media</a>

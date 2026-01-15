@@ -89,12 +89,13 @@ FFMPEG_BIN=/usr/bin/ffmpeg
 FFPROBE_BIN=/usr/bin/ffprobe
 EXTRACT_AUDIO_LIMIT=300
 
-# Language Models
-WHISPER_MODEL=whisper-base-ct2
+# Language Models (must be *-ct2)
+WHISPER_MODEL=whisper-small-ct2
 WHISPER_MODEL_ENGLISH=whisper-base.en-ct2
 WHISPER_MODELS_PATH=/home/ubuntu/models/whisper
 WHISPER_DEVICE=cpu
 WHISPER_COMPUTE_TYPE=int8
+ARGOS_MODELS_PATH=/home/ubuntu/models/argos
 MARIAN_MODELS_PATH=/home/ubuntu/models/marian
 
 # Stripe

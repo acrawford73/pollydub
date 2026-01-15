@@ -126,11 +126,11 @@ def transcribe_captions_task(self, media_id, user_id):
 				media=media,
 				original_language=media.original_language,
 				defaults={
-					"owner": media.owner,
-					"started_at": started_at,
-					"finished_at": finished_at,
-					"runtime": runtime,
-					"status": Transcription.Status.TRANSCRIBING,
+					'owner': media.owner,
+					'started_at': started_at,
+					'finished_at': finished_at,
+					'runtime': runtime,
+					'status': Transcription.Status.TRANSCRIBING,
 				},
 			)
 
