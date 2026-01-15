@@ -148,10 +148,10 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 			# Create a new encode record and set status to COMPLETE
 			try:
 				encode, created = Encode.objects.get_or_create(
-					media=media_id,
+					media=media,
 					target_language=language_id,
 					defaults={
-						'owner': user_id,
+						'owner': media.owner,
 						'started_at': started_at,
 						'finished_at': finished_at,
 						'runtime': runtime,
