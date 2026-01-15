@@ -138,16 +138,16 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 				}
 			)
 		except Exception as e:
-			logger.error(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{e}'")
+			logger.error(f"Failed to create Encode record: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
 			media.status = Media.Status.FAILED
 			media.save(update_fields=['status'])
-			logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_id}, user={user_id}")
-			raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_id}, user={user_id}, error='{str(e)}'") from e
+			logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
+			raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_code}, user={user_id}, error='{str(e)}'") from e
 
 		if created:
-			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
+			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
 		else:
-			logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
+			logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
 
 		# Save the encoded file in DB
 		with open(encoded_abs_path, 'rb') as f:
@@ -159,6 +159,10 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 			is_valid, error_message, metadata = get_video_metadata(absolute_encoded_path)
 		
 			if is_valid:
+				media.status = Media.Status.READY
+				media.save(update_fields=['status'])
+				logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+
 				encode.status = Encode.Status.COMPLETE
 				encode.metadata = metadata or {}
 				encode.save(update_fields=['status', 'metadata'])
@@ -194,10 +198,6 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		# Delete the temporary encoded file
 		# encoded_path.unlink()
 		# logger.debug(f"Temporary encoded file deleted: path={encoded_path}, media={media_id}, user={user_id}")
-
-		media.status = Media.Status.READY
-		media.save(update_fields=['status'])
-		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 
 		logger.debug(f"Encoding runtime: start={format_ts(started_at)}, finished={format_ts(finished_at)}, runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
 		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
