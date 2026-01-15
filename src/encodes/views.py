@@ -40,8 +40,8 @@ class EncodeQueueTranscriptionCaptionsView(LoginRequiredMixin, View):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		is_transcription = True
 		is_captions = True
-		encode_id = encode_caption_task(media.id, is_transcription, is_captions).delay()
-		calculate_checksum_task(media.id).delay()	
+		encode_id = encode_caption_task.delay(media.id, is_transcription, is_captions)
+		calculate_checksum_task.delay(media.id)
 		return redirect('media-detail', pk=media.id)
 
 
@@ -51,8 +51,8 @@ class EncodeQueueTranscriptionSubtitlesView(OwnerFormView):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		is_transcription = True
 		is_captions = False
-		encode_id = encode_caption_task(media.id, is_transcription, is_captions).delay()
-		calculate_checksum_task(encode_id).delay()
+		encode_id = encode_caption_task.delay(media.id, is_transcription, is_captions)
+		calculate_checksum_task.delay(encode_id)
 		return redirect('media-detail', pk=media.id)
 
 	# model = Media
