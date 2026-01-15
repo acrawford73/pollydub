@@ -147,13 +147,13 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 			logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
 
 		# Convert absolute to relative path for saving to DB
-		encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
+		# encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
+		encoded_rel_path = Path(encoded_abs_path).name
 		print();print(encoded_rel_path);print()
 				
 		# Save the encoded file in DB
 		with open(encoded_abs_path, 'rb') as f:
 			encode.encode_file.save(encoded_rel_path, File(f), save=False) # saves to file system
-			encode.encode_file = encoded_rel_path
 			encode.save(update_fields=['encode_file']) # saves to DB
 
 		try:
@@ -204,6 +204,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		# logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
 
 		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
+		encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
 		return str(encoded_rel_path)
 
 	except Exception as e:
