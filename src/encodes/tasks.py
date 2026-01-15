@@ -46,6 +46,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		logger.error(f"Media not found: media={media_id}, task=encode_caption_task")
 		raise RuntimeError("Media not found for requested ID.")
 
+	# for logs
 	media_id = media.id
 	user_id = media.owner.id
 
@@ -53,69 +54,52 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 
 	if is_transcription:
 		try:
-			transcription = Transcription.objects.select_related('owner', 'original_language').get(media=media_id)
-			language_id = transcription.original_language
-			language_code = transcription.original_language.language_code
-			language_font = transcription.original_language.font.font_name
+			transcription = Transcription.objects.select_related('owner', 'original_language__font').get(media=media)
+			segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
+			language = transcription.original_language
+			language_code = language.language_code
+			language_font = language.font.font_name
 			logger.debug(f"Transcription found: media={media_id}, language={language_code}, user={user_id}")
 		except Transcription.DoesNotExist:
 			logger.error(f"Transcription not found: media={media_id}, user={user_id}")
 			raise RuntimeError("Transcription not found for requested language.")
 	else:
 		try:
-			translation = Translation.objects.select_related('owner', 'target_language').get(media=media_id)
-			language_id = translation.target_language
-			language_code = translation.target_language.language_code
-			language_font = translation.target_language.font.font_name
+			translation = Translation.objects.select_related('owner', 'target_language__font').get(media=media)
+			segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
+			language = translation.target_language
+			language_code = language.language_code
+			language_font = language.font.font_name
 			logger.debug(f"Translation found: media={media_id}, language={language_code}, user={user_id}")
 		except Translation.DoesNotExist:
 			logger.error(f"Translation not found: media={media_id}, user={user_id}")
 			raise RuntimeError("Translation not found for requested language.")
 
+	language_code = language.language_code
+	language_font = language.font.font_name
+
 	media.status = Media.Status.ENCODING
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
-	
+
 	# Save encoded video in user's video folder
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
-	if is_captions:
-		encode_file = str(media_id) + '_' + language_code + '_captions.mp4'
-	else:
-		encode_file = str(media_id) + '_' + language_code + '_subtitles.mp4'
+
+	suffix = 'captions' if is_captions else 'subtitles'
+	encode_file = f"{media.id}_{language_code}_{suffix}.mp4"
+	srt_file = f"{media.id}_{language_code}_{suffix}.srt"
+
 	encode_path = encode_dir / encode_file
-	encode_path = Path(encode_path)
+	srt_path = encode_dir / srt_file
 	
-	# # Get source path: prefer file_path (absolute path), fallback to original_video_file.path
-	# if media.file_path and os.path.exists(media.file_path):
-	# 	src_media_path = media.file_path
-	# elif media.media_file and os.path.exists(media.media_file.path):
-	# 	src_media_path = media.media_file.path
-	# else:
-	# 	raise ValueError(f"No video file found: media={media_id}, path={media.file_path}, user={user_id}")
-
-	src_media_path = media.media_file.path
-
-	# Load segments
-	if is_transcription:
-		segments = TranscriptionSegment.objects.filter(transcription_id=transcription.id).order_by('idx').values('idx', 'start', 'end', 'text')
-	else:
-		segments = TranslationSegment.objects.filter(translation_id=translation.id).order_by('idx').values('idx', 'start', 'end', 'text')
-
-	# create temporary SRT file from segments
-	srt_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
-	srt_dir.mkdir(parents=True, exist_ok=True)
-	if is_captions:
-		srt_file = str(media_id) + '_' + language_code + '_captions.srt'
-	else:
-		srt_file = str(media_id) + '_' + language_code + '_subtitles.srt'
-	srt_path = srt_dir / srt_file
-	srt_path = Path(srt_path)
+	# Source media absolute path
+	src_media_path = Path(media.media_file.path).resolve()
 
 	# save the temporary SRT file
 	# written as UTF-8 by default
 	try:
-		with open(srt_path, 'w') as f:
+		with srt_path.open('w', encoding='utf-8') as f:
 			for segment in segments:
 				f.write(f"{segment['idx']}\n")
 				f.write(f"{format_ts(segment['start'])} --> {format_ts(segment['end'])}\n")
@@ -132,19 +116,22 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		started_at = timezone.now()
 		
 		if is_captions:
-			encoded_path = ffmpeg.burn_srt_into_video(media_id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_font)
+			encoded_abs_path = ffmpeg.burn_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_font)
 		else:
-			encoded_path = ffmpeg.insert_srt_into_video(media_id, user_id, src_media_path, str(srt_path), str(encode_path), language_code)
+			encoded_abs_path = ffmpeg.insert_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
+
+		# Convert absolute to relative exactly once
+		encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
 
 		if encoded_path is not None:
 			# Create a new encode record!
 			try:
 				encode, created = Encode.objects.get_or_create(
 					media=media,
-					target_language=language_id,
+					target_language=language,
 					defaults={
 						'owner': media.owner,
 						'started_at': started_at,
@@ -165,10 +152,8 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 				logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_id}, user={user_id}")
 
 			# Save the encoded file in DB
-			# encoded_path is relative to MEDIA_ROOT, so construct absolute path
-			absolute_encoded_path = BASE_MEDIA_ROOT / encoded_path
-			with open(absolute_encoded_path, 'rb') as f:
-				encode.encode_file.save(Path(encoded_path).name, File(f), save=False)
+			with open(encoded_abs_path, 'rb') as f:
+				encode.encode_file.save(encoded_rel_path.name, File(f), save=False)
 			logger.info(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_path}, language={language_code}, media={media_id}, user={user_id}")
 
 			try:
@@ -218,7 +203,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 
 			logger.debug(f"Encoding runtime: start={format_ts(started_at)}, finished={format_ts(finished_at)}, runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
 			logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}")
-			return encoded_path
+			return str(encoded_rel_path)
 
 	except Exception as e:
 		logger.error(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}, error='{e}'")
