@@ -179,9 +179,8 @@ def get_video_metadata(file_path):
 			'has_audio': any(s.get('codec_type') == 'audio' for s in streams),
 		}
 
-		logger.info(f"Video file validated successfully: path={file_path} (format={metadata['format_name']}, codec={metadata['video_codec']}, duration={metadata['duration']}s)")
-		return True, None, metadata
-			
+		logger.info(f"Video file validated successfully: path={file_path}, format='{metadata['format_name']}', codec={metadata['video_codec']}, duration={metadata['duration']}s)")
+		return True, None, metadata		
 	
 	except Exception as e:
 		logger.exception(f"Validation error: path={file_path}, error='{e}'")
@@ -285,7 +284,7 @@ def validate_video_file(file_path):
 			'has_audio': any(s.get('codec_type') == 'audio' for s in streams),
 		}
 
-		logger.info(f"Video file validated successfully: path={file_path} (format={metadata['format_name']}, codec={metadata['video_codec']}, duration={metadata['duration']}s)")
+		logger.info(f"Video file validated successfully: path={file_path}, format='{metadata['format_name']}', codec={metadata['video_codec']}, duration={metadata['duration']}s)")
 		return True, None, metadata
 		
 	except Exception as e:
@@ -388,7 +387,7 @@ def validate_audio_file(file_path):
 			#'has_audio': any(s.get('codec_type') == 'audio' for s in streams),
 		}
 		
-		logger.info(f"Audio file validated successfully: path={file_path}, (format={metadata['format_name']}, codec={metadata['audio_codec']}, size={metadata['size']} bytes, duration={metadata['duration']} sec.)")
+		logger.info(f"Audio file validated successfully: path={file_path}, format={metadata['format_name']}', codec={metadata['audio_codec']}, size={metadata['size']} bytes, duration={metadata['duration']} sec.)")
 		
 		return True, None, metadata
 		
