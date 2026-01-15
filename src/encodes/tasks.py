@@ -185,7 +185,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 				raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
 
 		except Exception as e:
-			logger.error(f"Failed to get metadata from encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}")
+			logger.error(f"Failed to get metadata from encoded video: path={encoded_path}, media={media_id}, user={user_id}")
 			encode.status = Encode.Status.FAILED
 			encode.last_error = str(e)
 			encode.save(update_fields=['status', 'last_error'])
@@ -193,7 +193,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 			media.status = Media.Status.FAILED
 			media.save(update_fields=['status'])
 			logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
-			raise RuntimeError(f"Failed to get metadata from encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+			raise RuntimeError(f"Failed to get metadata from encoded video: path={encoded_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 		# Delete the temporary SRT file
 		# srt_path.unlink()
@@ -209,12 +209,12 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		return encode.id
 
 	except Exception as e:
-		logger.error(f"Encoding failed: task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'")
+		logger.error(f"Encoding failed: task=encode_caption_task, path={encoded_path}, media={media_id}, user={user_id}, error='{e}'")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
+		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encoded_path}, media={media_id}, user={user_id}")
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
