@@ -54,7 +54,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 	if is_transcription:
 		try:
 			transcription = Transcription.objects.select_related('owner', 'original_language').get(media=media_id)
-			language_id = transcription.original_language.id
+			language_id = transcription.original_language
 			language_code = transcription.original_language.language_code
 			language_font = transcription.original_language.font.font_name
 			logger.debug(f"Transcription found: media={media_id}, language={language_code}, user={user_id}")
@@ -64,7 +64,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 	else:
 		try:
 			translation = Translation.objects.select_related('owner', 'target_language').get(media=media_id)
-			language_id = translation.target_language.id
+			language_id = translation.target_language
 			language_code = translation.target_language.language_code
 			language_font = translation.target_language.font.font_name
 			logger.debug(f"Translation found: media={media_id}, language={language_code}, user={user_id}")
@@ -72,11 +72,6 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 			logger.error(f"Translation not found: media={media_id}, user={user_id}")
 			raise RuntimeError("Translation not found for requested language.")
 
-
-	# enc.status = Encode.Status.ENCODING
-	# enc.save(update_fields=["status"])
-	# logger.debug(f"Encode status updated: status={enc.status}, media={media_id}, language={lang_code}, user={user_id}")
-	
 	media.status = Media.Status.ENCODING
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
