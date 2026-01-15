@@ -122,9 +122,6 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
-		# Convert absolute to relative exactly once
-		encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
-
 		# Create a new encode record!
 		try:
 			encode, created = Encode.objects.get_or_create(
@@ -149,23 +146,27 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 		else:
 			logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
 
-		# Save the encoded file in DB
-		with open(encoded_abs_path, 'rb') as f:
-			encode.encode_file.save(encoded_rel_path.name, File(f), save=False)
-		logger.info(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
-
 		try:
 			# Use absolute path for metadata check
 			is_valid, error_message, metadata = get_video_metadata(encoded_abs_path)
 		
 			if is_valid:
-				media.status = Media.Status.READY
-				media.save(update_fields=['status'])
-				logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+				# Convert absolute to relative exactly once
+				encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
+				
+				# Save the encoded file in DB
+				with open(encoded_abs_path, 'rb') as f:
+					encode.encode_file.save(encoded_rel_path, File(f), save=False)
 
 				encode.status = Encode.Status.COMPLETE
 				encode.metadata = metadata or {}
-				encode.save(update_fields=['status', 'metadata'])
+				encode.save(update_fields=['status', 'metadata', 'encode_file'])
+				logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
+				logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
+
+				media.status = Media.Status.READY
+				media.save(update_fields=['status'])
+				logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 			else:
 				logger.error(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
 				
