@@ -127,14 +127,19 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 			encode, created = Encode.objects.create(
 				media=media,
 				target_language=language,
-				defaults={
-					'owner': media.owner,
-					'stt_type': stt_type,
-					'caption_type': caption_type,
-					'started_at': started_at,
-					'finished_at': finished_at,
-					'runtime': runtime,
-				}
+				stt_type=stt_type,
+				caption_type=caption_type,
+				started_at=started_at,
+				finished_at=finished_at,
+				runtime=runtime,
+				# defaults={
+				# 	'owner': media.owner,
+				# 	'stt_type': stt_type,
+				# 	'caption_type': caption_type,
+				# 	'started_at': started_at,
+				# 	'finished_at': finished_at,
+				# 	'runtime': runtime,
+				# }
 			)
 		except Exception as e:
 			logger.error(f"Failed to create Encode record: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
