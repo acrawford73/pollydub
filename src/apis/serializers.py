@@ -143,9 +143,11 @@ class DubSerializerStatus(serializers.ModelSerializer):
 # Encodes
 class EncodeSerializerList(serializers.ModelSerializer):
 	""" Encode list from a user's account."""
+	target_language = serializers.CharField(source='target_language.language_code', read_only=True)
 	class Meta:
 		model = Encode
 		fields = ['id', 'media', 'encode_file', 'encode_profile', 
+			'target_language', 'caption_type', 'stt_type',
 			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
 
@@ -157,9 +159,13 @@ class EncodeSerializerNested(serializers.ModelSerializer):
 
 class EncodeSerializerDetail(serializers.ModelSerializer):
 	""" Encode detail from a user's account. """
+	target_language = serializers.CharField(source='target_language.language_code', read_only=True)
 	class Meta:
 		model = Encode
-		fields = '__all__'
+		fields = ['id', 'media', 'encode_file', 'encode_profile', 
+			'target_language', 'caption_type', 'stt_type',  
+			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
+			'runtime', 'created_at', 'updated_at', 'status', 'last_error']
 
 class EncodeSerializerStatus(serializers.ModelSerializer):
 	""" Encode status from a user's account. """
