@@ -38,10 +38,10 @@ class EncodeQueueTranscriptionCaptionsView(LoginRequiredMixin, View):
 	""" Encode video with captions from the selected Transcription """
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
-		is_transcription = True
-		is_captions = True
+		stt_type = Encode.STTType.TRANSCRIPTION
+		encode_type = Encode.EncodeType.CAPTIONS
 		# Chain tasks: encode_caption_task returns encode.id, which is passed to calculate_checksum_task
-		chain(encode_caption_task.s(media.id, is_transcription, is_captions), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, encode_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
@@ -49,10 +49,9 @@ class EncodeQueueTranscriptionSubtitlesView(LoginRequiredMixin, View):
 	""" Encode video with subtitles from the selected Transcription """
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
-		is_transcription = True
-		is_captions = False
-		# Chain tasks: encode_caption_task returns encode.id, which is passed to calculate_checksum_task
-		chain(encode_caption_task.s(media.id, is_transcription, is_captions), calculate_checksum_task.s()).apply_async()
+		stt_type = Encode.STTType.TRANSCRIPTION
+		encode_type = Encode.EncodeType.SUBTITLES
+		chain(encode_caption_task.s(media.id, stt_type, encode_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 	# model = Media

@@ -38,7 +38,7 @@ class BaseTaskWithRetry(Task):
 
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, is_transcription, is_captions):
+def encode_caption_task(self, media_id, stt_type, encode_type):
 	""" Add captions by burning into the video stream. """
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -52,7 +52,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 
 	logger.debug(f"Starting task encode_caption_task: media={media_id}, user={user_id}")
 
-	if is_transcription:
+	if stt_type == Encode.STTType.TRANSCRIPTION:
 		try:
 			transcription = Transcription.objects.select_related('owner', 'original_language__font').get(media=media)
 			segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
@@ -86,7 +86,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
 
-	suffix = 'captions' if is_captions else 'subtitles'
+	suffix = 'captions' if encode_type == Encode.EncodeType.CAPTIONS else 'subtitles'
 	encode_file = f"{media.id}_{language_code}_{suffix}.mp4"
 	srt_file = f"{media.id}_{language_code}_{suffix}.srt"
 
@@ -114,7 +114,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 	try:
 		started_at = timezone.now()
 		
-		if is_captions:
+		if encode_type == Encode.EncodeType.CAPTIONS:
 			encoded_abs_path = ffmpeg.burn_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_font)
 		else:
 			encoded_abs_path = ffmpeg.insert_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code)
@@ -129,6 +129,8 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 				target_language=language,
 				defaults={
 					'owner': media.owner,
+					'stt_type': stt_type,
+					'encode_type': encode_type,
 					'started_at': started_at,
 					'finished_at': finished_at,
 					'runtime': runtime,
