@@ -60,10 +60,10 @@ class Encode(models.Model):
 	These videos will be available for download by the owner.
 	Available for download on S3 compatible object storage CDN.
 	"""
-	class STTType(models.TextChoices):
+	class SttType(models.TextChoices):
 		TRANSCRIPTION = 'Transcription'
 		TRANSLATION = 'Translation'
-	class EncodeType(models.TextChoices):
+	class CaptionType(models.TextChoices):
 		CAPTIONS = 'Captions'
 		SUBTITLES = 'Subtitles'
 	class Status(models.TextChoices):
@@ -76,8 +76,8 @@ class Encode(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='encode_users')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
-	stt_type = models.CharField(max_length=32, choices=STTType.choices, default=STTType.TRANSCRIPTION)
-	encode_type = models.CharField(max_length=32, choices=EncodeType.choices, default=EncodeType.CAPTIONS)
+	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
+	caption_type = models.CharField(max_length=32, choices=CaptionType.choices, default=CaptionType.CAPTIONS)
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
 	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
@@ -99,7 +99,7 @@ class Encode(models.Model):
 	class Meta:
 		ordering = ['-created_at']
 		constraints = [
-			models.UniqueConstraint(fields=['media', 'target_language', 'stt_type', 'encode_type'], name='unique_media_target_language_encode')
+			models.UniqueConstraint(fields=['media', 'target_language', 'stt_type', 'caption_type'], name='unique_media_target_language_encode')
 		]
 		indexes = [
 			Index(fields=['media', 'encode_file']),
