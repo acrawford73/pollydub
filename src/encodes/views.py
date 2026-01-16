@@ -45,7 +45,7 @@ class EncodeQueueTranscriptionCaptionsView(LoginRequiredMixin, View):
 		return redirect('media-detail', pk=media.id)
 
 
-class EncodeQueueTranscriptionSubtitlesView(OwnerFormView):
+class EncodeQueueTranscriptionSubtitlesView(LoginRequiredMixin, View):
 	""" Encode video with subtitles from the selected Transcription """
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)

@@ -228,13 +228,18 @@ def calculate_checksum_task(self, encode_id):
 		logger.error(f"Encode record not found: encode={encode_id}, task=calculate_checksum_task")
 		raise
 
-	# Get file path: prefer file_path (absolute path), fallback to media_file.path
+	# Get file path: check if encode_file field has a value and the file exists
 	encode_file = None
-	if encode.encode_file and encode.encode_file.exists():
-		encode_file = encode.encode_file.path
+	if encode.encode_file and encode.encode_file.name:
+		# Check if file exists on storage
+		if os.path.exists(encode.encode_file.path):
+			encode_file = encode.encode_file.path
+		else:
+			logger.error(f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, user={encode.owner.id}")
+			raise ValueError(f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, user={encode.owner.id}")
 	else:
-		logger.error(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, user={encode.owner.id}")
-		raise ValueError(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, user={encode.owner.id}")
+		logger.error(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, user={encode.owner.id}")
+		raise ValueError(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, user={encode.owner.id}")
 
 	logger.debug(f"Calculating SHA256 checksum: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, user={encode.owner.id}")
 	try:
