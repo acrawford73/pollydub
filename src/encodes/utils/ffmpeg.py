@@ -1,20 +1,19 @@
-import os, json, subprocess, shlex
+import os
+import json
+import subprocess
+import shlex
 import logging
-from django.conf import settings
-from django.core.files import File
 from pathlib import Path
-import tempfile
+
+from django.conf import settings
 
 from files.utils.ffmpeg import run_cmd
-from languages.models import Language, Font, FontMap
-from encodes.models import Encode
-from files.models import Media
-from django.contrib.auth import get_user_model
-
-User = get_user_model()
 
 logger = logging.getLogger(__name__)
 
+
+# FFmpeg H.264 Video Encoding Guide
+# https://trac.ffmpeg.org/wiki/Encode/H.264
 
 
 def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font):
@@ -23,11 +22,11 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 	Args:
 		media_id: Media ID (logs only)
 		user_id: User ID (logs only)
-		src_media_path: media_file path
-		srt_path: temporary SRT file path
-		encode_path: final output encode_file path
+		src_media_path: Original media_file path
+		srt_path: Temporary SRT file path
+		encode_path: Final output encode_file path
 		language_code: Target language code
-		language_font: Font name
+		language_font: Font and style
 	"""
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
@@ -54,7 +53,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		"charenc=UTF-8:"
 		"force_style="
 		f"'FontName={language_font},"
-		"FontSize=24,"
+		"FontSize=26,"
 		"PrimaryColour=&HFFFFFF&,"
 		"OutlineColour=&H000000&,"
 		"BorderStyle=1,"
@@ -87,7 +86,6 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code):
 	""" Insert captions into video as subtitle stream. """
-	logger.debug(f"FFmpeg: Inserting captions into encoded video as subtitles: media={media_id}, media_file={src_media_path}, encode_file={encode_path}, srt_path={srt_path}, user={user_id})")
 	
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
@@ -117,12 +115,12 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 		'-map', '1:0',		# Subtitles
 
 		# Codecs
+		'-c:v', 'copy',		# copy video
 		#'-c:v', 'libx264',
-		'-c:v', 'copy',
 		#'-preset', 'medium',
 		#'-crf', '18',
-		'-c:a', 'copy',
-		'-c:s', 'mov_text',
+		'-c:a', 'copy',		# copy audio
+		'-c:s', 'mov_text',	# subtitles codec
 
 		# Subtitle metadata
 		'-metadata:s:s:0', f'language={language_code}',

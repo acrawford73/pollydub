@@ -30,7 +30,7 @@
     <!-- Transcriptions -->
     <div class="row">
       <div class="col-md-4">
-        <h5>Captions</h5>
+        <h5>Transcription</h5>
         {% for c in asset.captions.all %}
           <strong>Language: </strong>{{ c.original_language }}<br />
           <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
