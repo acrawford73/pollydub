@@ -109,7 +109,7 @@
             {% if e.status == "Complete" %}
               <ul id="encodesList">
                 {% if e.encode_file %}
-                  <li><a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.is_captions|yesno:"Captions,Subtitles" }})</li>
+                  <li><a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.caption_type == "Captions" %}Captions{% else %}Subtitles{% endif %})</li>
                 {% endif %}
               </ul>
             {% endif %}

@@ -50,7 +50,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	media_id = media.id
 	user_id = media.owner.id
 
-	logger.debug(f"Starting task encode_caption_task: media={media_id}, user={user_id}")
+	logger.debug(f"Starting task encode_caption_task: caption_type={caption_type}, stt_type={stt_type}, media={media_id}, user={user_id}")
 
 	if stt_type == Encode.SttType.TRANSCRIPTION:
 		try:
@@ -59,7 +59,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 			language = transcription.original_language
 			language_code = language.language_code
 			language_font = language.font.font_name
-			logger.debug(f"Transcription found: media={media_id}, language={language_code}, user={user_id}")
+			logger.debug(f"Transcription found: transcription={transcription.id}, media={media_id}, language={language_code}, user={user_id}")
 		except Transcription.DoesNotExist:
 			logger.error(f"Transcription not found: media={media_id}, user={user_id}")
 			raise RuntimeError("Transcription not found for requested language.")
@@ -70,7 +70,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 			language = translation.target_language
 			language_code = language.language_code
 			language_font = language.font.font_name
-			logger.debug(f"Translation found: media={media_id}, language={language_code}, user={user_id}")
+			logger.debug(f"Translation found: translation={translation.id}, media={media_id}, language={language_code}, user={user_id}")
 		except Translation.DoesNotExist:
 			logger.error(f"Translation not found: media={media_id}, user={user_id}")
 			raise RuntimeError("Translation not found for requested language.")
