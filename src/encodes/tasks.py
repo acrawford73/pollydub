@@ -126,6 +126,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 		try:
 			encode, created = Encode.objects.create(
 				media=media,
+				owner=media.owner,
 				target_language=language,
 				stt_type=stt_type,
 				caption_type=caption_type,
