@@ -123,8 +123,9 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
 		# Create a new encode record!
+		# The unique constraint allows same media+target_language with different stt_type or caption_type
 		try:
-			encode, created = Encode.objects.create(
+			encode = Encode.objects.create(
 				media=media,
 				owner=media.owner,
 				target_language=language,
@@ -133,26 +134,14 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 				started_at=started_at,
 				finished_at=finished_at,
 				runtime=runtime,
-				# defaults={
-				# 	'owner': media.owner,
-				# 	'stt_type': stt_type,
-				# 	'caption_type': caption_type,
-				# 	'started_at': started_at,
-				# 	'finished_at': finished_at,
-				# 	'runtime': runtime,
-				# }
 			)
+			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, caption_type={caption_type}, user={user_id}")
 		except Exception as e:
-			logger.error(f"Failed to create Encode record: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
+			logger.error(f"Failed to create Encode record: media={media_id}, language={language_code}, stt_type={stt_type}, caption_type={caption_type}, user={user_id}, error='{e}'")
 			media.status = Media.Status.FAILED
 			media.save(update_fields=['status'])
 			logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
-			raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_code}, user={user_id}, error='{str(e)}'") from e
-
-		if created:
-			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
-		else:
-			logger.debug(f"Using existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, user={user_id}")
+			raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_code}, stt_type={stt_type}, caption_type={caption_type}, user={user_id}, error='{str(e)}'") from e
 
 		# Convert absolute to relative path for saving to DB
 		# encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
