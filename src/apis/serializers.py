@@ -153,6 +153,7 @@ class EncodeSerializerList(serializers.ModelSerializer):
 
 class EncodeSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
+	target_language = serializers.CharField(source='target_language.language_code', read_only=True)
 	class Meta:
 		model = Encode
 		fields = ['id', 'stt_type', 'caption_type', 'target_language', 'status']
