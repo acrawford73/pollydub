@@ -147,7 +147,9 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 
 		# Convert absolute to relative path for saving to DB
 		# encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)
-		encoded_filename = Path(encoded_abs_path).name
+		
+		# encoded_filename = Path(encoded_abs_path).name
+		encoded_filename = encode_path.name
 		
 		# Save the encoded file in DB
 		with open(encoded_abs_path, 'rb') as f:
