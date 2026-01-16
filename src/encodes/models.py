@@ -76,7 +76,7 @@ class Encode(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='encode_users')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
-	stt_type = models.CharField(max_length=32, choices=STTType.choices, default=STTType.CAPTIONS)
+	stt_type = models.CharField(max_length=32, choices=STTType.choices, default=STTType.TRANSCRIPTION)
 	encode_type = models.CharField(max_length=32, choices=EncodeType.choices, default=EncodeType.CAPTIONS)
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
