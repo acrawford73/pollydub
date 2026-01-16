@@ -158,6 +158,7 @@ MIDDLEWARE = [
 	'django.middleware.security.SecurityMiddleware',
 	#'corsheaders.middleware.CorsMiddleware',
 	'django.contrib.sessions.middleware.SessionMiddleware',
+	'django.middleware.locale.LocaleMiddleware',
 	'django.middleware.common.CommonMiddleware',
 	'django.middleware.csrf.CsrfViewMiddleware',
 	'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -236,7 +237,6 @@ PASSWORD_HASHERS = [
 ### INTERNATIONALIZATION
 # https://docs.djangoproject.com/en/4.2/topics/i18n/
 LANGUAGE_CODE = 'en-us'
-USE_I18N = True
 USE_THOUSAND_SEPARATOR = False
 THOUSAND_SEPARATOR = ','
 
@@ -244,6 +244,20 @@ THOUSAND_SEPARATOR = ','
 # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 TIME_ZONE = config('DB_TIME_ZONE')
 USE_TZ = True
+
+USE_I18N = True
+USE_L10N = True
+LANGUAGE_CODE = 'en'
+LANGUAGES = [
+	('en', 'English'),
+	('fr', 'French'),
+	('es', 'Spanish'),
+	('de', 'German'),
+	('cs', 'Czech'),
+]
+LOCALE_PATHS = [
+	BASE_DIR / 'locale',
+]
 
 
 # DigitalOcean Spaces configuration
