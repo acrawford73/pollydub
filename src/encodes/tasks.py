@@ -130,11 +130,11 @@ def encode_caption_task(self, media_id, stt_type, encode_type):
 				defaults={
 					'owner': media.owner,
 					'stt_type': stt_type,
+					'caption_type': caption_type,
 					'encode_type': encode_type,
 					'started_at': started_at,
 					'finished_at': finished_at,
 					'runtime': runtime,
-					'is_captions': is_captions,
 				}
 			)
 		except Exception as e:
