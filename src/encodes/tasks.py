@@ -86,9 +86,11 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
 
-	suffix = 'captions' if caption_type == Encode.CaptionType.CAPTIONS else 'subtitles'
-	encode_file = f"{media.id}_{language_code}_{suffix}.mp4"
-	srt_file = f"{media.id}_{language_code}_{suffix}.srt"
+	cap_type = 'cap' if caption_type == Encode.CaptionType.CAPTIONS else 'sub'
+	tr_type = 'tc' if stt_type == Encode.SttType.TRANSCRIPTION else 'tl'
+
+	encode_file = f"{media.id}_{language_code}_{cap_type}_{tr_type}.mp4"
+	srt_file = f"{media.id}_{language_code}_{cap_type}_{tr_type}.srt"
 
 	encode_path = encode_dir / encode_file
 	srt_path = encode_dir / srt_file
