@@ -73,7 +73,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		'-c:a', 'copy', 		# copy audio stream
 		'-c:v', 'libx264', 		# encode video stream
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
-		'-crf', '18', 			# constant rate factor, don't want any loss from original video
+		'-crf', '20', 			# constant rate factor
 		'-threads', '8',		# number of threads to run
 		str(output_path),		# output encode file path
 	]
@@ -131,7 +131,7 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 		'-disposition:s:0', 'default',
 
 		# Performance
-		'-threads', '8',
+		'-threads', '4',
 		str(output_path),
 	]
 

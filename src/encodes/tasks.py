@@ -132,6 +132,7 @@ def encode_caption_task(self, media_id, is_transcription, is_captions):
 					'started_at': started_at,
 					'finished_at': finished_at,
 					'runtime': runtime,
+					'is_captions': is_captions,
 				}
 			)
 		except Exception as e:
