@@ -155,7 +155,7 @@ class EncodeSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
 	class Meta:
 		model = Encode
-		fields = ['id', 'stt_type', 'caption_type', 'status']
+		fields = ['id', 'stt_type', 'caption_type', 'target_language', 'status']
 
 class EncodeSerializerDetail(serializers.ModelSerializer):
 	""" Encode detail from a user's account. """
