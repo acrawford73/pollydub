@@ -79,7 +79,7 @@ class MediaListAPI(generics.ListAPIView):
 	serializer_class = MediaSerializerList
 	#renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['status', 'media_type']
+	filterset_fields = ['status', 'media_type', 'original_language']
 	ordering_fields = ['created']
 	ordering = ['-created']
 	
