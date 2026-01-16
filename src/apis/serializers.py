@@ -148,7 +148,7 @@ class EncodeSerializerList(serializers.ModelSerializer):
 		model = Encode
 		fields = ['id', 'media', 'encode_file', 'encode_profile', 
 			'target_language', 'caption_type', 'stt_type',
-			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
+			'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
 
 class EncodeSerializerNested(serializers.ModelSerializer):

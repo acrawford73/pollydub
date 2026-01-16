@@ -124,7 +124,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 
 		# Create a new encode record!
 		try:
-			encode, created = Encode.objects.get_or_create(
+			encode, created = Encode.objects.create(
 				media=media,
 				target_language=language,
 				defaults={

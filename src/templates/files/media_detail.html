@@ -118,8 +118,8 @@
             <ul>
               <li>No encoded videos are available.</li>
             </ul>
+            <br />
           {% endfor %}
-        <br />
         {% if asset.status == "Ready" or asset.status == "Failed" %}
           <strong>Transcribed Video</strong><br />
           <a class="btn btn-primary" href="{% url 'encode-queue-transcription-captions' asset.id %}">Create Video with Captions</a><br /><br />
