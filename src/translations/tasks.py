@@ -165,9 +165,9 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 
 
-from translations.sentence_grouping import group_segments_into_sentences
-from translations.redistribute import redistribute_text
-from translations.argos_local import ArgosTranslator
+from translations.utils.sentence_grouping import group_segments_into_sentences
+from translations.utils.redistribute import redistribute_text
+from translations.utils.argos_local import ArgosTranslator
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_caption_task_foreign(self, media_id, user_id, translation_id, target_language_id):
