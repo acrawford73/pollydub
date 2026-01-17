@@ -24,4 +24,5 @@ pyvenv.cfg
 .env
 .lock
 .DS_Store
+.cursor
 pushit

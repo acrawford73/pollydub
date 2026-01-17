@@ -107,8 +107,8 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 		raise RuntimeError(f"SRT file not found: {srt_path}")
 
 	# Force non-MP4 media to MP4 format extension
-	if output_path.suffix.lower() != '.mp4':
-		output_path = output_path.with_suffix('.mp4')
+	# if output_path.suffix.lower() != '.mp4':
+	# 	output_path = output_path.with_suffix('.mp4')
 		
 	cmd = [
 		settings.FFMPEG_BIN, 

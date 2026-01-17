@@ -93,6 +93,12 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	# Get the file extension from the source media
 	src_media_ext = Path(media.media_file.path).suffix
 	src_media_ext = src_media_ext.lower()
+	
+	# HardSub videos MUST be transcoded to MP4 format for caption burning
+	# SoftSub videos can use the original file extension
+	if caption_type == Encode.CaptionType.CAPTIONS:
+		src_media_ext = '.mp4'
+
 	encode_file = f"{media.id}_{language_code}_{cap_type}_{tr_type}{src_media_ext}"
 	srt_file = f"{media.id}_{language_code}_{cap_type}_{tr_type}.srt"
 
