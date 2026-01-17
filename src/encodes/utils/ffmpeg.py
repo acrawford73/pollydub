@@ -88,7 +88,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		raise RuntimeError(f"FFmpeg: Caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
-def insert_srt_into_video(media_id, user_id, src_media_path, srt_paths, encode_path, language_code, language_name):
+def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name):
 	""" Insert captions into video as subtitle stream. """
 	
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
