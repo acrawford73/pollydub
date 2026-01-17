@@ -102,6 +102,34 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	# Source media absolute path
 	src_media_path = Path(media.media_file.path).resolve()
 
+	# Check if an existing Encode record exists and delete old video file before creating new video
+	try:
+		old_encode = Encode.objects.get(
+			media=media,
+			owner=media.owner,
+			target_language=language,
+			stt_type=stt_type,
+			caption_type=caption_type
+		)
+		# Delete old video encode_file if it exists
+		if old_encode.encode_file:
+			try:
+				old_encode_file_path = Path(old_encode.encode_file.path)
+				if old_encode_file_path.exists():
+					old_encode_file_path.unlink()
+					logger.debug(f"Deleted old encode file: path={old_encode_file_path}, encode={old_encode.id}, media={media_id}, user={user_id}")
+			except Exception as e:
+				logger.warning(f"Failed to delete old encode file: encode={old_encode.id}, media={media_id}, user={user_id}, error='{e}'")
+		# Delete old srt_file if it exists
+		if srt_path.exists():
+			try:
+				srt_path.unlink()
+				logger.debug(f"Deleted old SRT file: path={srt_path}, encode={old_encode.id}, media={media_id}, user={user_id}")
+			except Exception as e:
+				logger.warning(f"Failed to delete old SRT file: path={srt_path}, encode={old_encode.id}, media={media_id}, user={user_id}, error='{e}'")
+	except Encode.DoesNotExist:
+		pass  # No existing record, nothing to delete
+
 	# save the temporary SRT file
 	# written as UTF-8 by default
 	try:
@@ -128,26 +156,25 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
-		# Create a new encode record!
+		# Create or update encode record!
 		# The unique constraint allows same media+target_language with different stt_type or caption_type
-		try:
-			encode = Encode.objects.create(
-				media=media,
-				owner=media.owner,
-				target_language=language,
-				stt_type=stt_type,
-				caption_type=caption_type,
-				started_at=started_at,
-				finished_at=finished_at,
-				runtime=runtime,
-			)
+		# If a record exists, it will be overwritten/updated instead of failing
+		encode, created = Encode.objects.update_or_create(
+			media=media,
+			target_language=language,
+			stt_type=stt_type,
+			caption_type=caption_type,
+			defaults={
+				'owner': media.owner,
+				'started_at': started_at,
+				'finished_at': finished_at,
+				'runtime': runtime,
+			}
+		)
+		if created:
 			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, caption_type={caption_type}, user={user_id}")
-		except Exception as e:
-			logger.error(f"Failed to create Encode record: media={media_id}, language={language_code}, stt_type={stt_type}, caption_type={caption_type}, user={user_id}, error='{e}'")
-			media.status = Media.Status.FAILED
-			media.save(update_fields=['status'])
-			logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
-			raise RuntimeError(f"Failed to create Encode record: media={media_id}, language={language_code}, stt_type={stt_type}, caption_type={caption_type}, user={user_id}, error='{str(e)}'") from e
+		else:
+			logger.debug(f"Updated existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, caption_type={caption_type}, user={user_id}")
 
 		# Convert absolute to relative path for saving to DB
 		# encoded_rel_path = Path(encoded_abs_path).relative_to(BASE_MEDIA_ROOT)

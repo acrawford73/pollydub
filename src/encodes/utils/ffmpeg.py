@@ -157,10 +157,10 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, subtitle_inputs):
 	"""
 	Insert multiple captions into video as subtitle streams.
-	Parameter 'subtitle_inputs' is a list of tuples, each containing an SRT file path and a language.
+	Parameter 'subtitle_inputs' accepts a list of tuples, each containing an SRT file path and language object.
 	Use before calling this function:
 	subtitle_inputs = list(zip(srt_paths, languages))
-	Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], ['en', 'es']))
+	Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
 	"""
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
@@ -224,8 +224,6 @@ def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, 
 		'-threads', '4', 
 		str(output_path),
 	])
-
-	logger.debug(f"FFmpeg, multi-language subtitle insertion: command='{cmd}', media={media_id}, user={user_id}")
 
 	try:
 		run_cmd(cmd)
