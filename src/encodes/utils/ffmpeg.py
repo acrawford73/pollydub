@@ -45,6 +45,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 	# Force non-MP4 media to MP4 format extension
 	if output_path.suffix.lower() != '.mp4':
 		output_path = output_path.with_suffix('.mp4')
+		log.debug(f"FFmpeg: output_path filename extension changed to path={output_path}, media={media_id}, user={user_id}")
 
 	# Use subtitles filter with UTF-8 encoding
 	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:
