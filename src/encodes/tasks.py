@@ -90,7 +90,10 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	cap_type = 'cap' if caption_type == Encode.CaptionType.CAPTIONS else 'sub'
 	tr_type = 'tc' if stt_type == Encode.SttType.TRANSCRIPTION else 'tl'
 
-	encode_file = f"{media.id}_{language_code}_{cap_type}_{tr_type}.mp4"
+	# Get the file extension from the source media
+	src_media_ext = Path(media.media_file.path).suffix
+	src_media_ext = src_media_ext.lower()
+	encode_file = f"{media.id}_{language_code}_{cap_type}_{tr_type}{src_media_ext}"
 	srt_file = f"{media.id}_{language_code}_{cap_type}_{tr_type}.srt"
 
 	encode_path = encode_dir / encode_file

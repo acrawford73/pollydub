@@ -42,6 +42,10 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 	if not srt_path.exists():
 		raise RuntimeError(f"SRT file not found: {srt_path}")
 	
+	# Force non-MP4 media to MP4 format extension
+	if output_path.suffix.lower() != '.mp4':
+		output_path = output_path.with_suffix('.mp4')
+
 	# Use subtitles filter with UTF-8 encoding
 	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:
 	# Backslashes need to be escaped as \\, and the path should be in single quotes
@@ -77,14 +81,14 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"FFmpeg: Caption burning successful: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		logger.info(f"FFmpeg: Caption burning successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
 		logger.error(f"FFmpeg: Caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"FFmpeg: Caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
-def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name):
+def insert_srt_into_video(media_id, user_id, src_media_path, srt_paths, encode_path, language_code, language_name):
 	""" Insert captions into video as subtitle stream. """
 	
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
@@ -100,7 +104,11 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 
 	if not srt_path.exists():
 		raise RuntimeError(f"SRT file not found: {srt_path}")
-	
+
+	# Force non-MP4 media to MP4 format extension
+	if output_path.suffix.lower() != '.mp4':
+		output_path = output_path.with_suffix('.mp4')
+		
 	cmd = [
 		settings.FFMPEG_BIN, 
 		'-y',
@@ -116,13 +124,17 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 
 		# Codecs
 		'-c:v', 'copy',		# copy video
-		#'-c:v', 'libx264',
-		#'-preset', 'medium',
-		#'-crf', '18',
 		'-c:a', 'copy',		# copy audio
-		'-c:s', 'mov_text',	# subtitles codec
+	]
 
-		# Subtitle metadata
+	# Subtitles codec
+	output_ext = Path(output_path).suffix.lower()
+	if output_ext == '.mkv':
+		cmd.extend(['-c:s', 'srt',])
+	else:
+		cmd.extend(['-c:s', 'mov_text',])
+
+	cmd.extend([
 		'-metadata:s:s:0', f'language={language_code}',
 		'-metadata:s:s:0', f'title={language_name}',
 		'-disposition:s:0', 'default',
@@ -130,21 +142,24 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 		# Performance
 		'-threads', '4',
 		str(output_path),
-	]
+	])
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"FFmpeg: Subtitle insertion successful: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		logger.info(f"FFmpeg: Subtitle insertion successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
 		logger.error(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
-def insert_multi_srt_into_video(media_id, user_id, src_media_path, srt_paths, encode_path, languages):
+def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, subtitle_inputs):
 	"""
 	Insert multiple captions into video as subtitle streams.
-	Source languages must be a dictionary.
+	Parameter 'subtitle_inputs' is a list of tuples, each containing an SRT file path and a language.
+	Use before calling this function:
+	subtitle_inputs = list(zip(srt_paths, languages))
+	Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], ['en', 'es']))
 	"""
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
@@ -155,6 +170,9 @@ def insert_multi_srt_into_video(media_id, user_id, src_media_path, srt_paths, en
 	if not src_path.exists():
 		raise RuntimeError(f"Original media file not found: {src_path}")
 
+	if not subtitle_inputs:
+		raise RuntimeError("No subtitle_inputs provided")
+
 	# Input Media & SRT
 	cmd = [
 		settings.FFMPEG_BIN, 
@@ -162,57 +180,59 @@ def insert_multi_srt_into_video(media_id, user_id, src_media_path, srt_paths, en
 		'-i', str(src_path),
 	]
 
-	for srt in srt_paths:
-		srt_path = srt if isinstance(srt, Path) else Path(srt)
+	for srt_path, language in subtitle_inputs:
+		srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
 		srt_path = srt_path.resolve()
 		if not srt_path.exists():
 			raise RuntimeError(f"SRT file not found: {srt_path}")
-		cmd.append('-i', str(srt_path),)
-
+		cmd.extend(['-i', str(srt_path)])
+	
 	# Stream mappings
-	cmd.append(
+	cmd.extend([
 		'-map', '0:v:0', # copy video
 		'-map', '0:a?',  # copy audio if present
-	)
+	])
 
-	count = 1
-	for language in languages:
-		cmd.append('-map', f'{count}:0',)
-		count += 1
-	
+	for i, _ in enumerate(subtitle_inputs):
+		cmd.extend(['-map', f'{i + 1}:0'])
+
 	# Codecs
-	cmd.append(
+	cmd.extend([
 		'-c:v', 'copy',
 		'-c:a', 'copy',
-		'-c:s', 'mov_text',
-	)
+	])
+
+	output_ext = Path(output_path).suffix.lower()
+	if output_ext == '.mkv':
+		cmd.extend(['-c:s', 'srt',])
+	else:
+		cmd.extend(['-c:s', 'mov_text',])
 
 	# Subtitle Metadata
-	count = 0
-	for language in languages:
-		cmd.append(
-			f'-metadata:s:s:{count}', f'language={language.code}',
-			f'-metadata:s:s:{count}', f'title={language.name}',
-		)
-		count += 1
+	for i, (_, language) in enumerate(subtitle_inputs):
+		cmd.extend([
+			f'-metadata:s:s:{i}', f'language={language.code.lower()}',
+			f'-metadata:s:s:{i}', f'title={language.name}',
+		])
 
 	# Set default subtitle for player
-	cmd.append(
+	cmd.extend([
 		'-disposition:s:0', 'default',
-	)
+	])
 
 	# Performance
-	cmd.append(
+	cmd.extend([
 		'-threads', '4', 
 		str(output_path),
-	)
+	])
+
+	logger.debug(f"FFmpeg, multi-language subtitle insertion: command='{cmd}', media={media_id}, user={user_id}")
 
 	try:
 		run_cmd(cmd)
-		for language in languages:
-			logger.info(f"FFmpeg: Subtitle insertion successful: from path={src_path}, to path={output_path}, language={language.code}, media={media_id}, user={user_id}")
+		for _, language in subtitle_inputs:
+			logger.info(f"FFmpeg, multi-language subtitle insertion successful: language={language.code}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		for language in languages:
-			logger.error(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, language={language.code}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"FFmpeg, multi-language subtitle insertion failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg, multi-language subtitle insertion failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
