@@ -216,9 +216,7 @@ def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, 
 		])
 
 	# Set default subtitle for player
-	cmd.extend([
-		'-disposition:s:0', 'default',
-	])
+	cmd.extend(['-disposition:s:0', 'default',])
 
 	# Performance
 	cmd.extend([
