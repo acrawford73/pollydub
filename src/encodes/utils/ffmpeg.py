@@ -41,7 +41,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 	if not srt_path.exists():
 		raise RuntimeError(f"SRT file not found: {srt_path}")
-	
+
 	# Use subtitles filter with UTF-8 encoding
 	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:
 	# Backslashes need to be escaped as \\, and the path should be in single quotes
@@ -53,7 +53,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		"charenc=UTF-8:"
 		"force_style="
 		f"'FontName={language_font},"
-		"FontSize=26,"
+		"FontSize=24,"
 		"PrimaryColour=&HFFFFFF&,"
 		"OutlineColour=&H000000&,"
 		"BorderStyle=1,"
