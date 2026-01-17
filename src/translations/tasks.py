@@ -24,9 +24,9 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 # def load_marian_translation_model(argos_model_name):
-# 	tok = MarianTokenizer.from_pretrained(marian_model_name)
-# 	model = MarianMTModel.from_pretrained(marian_model_name)
-# 	return tok, model
+#   tok = MarianTokenizer.from_pretrained(marian_model_name)
+#   model = MarianMTModel.from_pretrained(marian_model_name)
+#   return tok, model
 
 
 def _mark_translation_failed(media, translation, exc):
@@ -162,3 +162,49 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		logger.error("Translation failed: task=translate_captions_task, media=%s, user=%s, error=%s", media_id, user_id, exc, exc_info=True)
 		_mark_translation_failed(media, translation, exc)
 		raise
+
+
+
+from translations.sentence_grouping import group_segments_into_sentences
+from translations.redistribute import redistribute_text
+from translations.argos_local import ArgosTranslator
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def translate_caption_task_foreign(self, media_id, user_id, translation_id, target_language_id):
+	""" 
+	Translate Captions Task for English to Foreign Languages only.
+	Can use alternative translation models.
+	"""
+	translation = Translation.objects.select_related('target_language').prefetch_related('segments').get(id=translation_id)
+
+	# target_language = translation.language.__class__.objects.get(id=target_language_id)
+	target_language = translation.target_language.id
+
+	# Specify the translator model
+	translator = ArgosTranslator()
+	# translator = MarianTranslator() ?
+
+	segments = list(translation.segments.all())
+	groups = group_segments_into_sentences(segments)
+
+	translated_segments = []
+
+	for group in groups:
+		translated_text = translator.translate(group.text, translation.language, target_language)
+		split_texts = redistribute_text(translated_text, group.segments)
+
+		for segment, text in zip(group.segments, split_texts):
+			translated_segments.append(
+				TranslationSegment(
+					translation=translation,
+					idx=segment.order,
+					start=segment.start,
+					end=segment.end,
+					text=text,
+				)
+			)
+
+	with transaction.atomic():
+		TranslationSegment.objects.filter(translation=translation).delete()
+		TranslationSegment.objects.bulk_create(translated_segments)
+

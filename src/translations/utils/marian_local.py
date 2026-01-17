@@ -14,6 +14,15 @@ logger = logging.getLogger(__name__)
 
 
 
+# class MarianTranslator:
+# 	def translate(self, text, source_lang, target_lang):
+# 		return translate.translate(
+# 			text,
+# 			source_lang.code,
+# 			target_lang.code,
+# 		)
+
+
 def get_marian_model(src, tgt):
 	"""
 	Load specified offline installed Marian translation model

@@ -17,8 +17,14 @@ WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 _models_cache = {}
 
 
+### Faster Whisper transcribes and translates from source audio files.
+
 
 def compute_confidence(seg):
+	"""
+	Compute the Whisper confidence score.
+	Parameters: avg_logprob, no_speech_prob, compression_ratio
+	"""
 	score = 1.0
 	if seg.avg_logprob is not None:
 		score *= min(1.0, max(0.0, (seg.avg_logprob + 1.0)))
@@ -62,7 +68,7 @@ def get_whisper_model(model_size, device_type, compute_type):
 def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	"""
 	Translate audio to SRT using Whisper model.
-	Translates from English to the target language.
+	Translates from the foreign original language to target language (English ONLY).
 	"""
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	
