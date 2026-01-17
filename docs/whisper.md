@@ -59,13 +59,13 @@ git clone https://huggingface.co/openai/whisper-small.en
 Convert each model to the CTranslate2 format.
 
 ```bash
-ct2-transformers-converter --model /opt/models/whisper-base --output_dir /opt/models/whisper-base-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
+ct2-transformers-converter --model ~/models/whisper/whisper-base --output_dir ~/models/whisper/whisper-base-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
 
-ct2-transformers-converter --model /opt/models/whisper-base.en --output_dir /opt/models/whisper-base.en-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
+ct2-transformers-converter --model ~/models/whisper/whisper-base.en --output_dir ~/models/whisper/whisper-base.en-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
 
-ct2-transformers-converter --model /opt/models/whisper-small --output_dir /opt/models/whisper-small-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
+ct2-transformers-converter --model ~/models/whisper/whisper-small --output_dir ~/models/whisper/whisper-small-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
 
-ct2-transformers-converter --model /opt/models/whisper-small.en --output_dir /opt/models/whisper-small.en-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
+ct2-transformers-converter --model ~/models/whisper/whisper-small.en --output_dir ~/models/whisper/whisper-small.en-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
 ```
 
 - `--copy_files tokenizer.json preprocessor_config.json` ensures tokenization info is available.
@@ -146,7 +146,7 @@ Here is a minimal example using faster-whisper loading the local ct2 model direc
 from faster_whisper import WhisperModel
 
 # point this to the converted ct2 model dir you copied to the server
-MODEL_PATH = "/opt/models/whisper-small-ct2"
+MODEL_PATH = "/path/to/models/whisper/whisper-small-ct2"
 
 # device "cpu" and compute_type tuned for CPU. Try "int8" or "float32" or "float16"
 # compute_type must match what the converted model supports

@@ -70,7 +70,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		'-c:a', 'copy', 		# copy audio stream
 		'-c:v', 'libx264', 		# encode video stream
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
-		'-crf', '23', 			# constant rate factor
+		'-crf', '23', 			# constant rate factor (default)
 		'-threads', '8',		# number of threads to run
 		str(output_path),		# output encode file path
 	]
@@ -84,7 +84,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		raise RuntimeError(f"FFmpeg: Caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
-def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code):
+def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name):
 	""" Insert captions into video as subtitle stream. """
 	
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
@@ -124,6 +124,7 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 
 		# Subtitle metadata
 		'-metadata:s:s:0', f'language={language_code}',
+		'-metadata:s:s:0', f'title={language_name}',
 		'-disposition:s:0', 'default',
 
 		# Performance
@@ -137,4 +138,81 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 		return output_path
 	except RuntimeError as e:
 		logger.error(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+
+def insert_multi_srt_into_video(media_id, user_id, src_media_path, srt_paths, encode_path, languages):
+	"""
+	Insert multiple captions into video as subtitle streams.
+	Source languages must be a dictionary.
+	"""
+	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+
+	src_path = source_path.resolve()
+	output_path = output_path.resolve()
+
+	if not src_path.exists():
+		raise RuntimeError(f"Original media file not found: {src_path}")
+
+	# Input Media & SRT
+	cmd = [
+		settings.FFMPEG_BIN, 
+		'-y',
+		'-i', str(src_path),
+	]
+
+	for srt in srt_paths:
+		srt_path = srt if isinstance(srt, Path) else Path(srt)
+		srt_path = srt_path.resolve()
+		if not srt_path.exists():
+			raise RuntimeError(f"SRT file not found: {srt_path}")
+		cmd.append('-i', str(srt_path),)
+
+	# Stream mappings
+	cmd.append(
+		'-map', '0:v:0', # copy video
+		'-map', '0:a?',  # copy audio if present
+	)
+
+	count = 1
+	for language in languages:
+		cmd.append('-map', f'{count}:0',)
+		count += 1
+	
+	# Codecs
+	cmd.append(
+		'-c:v', 'copy',
+		'-c:a', 'copy',
+		'-c:s', 'mov_text',
+	)
+
+	# Subtitle Metadata
+	count = 0
+	for language in languages:
+		cmd.append(
+			f'-metadata:s:s:{count}', f'language={language.code}',
+			f'-metadata:s:s:{count}', f'title={language.name}',
+		)
+		count += 1
+
+	# Set default subtitle for player
+	cmd.append(
+		'-disposition:s:0', 'default',
+	)
+
+	# Performance
+	cmd.append(
+		'-threads', '4', 
+		str(output_path),
+	)
+
+	try:
+		run_cmd(cmd)
+		for language in languages:
+			logger.info(f"FFmpeg: Subtitle insertion successful: from path={src_path}, to path={output_path}, language={language.code}, media={media_id}, user={user_id}")
+		return output_path
+	except RuntimeError as e:
+		for language in languages:
+			logger.error(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, language={language.code}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
