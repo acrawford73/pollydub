@@ -50,6 +50,13 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	media_id = media.id
 	user_id = media.owner.id
 
+	# Ignore if already running an encode on this media
+	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, caption_type=caption_type).only('id', 'status').first()
+	if encode:
+		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
+			logger.warning(f"Encode already in progress, skipping request: status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
+			return None
+
 	logger.debug(f"Starting task encode_caption_task: caption_type={caption_type}, stt_type={stt_type}, media={media_id}, user={user_id}")
 
 	if stt_type == Encode.SttType.TRANSCRIPTION:
