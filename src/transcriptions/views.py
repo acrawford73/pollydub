@@ -146,7 +146,7 @@ class TranscriptionQueueView(OwnerFormView):
 		transcription = self.media.captions.filter(original_language=self.media.original_language.id).first()
 		if not transcription or transcription.status != Transcription.Status.COMPLETE:
 			# if transcription is not complete, show error message
-			messages.error(request, 'Transcription hasn't been completed yet.')
+			messages.error(request, "Transcription hasn't been completed yet.")
 			return redirect('media-detail', pk=self.media.id)
 		return super().dispatch(request, *args, **kwargs)
 
