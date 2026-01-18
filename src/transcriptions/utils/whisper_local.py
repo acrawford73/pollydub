@@ -111,11 +111,9 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			best_of=3,
 			compression_ratio_threshold=1.3, 
 			no_speech_threshold=0.6, 
-			condition_on_previous_text=False,
+#			condition_on_previous_text=False,
 			task='transcribe', 
 			beam_size=5,
-			word_timestamps=True,
-			hallucination_silence_threshold=2,
 			vad_filter=True,
 			vad_parameters=vad_params
 		)
@@ -205,9 +203,11 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		best_of=3,
 		compression_ratio_threshold=1.3,
 		no_speech_threshold=0.6,
-		#condition_on_previous_text=False,
+		condition_on_previous_text=False,
 		task='transcribe',
 		beam_size=5,
+		word_timestamps=True,
+		hallucination_silence_threshold=2,
 		vad_filter=True,
 		vad_parameters=vad_params
 	)
