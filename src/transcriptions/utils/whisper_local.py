@@ -114,6 +114,8 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			condition_on_previous_text=False,
 			task='transcribe', 
 			beam_size=5,
+			word_timestamps=True,
+			hallucination_silence_threshold=2,
 			vad_filter=True,
 			vad_parameters=vad_params
 		)
