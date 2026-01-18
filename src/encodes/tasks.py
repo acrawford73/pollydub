@@ -57,6 +57,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 			transcription = Transcription.objects.select_related('owner', 'original_language__font').get(media=media)
 			segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
 			language = transcription.original_language
+			language_code = language.language_code
 			logger.debug(f"Transcription found: transcription={transcription.id}, media={media_id}, language={language_code}, user={user_id}")
 		except Transcription.DoesNotExist:
 			logger.error(f"Transcription not found: media={media_id}, user={user_id}")
@@ -66,12 +67,12 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 			translation = Translation.objects.select_related('owner', 'target_language__font').get(media=media)
 			segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 			language = translation.target_language
+			language_code = language.language_code
 			logger.debug(f"Translation found: translation={translation.id}, media={media_id}, language={language_code}, user={user_id}")
 		except Translation.DoesNotExist:
 			logger.error(f"Translation not found: media={media_id}, user={user_id}")
 			raise RuntimeError("Translation not found for requested language.")
 
-	language_code = language.language_code
 	language_name = language.language_name
 	language_font = language.font.font_name
 
