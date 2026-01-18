@@ -57,8 +57,6 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 			transcription = Transcription.objects.select_related('owner', 'original_language__font').get(media=media)
 			segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
 			language = transcription.original_language
-			language_code = language.language_code
-			language_font = language.font.font_name
 			logger.debug(f"Transcription found: transcription={transcription.id}, media={media_id}, language={language_code}, user={user_id}")
 		except Transcription.DoesNotExist:
 			logger.error(f"Transcription not found: media={media_id}, user={user_id}")
@@ -68,8 +66,6 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 			translation = Translation.objects.select_related('owner', 'target_language__font').get(media=media)
 			segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 			language = translation.target_language
-			language_code = language.language_code
-			language_font = language.font.font_name
 			logger.debug(f"Translation found: translation={translation.id}, media={media_id}, language={language_code}, user={user_id}")
 		except Translation.DoesNotExist:
 			logger.error(f"Translation not found: media={media_id}, user={user_id}")
@@ -108,7 +104,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	# Source media absolute path
 	src_media_path = Path(media.media_file.path).resolve()
 
-	# Check if an existing Encode record exists and delete old video file before creating new video
+	# Check if same Encode record exists already and delete old video file before creating new video
 	try:
 		old_encode = Encode.objects.get(
 			media=media,
