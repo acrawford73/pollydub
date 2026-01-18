@@ -208,6 +208,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		beam_size=5,
 		word_timestamps=True,
 		hallucination_silence_threshold=2,
+		# repetition_penalty=1,
 		vad_filter=True,
 		vad_parameters=vad_params
 	)
@@ -254,6 +255,32 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	
 	# subs.save(filename, encoding='utf-8')
 
+	# Include words in the SRT lines
+	# srt_lines = []
+	# idx = 1
+	# for seg in segments:
+	# 	word_list = []
+	# 	start = seg.start
+	# 	end = seg.end
+	# 	text = seg.text.strip()
+	# 	confidence = compute_confidence(seg)
+
+	# 	word_idx = 1
+	# 	for word in seg.words:
+	# 		word_list.append({"idx": word_idx, "start": word.start, "end": word.end, "text": word.word})
+	# 		word_idx += 1
+
+	# 	srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence, "words": word_list})
+
+	# 	# Log each segment as it's being transcribed
+	# 	start_time = srt_tools.format_ts(start)
+	# 	end_time = srt_tools.format_ts(end)
+	# 	logger.debug(f"Transcribing segment={idx}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
+		
+	# 	# Progress could be tracked here
+		
+	# 	idx += 1
+
 
 	srt_lines = []
 	idx = 1
@@ -268,9 +295,9 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		start_time = srt_tools.format_ts(start)
 		end_time = srt_tools.format_ts(end)
 		logger.debug(f"Transcribing segment={idx}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
-		#logger.debug(f"Segment: idx={idx}, start={start_time}, end={end_time}, text={text}")
 		
 		# Progress could be tracked here
 		
 		idx += 1
+
 	return srt_lines

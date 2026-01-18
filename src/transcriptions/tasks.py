@@ -14,7 +14,7 @@ from django.core.cache import caches
 
 from files.models import Media
 from languages.models import Language
-from transcriptions.models import Transcription, TranscriptionSegment
+from transcriptions.models import Transcription, TranscriptionSegment, TranscriptionWord
 
 from transcriptions.utils import whisper_local, srt_tools
 
@@ -71,7 +71,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 	# 1. Load media
 	try:
-		media = Media.objects.select_related("owner", "original_language").get(pk=media_id)
+		media = Media.objects.select_related('owner', 'original_language').get(pk=media_id)
 		user_id = media.owner.id
 	except Media.DoesNotExist:
 		logger.error("Media not found: media=%s, task=transcribe_captions_task, user=%s", media_id, user_id)
@@ -85,7 +85,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		logger.error("Transcription failed: media=%s, user=%s, error=%s", media_id, user_id, error_msg)
 		media.status = Media.Status.FAILED
 		media.last_error = error_msg
-		media.save(update_fields=["status", "last_error"])
+		media.save(update_fields=['status', 'last_error'])
 		raise ValueError(error_msg)
 
 	# Idempotency guard - is this media transcription already done or in progress?
@@ -109,7 +109,7 @@ def transcribe_captions_task(self, media_id, user_id):
 	try:
 		# 2. Update Media state
 		media.status = Media.Status.TRANSCRIBING
-		media.save(update_fields=["status"])
+		media.save(update_fields=['status'])
 
 		# 3. Transcribe audio
 		started_at = timezone.now()
@@ -136,28 +136,28 @@ def transcribe_captions_task(self, media_id, user_id):
 
 			# 5. Persist segments
 			TranscriptionSegment.objects.filter(transcription=transcription).delete()
-			
+
 			TranscriptionSegment.objects.bulk_create(
 				[
 					TranscriptionSegment(
 						transcription=transcription,
-						idx=int(seg["idx"]),
-						start=round(float(seg["start"]), 3),
-						end=round(float(seg["end"]), 3),
-						text=seg["text"].strip(),
-						confidence=float(seg["confidence"]),
+						idx=int(seg['idx']),
+						start=round(float(seg['start']), 3),
+						end=round(float(seg['end']), 3),
+						text=seg['text'].strip(),
+						confidence=float(seg['confidence']),
 					)
 					for seg in segment_data
 				]
 			)
 
-			# 6. Final media states
+			# 7. Final media states
 			transcription.status = Transcription.Status.COMPLETE
-			transcription.save(update_fields=["status"])
+			transcription.save(update_fields=['status'])
 			logger.debug("Transcription status updated: status=%s, task=transcribe_captions_task, transcription=%s, media=%s, user=%s", transcription.status, transcription.id, media.id, user_id)
 			
 			media.status = Media.Status.READY
-			media.save(update_fields=["status"])
+			media.save(update_fields=['status'])
 			logger.debug("Media status updated: status=%s, task=transcribe_captions_task, media=%s, user=%s", media.status, media.id, user_id)
 
 		logger.info("Transcription completed: media=%s, transcription=%s, runtime=%ss, user=%s", media.id, transcription.id, runtime, user_id)
