@@ -39,8 +39,8 @@ Located in the `deploy` folder.
 
 ## Intellectual Property Claim
 
-This project and its files are the original intellectual property of Reverse Blade Media. Copyright 2025-2026. All rights reserved.
+This project and its files are the original intellectual property of Reverse Blade Media, Inc. Copyright 2025-2026. All rights reserved.
 
-Copying for any purpose whatsoever is not permitted without the written consent by Reverse Blade Media.
+Copying for any purpose whatsoever is not permitted without the written consent by Reverse Blade Media, Inc.
 
 No commercial claims are being made regarding the use of open-source software in this project.
