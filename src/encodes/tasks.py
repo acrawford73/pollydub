@@ -87,7 +87,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
 
-	cap_type = 'cap' if caption_type == Encode.CaptionType.CAPTIONS else 'sub'
+	cap_type = 'hardsub' if caption_type == Encode.CaptionType.HARDSUB else 'softsub'
 	tr_type = 'tc' if stt_type == Encode.SttType.TRANSCRIPTION else 'tl'
 
 	# Get the file extension from the source media
@@ -95,8 +95,8 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	src_media_ext = src_media_ext.lower()
 	
 	# HardSub videos MUST be transcoded to MP4 format for caption burning
-	# SoftSub videos can use the original file extension
-	if caption_type == Encode.CaptionType.CAPTIONS:
+	# SoftSub videos retain the original file extension
+	if caption_type == Encode.CaptionType.HARDSUB:
 		src_media_ext = '.mp4'
 
 	encode_file = f"{media.id}_{language_code}_{cap_type}_{tr_type}{src_media_ext}"
@@ -152,7 +152,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	try:
 		started_at = timezone.now()
 		
-		if caption_type == Encode.CaptionType.CAPTIONS:
+		if caption_type == Encode.CaptionType.HARDSUB:
 			logger.debug(f"Burning captions into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={srt_path}, user={user_id}")
 			encoded_abs_path = ffmpeg.burn_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_font)
 		else:

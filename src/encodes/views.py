@@ -39,7 +39,7 @@ class EncodeQueueTranscriptionCaptionsView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSCRIPTION
-		caption_type = Encode.CaptionType.CAPTIONS
+		caption_type = Encode.CaptionType.HARDSUB
 		# Chain tasks: encode_caption_task returns encode.id, which is passed to calculate_checksum_task
 		chain(encode_caption_task.s(media.id, stt_type, caption_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
@@ -50,7 +50,7 @@ class EncodeQueueTranscriptionSubtitlesView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSCRIPTION
-		caption_type = Encode.CaptionType.SUBTITLES
+		caption_type = Encode.CaptionType.SOFTSUB
 		chain(encode_caption_task.s(media.id, stt_type, caption_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
@@ -60,7 +60,7 @@ class EncodeQueueTranslationCaptionsView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSLATION
-		caption_type = Encode.CaptionType.CAPTIONS
+		caption_type = Encode.CaptionType.HARDSUB
 		# Chain tasks: encode_caption_task returns encode.id, which is passed to calculate_checksum_task
 		chain(encode_caption_task.s(media.id, stt_type, caption_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
@@ -71,7 +71,7 @@ class EncodeQueueTranslationSubtitlesView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSLATION
-		caption_type = Encode.CaptionType.SUBTITLES
+		caption_type = Encode.CaptionType.SOFTSUB
 		chain(encode_caption_task.s(media.id, stt_type, caption_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 

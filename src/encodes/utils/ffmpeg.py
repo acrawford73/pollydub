@@ -68,7 +68,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		'-i', str(src_path),	# source original media file
 		'-vf', filter_expr, 	# video filter expression, with font info
 		'-c:a', 'copy', 		# copy audio stream
-		'-c:v', 'libx264', 		# encode video stream
+		'-c:v', 'libx264', 		# encode video stream H.264
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
 		'-crf', '23', 			# constant rate factor (default)
 		'-threads', '8',		# number of threads to run
@@ -77,10 +77,10 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"FFmpeg: Caption burning successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		logger.info(f"FFmpeg caption burning successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg: Caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
+		logger.error(f"FFmpeg caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"FFmpeg: Caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
@@ -138,10 +138,10 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"FFmpeg: Subtitle insertion successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		logger.info(f"FFmpeg subtitle insertion successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
+		logger.error(f"FFmpeg subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
@@ -219,8 +219,8 @@ def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, 
 	try:
 		run_cmd(cmd)
 		for _, language in subtitle_inputs:
-			logger.info(f"FFmpeg, multi-language subtitle insertion successful: language={language.code}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
+			logger.info(f"FFmpeg multi-language subtitle insertion successful: language={language.code}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg, multi-language subtitle insertion failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg, multi-language subtitle insertion failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"FFmpeg multi-language subtitle insertion failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg multi-language subtitle insertion failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e

@@ -64,8 +64,8 @@ class Encode(models.Model):
 		TRANSCRIPTION = 'Transcription'
 		TRANSLATION = 'Translation'
 	class CaptionType(models.TextChoices):
-		CAPTIONS = 'Captions'
-		SUBTITLES = 'Subtitles'
+		HARDSUB = 'HardSub'
+		SOFTSUB = 'SoftSub'
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
 		ENCODING = 'Encoding'
@@ -77,7 +77,7 @@ class Encode(models.Model):
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
 	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
-	caption_type = models.CharField(max_length=32, choices=CaptionType.choices, default=CaptionType.CAPTIONS)
+	caption_type = models.CharField(max_length=32, choices=CaptionType.choices, default=CaptionType.HARDSUB)
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
 	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
