@@ -134,7 +134,7 @@ def TranscriptionDownloadText(request, pk):
 	return response
 
 
-class TranscriptionQueueView(OwnerFormView):
+class TranscriptionQueueView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		
