@@ -114,11 +114,15 @@ class Encode(models.Model):
 
 class CaptionType(models.Model):
 	name = models.CharField(max_length=32, default='', null=False, blank=False)
+	class Meta:
+		ordering = ['name']
 	def __str__(self):
 		return self.name
 
 
 class STTMode(models.Model):
 	name = models.CharField(max_length=32, default='', null=False, blank=False)
+	class Meta:
+		ordering = ['name']
 	def __str__(self):
 		return self.name

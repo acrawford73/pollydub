@@ -10,6 +10,8 @@
 ## Deploy project fixtures to database by importing fixture data
 
 python manage.py loaddata encodes/fixtures/encodes/encodeprofile.json
+python manage.py loaddata encodes/fixtures/encodes/captiontype.json
+python manage.py loaddata encodes/fixtures/encodes/sttmode.json
 
 python manage.py loaddata files/fixtures/files/mediaformat.json
 
@@ -23,4 +25,4 @@ python manage.py loaddata translations/fixtures/translations/marianmodel.json
 python manage.py loaddata translations/fixtures/translations/argosmodel.json
 python manage.py loaddata translations/fixtures/translations/translationmap.json
 
-# python manage.py loaddata dictionaries/fixtures/dictionaries/dictionary.json
+python manage.py loaddata dictionaries/fixtures/dictionaries/dictionary.json

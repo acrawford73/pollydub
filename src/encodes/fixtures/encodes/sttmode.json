@@ -1,0 +1,1 @@
+[{"model": "encodes.sttmode", "pk": 1, "fields": {"name": "Transcription"}}, {"model": "encodes.sttmode", "pk": 2, "fields": {"name": "Translation"}}]
