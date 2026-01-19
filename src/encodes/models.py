@@ -112,23 +112,13 @@ class Encode(models.Model):
 		return str(self.id)
 
 
-CAPTION_TYPE = (
-	(HardSub, 'HardSub'),
-	(SoftSub, 'SoftSub'),
-)
-
 class CaptionType(models.Model):
-	name = models.CharField(max_length=32, default='HardSub', choices=CAPTION_TYPE, null=False, blank=False)
+	name = models.CharField(max_length=32, default='', null=False, blank=False)
 	def __str__(self):
 		return self.name
 
 
-STT_MODE = (
-	(Transcription, 'Transcription'),
-	(Translation, 'Translation'),
-)
-
 class STTMode(models.Model):
-	name = models.CharField(max_length=32, default='Transcription', choices=STT_MODE, null=False, blank=False)
+	name = models.CharField(max_length=32, default='', null=False, blank=False)
 	def __str__(self):
 		return self.name
