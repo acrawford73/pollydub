@@ -181,7 +181,7 @@ class LanguageSerializerList(serializers.ModelSerializer):
 	# voice = serializers.StringRelatedField()
 	class Meta:
 		model = Language
-		fields = ['language_name', 'language_code', 'font'] #, 'voice']
+		fields = ['language_name', 'language_name_native', 'language_code', 'font'] #, 'voice']
 
 
 # Media Files
