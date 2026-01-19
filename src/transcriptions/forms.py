@@ -12,7 +12,7 @@ class TranscriptionSelectForm(forms.Form):
 	language = forms.ModelChoiceField(
 		queryset=Language.objects.filter(enabled=True).order_by("language_name"),
 		required=True,
-		label="Original language",
+		label="Original Language",
 	)
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)

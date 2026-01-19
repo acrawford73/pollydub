@@ -7,7 +7,7 @@ from languages.models import Language
 from .models import Translation, TranslationSegment
 
 
-class TranslateSelectForm(forms.Form):
+class TranslationSelectForm(forms.Form):
 	model = Translation
 	language = forms.ModelChoiceField(
 		queryset=Language.objects.filter(enabled=True).exclude(language_code="en").order_by("language_name"),

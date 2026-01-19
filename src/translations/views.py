@@ -21,7 +21,7 @@ from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils.srt_tools import format_ts
 
-from .forms import TranslateSelectForm, TranslationForm, SegmentForm
+from .forms import TranslationSelectForm, TranslationForm, SegmentForm
 
 from .tasks import translate_captions_task
 
@@ -137,7 +137,7 @@ def TranslationDownloadText(request, pk):
 class TranslationQueueView(OwnerFormView):
 	model = Media
 	template_name = 'translations/translation_form.html'
-	form_class = TranslateSelectForm
+	form_class = TranslationSelectForm
 	context_object_name = 'media'
 
 	# must check if transcription is already completed for media

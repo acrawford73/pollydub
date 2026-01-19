@@ -136,8 +136,9 @@ def TranscriptionDownloadText(request, pk):
 
 class TranscriptionQueueView(OwnerFormView):
 	model = Media
-	form_class = TranscriptionSelectForm
 	template_name = 'transcriptions/transcription_form.html'
+	form_class = TranscriptionSelectForm
+	context_object_name = 'media'
 
 	# must check if transcription is already completed for media
 	def dispatch(self, request, *args, **kwargs):
