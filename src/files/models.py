@@ -39,7 +39,6 @@ class Media(models.Model):
 	Model for original video and audio assets.
 	Extracted audio path also placed here.
 	"""
-
 	class Status(models.TextChoices):
 		READY = 'Ready'
 		PENDING = 'Pending'
@@ -49,7 +48,7 @@ class Media(models.Model):
 		ENCODING = 'Encoding'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
-
+	
 	class MediaType(models.TextChoices):
 		VIDEO = 'video'
 		AUDIO = 'audio'

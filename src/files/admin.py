@@ -24,7 +24,7 @@ class MediaAdmin(admin.ModelAdmin):
 		model = Media
 
 
-@admin.register(MediaStatus):
+@admin.register(MediaStatus)
 class MediaStatusAdmin(admin.ModelAdmin):
 	list_display = ['status']
 	class Meta:
