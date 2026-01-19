@@ -38,7 +38,7 @@ class BaseTaskWithRetry(Task):
 
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, stt_type, caption_type):
+def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 	""" Add captions by burning into the video stream. """
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -97,7 +97,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 	# Get the file extension from the source media
 	src_media_ext = Path(media.media_file.path).suffix
 	src_media_ext = src_media_ext.lower()
-	
+
 	# HardSub videos MUST be transcoded to MP4 format for caption burning
 	# SoftSub videos retain the original file extension
 	if caption_type == Encode.CaptionType.HARDSUB:
@@ -108,7 +108,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type):
 
 	encode_path = encode_dir / encode_file
 	srt_path = encode_dir / srt_file
-	
+
 	# Source media absolute path
 	src_media_path = Path(media.media_file.path).resolve()
 

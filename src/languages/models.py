@@ -56,6 +56,7 @@ class Voice(models.Model):
 class Language(models.Model):
 	""" For any app models containing a language field. """
 	language_name = models.CharField(max_length=64, null=False, blank=False)  # English, French
+	language_name_foreign = models.CharField(max_length=64, null=True, blank=True) # language name in its own language
 	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True)  # en, fr, etc.
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names', help_text='The font used for burned captions.')
 	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, null=True, blank=True, related_name='voice_names')
