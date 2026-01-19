@@ -71,7 +71,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		'-c:v', 'libx264', 		# encode video stream H.264
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
 		'-crf', '23', 			# constant rate factor (default)
-		'-threads', '8',		# number of threads to run
+		'-threads', '4',		# number of threads to run
 		str(output_path),		# output encode file path
 	]
 
@@ -132,7 +132,7 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 		'-disposition:s:0', 'default',
 
 		# Performance
-		'-threads', '4',
+		'-threads', '2',
 		str(output_path),
 	])
 
@@ -212,7 +212,7 @@ def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, 
 
 	# Performance
 	cmd.extend([
-		'-threads', '4', 
+		'-threads', '2', 
 		str(output_path),
 	])
 
