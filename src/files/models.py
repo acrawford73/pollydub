@@ -93,6 +93,14 @@ class Media(models.Model):
 		return self.title
 
 
+class MediaStatus(models.Model):
+	status = models.CharField(max_length=32, default='', null=False, blank=False, unique=True)
+	class Meta:
+		ordering = ['status']
+	def __str__(self):
+		return self.status
+
+
 class MediaFormat(models.Model):
 	class MediaType(models.TextChoices):
 		VIDEO = 'video'

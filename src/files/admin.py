@@ -1,8 +1,7 @@
 from django.contrib import admin
 
 from .models import ContentType
-from .models import Media
-from .models import MediaFormat
+from .models import Media, MediaStatus, MediaFormat
 
 
 @admin.register(ContentType)
@@ -25,6 +24,13 @@ class MediaAdmin(admin.ModelAdmin):
 		model = Media
 
 
+@admin.register(MediaStatus):
+class MediaStatusAdmin(admin.ModelAdmin):
+	list_display = ['status']
+	class Meta:
+		model = MediaStatus
+
+
 @admin.register(MediaFormat)
 class MediaFormatAdmin(admin.ModelAdmin):
 	list_display = ['media_format', 'media_extension', 'media_format_name', 'media_type']
@@ -33,3 +39,4 @@ class MediaFormatAdmin(admin.ModelAdmin):
 	readonly_fields = ['id']
 	class Meta:
 		model = MediaFormat
+

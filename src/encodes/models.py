@@ -63,9 +63,11 @@ class Encode(models.Model):
 	class SttType(models.TextChoices):
 		TRANSCRIPTION = 'Transcription'
 		TRANSLATION = 'Translation'
+
 	class CaptionType(models.TextChoices):
 		HARDSUB = 'HardSub'
 		SOFTSUB = 'SoftSub'
+	
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
 		ENCODING = 'Encoding'
