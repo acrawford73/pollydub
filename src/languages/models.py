@@ -53,11 +53,20 @@ class Voice(models.Model):
 		return f"{self.voice_name} - {self.voice_model}"
 
 
+## Whisper supported languages
+# https://whisper-api.com/docs/languages
+
+## List of language native names
+# https://www.greencrescent.com/languages
+
+## ISO 639
+# https://www.loc.gov/standards/iso639-2/php/code_list.php
+
 class Language(models.Model):
 	""" For any app models containing a language field. """
-	language_name = models.CharField(max_length=64, null=False, blank=False)  # English, French
-	language_name_foreign = models.CharField(max_length=64, null=True, blank=True) # language name in its own language
-	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True)  # en, fr, etc.
+	language_name = models.CharField(max_length=64, null=False, blank=False, help_text='The language name in English.')  # English, French
+	language_name_native = models.CharField(max_length=64, null=True, blank=True, help_text='The language name in its native language.')  # Francais
+	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True, help_text='The two or three digit language code as per ISO-639-1.')  # en, fr, etc.
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names', help_text='The font used for burned captions.')
 	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, null=True, blank=True, related_name='voice_names')
 	original_supported = models.BooleanField(default=False, help_text='Original detected language that can be translated from.')
