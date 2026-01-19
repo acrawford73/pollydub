@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Encode, EncodeProfile
+from .models import Encode, EncodeProfile, CaptionType, STTMode
 
 
 @admin.register(Encode)
@@ -21,3 +21,19 @@ class EncodeProfileAdmin(admin.ModelAdmin):
 	readonly_fields = ['id', 'extension']
 	class Meta:
 		model = EncodeProfile
+
+
+@admin.register(CaptionType)
+class CaptionTypeAdmin(admin.ModelAdmin):
+	list_display = ['name']
+	readonly_fields = ['id']
+	class Meta:
+		model = CaptionType
+
+
+@admin.register(STTMode)
+class STTModeAdmin(admin.ModelAdmin):
+	list_display = ['name']
+	readonly_fields = ['id']
+	class Meta:
+		model = STTMode
