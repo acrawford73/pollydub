@@ -40,8 +40,9 @@ class EncodeQueueTranscriptionCaptionsView(LoginRequiredMixin, View):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSCRIPTION
 		caption_type = Encode.CaptionType.HARDSUB
+		multi = False
 		# Chain tasks: encode_caption_task returns encode.id, which is passed to calculate_checksum_task
-		chain(encode_caption_task.s(media.id, stt_type, caption_type), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, caption_type, multi), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
