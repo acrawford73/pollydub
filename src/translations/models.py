@@ -92,7 +92,7 @@ class TranslationSegment(models.Model):
 
 
 class TranslationWord(models.Model):
-	segment = models.ForeignKey(TranslationSegment, on_delete=models.CASCADE, related_name="translationwords")
+	segment = models.ForeignKey(TranslationSegment, on_delete=models.CASCADE, related_name="translation_words")
 	idx = models.PositiveIntegerField(default=0)
 	start = models.FloatField(default=0.0)
 	end = models.FloatField(default=0.0)
