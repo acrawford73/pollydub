@@ -49,25 +49,8 @@
           {% else %}
             No captions are available.
           {% endif %}
-          <br /><br />
-<!--           {% if asset.status == "Failed" or asset.status == "Ready" %}
-            <form method="post" action="{% url 'transcription-queue' asset.id %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-primary">Re-Transcribe</button>
-            </form>
-            <br /><br />
-          {% endif %}
-        {% empty %}
-          {% if asset.status == "Failed" %}
-            <form method="post" action="{% url 'transcription-queue' asset.id %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-primary">Transcribe</button>
-            </form>
-          {% else %}
-            No captions are available.
-          {% endif %} -->
-        
         {% endfor %}
+        <br /><br />
       </div> 
 
       <!-- Translations -->
