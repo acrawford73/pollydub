@@ -38,9 +38,19 @@
           <strong>Confidence Score: </strong>{{ c.confidence_average|floatformat:0 }}%<br />
           <a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br /><br />
           <a href="{% url 'transcription-detail' c.id %}">View SRT</a> | <a href="{% url 'transcription-download' c.id %}">Download SRT</a><br />
-          <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a><br />
-          <br />
+          <a href="{% url 'transcription-detail-text' c.id %}">View Text</a> | <a href="{% url 'transcription-download-text' c.id %}">Download Text</a>
+          <br /><br />
           {% if asset.status == "Failed" or asset.status == "Ready" %}
+            <a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Re-Transcribe</a>
+          {% endif %}
+        {% empty %}
+          {% if asset.status == "Failed" or asset.status == "Ready" %}
+            <a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Transcribe</a>
+          {% else %}
+            No captions are available.
+          {% endif %}
+          <br /><br />
+<!--           {% if asset.status == "Failed" or asset.status == "Ready" %}
             <form method="post" action="{% url 'transcription-queue' asset.id %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-primary">Re-Transcribe</button>
@@ -55,7 +65,8 @@
             </form>
           {% else %}
             No captions are available.
-          {% endif %}
+          {% endif %} -->
+        
         {% endfor %}
       </div> 
 
