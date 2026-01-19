@@ -80,9 +80,6 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 			logger.error(f"Translation not found: media={media_id}, user={user_id}")
 			raise RuntimeError("Translation not found for requested language.")
 
-	language_name = language.language_name
-	language_font = language.font.font_name
-
 	media.status = Media.Status.ENCODING
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
@@ -158,10 +155,10 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 		
 		if caption_type == Encode.CaptionType.HARDSUB:
 			logger.debug(f"Burning captions into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={srt_path}, user={user_id}")
-			encoded_abs_path = ffmpeg.burn_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_font)
+			encoded_abs_path = ffmpeg.burn_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language.language_font)
 		else:
 			logger.debug(f"Inserting subtitles into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={srt_path}, user={user_id}")		
-			encoded_abs_path = ffmpeg.insert_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_name_native)
+			encoded_abs_path = ffmpeg.insert_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language.language_name_native)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
