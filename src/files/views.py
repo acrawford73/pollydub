@@ -29,7 +29,7 @@ from languages.models import Language, Font
 
 from transcriptions.tasks import transcribe_captions_task
 
-from .tasks import process_media_pipeline, update_cache_status
+from .tasks import update_cache_status
 
 logger = logging.getLogger(__name__)
 

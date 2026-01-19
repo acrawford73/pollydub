@@ -101,13 +101,12 @@
             <strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% else %}❌{% endif %}<br />
             <strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
             {% if e.status == "Complete" %}
-              <ul id="encodesList">
+              <ul>
                 {% if e.encode_file %}
                   <li><a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.caption_type == "HardSub" %}HardSub{% else %}SoftSub{% endif %})</li>
                 {% endif %}
               </ul>
             {% endif %}
-            <br />
           {% empty %}
             <ul>
               <li>No encoded videos are available.</li>

@@ -150,65 +150,6 @@ def extract_audio_task(self, media_id, user_id):
 		raise
 
 
-@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
-def process_media_pipeline(self, media_id):
-	"""
-	Task steps:
-	1. extract_audio_task
-	2. detect_language_task
-	3. transcribe_task
-	"""
-	try:
-		media = Media.objects.get(pk=media_id)
-		user_id = media.owner.id
-		logger.debug(f"Media record retrieved: task=process_media_pipeline, media={media.id}, user={user_id}")
-		logger.debug(f"Starting task=process_media_pipeline, media={media_id}, user={user_id}")
-		
-		# Step 1 - Extract Audio
-		logger.debug(f"Step 1: Extracting audio: task=process_media_pipeline, media={media.id}, user={user_id}")
-		extract_audio_task.delay(media.id, user_id)
-		logger.info(f"Step 1 completed, audio extracted: task=process_media_pipeline, media={media.id}, user={user_id}")
-		
-		# Step 2 - Transcribe (ENGLISH ONLY)
-		logger.debug(f"Step 2: Transcribing audio: task=process_media_pipeline, media={media.id}, user={user_id}")
-		transcribe_captions_task.delay(media.id, user_id)
-		logger.info(f"Step 2 completed, audio transcribed: task=process_media_pipeline, media={media.id}, user={user_id}")
-		
-		# # Step 3 - Load target languages (exclude original 'en' if present)
-		# logger.debug(f"Step 3: Loading target languages: media={media.id}, user={media.owner.id}")
-		# langs = list(Language.objects.exclude(code="en"))
-		# logger.info(f"Step 3: Found {len(langs)} target languages for translation: media={media.id}, user={media.owner.id}")
-
-		# # Step 4 - Translate in parallel
-		# logger.debug(f"Step 4: Starting parallel translation for {len(langs)} languages: media={media.id}, user={media.owner.id}")
-		# from translations.tasks import translate_caption_task
-		# translation_jobs = group(translate_caption_task.s(media.id, lang.language_code) for lang in langs)
-		# translation_results = translation_jobs.apply_async().get()
-		# logger.info(f"Step 4 completed, translations completed: media={media.id}, user={media.owner.id}")
-
-		# # Step 5 - Burn in subtitles sequentially or parallel depending on load
-		# logger.debug(f"Step 5: Burning subtitles into media={media.id}, user={media.owner.id}")
-		# from translations.tasks import burn_subtitle_task
-		# burn_jobs = group(burn_subtitle_task.s(media.id, lang.code) for lang in [Language.objects.get(code="en")] + langs)
-		# burn_jobs.apply_async().get()
-		# logger.info(f"Step 5 completed, captions burned: media={media.id}, user={media.owner.id}")
-
-		media.status = Media.Status.READY
-		media.save(update_fields=["status"])
-		logger.debug(f"Media status updated: status={media.status}, task=process_media_pipeline, media={media.id}, user={media.owner.id}")
-		logger.info(f"Media pipeline task completed successfully: task=process_media_pipeline, media={media.id}, user={media.owner.id}")
-	except Media.DoesNotExist:
-		logger.error(f"Media record not found: task=process_media_pipeline, media={media.id}, user={media.owner.id}")
-		raise
-	except Exception as e:
-		logger.exception(f"Media pipeline failed: task=process_media_pipeline, media={media.id}, user={media.owner.id}, error='{e}'")
-		media.status = Media.Status.FAILED
-		media.last_error = str(e)
-		media.save(update_fields=["status", "last_error"])
-		logger.debug(f"Media status updated: status={media.status}, task=process_media_pipeline, media={media.id}, user={media.owner.id}, error='{e}'")
-		raise
-
-
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
 def calculate_checksum_task(self, media_id):
 	"""Calculate SHA256 checksum for media file and update checksum_sha256 field"""

@@ -161,7 +161,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 			encoded_abs_path = ffmpeg.burn_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_font)
 		else:
 			logger.debug(f"Inserting subtitles into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={srt_path}, user={user_id}")		
-			encoded_abs_path = ffmpeg.insert_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_name)
+			encoded_abs_path = ffmpeg.insert_srt_into_video(media.id, user_id, src_media_path, str(srt_path), str(encode_path), language_code, language_name_native)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)

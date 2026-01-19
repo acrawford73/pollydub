@@ -138,41 +138,6 @@ class EncodeDeleteView(OwnerDeleteView):
 		return context
 
 
-# TODO - EncodeTriggerProcessView must be separated for transcribed or translated media
-# This needs to be based owner. Any queries must select_related the owner.
-# class EncodeTriggerProcessView(LoginRequiredMixin, View):
-# 	"""
-# 	Manual trigger to re-run pipeline for a video.
-# 	Example: POST /encodes/uuid/trigger/
-# 	"""
-# 	def post(self, request, pk):
-# 		logger.debug(f"EncodeTriggerProcessView POST request received: media={pk}, user={request.user.id}")
-
-# 		try:
-# 			media = get_object_or_404(Media, pk=pk, owner=request.user)
-# 			logger.debug(f"Media retrieved for processing: media={media.id}, user={request.user.id}")
-# 		except Media.DoesNotExist:
-# 			logger.warning(f"EncodeTriggerProcessView failed, media not found: media={pk}, user={request.user.id}")
-# 			return JsonResponse({"error": "not found"}, status=404)
-
-# 		# check if media has a transcription in COMPLETE status
-# 		transcription = Transcription.objects.filter(media=media, status=Transcription.Status.COMPLETE).first()
-# 		if not transcription:
-# 			logger.warning(f"EncodeTriggerProcessView failed, Media has no Transcription completed yet: media={media.id}, user={request.user.id}")
-# 			return JsonResponse({"error": "Media has no Transcription in completed yet"}, status=400)
-
-# 		try:
-# 			# encode task only
-# 			process_media_pipeline.delay(str(media.id))
-# 			# let the user select language for translations and encodes later on detail page
-
-# 			logger.debug(f"EncodeTriggerProcessView, triggered media pipeline: media={media.id}, user={request.user.id}")
-# 			return JsonResponse({'status': 'Processing'}, status=202)
-# 		except Exception as e:
-# 			logger.exception(f"Error triggering task pipeline: media={media.id}, user={request.user.id}, error='{e}'")
-# 			return JsonResponse({'status': 'Failed', 'error': 'Failed to trigger media pipeline task'}, status=500)
-
-
 class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
 	def get(self, request, *args, **kwargs):
 	# For a real app???, you can store progress events in Redis keyed by media id.

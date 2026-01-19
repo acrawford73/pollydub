@@ -141,7 +141,7 @@ class TranscriptionQueueView(LoginRequiredMixin, View):
 		# Begin transcription task
 		transcribe_captions_task.delay(media.id, request.user.id)
 		
-		logger.debug(f"TranscriptionQueueView, transcribe task queued: task=transcribe_captions_task, media={media.id}, language={media.original_language.id}, user={request.user.id}")
+		logger.debug(f"TranscriptionQueueView, transcribe task queued: task=transcribe_captions_task, media={media.id}, language={media.original_language.language_code}, user={request.user.id}")
 		return redirect('media-detail', pk=media.id)
 
 	# model = Media
