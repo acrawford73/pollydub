@@ -9,8 +9,12 @@
 <main class="flex-shrink-0">
   <div class="container">
 
-    <h4 class="mt-5"><strong>Edit Dictionary Phrase</strong></h4>
-    
+    {% if not form.instance.pk %}
+      <h4 class="mt-5"><strong>Add Dictionary Phrase</strong></h4>
+    {% else %}
+      <h4 class="mt-5"><strong>Edit Dictionary Phrase</strong></h4>
+    {% endif %}
+
     <div class="row">
       <div class="col-md-6">
         
@@ -21,7 +25,11 @@
             {{ form|crispy }}
           </fieldset>
           <div class="form-group">
-            <button class="btn btn-primary" type="submit">Save</button>&nbsp;&nbsp;<a href="{% url 'dictionary-list' %}" class="btn btn-secondary">Cancel</a>
+            {% if not form.instance.pk %}
+              <button class="btn btn-primary" type="submit">Create</button>&nbsp;&nbsp;<a href="{% url 'dictionary-list' %}" class="btn btn-secondary">Cancel</a>
+            {% else %}
+              <button class="btn btn-primary" type="submit">Save</button>&nbsp;&nbsp;<a href="{% url 'dictionary-list' %}" class="btn btn-secondary">Cancel</a>
+            {% endif %} 
           </div>
         </form>
 
