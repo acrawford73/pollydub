@@ -24,6 +24,7 @@
                 <th>Phrase/Word</th>
                 <th>Replacement</th>
                 <th>Language</th>
+                <th>Action</th>
               </tr>
             </thead>
 
@@ -33,6 +34,7 @@
                 <td align="left"><a href="{% url 'dictionary-update' asset.id %}">{{ asset.phrase }}</a></td>
                 <td>{{ asset.replacement }}</td>
                 <td>{{ asset.language }}</td>
+                <td><a href="{% url 'dictionary-delete' asset.id %}">Delete</a></td>
               </tr>
               {% endfor %}
             </tbody>
