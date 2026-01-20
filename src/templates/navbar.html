@@ -39,7 +39,7 @@
 
             <li class="nav-item">
               <a href="{% url 'dictionary-user-list' %}"
-                 class="nav-link {% if request.resolver_match.url_name == 'dictionary--userlist' %}active text-white{% else %}text-white-50{% endif %}"
+                 class="nav-link {% if request.resolver_match.url_name == 'dictionary-user-list' %}active text-white{% else %}text-white-50{% endif %}"
                  {% if request.resolver_match.url_name == 'dictionary-user-list' %}aria-current="page"{% endif %}>
                 Dictionary
               </a>
