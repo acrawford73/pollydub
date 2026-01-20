@@ -55,7 +55,6 @@ class DictionaryDetailView(LoginRequiredMixin, DetailView):
 class DictionaryCreateView(LoginRequiredMixin, CreateView):
 	model = Dictionary
 	template_name = 'dictionaries/dictionary_form.html'
-	context_object_name = 'asset'
 	fields = ['phrase', 'replacement', 'language']
 	
 	def get_success_url(self):
@@ -134,7 +133,6 @@ class DictionaryUserDetailView(OwnerDetailView):
 class DictionaryUserCreateView(OwnerCreateView):
 	model = DictionaryUser
 	template_name = 'dictionaries/dictionaryuser_form.html'
-	context_object_name = 'asset'
 	fields = ['phrase', 'replacement', 'language']
 	
 	def get_success_url(self):
