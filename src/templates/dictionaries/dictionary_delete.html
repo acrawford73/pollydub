@@ -17,7 +17,9 @@
         <p><strong>Phrase:</strong> {{ asset.phrase }}</p>
         {{ form }}
         <p>&nbsp;</p>
-        <input type="submit" value="Yes, Delete">
+        <div class="form-group">
+          <button class="btn btn-primary" type="submit">Yes, Delete</button>&nbsp;&nbsp;<a href="{% url 'dictionary-list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
     </form>
 
     <!-- row end -->

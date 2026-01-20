@@ -38,18 +38,18 @@
             </li>
 
             <li class="nav-item">
-              <a href="{% url 'language-list' %}"
-                 class="nav-link {% if request.resolver_match.url_name == 'language-list' %}active text-white{% else %}text-white-50{% endif %}"
-                 {% if request.resolver_match.url_name == 'language-list' %}aria-current="page"{% endif %}>
-                Languages
+              <a href="{% url 'dictionary-user-list' %}"
+                 class="nav-link {% if request.resolver_match.url_name == 'dictionary--userlist' %}active text-white{% else %}text-white-50{% endif %}"
+                 {% if request.resolver_match.url_name == 'dictionary-user-list' %}aria-current="page"{% endif %}>
+                Dictionary
               </a>
             </li>
 
             <li class="nav-item">
-              <a href="{% url 'dictionary-user-list' %}"
-                 class="nav-link {% if request.resolver_match.url_name == 'dictionary--userlist' %}active text-white{% else %}text-white-50{% endif %}"
-                 {% if request.resolver_match.url_name == 'dictionary-user-list' %}aria-current="page"{% endif %}>
-                My Dictionary
+              <a href="{% url 'language-list' %}"
+                 class="nav-link {% if request.resolver_match.url_name == 'language-list' %}active text-white{% else %}text-white-50{% endif %}"
+                 {% if request.resolver_match.url_name == 'language-list' %}aria-current="page"{% endif %}>
+                Languages
               </a>
             </li>
             
@@ -58,7 +58,7 @@
               <a href="{% url 'dictionary-list' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'dictionary-list' %}active text-white{% else %}text-white-50{% endif %}"
                  {% if request.resolver_match.url_name == 'dictionary-list' %}aria-current="page"{% endif %}>
-                Dictionary
+                Site Dictionary
               </a>
             </li>
 
