@@ -99,7 +99,7 @@ class DictionaryDeleteView(LoginRequiredMixin, DeleteView):
 
 class DictionaryUserListView(OwnerListView):
 	model = DictionaryUser
-	template = 'dictionaries/dictionary_list.html'
+	template = 'dictionaries/dictionaryuser_list.html'
 	context_object_name = 'assets'
 	ordering = ['phrase']
 
@@ -116,7 +116,7 @@ class DictionaryUserListView(OwnerListView):
 
 class DictionaryUserDetailView(OwnerDetailView):
 	model = DictionaryUser
-	template = 'dictionaries/dictionary_detail.html'
+	template = 'dictionaries/dictionaryuser_detail.html'
 	context_object_name = 'asset'
 
 	def get_queryset(self):
@@ -146,7 +146,7 @@ class DictionaryUserCreateView(OwnerCreateView):
 
 class DictionaryUserUpdateView(OwnerUpdateView):
 	model = DictionaryUser
-	template_name = 'dictionaries/dictionary_form.html'
+	template_name = 'dictionaries/dictionaryuser_form.html'
 	context_object_name = 'asset'
 	fields = ['phrase', 'replacement', 'language']
 	
@@ -161,7 +161,7 @@ class DictionaryUserUpdateView(OwnerUpdateView):
 
 class DictionaryUserDeleteView(OwnerDeleteView):
 	model = DictionaryUser
-	template_name = 'dictionaries/dictionary_delete.html'
+	template_name = 'dictionaries/dictionaryuser_delete.html'
 	context_object_name = 'asset'
 
 	def get_success_url(self):
