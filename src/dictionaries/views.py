@@ -48,7 +48,22 @@ class DictionaryDetailView(LoginRequiredMixin, DetailView):
 	
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Dictionary Detail'
+		context['page_title'] = 'Dictionary Phrase'
+		return context
+
+
+class DictionaryCreateView(LoginRequiredMixin, CreateView):
+	model = Dictionary
+	template_name = 'dictionaries/dictionary_form.html'
+	context_object_name = 'asset'
+	fields = ['phrase', 'replacement', 'language']
+	
+	def get_success_url(self):
+		return reverse_lazy('dictionary-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Create Dictionary Phrase'
 		return context
 
 
@@ -56,13 +71,14 @@ class DictionaryUpdateView(LoginRequiredMixin, UpdateView):
 	model = Dictionary
 	template_name = 'dictionaries/dictionary_form.html'
 	context_object_name = 'asset'
+	fields = ['phrase', 'replacement', 'language']
 	
 	def get_success_url(self):
 		return reverse_lazy('dictionary-list')
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Dictionary Update'
+		context['page_title'] = 'Update Dictionary Phrase'
 		return context
 
 
@@ -76,7 +92,7 @@ class DictionaryDeleteView(LoginRequiredMixin, DeleteView):
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Dictionary Delete'
+		context['page_title'] = 'Delete Dictionary Phrase'
 		return context
 
 
@@ -111,7 +127,22 @@ class DictionaryUserDetailView(OwnerDetailView):
 	
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Dictionary Detail'
+		context['page_title'] = 'Dictionary Phrase'
+		return context
+
+
+class DictionaryUserCreateView(OwnerCreateView):
+	model = DictionaryUser
+	template_name = 'dictionaries/dictionaryuser_form.html'
+	context_object_name = 'asset'
+	fields = ['phrase', 'replacement', 'language']
+	
+	def get_success_url(self):
+		return reverse_lazy('dictionary-user-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Create Dictionary Phrase'
 		return context
 
 
@@ -119,13 +150,14 @@ class DictionaryUserUpdateView(OwnerUpdateView):
 	model = DictionaryUser
 	template_name = 'dictionaries/dictionary_form.html'
 	context_object_name = 'asset'
+	fields = ['phrase', 'replacement', 'language']
 	
 	def get_success_url(self):
 		return reverse_lazy('dictionary-user-list')
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Dictionary Update'
+		context['page_title'] = 'Update Dictionary Phrase'
 		return context
 
 
@@ -139,5 +171,5 @@ class DictionaryUserDeleteView(OwnerDeleteView):
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Dictionary Delete'
+		context['page_title'] = 'Delete Dictionary Phrase'
 		return context
