@@ -28,14 +28,14 @@ Located in the `deploy` folder.
 
 - 8 Core CPU
 - 8 GB RAM
-- 256 GB Disk
+- 512 GB Disk
 
 ### Pro
 
 - 16 Core CPU
-- 16 GB RAM
-- 256 GB OS
-- 2 TB Storage
+- 32 GB RAM
+- 1 TB OS
+- 2 TB Storage +
 
 ## Intellectual Property Claim
 
