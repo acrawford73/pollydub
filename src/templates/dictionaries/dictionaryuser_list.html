@@ -31,10 +31,10 @@
             <tbody>
               {% for asset in assets %}
               <tr align="center">
-                <td align="left"><a href="{% url 'dictionary-update' asset.id %}">{{ asset.phrase }}</a></td>
+                <td align="left"><a href="{% url 'dictionary-user-update' asset.id %}">{{ asset.phrase }}</a></td>
                 <td>{{ asset.replacement }}</td>
                 <td>{{ asset.language }}</td>
-                <td><a href="{% url 'dictionary-delete' asset.id %}">Delete</a></td>
+                <td><a href="{% url 'dictionary-user-delete' asset.id %}">Delete</a></td>
               </tr>
               {% endfor %}
             </tbody>
