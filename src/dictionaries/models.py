@@ -29,7 +29,7 @@ class DictionaryUser(models.Model):
 	""" 
 	The DictionaryUser model is the same as the Dictionary model, but specific to a user's personalized dictionary of replacement words.
 	"""
-	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='dictionaries')
+	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='user_dictionaries')
 	phrase = models.CharField(default="", max_length=64, null=False, blank=False)
 	replacement = models.CharField(default="", max_length=64, null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='user_dictionary_languages')

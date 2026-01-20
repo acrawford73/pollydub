@@ -12,6 +12,10 @@ from django.contrib.contenttypes.fields import GenericRelation
 
 
 class MetricApp(models.Model):
+	"""
+	Model for the applications supported in this project.
+	Provides Metric model with applications names.
+	"""
 	app_name = models.CharField(max_length=64, default='', null=False, blank=False)
 	class Meta:
 		ordering = ['app_name']
@@ -20,7 +24,11 @@ class MetricApp(models.Model):
 
 
 class MetricType(models.Model):
-	metric_type = models.CharField(max_length=64, default='', null=False, blank=False)
+	"""
+	Model for metric type.
+	Provides Metric model the types of metric for analytics.
+	"""
+	type_name = models.CharField(max_length=64, default='', null=False, blank=False)
 	class Meta:
 		ordering = ['metric_type']
 	def __str__(self):
@@ -28,12 +36,13 @@ class MetricType(models.Model):
 
 
 class Metric(models.Model):
+	""" Model for user activity aka analytics. """
 	metric_app = models.ForeignKey(MetricApp, on_delete=models.PROTECT, null=False, blank=False)
 	metric_type = models.ForeignKey(MetricType, on_delete=models.PROTECT, null=False, blank=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='owner_metrics')
 	# ?
-	created = models.DateTimeField(auto_now_add=True)
+	created_at = models.DateTimeField(auto_now_add=True)
 	class Meta:
-		ordering = ['-id']
+		ordering = ['-created_at']
 	def __str__(self):
 		return self.id

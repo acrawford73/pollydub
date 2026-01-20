@@ -44,8 +44,24 @@
                 Languages
               </a>
             </li>
+
+            <li class="nav-item">
+              <a href="{% url 'dictionary-user-list' %}"
+                 class="nav-link {% if request.resolver_match.url_name == 'dictionary--userlist' %}active text-white{% else %}text-white-50{% endif %}"
+                 {% if request.resolver_match.url_name == 'dictionary-user-list' %}aria-current="page"{% endif %}>
+                My Dictionary
+              </a>
+            </li>
             
             {% if request.user.is_staff %}
+            <li class="nav-item">
+              <a href="{% url 'dictionary-list' %}"
+                 class="nav-link {% if request.resolver_match.url_name == 'dictionary-list' %}active text-white{% else %}text-white-50{% endif %}"
+                 {% if request.resolver_match.url_name == 'dictionary-list' %}aria-current="page"{% endif %}>
+                Dictionary
+              </a>
+            </li>
+
             <li class="nav-item">
               <a href="{% url 'status' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'status' %}active text-white{% else %}text-white-50{% endif %}"
