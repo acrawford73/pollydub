@@ -17,6 +17,7 @@ src/transcriptions/migrations/0*
 src/translations/migrations/0*
 logs/
 static_cdn/
+.cursor/
 __pycache__/
 */__pycache__/*
 *.pyc
@@ -25,5 +26,4 @@ pyvenv.cfg
 .env
 .lock
 .DS_Store
-.cursor
 pushit
