@@ -95,6 +95,8 @@ WHISPER_MODEL_ENGLISH=whisper-base.en-ct2
 WHISPER_MODELS_PATH=/home/ubuntu/models/whisper
 WHISPER_DEVICE=cpu
 WHISPER_COMPUTE_TYPE=int8
+WHISPER_CPU_THREADS = 4
+WHISPER_NUM_WORKERS = 2
 ARGOS_MODELS_PATH=/home/ubuntu/models/argos
 MARIAN_MODELS_PATH=/home/ubuntu/models/marian
 

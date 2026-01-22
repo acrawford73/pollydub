@@ -56,8 +56,8 @@ def get_whisper_model(model_size, device_type, compute_type):
 		model_kwargs = {
 			"model_size_or_path": str(model_path_local),
 			"local_files_only": True,
-			"cpu_threads": int(4),
-			"num_workers": int(2),
+			"cpu_threads": settings.WHISPER_CPU_THREADS,
+			"num_workers": settings.WHISPER_NUM_WORKERS,
 		}
 		if device_type != "auto":
 			model_kwargs["device"] = device_type
@@ -97,6 +97,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 		hallucination_silence_threshold=2,
 		vad_filter=True,
 		vad_parameters=vad_params,
+		log_progress=True
 	)
 	
 	# Show what metadata comes back from whisper translation
