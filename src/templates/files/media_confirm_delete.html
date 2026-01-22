@@ -18,7 +18,9 @@
         <p><strong>Title:</strong> {{ asset.title }}</p>
         {{ form }}
         <p>&nbsp;</p>
-        <input type="submit" value="Yes, Delete">
+        <div class="form-group">
+          <button class="btn btn-danger" type="submit">Yes, Delete</button>&nbsp;&nbsp;<a href="{% url 'media-list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
     </form>
 
     <!-- row end -->
