@@ -14,13 +14,13 @@ from django.contrib.auth.views import LoginView, PasswordResetView, PasswordRese
 from django_registration.backends.one_step.views import RegistrationView
 from django.contrib.auth import login
 
-from .forms import CustomAuthenticationForm
-
 from files.models import Media
 from transcriptions.models import Transcription
 from translations.models import Translation
+from dubs.models import Dub
 from encodes.models import Encode
 
+from .forms import CustomAuthenticationForm
 
 User = get_user_model()
 
@@ -101,6 +101,7 @@ def profile(request):
 	audio_count = Media.objects.filter(owner=request.user, media_type=Media.MediaType.AUDIO).count()
 	transcription_count = Transcription.objects.filter(owner=request.user).count()
 	translation_count = Translation.objects.filter(owner=request.user).count()
+	dub_count = Dub.objects.filter(owner=request.user).count()
 	encode_count = Encode.objects.filter(owner=request.user).count()
 	return render(request, 'custom_auth/profile.html', {
 		'page_title': 'Profile', 
@@ -108,6 +109,7 @@ def profile(request):
 		'audio_count': audio_count,
 		'transcription_count': transcription_count,
 		'translation_count': translation_count,
+		'dub_count': dub_count,
 		'encode_count': encode_count
 	})
 
