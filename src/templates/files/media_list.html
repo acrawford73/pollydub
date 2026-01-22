@@ -26,7 +26,7 @@
                 <th>Title</th>
                 <th>Type</th>
                 <th>Duration</th>
-                <th>Added</th>
+                <!-- <th>Added</th> -->
                 <th>Action</th>
               </tr>
             </thead>
@@ -37,7 +37,7 @@
                 <td align="left"><a href="{% url 'media-detail' asset.id %}">{{ asset.title }}</a></td>
                 <td>{{ asset.media_type|capfirst }}</td>
                 <td>{{ asset.metadata.duration|duration_format }}</td>
-                <td>{{ asset.created|date:"M j, Y g:iA" }}</td>
+                <!-- <td>{{ asset.created|date:"M j, Y g:iA" }}</td> -->
                 <td><a href="{% url 'media-update' asset.id %}">Edit</a> | <a href="{% url 'media-delete' asset.id %}">Delete</a></td>
               </tr>
               {% empty %}
