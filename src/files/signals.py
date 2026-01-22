@@ -27,7 +27,7 @@ def delete_old_file_on_change(sender, instance, **kwargs):
 	if not instance.pk:
 		return
 
-	 try:
+	try:
 		old = sender.objects.get(pk=instance.pk)
 	except sender.DoesNotExist:
 		return
