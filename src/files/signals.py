@@ -42,3 +42,31 @@ def delete_old_file_on_change(sender, instance, **kwargs):
 			transaction.on_commit(
 				lambda f=old_file: f.delete(save=False)
 			)
+
+
+@receiver(pre_save, sender=Media)
+def delete_replaced_files(sender, instance, **kwargs):
+	if not instance.pk:
+		return
+
+	try:
+		old = sender.objects.get(pk=instance.pk)
+	except sender.DoesNotExist:
+		return
+
+	pairs = [
+		(old.media_file, instance.media_file),
+		(old.audio_file, instance.audio_file),
+	]
+
+	for old_file, new_file in pairs:
+		if not old_file:
+			continue
+
+		if old_file == new_file:
+			continue
+
+		old_file_copy = old_file
+		transaction.on_commit(
+			lambda f=old_file_copy: f.delete(save=False)
+		)
