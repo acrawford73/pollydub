@@ -19,7 +19,7 @@ from .forms import CustomAuthenticationForm
 from files.models import Media
 from transcriptions.models import Transcription
 from translations.models import Translation
-from encoded_files.models import EncodedFile
+from encodes.models import Encode
 
 
 User = get_user_model()
@@ -101,14 +101,14 @@ def profile(request):
 	audio_count = Media.objects.filter(owner=request.user, media_type=Media.MediaType.AUDIO).count()
 	transcription_count = Transcription.objects.filter(owner=request.user).count()
 	translation_count = Translation.objects.filter(owner=request.user).count()
-	encoded_file_count = EncodedFile.objects.filter(owner=request.user).count()
+	encode_count = EncodedFile.objects.filter(owner=request.user).count()
 	return render(request, 'custom_auth/profile.html', {
 		'page_title': 'Profile', 
 		'video_count': video_count, 
 		'audio_count': audio_count,
 		'transcription_count': transcription_count,
 		'translation_count': translation_count,
-		'encoded_file_count': encoded_file_count
+		'encode_count': encode_count
 	})
 
 
