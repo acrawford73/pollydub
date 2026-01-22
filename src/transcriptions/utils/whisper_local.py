@@ -53,6 +53,8 @@ def get_whisper_model(model_size, device_type, compute_type):
 		# as the underlying CTranslate2 library doesn't accept None
 		model_kwargs = {
 			"model_size_or_path": str(model_path_local),
+			"cpu_threads": int(4),
+			"num_workers": int(2),
 		}
 		if device_type != "auto":
 			model_kwargs["device"] = device_type
@@ -210,9 +212,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		hallucination_silence_threshold=2,
 		# repetition_penalty=1,
 		vad_filter=True,
-		vad_parameters=vad_params,
-		cpu_threads=4,
-		num_workers=2
+		vad_parameters=vad_params
 	)
 
 	# Show what metadata comes back from whisper transcription
