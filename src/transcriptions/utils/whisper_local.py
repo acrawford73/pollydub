@@ -214,7 +214,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		# repetition_penalty=1,
 		vad_filter=True,
 		vad_parameters=vad_params,
-		log_progress=True,
+		log_progress=True
 	)
 
 	# Show what metadata comes back from whisper transcription
@@ -298,7 +298,8 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		# Log each segment as it's being transcribed
 		start_time = srt_tools.format_ts(start)
 		end_time = srt_tools.format_ts(end)
-		logger.debug(f"Transcribing segment={idx}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
+		progress = seg.progress
+		logger.debug(f"Transcribing segment={idx}|{start_time}|{end_time}|{text}|{confidence}|{progress}%, media={media_id}, user={user_id}")
 		
 		# Progress could be tracked here
 		
