@@ -99,7 +99,8 @@ class MediaDeleteView(OwnerDeleteView):
 	context_object_name = 'asset'
 	success_url = reverse_lazy('media-list')
 
-	# Remove media_file and audio_file from filesystem before deleting the media object
+	# Remove the original media_file and extracted audio_file
+	# from filesystem before deleting the media object
 	def delete(self, request, *args, **kwargs):
 		media = self.get_object()
 		if media.media_file:
@@ -107,7 +108,7 @@ class MediaDeleteView(OwnerDeleteView):
 		if media.audio_file:
 			media.audio_file.delete(save=False)
 		return super().delete(request, *args, **kwargs)
-
+	
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Media Delete'
