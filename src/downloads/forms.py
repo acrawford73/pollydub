@@ -3,13 +3,13 @@ from django import forms
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit
 
-from files.models import Media
+from .models import Download
 
 
 class DownloadForm(forms.ModelForm):
 	class Meta:
-		model = Media
-		fields = ['url']
+		model = Download
+		fields = ['download_url']
 		labels = {
-			'url': 'Download URL',
+			'download_url': 'Download URL',
 		}
