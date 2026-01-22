@@ -101,7 +101,7 @@ def profile(request):
 	audio_count = Media.objects.filter(owner=request.user, media_type=Media.MediaType.AUDIO).count()
 	transcription_count = Transcription.objects.filter(owner=request.user).count()
 	translation_count = Translation.objects.filter(owner=request.user).count()
-	encode_count = EncodedFile.objects.filter(owner=request.user).count()
+	encode_count = Encode.objects.filter(owner=request.user).count()
 	return render(request, 'custom_auth/profile.html', {
 		'page_title': 'Profile', 
 		'video_count': video_count, 
