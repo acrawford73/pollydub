@@ -15,7 +15,11 @@ from django_registration.backends.one_step.views import RegistrationView
 from django.contrib.auth import login
 
 from .forms import CustomAuthenticationForm
+
 from files.models import Media
+from transcriptions.models import Transcription
+from translations.models import Translation
+from encoded_files.models import EncodedFile
 
 
 User = get_user_model()
@@ -95,7 +99,17 @@ class CustomLoginView(LoginView):
 def profile(request):
 	video_count = Media.objects.filter(owner=request.user, media_type=Media.MediaType.VIDEO).count()
 	audio_count = Media.objects.filter(owner=request.user, media_type=Media.MediaType.AUDIO).count()
-	return render(request, 'custom_auth/profile.html', {'page_title': 'Profile', 'video_count': video_count, 'audio_count': audio_count})
+	transcription_count = Transcription.objects.filter(owner=request.user).count()
+	translation_count = Translation.objects.filter(owner=request.user).count()
+	encoded_file_count = EncodedFile.objects.filter(owner=request.user).count()
+	return render(request, 'custom_auth/profile.html', {
+		'page_title': 'Profile', 
+		'video_count': video_count, 
+		'audio_count': audio_count,
+		'transcription_count': transcription_count,
+		'translation_count': translation_count,
+		'encoded_file_count': encoded_file_count
+	})
 
 
 @login_required

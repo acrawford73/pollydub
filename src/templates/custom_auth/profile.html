@@ -36,6 +36,18 @@
 					<td>{{ audio_count }}</td>
 				</tr>
 				<tr>
+					<th class="table-primary">Transcriptions</th>
+					<td>{{ transcription_count }}</td>
+				</tr>
+				<tr>
+					<th class="table-primary">Translations</th>
+					<td>{{ translation_count }}</td>
+				</tr>
+				<tr>
+					<th class="table-primary">Encodes</th>
+					<td>{{ encoded_file_count }}</td>
+				</tr>
+				<tr>
 					<th class="table-primary">Last Login</th>
 					<td>{{ request.user.last_login|date:"F j, Y g:iA" }}</td>
 				</tr>
