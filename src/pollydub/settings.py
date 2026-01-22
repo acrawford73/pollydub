@@ -137,23 +137,25 @@ INSTALLED_APPS = [
 	'rest_framework',
 		
 	# Project Apps
-	'core',
-	'home',
 	'apis',
+	'core',
+	'dictionaries',
+	# 'downloads',
+	'dubs',
+	'encodes',
+	'files',
+	'home',
 	'languages',
+	# 'subscriptions',
+	'system_status',
 	'transcriptions',
 	'translations',
 	'uploads',
-	'files',
-	'encodes',
-	'system_status',
-	'dubs',
-	'dictionaries',
-	# 'subscriptions',
 ]
 
 
 MIDDLEWARE = [
+	# The 'UpdateCacheMiddleware' and 'FetchFromCacheMiddleware' are for caching all requests
 	# 'django.middleware.cache.UpdateCacheMiddleware', # First
 	'django.middleware.security.SecurityMiddleware',
 	#'corsheaders.middleware.CorsMiddleware',
@@ -250,10 +252,17 @@ USE_L10N = True
 LANGUAGE_CODE = 'en'
 LANGUAGES = [
 	('en', 'English'),
-	('fr', 'French'),
-	('es', 'Spanish'),
-	('de', 'German'),
-	('cs', 'Czech'),
+	('fr', 'Français'),
+	('es', 'Español'),
+	('de', 'Deutsch'),
+	('it', 'Italiano'),
+	('pt', 'Português'),
+	('ru', 'Русский'),
+	('zh', '汉语'),
+	('ja', '日本語'),
+	('ko', '한국어'),
+	('ar', 'العربية'),
+	('hi', 'हिन्दी'),
 ]
 LOCALE_PATHS = [
 	BASE_DIR / 'locale',
