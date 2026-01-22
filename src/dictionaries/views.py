@@ -17,6 +17,7 @@ from languages.models import Language
 logger = logging.getLogger('dictionaries')
 
 
+
 # Platform Dictionary
 
 class DictionaryListView(LoginRequiredMixin, ListView):
