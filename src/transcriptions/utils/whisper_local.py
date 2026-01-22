@@ -210,7 +210,9 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		hallucination_silence_threshold=2,
 		# repetition_penalty=1,
 		vad_filter=True,
-		vad_parameters=vad_params
+		vad_parameters=vad_params,
+		cpu_threads=4,
+		num_workers=2
 	)
 
 	# Show what metadata comes back from whisper transcription
