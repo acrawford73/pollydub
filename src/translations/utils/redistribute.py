@@ -1,4 +1,7 @@
 def redistribute_text(translated_text, segments):
+	"""
+	Redistribute translated text to segments based on the original lengths of the segments.
+	"""
 	original_lengths = [len(s.text) for s in segments]
 	total = sum(original_lengths)
 

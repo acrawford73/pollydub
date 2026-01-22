@@ -42,6 +42,9 @@ def get_whisper_model(model_size, device_type, compute_type):
 	Files must be stored on server under ~/models/whisper
 	"""
 	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
+
+	if device_type == "auto" or compute_type == "auto":
+		logger.warning(f"Do not pass 'auto' for 'device' or 'compute_type' parameters: device_type={device_type}, compute_type={compute_type}")
 	
 	if not model_path_local.exists():
 		logger.error(f"Whisper model not found: {model_path_local}")

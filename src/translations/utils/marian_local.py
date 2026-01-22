@@ -26,10 +26,17 @@ logger = logging.getLogger('translations')
 def get_marian_model(src, tgt):
 	"""
 	Load specified offline installed Marian translation model
-	Files must be stored on server under ~/models/marian
+	Files must be already downloaded and stored on server under ~/models/marian/{model}
 	""" 
 	configuration = MarianConfig()
+
 	model_name = f"Helsinki-NLP/opus-mt-{src}-{tgt}"
+	model_path_local = MARIAN_MODELS_BASE_PATH / model_name
+	if not model_path_local.exists():
+		logger.error(f"Marian model not found: {model_path_local}")
+		raise FileNotFoundError(f"Marian model not found: {model_path_local}")
+	logger.debug(f"Marian model found: {model_path_local}")
+
 	tokenizer = MarianTokenizer.from_pretrained(model_name)
 	_model = MarianMTModel.from_pretrained(model_name)
 
@@ -37,7 +44,6 @@ def get_marian_model(src, tgt):
 	# model = MarianModel(configuration)
 	# configuration = model.config
 	return _model
-
 
 
 def translate_lang_to_lang(media_id, user_id, segments, src, tgt):

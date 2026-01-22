@@ -3,6 +3,9 @@ import re
 SENTENCE_END_RE = re.compile(r"[.!?]\s*$")
 
 class SentenceGroup:
+	""" 
+	Segments are grouped into sentences based on the presence of a sentence end punctuation mark.
+	"""
 	def __init__(self):
 		self.segments = []
 		self.text_parts = []
@@ -20,6 +23,9 @@ class SentenceGroup:
 
 
 def group_segments_into_sentences(segments):
+	"""
+	Group translated segments into sentences.
+	"""
 	groups = []
 	current = SentenceGroup()
 
