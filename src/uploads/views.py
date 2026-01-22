@@ -27,7 +27,7 @@ from transcriptions.tasks import transcribe_captions_task
 
 from files.utils.ffmpeg import validate_video_file, validate_audio_file
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('uploads')
 
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 

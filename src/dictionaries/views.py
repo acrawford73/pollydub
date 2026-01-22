@@ -14,7 +14,7 @@ from custom_auth.owner import OwnerTemplateView, OwnerFormView
 from .models import Dictionary, DictionaryUser
 from languages.models import Language
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('dictionaries')
 
 
 # Platform Dictionary

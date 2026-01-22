@@ -20,7 +20,7 @@ from files.models import Media
 
 from .forms import DubForm
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('dubs')
 
 
 # @login_required

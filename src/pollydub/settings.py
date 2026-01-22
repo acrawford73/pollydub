@@ -664,14 +664,19 @@ LOGGING = {
 			'level': config('LOG_LEVEL_APIS', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
-		'dubs': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_DUBS', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
 		'core': {
 			'handlers': ['file', 'console'],
 			'level': config('LOG_LEVEL_CORE', default=LOG_LEVEL_APPS),
+			'propagate': False,
+		},
+		'downloads': {
+			'handlers': ['file', 'console'],
+			'level': config('LOG_LEVEL_DOWNLOADS', default=LOG_LEVEL_APPS),
+			'propagate': False,
+		},
+		'dubs': {
+			'handlers': ['file', 'console'],
+			'level': config('LOG_LEVEL_DUBS', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
 		'encodes': {

@@ -10,7 +10,7 @@ from transformers import MarianMTModel, MarianTokenizer, MarianConfig
 
 from translations.utils import srt_tools
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('translations')
 
 
 

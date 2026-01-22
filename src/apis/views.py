@@ -1,5 +1,5 @@
 import logging
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('apis')
 
 from django.shortcuts import render, get_object_or_404
 from django.urls import reverse_lazy

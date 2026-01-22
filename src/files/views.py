@@ -31,7 +31,7 @@ from transcriptions.tasks import transcribe_captions_task
 
 from .tasks import update_cache_status
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('files')
 
 
 # Media

@@ -30,7 +30,7 @@ from celery import chain
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('encodes')
 
 
 

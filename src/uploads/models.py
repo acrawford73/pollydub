@@ -44,7 +44,7 @@ class ChunkedUpload(models.Model):
 	final_file_path = models.CharField(max_length=4096, default="")  # Final location after completion
 	
 	# Status and metadata
-	status = models.CharField(max_length=32, choices=Status.choices, default=Status.INITIATED, db_index=True)
+	status = models.CharField(max_length=32, choices=Status.choices, default=Status.INITIATED)
 	metadata = models.JSONField(default=dict, blank=True)  # Store additional metadata
 	
 	# Timestamps

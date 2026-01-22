@@ -17,7 +17,7 @@ from files.models import Media
 
 from .tasks import download_task_ytdlp
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('downloads')
 
 
 
@@ -28,7 +28,7 @@ class DownloadView(LoginRequiredMixin, View):
 	template = 'downloads/download.html'
 
 	def form_valid(self, form):
-		download_url = form.cleaned_data["url"]
+		download_url = form.cleaned_data['url']
 		
 		# Begin downloading content with YT-DLP
 		download_task_ytdlp.delay(download_url, self.request.user.id)

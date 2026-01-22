@@ -9,7 +9,7 @@ from django.conf import settings
 
 from files.utils.ffmpeg import run_cmd
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('encodes')
 
 
 # FFmpeg H.264 Video Encoding Guide
@@ -155,7 +155,6 @@ def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, 
 	"""
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
-
 	src_path = source_path.resolve()
 	output_path = output_path.resolve()
 

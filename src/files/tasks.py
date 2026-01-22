@@ -22,7 +22,7 @@ from transcriptions.utils import whisper_local, srt_tools
 from transcriptions.tasks import transcribe_captions_task
 from translations.utils import translate_local
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('files')
 
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 

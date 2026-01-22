@@ -22,7 +22,7 @@ from transcriptions.utils.srt_tools import format_ts
 from encodes.utils import ffmpeg
 from files.utils.ffmpeg import run_cmd, get_video_metadata
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('encodes')
 
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 

@@ -4,7 +4,7 @@ from django.conf import settings
 from django.db import transaction
 from celery import shared_task, chain, group, Task
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('core')
 
 
 #autoretry_for=(Exception,), retry_kwargs={"max_retries": 3, "countdown": 30}

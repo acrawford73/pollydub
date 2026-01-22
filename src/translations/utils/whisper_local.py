@@ -10,7 +10,7 @@ from faster_whisper import WhisperModel
 
 from transcriptions.utils import srt_tools
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('translations')
 
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 

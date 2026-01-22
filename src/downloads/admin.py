@@ -1,3 +1,19 @@
 from django.contrib import admin
+from downloads.models import Download, DownloadPlatform
 
-# Register your models here.
+
+@admin.register(Download)
+class DownloadAdmin(admin.ModelAdmin):
+	list_display = ['id', 'url', 'status', 'created_at', 'updated_at']
+	list_filter = ['status', 'owner__email']
+	readonly_fields = ['id', 'owner', 'url', 'started_at', 'finished_at', 'runtime', 'created_at', 'updated_at', 'is_validated', 'validation_error']
+	class Meta:
+		model = Download
+
+
+@admin.register(DownloadPlatform)
+class PlatformAdmin(admin.ModelAdmin):
+	list_display = ['name', 'description', 'enabled']
+	readonly_fields = ['id']
+	class Meta:
+		model = DownloadPlatform

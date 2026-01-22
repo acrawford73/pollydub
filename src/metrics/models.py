@@ -9,6 +9,8 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 
+from files.models import Media
+
 
 
 class MetricApp(models.Model):
@@ -40,6 +42,7 @@ class Metric(models.Model):
 	metric_app = models.ForeignKey(MetricApp, on_delete=models.PROTECT, null=False, blank=False)
 	metric_type = models.ForeignKey(MetricType, on_delete=models.PROTECT, null=False, blank=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='owner_metrics')
+	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='metrics')
 	# ?
 	created_at = models.DateTimeField(auto_now_add=True)
 	class Meta:

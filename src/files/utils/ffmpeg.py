@@ -6,7 +6,7 @@ import tempfile
 
 from files.models import Media, MediaFormat
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('files')
 
 
 def run_cmd(cmd, env=None):

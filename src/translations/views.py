@@ -31,7 +31,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter, FuncFormatter
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('translations')
 
 
 
