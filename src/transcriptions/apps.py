@@ -26,3 +26,10 @@ class TranscriptionsConfig(AppConfig):
 				logger.debug("Whisper model preloaded successfully")
 			except Exception:
 				logger.exception("Failed to preload Whisper model!")
+			
+			import psutil, os
+			process = psutil.Process(os.getpid())
+			logger.info(
+				"Celery worker memory after Whisper loaded: %.2f MB",
+				process.memory_info().rss / 1024 / 1024,
+			)
