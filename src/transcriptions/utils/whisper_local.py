@@ -19,7 +19,7 @@ logger = logging.getLogger('transcriptions')
 
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
-#_models_cache = {}
+# _models_cache = {}
 
 import threading
 _model = None
@@ -67,15 +67,12 @@ def get_whisper_model(model_size, device_type, compute_type):
 			if _model is None:
 				model_kwargs = {
 					"model_size_or_path": str(model_path_local),
+					"device": device_type,
+					"compute_type": compute_type,
 					"local_files_only": True,
 					"cpu_threads": settings.WHISPER_CPU_THREADS,
 					"num_workers": settings.WHISPER_NUM_WORKERS,
 				}
-
-				if device_type != "auto":
-					model_kwargs["device"] = device_type
-				if compute_type != "auto":
-					model_kwargs["compute_type"] = compute_type
 
 				_model = WhisperModel(**model_kwargs)
 	return _model
@@ -100,6 +97,8 @@ def get_whisper_model(model_size, device_type, compute_type):
 # 		# Build kwargs conditionally - don't pass None for "auto" values
 # 		# as the underlying CTranslate2 library doesn't accept None
 # 		model_kwargs = {
+# 			"device": device_type,
+# 			"compute_type": compute_type,
 # 			"model_size_or_path": str(model_path_local),
 # 			"local_files_only": True,
 # 			"cpu_threads": settings.WHISPER_CPU_THREADS,
