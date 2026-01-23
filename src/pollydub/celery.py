@@ -36,3 +36,16 @@ app.conf.visibility_timeout = visibility_timeout
 app.conf.task_always_eager = settings.CELERY_TASK_ALWAYS_EAGER
 
 app.conf.worker_prefetch_multiplier = settings.CELERY_WORKER_PREFETCH_MULTIPLIER
+
+
+# Persist Whisper model in memory
+from celery.signals import worker_process_init
+from transcriptions.utils.whisper_local import get_whisper_model
+
+@worker_process_init.connect
+def preload_whisper_model(**kwargs):
+	get_whisper_model(
+		settings.WHISPER_MODEL,
+		settings.WHISPER_DEVICE,
+		settings.WHISPER_COMPUTE_TYPE,
+	)

@@ -1,3 +1,6 @@
+# Included for reference
+# These packages must also be in project requirements.txt
+
 faster-whisper
 transformers[torch]>=4.23
 ctranslate2

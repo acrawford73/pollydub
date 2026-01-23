@@ -1,6 +1,3 @@
-import logging
-logger = logging.getLogger('apis')
-
 from django.shortcuts import render, get_object_or_404
 from django.urls import reverse_lazy
 from django.contrib.auth.models import User
@@ -32,7 +29,10 @@ from .serializers import LanguageSerializerList
 
 
 # Include APIs for media that is processing - search by media.id and status
+# *StatusAPI
 
+
+# Uploads
 
 class ChunkedUploadListAPI(generics.ListAPIView):
 	""" API for media upload in a user's account. """
@@ -44,6 +44,7 @@ class ChunkedUploadListAPI(generics.ListAPIView):
 	
 	def get_queryset(self):
 		return ChunkedUpload.objects.filter(owner=self.request.user)
+
 
 class ChunkedUploadDetailAPI(generics.RetrieveAPIView):
 	""" API for specific media upload detail in a user's account. """
@@ -58,6 +59,7 @@ class ChunkedUploadDetailAPI(generics.RetrieveAPIView):
 		query = self.get_object()
 		serializer = ChunkedUploadSerializerDetail(query)
 		return Response(serializer.data)
+
 
 class ChunkedUploadStatusAPI(generics.RetrieveAPIView):
 	""" API for specific media upload status in a user's account. """
@@ -74,6 +76,8 @@ class ChunkedUploadStatusAPI(generics.RetrieveAPIView):
 		return Response(serializer.data)
 
 
+# Media
+
 class MediaListAPI(generics.ListAPIView):
 	""" API for media list in a user's account. """
 	serializer_class = MediaSerializerList
@@ -85,6 +89,7 @@ class MediaListAPI(generics.ListAPIView):
 	
 	def get_queryset(self):
 		return Media.objects.filter(owner=self.request.user)
+
 
 class MediaDetailAPI(generics.RetrieveAPIView):
 	""" API for specific media detail in a user's account. """
@@ -100,6 +105,7 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 		serializer = MediaSerializerDetail(query)
 		return Response(serializer.data)
 
+
 class MediaStatusAPI(generics.RetrieveAPIView):
 	""" API for specific media status in a user's account. """
 	serializer_class = MediaSerializerStatus
@@ -114,6 +120,7 @@ class MediaStatusAPI(generics.RetrieveAPIView):
 		serializer = MediaSerializerStatus(query)
 		return Response(serializer.data)
 
+
 class MediaFormatAPI(generics.ListAPIView):
 	""" API for media formats. """
 	queryset = MediaFormat.objects.all()
@@ -123,6 +130,8 @@ class MediaFormatAPI(generics.ListAPIView):
 	ordering_fields = ['media_format']
 	ordering = ['media_format']
 
+
+# Transcription
 
 class TranscriptionListAPI(generics.ListAPIView):
 	""" API for list of transcriptions. """
@@ -134,6 +143,7 @@ class TranscriptionListAPI(generics.ListAPIView):
 	
 	def get_queryset(self):
 		return Transcription.objects.filter(owner=self.request.user)
+
 
 class TranscriptionDetailAPI(generics.RetrieveAPIView):
 	""" API for specific transcription detail. """
@@ -148,6 +158,7 @@ class TranscriptionDetailAPI(generics.RetrieveAPIView):
 		query = self.get_object()
 		serializer = TranscriptionSerializerDetail(query)
 		return Response(serializer.data)
+
 
 class TranscriptionStatusAPI(generics.RetrieveAPIView):
 	""" API for specific transcription status. """
@@ -164,6 +175,8 @@ class TranscriptionStatusAPI(generics.RetrieveAPIView):
 		return Response(serializer.data)
 
 
+# Translation
+
 class TranslationListAPI(generics.ListAPIView):
 	""" API for list of translations. """
 	serializer_class = TranslationSerializerList
@@ -174,6 +187,7 @@ class TranslationListAPI(generics.ListAPIView):
 	
 	def get_queryset(self):
 		return Translation.objects.filter(owner=self.request.user)
+
 
 class TranslationDetailAPI(generics.RetrieveAPIView):
 	""" API for specific translation detail. """
@@ -188,6 +202,7 @@ class TranslationDetailAPI(generics.RetrieveAPIView):
 		query = self.get_object()
 		serializer = TranslationSerializerDetail(query)
 		return Response(serializer.data)
+
 
 class TranslationStatusAPI(generics.RetrieveAPIView):
 	""" API for specific translation status. """
@@ -204,6 +219,8 @@ class TranslationStatusAPI(generics.RetrieveAPIView):
 		return Response(serializer.data)
 
 
+# Dub
+
 class DubListAPI(generics.ListAPIView):
 	""" API for list of encodes. """
 	serializer_class = DubSerializerList
@@ -214,6 +231,7 @@ class DubListAPI(generics.ListAPIView):
 	
 	def get_queryset(self):
 		return Dub.objects.filter(owner=self.request.user)
+
 
 class DubDetailAPI(generics.RetrieveAPIView):
 	""" API for specific encode detail. """
@@ -228,6 +246,7 @@ class DubDetailAPI(generics.RetrieveAPIView):
 		query = self.get_object()
 		serializer = DubSerializerDetail(query)
 		return Response(serializer.data)
+
 
 class DubStatusAPI(generics.RetrieveAPIView):
 	""" API for specific encode status. """
@@ -244,6 +263,8 @@ class DubStatusAPI(generics.RetrieveAPIView):
 		return Response(serializer.data)
 
 
+# Encode
+
 class EncodeListAPI(generics.ListAPIView):
 	""" API for list of encodes. """
 	serializer_class = EncodeSerializerList
@@ -254,6 +275,7 @@ class EncodeListAPI(generics.ListAPIView):
 	
 	def get_queryset(self):
 		return Encode.objects.filter(owner=self.request.user)
+
 
 class EncodeDetailAPI(generics.RetrieveAPIView):
 	""" API for specific encode detail. """
@@ -269,6 +291,7 @@ class EncodeDetailAPI(generics.RetrieveAPIView):
 		serializer = EncodeSerializerDetail(query)
 		return Response(serializer.data)
 
+
 class EncodeStatusAPI(generics.RetrieveAPIView):
 	""" API for specific encode status. """
 	serializer_class = EncodeSerializerStatus
@@ -283,6 +306,8 @@ class EncodeStatusAPI(generics.RetrieveAPIView):
 		serializer = EncodeSerializerStatus(query)
 		return Response(serializer.data)
 
+
+# Language
 
 class LanguageListAPI(generics.ListAPIView):
 	""" API for supported languages. """

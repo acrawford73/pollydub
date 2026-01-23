@@ -68,11 +68,11 @@ urlpatterns = [
 	path('api/encode/<uuid:pk>/', views.EncodeDetailAPI.as_view(), name='encode-detail-api'),
 	path('api/encode/<uuid:pk>/status/', views.EncodeStatusAPI.as_view(), name='encode-status-api'),
 
-	path('api/languages/', views.LanguageListAPI.as_view(), name='languages-list-api'),
-
 	path('api/uploads/', views.ChunkedUploadListAPI.as_view(), name='upload-list-api'),
 	path('api/upload/<uuid:pk>/', views.ChunkedUploadDetailAPI.as_view(), name='upload-detail-api'),
 	path('api/upload/<uuid:pk>/status/', views.ChunkedUploadStatusAPI.as_view(), name='upload-status-api'),
+
+	path('api/languages/', views.LanguageListAPI.as_view(), name='languages-list-api'),
 
 ]
 
