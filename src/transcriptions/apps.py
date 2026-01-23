@@ -1,6 +1,10 @@
 from django.apps import AppConfig
 from django.conf import settings
+
 from celery.signals import worker_process_init
+
+import logging
+logger = logging.getLogger('transcriptions')
 
 
 class TranscriptionsConfig(AppConfig):
@@ -13,8 +17,12 @@ class TranscriptionsConfig(AppConfig):
 
 		@worker_process_init.connect
 		def preload_whisper_model(**kwargs):
-			get_whisper_model(
-				settings.WHISPER_MODEL,
-				settings.WHISPER_DEVICE,
-				settings.WHISPER_COMPUTE_TYPE,
-			)
+			try:
+				get_whisper_model(
+					settings.WHISPER_MODEL,
+					settings.WHISPER_DEVICE,
+					settings.WHISPER_COMPUTE_TYPE,
+				)
+				logger.debug("Whisper model preloaded successfully")
+			except Exception:
+				logger.exception("Failed to preload Whisper model!")
