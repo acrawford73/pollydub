@@ -123,8 +123,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 		# Log each segment as it's being transcribed
 		start_time = srt_tools.format_ts(start)
 		end_time = srt_tools.format_ts(end)
-		logger.debug(f"Translate segment={idx}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
-		#logger.debug(f"Segment: idx={idx}, start={start_time}, end={end_time}, text={text}")
+		logger.debug(f"Translate segment={idx}|{start_time}|{end_time}|{confidence}|{text}, media={media_id}, user={user_id}")
 		
 		# Progress could be tracked here
 		

@@ -350,7 +350,7 @@ FILE_UPLOAD_HANDLERS = [
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = int(config('UPLOAD_MAX_MEMORY_SIZE', default=2147483648)) 
 
-# The maximum number of uploads per user
+# The maximum number of uploaded media per user
 UPLOAD_COUNT_SYSTEM_MAX = int(config('UPLOAD_COUNT_SYSTEM_MAX', default=10))
 
 
@@ -377,7 +377,7 @@ WHISPER_CPU_THREADS = int(config('WHISPER_CPU_THREADS'))
 WHISPER_NUM_WORKERS = int(config('WHISPER_NUM_WORKERS'))
 
 
-## STRIPE PAYMENTS
+### STRIPE PAYMENTS
 STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY')
 STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY')
 
