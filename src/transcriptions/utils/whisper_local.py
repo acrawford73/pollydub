@@ -139,7 +139,7 @@ def get_whisper_model(model_size, device_type, compute_type):
 
 				_whisper_model = WhisperModel(**model_kwargs)
 	finished = timezone.now()
-	runtime = round((finished_at - started_at).total_seconds(), 3)
+	runtime = round((finished - started).total_seconds(), 3)
 	logger.debug(f"Whisper model loaded time: {runtime}s, model={model_path_local}")
 	return _whisper_model
 
