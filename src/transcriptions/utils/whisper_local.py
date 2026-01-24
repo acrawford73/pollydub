@@ -2,6 +2,8 @@ import os
 import logging
 import tempfile
 import time
+import datetime
+import timezone
 from pathlib import Path
 
 from django.conf import settings
@@ -109,6 +111,8 @@ def get_whisper_model(model_size, device_type, compute_type):
 	Get Whisper model and persist in system memory.
 	The Whisper model is loaded for each Celery worker.
 	"""
+	started = timezone.now()
+
 	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
 	
 	if device_type == "auto" or compute_type == "auto":
@@ -135,6 +139,9 @@ def get_whisper_model(model_size, device_type, compute_type):
 				}
 
 				_whisper_model = WhisperModel(**model_kwargs)
+	finished = timezone.now()
+	runtime = round((finished_at - started_at).total_seconds(), 3)
+	logger.debug(f"Whisper model loaded time: {runtime}s, model={model_path_local}")
 	return _whisper_model
 
 
@@ -296,7 +303,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# else:
 	# 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
-	
+
 	# Improve transcription quality
 	vad_params = {
 		'min_silence_duration_ms': 500, # this made sentences longer
