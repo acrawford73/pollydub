@@ -16,16 +16,32 @@ class TranscriptionsConfig(AppConfig):
 		from transcriptions.utils.whisper_local import get_whisper_model
 
 		@worker_process_init.connect
-		def preload_whisper_model(**kwargs):
+		def preload_whisper_models(**kwargs):
+
+			# Multi-language model
+			wm = settings.WHISPER_MODEL
 			try:
 				get_whisper_model(
 					settings.WHISPER_MODEL,
 					settings.WHISPER_DEVICE,
 					settings.WHISPER_COMPUTE_TYPE,
 				)
-				logger.debug("Whisper model preloaded successfully")
+				logger.debug(f"Whisper model preloaded successfully: model={wm}")
 			except Exception:
-				logger.exception("Failed to preload Whisper model!")
+				logger.exception(f"Failed to preload Whisper model: model={wm}")
+
+			# English only model
+			wm = settings.WHISPER_MODEL_ENGLISH
+			try:
+				get_whisper_model(
+					settings.WHISPER_MODEL_ENGLISH,
+					settings.WHISPER_DEVICE,
+					settings.WHISPER_COMPUTE_TYPE,
+				)
+				logger.debug(f"Whisper model preloaded successfully. model={wm}")
+			except Exception:
+				model = settings.WHISPER_MODEL_ENGLISH
+				logger.exception(f"Failed to preload Whisper English model: model={wm}")
 			
 			import psutil, os
 			process = psutil.Process(os.getpid())
