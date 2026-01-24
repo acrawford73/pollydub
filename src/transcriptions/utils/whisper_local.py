@@ -24,8 +24,8 @@ from threading import Lock
 _whisper_model = None
 _whisper_lock = Lock()
 
-_models = {}
-_models_lock = Lock()
+# _models = {}
+# _models_lock = Lock()
 
 # https://github.com/SYSTRAN/faster-whisper
 
@@ -58,73 +58,38 @@ def compute_confidence(seg):
 # Bottom line
 # - Use a dict, not globals per model
 # - Preload both models deliberately
-# - Keep loader logic dumb and predictable
-# - Scale by queues, not clever tricks
+# - Keep loader logic predictable
+# - Scale by queues
 
 # If you want, next we can:
-# - Split Celery queues by model to save GPU memory
+# - Split Celery queues by model to save memory
 # - Add model warmup to avoid first-request latency
 # - Enforce per-model concurrency limits
 
 
 
-def _model_key(model_size, device, compute_type):
-	return f"{model_size}:{device}:{compute_type}"
+# def _model_key(model_size, device, compute_type):
+# 	return f"{model_size}:{device}:{compute_type}"
 
 
-def get_whisper_model(model_size, device, compute_type):
-	key = _model_key(model_size, device, compute_type)
+# def get_whisper_model(model_size, device, compute_type):
+# 	key = _model_key(model_size, device, compute_type)
 
-	if key not in _models:
-		with _models_lock:
-			if key not in _models:
-				model_path_local = WHISPER_MODELS_BASE_PATH / model_size
+# 	if key not in _models:
+# 		with _models_lock:
+# 			if key not in _models:
+# 				model_path_local = WHISPER_MODELS_BASE_PATH / model_size
 	
-				if device_type == "auto" or compute_type == "auto":
-					logger.warning(f"Do not pass 'auto' for 'device' or 'compute_type' parameters: device_type={device_type}, compute_type={compute_type}")
+# 				if device_type == "auto" or compute_type == "auto":
+# 					logger.warning(f"Do not pass 'auto' for 'device' or 'compute_type' parameters: device_type={device_type}, compute_type={compute_type}")
 				
-				# if not model_path_local.exists():
-				# 	logger.error(f"Whisper model not found: {model_path_local}")
-				# 	raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
-				# logger.debug(f"Whisper model found: {model_path_local}")
+# 				# if not model_path_local.exists():
+# 				# 	logger.error(f"Whisper model not found: {model_path_local}")
+# 				# 	raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
+# 				# logger.debug(f"Whisper model found: {model_path_local}")
 
-				from faster_whisper import WhisperModel
-
-				model_kwargs = {
-					"model_size_or_path": str(model_path_local),
-					"device": device_type,
-					"compute_type": compute_type,
-					"local_files_only": True,
-					"cpu_threads": settings.WHISPER_CPU_THREADS,
-					"num_workers": settings.WHISPER_NUM_WORKERS,
-				}
-
-				_models[key] = WhisperModel(**model_kwargs)
-
-	return _models[key]
-
-
-# def get_whisper_model(model_size, device_type, compute_type):
-# 	"""
-# 	Get Whisper model and persist in system memory.
-# 	The Whisper model is loaded for each Celery worker.
-# 	"""
-# 	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
-	
-# 	if device_type == "auto" or compute_type == "auto":
-# 		logger.warning(f"Do not pass 'auto' for 'device' or 'compute_type' parameters: device_type={device_type}, compute_type={compute_type}")
-	
-# 	if not model_path_local.exists():
-# 		logger.error(f"Whisper model not found: {model_path_local}")
-# 		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
-# 	logger.debug(f"Whisper model found: {model_path_local}")
-
-# 	global _whisper_model
-# 	if _whisper_model is None:
-# 		with _whisper_lock:
-# 			if _whisper_model is None:
 # 				from faster_whisper import WhisperModel
-				
+
 # 				model_kwargs = {
 # 					"model_size_or_path": str(model_path_local),
 # 					"device": device_type,
@@ -134,8 +99,43 @@ def get_whisper_model(model_size, device, compute_type):
 # 					"num_workers": settings.WHISPER_NUM_WORKERS,
 # 				}
 
-# 				_whisper_model = WhisperModel(**model_kwargs)
-# 	return _whisper_model
+# 				_models[key] = WhisperModel(**model_kwargs)
+
+# 	return _models[key]
+
+
+def get_whisper_model(model_size, device_type, compute_type):
+	"""
+	Get Whisper model and persist in system memory.
+	The Whisper model is loaded for each Celery worker.
+	"""
+	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
+	
+	if device_type == "auto" or compute_type == "auto":
+		logger.warning(f"Do not pass 'auto' for 'device' or 'compute_type' parameters: device_type={device_type}, compute_type={compute_type}")
+	
+	if not model_path_local.exists():
+		logger.error(f"Whisper model not found: {model_path_local}")
+		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
+	logger.debug(f"Whisper model found: {model_path_local}")
+
+	global _whisper_model
+	if _whisper_model is None:
+		with _whisper_lock:
+			if _whisper_model is None:
+				from faster_whisper import WhisperModel
+				
+				model_kwargs = {
+					"model_size_or_path": str(model_path_local),
+					"device": device_type,
+					"compute_type": compute_type,
+					"local_files_only": True,
+					"cpu_threads": settings.WHISPER_CPU_THREADS,
+					"num_workers": settings.WHISPER_NUM_WORKERS,
+				}
+
+				_whisper_model = WhisperModel(**model_kwargs)
+	return _whisper_model
 
 
 
@@ -291,11 +291,12 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 # Use the English-only models if the original language is English
 # Original foreign languages: French, German, Italian, Spanish
 def transcribe_to_srt(media_id, user_id, audio_path, language_code):
-	if language_code == 'en':
-		model = get_whisper_model(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
-	else:
-		model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
-
+	# if language_code == 'en':
+	# 	model = get_whisper_model(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	# else:
+	# 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	
 	# Improve transcription quality
 	vad_params = {
 		'min_silence_duration_ms': 500, # this made sentences longer

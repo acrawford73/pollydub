@@ -553,7 +553,7 @@ CELERY_TASK_ROUTES = {
 
 	'transcriptions.tasks': {'queue': 'celery_tasks'},
 	# 'transcriptions.tasks.transcribe_english': {'queue': 'whisper_en'},
-	# 'transcriptions.tasks.transcribe_multilang': {'queue': 'whisper_multi'},
+	# 'transcriptions.tasks.transcribe_multi': {'queue': 'whisper_multi'},
 
 	'translations.tasks': {'queue': 'celery_tasks'},
 }
