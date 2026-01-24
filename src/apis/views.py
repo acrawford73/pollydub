@@ -311,3 +311,6 @@ class LanguageListAPI(generics.ListAPIView):
 	serializer_class = LanguageSerializerList
 	ordering_fields = ['language_code', 'language_name']
 	ordering = ['language_name']
+
+	def get_queryset(self):
+		return Language.objects.filter(owner=self.request.user).select_related('font')
