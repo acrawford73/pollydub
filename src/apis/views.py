@@ -94,7 +94,7 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 	fields = '__all__'
 	
 	def get_queryset(self):
-		return Media.objects.filter(owner=self.request.user)
+		return Media.objects.filter(owner=self.request.user).select_related('original_language')
 	
 	def get(self, request, pk, format=None):
 		query = self.get_object()
@@ -138,7 +138,7 @@ class TranscriptionListAPI(generics.ListAPIView):
 	ordering = ['-created']
 	
 	def get_queryset(self):
-		return Transcription.objects.filter(owner=self.request.user)
+		return Transcription.objects.filter(owner=self.request.user).select_related('original_language')
 
 
 class TranscriptionDetailAPI(generics.RetrieveAPIView):
@@ -148,7 +148,7 @@ class TranscriptionDetailAPI(generics.RetrieveAPIView):
 	fields = '__all__'
 	
 	def get_queryset(self):
-		return Transcription.objects.filter(owner=self.request.user)
+		return Transcription.objects.filter(owner=self.request.user).select_related('original_language')
 	
 	def get(self, request, pk, format=None):
 		query = self.get_object()
@@ -182,7 +182,7 @@ class TranslationListAPI(generics.ListAPIView):
 	ordering = ['-created']
 	
 	def get_queryset(self):
-		return Translation.objects.filter(owner=self.request.user)
+		return Translation.objects.filter(owner=self.request.user).select_related('target_language')
 
 
 class TranslationDetailAPI(generics.RetrieveAPIView):
@@ -192,7 +192,7 @@ class TranslationDetailAPI(generics.RetrieveAPIView):
 	fields = '__all__'
 	
 	def get_queryset(self):
-		return Translation.objects.filter(owner=self.request.user)
+		return Translation.objects.filter(owner=self.request.user).select_related('target_language')
 	
 	def get(self, request, pk, format=None):
 		query = self.get_object()
@@ -226,7 +226,7 @@ class DubListAPI(generics.ListAPIView):
 	ordering = ['-created_at']
 	
 	def get_queryset(self):
-		return Dub.objects.filter(owner=self.request.user)
+		return Dub.objects.filter(owner=self.request.user).select_related('target_language')
 
 
 class DubDetailAPI(generics.RetrieveAPIView):
@@ -236,7 +236,7 @@ class DubDetailAPI(generics.RetrieveAPIView):
 	fields = '__all__'
 	
 	def get_queryset(self):
-		return Dub.objects.filter(owner=self.request.user)
+		return Dub.objects.filter(owner=self.request.user).select_related('target_language')
 	
 	def get(self, request, pk, format=None):
 		query = self.get_object()
@@ -270,7 +270,7 @@ class EncodeListAPI(generics.ListAPIView):
 	ordering = ['-created']
 	
 	def get_queryset(self):
-		return Encode.objects.filter(owner=self.request.user)
+		return Encode.objects.filter(owner=self.request.user).select_related('target_language')
 
 
 class EncodeDetailAPI(generics.RetrieveAPIView):
@@ -280,7 +280,7 @@ class EncodeDetailAPI(generics.RetrieveAPIView):
 	fields = '__all__'
 	
 	def get_queryset(self):
-		return Encode.objects.filter(owner=self.request.user)
+		return Encode.objects.filter(owner=self.request.user).select_related('target_language')
 	
 	def get(self, request, pk, format=None):
 		query = self.get_object()
