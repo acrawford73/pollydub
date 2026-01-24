@@ -539,13 +539,10 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 # For Redis you can set result_expires (seconds) so backend doesn't grow forever
 CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=3600))  # 1 hour
 
-CELERY_TASK_QUEUES = (
-	Queue("whisper_en"),
-	Queue("whisper_multi"),
-)
-
-CELERY_TASK_ROUTES = {
-}
+# CELERY_TASK_QUEUES = (
+# 	Queue("whisper_en"),
+# 	Queue("whisper_multi"),
+# )
 
 # Route specific tasks to queues
 CELERY_TASK_ROUTES = {
@@ -555,8 +552,8 @@ CELERY_TASK_ROUTES = {
 	'files.tasks': {'queue': 'celery_tasks'},
 
 	'transcriptions.tasks': {'queue': 'celery_tasks'},
-    'transcriptions.tasks.transcribe_english': {'queue': 'whisper_en'},
-    'transcriptions.tasks.transcribe_multilang': {'queue': 'whisper_multi'},
+	# 'transcriptions.tasks.transcribe_english': {'queue': 'whisper_en'},
+	# 'transcriptions.tasks.transcribe_multilang': {'queue': 'whisper_multi'},
 
 	'translations.tasks': {'queue': 'celery_tasks'},
 }
