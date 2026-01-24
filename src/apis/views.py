@@ -11,12 +11,12 @@ from rest_framework import filters
 from rest_framework.renderers import JSONRenderer, BrowsableAPIRenderer
 from django_filters.rest_framework import DjangoFilterBackend
 
+from uploads.models import ChunkedUpload
 from files.models import Media, MediaFormat
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 from dubs.models import Dub
 from encodes.models import Encode
-from uploads.models import ChunkedUpload
 from languages.models import Language
 
 from .serializers import MediaSerializerList, MediaSerializerDetail, MediaSerializerStatus, MediaFormatSerializerList
@@ -26,10 +26,6 @@ from .serializers import DubSerializerList, DubSerializerDetail, DubSerializerSt
 from .serializers import EncodeSerializerList, EncodeSerializerDetail, EncodeSerializerStatus
 from .serializers import ChunkedUploadSerializerList, ChunkedUploadSerializerDetail, ChunkedUploadSerializerStatus
 from .serializers import LanguageSerializerList
-
-
-# Include APIs for media that is processing - search by media.id and status
-# *StatusAPI
 
 
 # Uploads
@@ -88,7 +84,7 @@ class MediaListAPI(generics.ListAPIView):
 	ordering = ['-created']
 	
 	def get_queryset(self):
-		return Media.objects.filter(owner=self.request.user)
+		return Media.objects.filter(owner=self.request.user).select_related('original_language')
 
 
 class MediaDetailAPI(generics.RetrieveAPIView):

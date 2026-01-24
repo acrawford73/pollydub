@@ -114,14 +114,14 @@ def get_whisper_model(model_size, device_type, compute_type):
 
 	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
 	
-	if device_type == "auto" or compute_type == "auto":
-		logger.warning(f"Do not pass 'auto' for 'device' or 'compute_type' parameters: device_type={device_type}, compute_type={compute_type}")
-	
 	if not model_path_local.exists():
 		logger.error(f"Whisper model not found: {model_path_local}")
 		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
 	logger.debug(f"Whisper model found: {model_path_local}")
 
+	if device_type == "auto" or compute_type == "auto":
+		logger.warning(f"Do not pass 'auto' for 'device' or 'compute_type' parameters: device_type={device_type}, compute_type={compute_type}")
+	
 	global _whisper_model
 	if _whisper_model is None:
 		with _whisper_lock:
@@ -140,7 +140,7 @@ def get_whisper_model(model_size, device_type, compute_type):
 				_whisper_model = WhisperModel(**model_kwargs)
 	finished = timezone.now()
 	runtime = round((finished - started).total_seconds(), 3)
-	logger.debug(f"Whisper model loaded time: {runtime}s, model={model_path_local}")
+	logger.debug(f"Whisper model load time: {runtime}s, model={model_path_local}")
 	return _whisper_model
 
 
@@ -412,7 +412,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		# Log each segment as it's being transcribed
 		start_time = srt_tools.format_ts(start)
 		end_time = srt_tools.format_ts(end)
-		logger.debug(f"Transcribe segment={idx}|{start_time}|{end_time}|{confidence}|{text}, media={media_id}, user={user_id}")
+		logger.debug(f"Transcribe segment={idx}|{start_time}|{end_time}|{confidence}|{text}|, media={media_id}, user={user_id}")
 		
 		# Progress could be tracked here
 		
