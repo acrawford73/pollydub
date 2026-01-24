@@ -2,10 +2,9 @@ import os
 import logging
 import tempfile
 import time
-import datetime
-import timezone
 from pathlib import Path
 
+from django.utils import timezone
 from django.conf import settings
 
 from files.models import Media
