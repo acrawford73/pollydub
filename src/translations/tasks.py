@@ -155,7 +155,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 			media.save(update_fields=["status"])
 			logger.debug("Media status updated: status=%s, task=translate_captions_task, media=%s, user=%s", media.status, media.id, user_id)
 
-		logger.info("Translation completed: task=translate_captions_task, media=%s, translation=%s, runtime=%ss, user=%s", media.id, translation.id, runtime, user_id)
+		logger.info("Translation completed successfully: runtime={runtime}s, task=translate_captions_task, media=%s, translation=%s, runtime=%ss, user=%s", media.id, translation.id, runtime, user_id)
 		return translation.id
 
 	except Exception as exc:

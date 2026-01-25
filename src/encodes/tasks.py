@@ -234,10 +234,10 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 			raise RuntimeError(f"Failed to get metadata from encoded video: path={encode_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 		# Delete the temporary SRT file
-		# srt_path.unlink()
-		# logger.debug(f"Temporary SRT file deleted: path={srt_path}, media={media_id}, user={user_id}")
+		srt_path.unlink()
+		logger.debug(f"Temporary SRT file deleted: path={srt_path}, media={media_id}, user={user_id}")
 
-		# Delete the temporary encoded file
+		# Delete the temporary encoded file, the file created prior to saving to DB
 		encoded_abs_path.unlink()
 		logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
 

@@ -160,7 +160,7 @@ def transcribe_captions_task(self, media_id, user_id):
 			media.save(update_fields=['status'])
 			logger.debug("Media status updated: status=%s, task=transcribe_captions_task, media=%s, user=%s", media.status, media.id, user_id)
 
-		logger.info("Transcription completed: media=%s, transcription=%s, runtime=%ss, user=%s", media.id, transcription.id, runtime, user_id)
+		logger.info("Transcription completed successfully: runtime={runtime}s, task=transcribe_captions_task, media=%s, transcription=%s, runtime=%ss, user=%s", media.id, transcription.id, runtime, user_id)
 		return transcription.id
 
 	except Exception as exc:
