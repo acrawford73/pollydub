@@ -26,7 +26,11 @@ VIDEO_RESOLUTIONS = (
 )
 
 class EncodeProfile(models.Model):
-	"""	Encoding profiles for each video encoding profile. """
+	"""
+	Encoding profiles for each video encoding profile.
+	Isn't needed for burning or inserting subtitles into video with FFmpeg.
+	Will be needed if compression support is added.
+	"""
 	class EncodeExtension(models.TextChoices):
 		MP4 = 'mp4'
 
@@ -115,6 +119,7 @@ class Encode(models.Model):
 
 
 class CaptionType(models.Model):
+	""" Caption Type: HardSub or SoftSub. """
 	name = models.CharField(max_length=32, default='', null=False, blank=False)
 	class Meta:
 		ordering = ['name']
@@ -123,6 +128,7 @@ class CaptionType(models.Model):
 
 
 class STTMode(models.Model):
+	""" Speech to Text (STT) Mode: Transcription or Translation. """
 	name = models.CharField(max_length=32, default='', null=False, blank=False)
 	class Meta:
 		ordering = ['name']

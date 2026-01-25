@@ -27,6 +27,8 @@ from .serializers import EncodeSerializerList, EncodeSerializerDetail, EncodeSer
 from .serializers import ChunkedUploadSerializerList, ChunkedUploadSerializerDetail, ChunkedUploadSerializerStatus
 from .serializers import LanguageSerializerList
 
+# Make sure select_related() is used on foreign key fields
+
 
 # Uploads
 
@@ -84,7 +86,7 @@ class MediaListAPI(generics.ListAPIView):
 	ordering = ['-created']
 	
 	def get_queryset(self):
-		return Media.objects.filter(owner=self.request.user).select_related('original_language')
+		return Media.objects.filter(owner=self.request.user).select_related('original_language', 'content_type')
 
 
 class MediaDetailAPI(generics.RetrieveAPIView):
@@ -94,7 +96,7 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 	fields = '__all__'
 	
 	def get_queryset(self):
-		return Media.objects.filter(owner=self.request.user).select_related('original_language')
+		return Media.objects.filter(owner=self.request.user).select_related('original_language', 'content_type')
 	
 	def get(self, request, pk, format=None):
 		query = self.get_object()
