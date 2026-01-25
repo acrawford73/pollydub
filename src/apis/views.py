@@ -150,7 +150,7 @@ class TranscriptionDetailAPI(generics.RetrieveAPIView):
 	fields = '__all__'
 	
 	def get_queryset(self):
-		return Transcription.objects.filter(owner=self.request.user).select_related('original_language')
+		return Transcription.objects.filter(owner=self.request.user).prefetch_related('media').select_related('original_language')
 	
 	def get(self, request, pk, format=None):
 		query = self.get_object()
