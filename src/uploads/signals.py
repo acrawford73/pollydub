@@ -5,7 +5,8 @@ from django.dispatch import receiver
 
 from .models import ChunkedUpload
 
-# This won't work because the files are not stored as FileFields
+# Copied from files.Media app
+# This won't work on uploads.ChunkedUpload because these files are not stored as FileFields
 
 @receiver(post_delete, sender=ChunkedUpload)
 def delete_media_file(sender, instance, **kwargs):
@@ -45,6 +46,7 @@ def delete_old_file_on_change(sender, instance, **kwargs):
 
 @receiver(pre_save, sender=ChunkedUpload)
 def delete_replaced_files(sender, instance, **kwargs):
+	""" Deletes former files that were previoiusly in database. """
 	if not instance.pk:
 		return
 
