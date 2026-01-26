@@ -5,7 +5,7 @@ from . import views
 
 urlpatterns = [
 
-	path('transcription/', views.TranscriptionListView.as_view(), name='transcription-list'),
+	# path('transcription/', views.TranscriptionListView.as_view(), name='transcription-list'),
 	path('transcription/<uuid:pk>/srt/', views.TranscriptionDetailView.as_view(), name='transcription-detail'),
 	path('transcription/<uuid:pk>/text/', views.TranscriptionTextDetailView.as_view(), name='transcription-detail-text'),
 	path('transcription/edit/<uuid:pk>/', views.TranscriptionUpdateView.as_view(), name='transcription-update'),
