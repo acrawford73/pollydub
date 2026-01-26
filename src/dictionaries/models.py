@@ -40,7 +40,7 @@ class DictionaryUser(models.Model):
 		return self.phrase
 
 
-class Interjection(models.model):
+class Interjection(models.Model):
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
 	class Meta:
 		ordering = ['item']
@@ -48,7 +48,7 @@ class Interjection(models.model):
 		return self.item
 
 
-class NoBreakAfter(models.model):
+class NoBreakAfter(models.Model):
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
 	class Meta:
 		ordering = ['item']
