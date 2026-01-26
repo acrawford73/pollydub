@@ -217,7 +217,7 @@ class TranscriptionTextDetailView(OwnerDetailView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related('media', 'owner')
+		qs = qs.select_related('media', 'owner', 'original_language')
 		qs = qs.prefetch_related('transcription_segments')
 		return qs
 	
