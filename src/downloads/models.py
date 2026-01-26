@@ -45,10 +45,14 @@ class Download(models.Model):
 	media_type = models.CharField(max_length=32, choices=MediaType.choices, default=MediaType.VIDEO)
 	metadata = models.JSONField(default=dict, blank=True, null=True)
 
-	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)
+	bytes_downloaded = models.BigIntegerField(default=0)
+	file_size = models.BigIntegerField(default=0)
+
+	status = models.CharField(max_length=32, choices=Status.choices, default=Status.INITIATED)
 	last_error = models.TextField(blank=True, null=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
+	runtime = models.FloatField(null=True, blank=True)
 	completed_at = models.DateTimeField(null=True, blank=True)
 
 	is_validated = models.BooleanField(default=False)
@@ -66,19 +70,19 @@ class Download(models.Model):
 		]
 
 	def __str__(self):
-		return f"{self.url}"
+		return f"{self.download_url}"
 
 	@property
 	def progress_percentage(self):
 		"""Calculate download progress percentage."""
 		if self.file_size == 0:
 			return 0
-		return min(100, int((self.bytes_uploaded / self.file_size) * 100))
+		return min(100, int((self.bytes_downloaded / self.file_size) * 100))
 
 	@property
 	def is_complete(self):
-		"""Check if upload is complete."""
-		return self.status == self.Status.COMPLETED and self.bytes_uploaded >= self.file_size
+		"""Check if download is complete."""
+		return self.status == self.Status.COMPLETED and self.bytes_downloaded >= self.file_size
 
 
 class DownloadPlatform(models.Model):
@@ -88,9 +92,10 @@ class DownloadPlatform(models.Model):
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
-		ordering = ['name']
+		ordering = ['platform_name']
 		indexes = [
-			models.Index(fields=['name']),
+			models.Index(fields=['platform_name']),
 		]
+
 	def __str__(self):
-		return f"{self.name}"
+		return f"{self.platform_name}"

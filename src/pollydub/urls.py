@@ -39,6 +39,7 @@ urlpatterns = [
 	path('', include('system_status.urls')),
 	path('', include('dubs.urls')),
 	path('', include('dictionaries.urls')),
+	path('', include('downloads.urls')),
 	# path('', include('subscriptions.urls')),
 	
 ]

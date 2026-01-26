@@ -140,7 +140,7 @@ INSTALLED_APPS = [
 	'apis',
 	'core',
 	'dictionaries',
-	# 'downloads',
+	'downloads',
 	'dubs',
 	'encodes',
 	'files',
