@@ -210,7 +210,7 @@ class MediaSerializerDetail(serializers.ModelSerializer):
 	original_language = serializers.CharField(source='original_language.language_code', read_only=True)
 	class Meta:
 		model = Media
-		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
+		fields = ['id', 'title', 'description', 'media_file', 'audio_file', 'media_type',
 			'original_language', 'metadata', 'checksum_sha256', 'created', 'updated', 'status', 
 			'transcription', 'translation', 'encode', 'dub']
 
