@@ -98,12 +98,9 @@ class MediaDetailAPI(generics.RetrieveAPIView):
 	def get_queryset(self):
 		qs = super().get_queryset()
 		qs = qs.filter(owner=self.request.user)
-		qs = qs.select_related('original_language', 'content_type')
 		# get the language field from the transcriptions, translations, and encodes
-		qs = qs.annotate(
-			original_language_name=F('captions__original_language__language_code'),
-			target_language_name=F('translations__target_language__language_code'),
-		)
+		qs = qs.select_related('original_language', 'content_type')
+		qs = qs.prefetch_related('transcriptions__original_language', 'translations__target_language', 'encodes__target_language')
 		return qs
 	
 	def get(self, request, pk, format=None):
