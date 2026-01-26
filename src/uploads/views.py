@@ -456,6 +456,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			ALLOWED_VIDEO_EXTENSIONS = [format.media_extension for format in media_formats]
 			is_video = file_ext in ALLOWED_VIDEO_EXTENSIONS
 
+			## Kept for reference
 			# ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.qt', '.mkv'}
 			# ALLOWED_AUDIO_EXTENSIONS = {'.mp3', '.m4a', '.wav', '.ogg', '.flac'}
 			# is_video = file_ext in ALLOWED_VIDEO_EXTENSIONS
@@ -505,7 +506,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 				while final_file_path.exists():
 					final_file_path = final_dir / f"{base_name}_{counter}{ext}"
 					counter += 1
-				logger.warning(f"File name conflict resolved: file={upload_session.file_name}, path={final_file_path}, upload_id={upload_id}, user={user_id}")
+				logger.warning(f"Filename conflict resolved: file={upload_session.file_name}, path={final_file_path}, upload_id={upload_id}, user={user_id}")
 
 			# Move file to final location
 			logger.debug(f"Moving {media_type} file: from={temp_file_path}, to={final_file_path}, upload_id={upload_id}, user={user_id}")
@@ -595,8 +596,9 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			# 	# File already has the correct name or doesn't exist
 			# 	final_file_path = str(actual_file_path) if os.path.exists(actual_file_path) else str(final_file_path)
 			# 	new_file_path = str(final_file_path)
-			
+
 			# Update media record with new file path and file name
+			# NOTE: This isn't necessary
 			media_record.file_path = str(new_file_path)
 			media_record.file_name = str(new_file_path).split('/')[-1]
 			media_record.save(update_fields=['file_path', 'file_name'])
@@ -610,13 +612,13 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			upload_session.uploaded_chunks = upload_session.total_chunks
 			upload_session.save()
 			logger.debug(f"Upload status updated: status={upload_session.status}, upload_id={upload_id}, user={user_id}")
-			
+
 			# Clean up Redis cache (dedicated uploads cache)
 			uploads_cache = caches['uploads']
 			cache_key = f"chunked_upload:{upload_id}:progress"
 			uploads_cache.delete(cache_key)
 			logger.debug(f"Upload progress cache cleaned: cache_key={cache_key}, upload_id={upload_id}, user={user_id}")
-			
+
 			# Clean up temporary upload directory
 			temp_dir = temp_file_path.parent
 			try:
@@ -625,10 +627,10 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 					logger.debug(f"Temporary upload directory removed: path={temp_dir}, upload_id={upload_id}, user={user_id}")
 			except Exception as e:
 				logger.warning(f"Failed to remove temporary upload directory: path={temp_dir}, upload_id={upload_id}, user={user_id}, error='{e}'")
-			
+
 			# COMPLETED UPLOAD!!!
 			logger.info(f"Upload completed successfully: path={final_file_path}, upload_id={upload_id}, media={media_id}, user={user_id}")
-			
+
 			response_data = {
 				'message': 'Upload completed successfully.',
 				'upload_id': str(upload_session.id),
@@ -636,11 +638,6 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 				'media_id': str(media_id),
 				'media_type': media_type,
 			}
-
-			#response_data['media_id'] = str(media_id)
-
-			# TODO - send this to a chained task instead
-			# Trigger media processing (audio extraction + transcription)
 
 			# Update the checksum of the media file
 			calculate_checksum_task.delay(media_id)

@@ -38,3 +38,20 @@ class DictionaryUser(models.Model):
 		ordering = ['phrase']
 	def __str__(self):
 		return self.phrase
+
+
+class Interjection(models.model):
+	item = models.CharField(max_length=32, default="", null=False, blank=False)
+	class Meta:
+		ordering = ['item']
+	def __str__(self):
+		return self.item
+
+
+class NoBreakAfter(models.model):
+	item = models.CharField(max_length=32, default="", null=False, blank=False)
+	class Meta:
+		ordering = ['item']
+	def __str__(self):
+		return self.item
+

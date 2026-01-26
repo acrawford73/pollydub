@@ -24,3 +24,7 @@ def cleanup_incomplete_uploads_task(self):
 	except Exception as e:
 		logger.exception(f"Error running task: task=cleanup_incomplete_uploads_task, error='{e}'")
 		raise
+
+
+# File uploads should be a task
+

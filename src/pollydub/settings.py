@@ -241,12 +241,6 @@ PASSWORD_HASHERS = [
 LANGUAGE_CODE = 'en-us'
 USE_THOUSAND_SEPARATOR = False
 THOUSAND_SEPARATOR = ','
-
-### TIME ZONE
-# https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-TIME_ZONE = config('DB_TIME_ZONE')
-USE_TZ = True
-
 USE_I18N = True
 USE_L10N = True
 LANGUAGE_CODE = 'en'
@@ -267,6 +261,12 @@ LANGUAGES = [
 LOCALE_PATHS = [
 	BASE_DIR / 'locale',
 ]
+
+
+### TIME ZONE
+# https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+TIME_ZONE = config('DB_TIME_ZONE')
+USE_TZ = True
 
 
 # DigitalOcean Spaces configuration
@@ -771,6 +771,6 @@ if DEBUG:
 		"debug_toolbar.panels.templates.TemplatesPanel",
 		"debug_toolbar.panels.cache.CachePanel",
 		"debug_toolbar.panels.signals.SignalsPanel",
-		#"debug_toolbar.panels.logging.LoggingPanel",
+		# "debug_toolbar.panels.logging.LoggingPanel",
 		"debug_toolbar.panels.redirects.RedirectsPanel",
 	]

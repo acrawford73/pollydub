@@ -27,3 +27,5 @@ python manage.py loaddata translations/fixtures/translations/argosmodel.json
 python manage.py loaddata translations/fixtures/translations/translationmap.json
 
 python manage.py loaddata dictionaries/fixtures/dictionaries/dictionary.json
+python manage.py loaddata dictionaries/fixtures/dictionaries/interjection.json
+python manage.py loaddata dictionaries/fixtures/dictionaries/nobreakafter.json
