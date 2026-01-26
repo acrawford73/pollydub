@@ -1,5 +1,6 @@
 import tldextract
 import logging
+import tldextract
 
 from downloads.models import DownloadPlatform
 
