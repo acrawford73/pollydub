@@ -7,8 +7,9 @@ class EncodeAdmin(admin.ModelAdmin):
 	list_display = ['media__title', 'status', 'owner__email', 'created_at', 'finished_at']
 	search_fields = ['media__title', 'owner__email', 'last_error']
 	list_filter = ['status', 'owner__email']
-	readonly_fields = ['id', 'owner', 'media', 'encode_file', 'encode_profile', 'metadata', 
-		'checksum_sha256', 'created_at', 'started_at', 'finished_at', 'runtime', 'status', 'last_error']
+	readonly_fields = ['id', 'owner', 'media', 'target_language', 'stt_type', 'caption_type', 
+		'encode_file', 'encode_profile', 'metadata', 'checksum_sha256', 'started_at', 'finished_at',
+		'runtime', 'created_at', 'updated_at', 'status', 'last_error']
 	class Meta:
 		model = Encode
 
