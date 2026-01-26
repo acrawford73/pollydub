@@ -26,5 +26,5 @@
 {"model": "dictionaries.interjection", "pk": 25, "fields": {"item": "Uhh", "language": 1}},
 {"model": "dictionaries.interjection", "pk": 26, "fields": {"item": "Uhhh", "language": 1}},
 {"model": "dictionaries.interjection", "pk": 27, "fields": {"item": "Uhhhh", "language": 1}},
-{"model": "dictionaries.interjection", "pk": 28, "fields": {"item": "Whew", "language": 1}},
+{"model": "dictionaries.interjection", "pk": 28, "fields": {"item": "Whew", "language": 1}}
 ]
