@@ -42,6 +42,7 @@ class DictionaryUser(models.Model):
 
 class Interjection(models.Model):
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
+	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='interjection_languages')
 	class Meta:
 		ordering = ['item']
 	def __str__(self):
@@ -50,6 +51,7 @@ class Interjection(models.Model):
 
 class NoBreakAfter(models.Model):
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
+	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='nobreakafter_languages')
 	class Meta:
 		ordering = ['item']
 	def __str__(self):
