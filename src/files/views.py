@@ -67,11 +67,7 @@ class MediaDetailView(OwnerDetailView):
 	
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related(
-			'original_language',
-			'transcriptions__original_language', 
-			'translations__target_language', 
-		)
+		qs = qs.select_related('original_language')
 		qs = qs.prefetch_related(
 			'captions__transcription_segments', 
 			'translations__translation_segments', 
