@@ -12,8 +12,9 @@ from django.core.files import File
 from django.contrib.auth import get_user_model
 
 from downloads.models import Download, DownloadPlatform
-from downloads.utils import determine_platform
 from files.models import Media, MediaFormat
+
+from downloads.utils import determine_platform
 from files.utils.ffmpeg import validate_video_file, validate_audio_file
 
 import yt_dlp
@@ -21,8 +22,8 @@ import yt_dlp
 logger = logging.getLogger('downloads')
 
 User = get_user_model()
-BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
+BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 CACHE_KEY_PROGRESS = 'download:{id}:progress'
 CACHE_TTL = 86400
 
@@ -61,8 +62,7 @@ def _progress_hook_factory(download_id, download_obj):
 	return progress_hook
 
 
-@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={'max_retries': 1, 'countdown': 10})
-def _download_media_ytdlp(download_id, download_url, user_id, temp_dir):
+def _download_media_ytdlp(self, download_id, download_url, user_id, temp_dir):
 	"""
 	Download via yt-dlp, track progress in cache and DB.
 	Returns (file_path, media_type, title, file_size, metadata dict) or raises.
@@ -143,7 +143,7 @@ def download_task_ytdlp(self, download_id, user_id):
 		'title': '',
 	}, CACHE_TTL)
 
-	temp_dir = BASE_MEDIA_ROOT / str(user_id) / 'downloads' / 'temp'
+	temp_dir = BASE_MEDIA_ROOT / str(user_id) / 'downloads'
 	temp_dir.mkdir(parents=True, exist_ok=True)
 
 	started = timezone.now()
