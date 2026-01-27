@@ -357,6 +357,7 @@ UPLOAD_COUNT_SYSTEM_MAX = int(config('UPLOAD_COUNT_SYSTEM_MAX', default=10))
 # FFMPEG
 FFMPEG_BIN = config('FFMPEG_BIN')
 FFPROBE_BIN = config('FFPROBE_BIN')
+FFMPEG_THREADS = config('FFMPEG_THREADS')
 # The maximum duration of audio to extract for language detection
 EXTRACT_AUDIO_LIMIT = int(config('EXTRACT_AUDIO_LIMIT', default=300))
 
@@ -748,15 +749,15 @@ LOGGING = {
 }
 
 
-### YT-DLP CONFIGURATION
+### YT-DLP
 # Cookie configuration for yt-dlp to avoid bot detection
 # Options:
 # - Browser name: 'chrome', 'firefox', 'edge', 'opera', 'safari', 'brave', 'vivaldi'
 # - Cookie file path: absolute path to a cookies.txt file (must be Netscape format;
 #   generate with: yt-dlp --cookies-from-browser chrome --cookies cookies.txt "https://www.youtube.com")
 # - Empty/None: no cookies (may fail on YouTube)
-YTDLP_COOKIES_FROM_BROWSER = config('YTDLP_COOKIES_FROM_BROWSER', default='chrome')
 YTDLP_COOKIE_FILE = config('YTDLP_COOKIE_FILE', default=None)
+YTDLP_COOKIES_FROM_BROWSER = config('YTDLP_COOKIES_FROM_BROWSER', default='chrome')
 
 
 # Django Debug Toolbar

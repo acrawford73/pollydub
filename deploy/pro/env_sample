@@ -91,6 +91,7 @@ YTDLP_COOKIES_FROM_BROWSER=chrome
 # FFMPEG
 FFMPEG_BIN=/usr/bin/ffmpeg
 FFPROBE_BIN=/usr/bin/ffprobe
+FFMPEG_THREADS=4
 EXTRACT_AUDIO_LIMIT=300
 
 # Language Models (must be *-ct2)

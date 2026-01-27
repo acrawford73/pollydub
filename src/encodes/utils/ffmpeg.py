@@ -62,6 +62,8 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		"Alignment=2'"
 	)
 
+	ffmpeg_threads = settings.FFMPEG_THREADS  # str
+
 	cmd = [
 		settings.FFMPEG_BIN, 
 		'-y', 					# always overwrite output file
@@ -69,9 +71,9 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		'-vf', filter_expr, 	# video filter expression, with font info
 		'-c:a', 'copy', 		# copy audio stream
 		'-c:v', 'libx264', 		# encode video stream H.264
+		'-x264-params', f'threads={ffmpeg_threads}',	# number of threads to run
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
 		'-crf', '23', 			# constant rate factor (default)
-		'-threads', '4',		# number of threads to run
 		str(output_path),		# output encode file path
 	]
 
@@ -210,10 +212,10 @@ def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, 
 	cmd.extend(['-disposition:s:0', 'default',])
 
 	# Performance
-	cmd.extend([
-		'-threads', '2', 
-		str(output_path),
-	])
+	cmd.extend(['-threads', '2'])
+
+	# Final Output
+	cmd.extend([str(output_path)])
 
 	try:
 		run_cmd(cmd)
