@@ -68,8 +68,8 @@ def _download_media_ytdlp(self, download_id, download_url, user_id, temp_dir):
 	Returns (file_path, media_type, title, file_size, metadata dict) or raises.
 	"""
 	download = Download.objects.get(id=download_id, owner_id=user_id)
-	temp_dir = Path(temp_dir)
-	os.makedirs(temp_dir, exist_ok=True)
+	# temp_dir = Path(temp_dir)
+	# os.makedirs(temp_dir, exist_ok=True)
 	outtmpl = os.path.join(str(temp_dir), '%(id)s.%(ext)s')
 	hook = _progress_hook_factory(download_id, download)
 
@@ -151,7 +151,7 @@ def download_task_ytdlp(self, download_id, user_id):
 	media_record = None
 
 	try:
-		file_path, media_type, title, file_size, ydl_meta = _download_media_ytdlp(download_id, download_url, user_id, temp_dir)
+		file_path, media_type, title, file_size, ydl_meta = _download_media_ytdlp(self,download_id, download_url, user_id, temp_dir)
 		download.title = title
 		download.bytes_downloaded = file_size
 		download.file_size = file_size
