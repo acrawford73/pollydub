@@ -752,7 +752,8 @@ LOGGING = {
 # Cookie configuration for yt-dlp to avoid bot detection
 # Options:
 # - Browser name: 'chrome', 'firefox', 'edge', 'opera', 'safari', 'brave', 'vivaldi'
-# - Cookie file path: absolute path to a cookies.txt file
+# - Cookie file path: absolute path to a cookies.txt file (must be Netscape format;
+#   generate with: yt-dlp --cookies-from-browser chrome --cookies cookies.txt "https://www.youtube.com")
 # - Empty/None: no cookies (may fail on YouTube)
 YTDLP_COOKIES_FROM_BROWSER = config('YTDLP_COOKIES_FROM_BROWSER', default='chrome')
 YTDLP_COOKIE_FILE = config('YTDLP_COOKIE_FILE', default=None)
