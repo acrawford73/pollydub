@@ -404,6 +404,7 @@ REDIS_CELERY_RESULT_BACKEND = config('REDIS_CELERY_RESULT_BACKEND')
 REDIS_CELERY = config('REDIS_CELERY', cast=Csv())
 REDIS_SESSION = config('REDIS_SESSION', cast=Csv())
 REDIS_UPLOADS = config('REDIS_UPLOADS', cast=Csv())
+REDIS_DOWNLOADS = config('REDIS_DOWNLOADS', cast=Csv())
 
 ### CACHING
 CACHES = {
@@ -494,6 +495,18 @@ CACHES = {
 			}
 		}
 	},
+	'downloads': {
+		'BACKEND': 'django_redis.cache.RedisCache',
+		'LOCATION': REDIS_DOWNLOADS,
+		'KEY_PREFIX': 'downloads',
+		'OPTIONS': {
+			'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+			'CONNECTION_POOL_KWARGS': {
+				'max_connections': 200,
+				'retry_on_timeout': True,
+			}
+		}
+	},
 }
 
 
@@ -547,6 +560,7 @@ CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=3600))  # 1 
 # Route specific tasks to queues
 CELERY_TASK_ROUTES = {
 	'core.tasks': {'queue': 'session'},
+	'downloads.tasks': {'queue': 'downloads'},
 	'uploads.tasks': {'queue': 'uploads'},
 	'encodes.tasks': {'queue': 'celery_tasks'},
 	'files.tasks': {'queue': 'celery_tasks'},
