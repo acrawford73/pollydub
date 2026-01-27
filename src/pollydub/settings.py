@@ -748,6 +748,16 @@ LOGGING = {
 }
 
 
+### YT-DLP CONFIGURATION
+# Cookie configuration for yt-dlp to avoid bot detection
+# Options:
+# - Browser name: 'chrome', 'firefox', 'edge', 'opera', 'safari', 'brave', 'vivaldi'
+# - Cookie file path: absolute path to a cookies.txt file
+# - Empty/None: no cookies (may fail on YouTube)
+YTDLP_COOKIES_FROM_BROWSER = config('YTDLP_COOKIES_FROM_BROWSER', default='chrome')
+YTDLP_COOKIE_FILE = config('YTDLP_COOKIE_FILE', default=None)
+
+
 # Django Debug Toolbar
 if DEBUG:
 	import mimetypes
@@ -788,3 +798,4 @@ if DEBUG:
 		# "debug_toolbar.panels.logging.LoggingPanel",
 		"debug_toolbar.panels.redirects.RedirectsPanel",
 	]
+

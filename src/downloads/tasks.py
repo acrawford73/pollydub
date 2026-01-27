@@ -80,6 +80,21 @@ def _download_media_ytdlp(self, download_id, download_url, user_id, temp_dir):
 		'quiet': True,
 	}
 
+	# Add cookie support to avoid bot detection
+	# Priority: cookie file > browser cookies > none
+	if hasattr(settings, 'YTDLP_COOKIE_FILE') and settings.YTDLP_COOKIE_FILE:
+		cookie_file = Path(settings.YTDLP_COOKIE_FILE)
+		if cookie_file.exists():
+			opts['cookiefile'] = str(cookie_file)
+			logger.info('Using cookie file: %s', cookie_file)
+		else:
+			logger.warning('Cookie file not found: %s', cookie_file)
+	elif hasattr(settings, 'YTDLP_COOKIES_FROM_BROWSER') and settings.YTDLP_COOKIES_FROM_BROWSER:
+		# Supported browsers: chrome, firefox, edge, opera, safari, brave, vivaldi
+		browser = settings.YTDLP_COOKIES_FROM_BROWSER.lower()
+		opts['cookiesfrombrowser'] = (browser,)
+		logger.info('Using cookies from browser: %s', browser)
+
 	result = {}
 
 	def _finished_hook(d):
