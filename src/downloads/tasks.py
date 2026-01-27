@@ -151,9 +151,7 @@ def download_task_ytdlp(self, download_id, user_id):
 	media_record = None
 
 	try:
-		file_path, media_type, title, file_size, ydl_meta = _download_media_ytdlp(
-			download_id, download_url, user_id, temp_dir
-		)
+		file_path, media_type, title, file_size, ydl_meta = _download_media_ytdlp(download_id, download_url, user_id, temp_dir)
 		download.title = title
 		download.bytes_downloaded = file_size
 		download.file_size = file_size
