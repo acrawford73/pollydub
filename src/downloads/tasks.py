@@ -61,6 +61,7 @@ def _progress_hook_factory(download_id, download_obj):
 	return progress_hook
 
 
+@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={'max_retries': 1, 'countdown': 10})
 def _download_media_ytdlp(download_id, download_url, user_id, temp_dir):
 	"""
 	Download via yt-dlp, track progress in cache and DB.
