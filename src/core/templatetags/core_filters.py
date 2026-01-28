@@ -105,3 +105,17 @@ def mul(value, arg):
     except (ValueError, TypeError):
         return ""
 
+
+@register.filter
+def sub(value, arg):
+    """
+    Subtract the argument from the value.
+    Examples:
+        10|sub:3 -> 7.0
+        100|sub:25 -> 75.0
+    """
+    try:
+        return float(value) - float(arg)
+    except (ValueError, TypeError):
+        return ""
+
