@@ -62,7 +62,7 @@
                        rel="noopener">
                        {{ result.highlighted_text|safe }}
                     </a><br />
-                    <small>{{ result.media.title }}</small>
+                    <small><strong>Title:</strong> <a href="{% url 'media-detail' result.media.id %}">{{ result.media.title }}</a></small>
                   {% else %}
                     <a href="{% url 'translation-detail' result.translation.id %}#segment-{{ result.segment_idx }}" 
                        target="_blank" 
