@@ -9,7 +9,7 @@
 <div class="row justify-content-center">
 	<div class="col-md-10 col-lg-8">
 		<h3>Upload Media</h3>
-		<p class="text-muted">Upload a video or audio file, maximum size 4GB.<br />
+		<p class="text-muted">Upload a video or audio file, maximum size 2GB.<br />
 		The title is extracted from the file name.<br />
 		Please stay on this page until the media upload is complete.</p>
 		
@@ -163,6 +163,7 @@
 			const allowedAudioExtensionsString = '{{ allowed_audio_extensions_str }}';
 			const allowedVideoExtensions = {{ allowed_video_extensions_ext|safe }};
 			const allowedAudioExtensions = {{ allowed_audio_extensions_ext|safe }};
+			// Kept for reference only
 			// const allowedVideoExtensions = ['.mp4', '.mov', '.qt', '.mkv'];
 			// const allowedAudioExtensions = ['.mp3', '.m4a', '.wav', '.ogg', '.flac'];
 			const allowedExtensions = [...allowedVideoExtensions, ...allowedAudioExtensions];
