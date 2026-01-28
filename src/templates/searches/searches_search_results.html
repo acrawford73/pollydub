@@ -49,7 +49,6 @@
               <th>Text</th>
               <th>Type</th>
               <th>Media</th>
-              <th>Title</th>
             </tr>
           </thead>
           <tbody>
@@ -62,7 +61,8 @@
                        target="_blank" 
                        rel="noopener">
                        {{ result.highlighted_text|safe }}
-                    </a>
+                    </a><br />
+                    <small>{{ result.media.title }}</small>
                   {% else %}
                     <a href="{% url 'translation-detail' result.translation.id %}#segment-{{ result.segment_idx }}" 
                        target="_blank" 
@@ -73,7 +73,6 @@
                 </td>
                 <td>{{ result.type }}</td>
                 <td>{{ result.media_type|capfirst }}</td>
-                <td>{{ result.media.title }}</td>
               </tr>
             {% endfor %}
           </tbody>
