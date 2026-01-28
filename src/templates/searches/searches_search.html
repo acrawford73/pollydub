@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<!-- Begin page content -->
+<main class="flex-shrink-0">
+  <div class="container">
+    <h4 class="mt-5">Search Transcriptions and Translations</h4>
+    
+    <form method="get" action="{% url 'search-results' %}" class="mt-4">
+      <div class="row">
+        <div class="col-md-8">
+          <div class="mb-3">
+            <label for="id_q" class="form-label">Search Text</label>
+            <input type="text" 
+                   class="form-control" 
+                   id="id_q" 
+                   name="q" 
+                   value="{{ request.GET.q }}" 
+                   placeholder="Enter text to search for">
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-8">
+          <div class="mb-3">
+            <div class="form-check">
+              <input class="form-check-input" 
+                     type="checkbox" 
+                     id="id_case_sensitive" 
+                     name="case_sensitive" 
+                     {% if request.GET.case_sensitive == 'on' %}checked{% endif %}>
+              <label class="form-check-label" for="id_case_sensitive">
+                Case-Sensitive
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-8">
+          <div class="mb-3">
+            <div class="form-check">
+              <input class="form-check-input" 
+                     type="checkbox" 
+                     id="id_whole_word" 
+                     name="whole_word" 
+                     {% if request.GET.whole_word == 'on' %}checked{% endif %}>
+              <label class="form-check-label" for="id_whole_word">
+                Whole Word
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-8">
+          <div class="mb-3">
+            <label for="id_language" class="form-label">Language</label>
+            <select class="form-select" id="id_language" name="language">
+              {% if default_language %}
+                <option value="{{ default_language.id }}" {% if not request.GET.language or request.GET.language == default_language.id|stringformat:"s" %}selected{% endif %}>
+                  {{ default_language.language_name }} ({{ default_language.language_code|upper }})
+                </option>
+              {% endif %}
+              {% for language in languages %}
+                {% if not default_language or language.id != default_language.id %}
+                  <option value="{{ language.id }}" {% if request.GET.language == language.id|stringformat:"s" %}selected{% endif %}>
+                    {{ language.language_name }} ({{ language.language_code|upper }})
+                  </option>
+                {% endif %}
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-8">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>
+
+{% endblock %}

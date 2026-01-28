@@ -25,22 +25,23 @@ urlpatterns = [
 	path('admin/', include('admin_honeypot.urls', namespace='admin_honeypot')),
 	path('himitsu/', admin.site.urls),
 
-	#Apps (don't add path '' otherwise redirect_url() will break)
-	path('', include('apis.urls')),
+	# Apps (don't add path '' otherwise redirect_url() will break)
 	path('', include('custom_auth.urls')),
 	path('', include('home.urls')),
+	path('', include('apis.urls')),
 	path('', include('core.urls')),
-	path('', include('languages.urls')),
-	path('', include('uploads.urls')),
-	path('', include('files.urls')),
-	path('', include('encodes.urls')),
-	path('', include('transcriptions.urls')),
-	path('', include('translations.urls')),
-	path('', include('system_status.urls')),
-	path('', include('dubs.urls')),
 	path('', include('dictionaries.urls')),
 	path('', include('downloads.urls')),
+	path('', include('dubs.urls')),
+	path('', include('encodes.urls')),
+	path('', include('files.urls')),
+	path('', include('languages.urls')),
+	path('', include('searches.urls')),
 	# path('', include('subscriptions.urls')),
+	path('', include('system_status.urls')),
+	path('', include('transcriptions.urls')),
+	path('', include('translations.urls')),
+	path('', include('uploads.urls')),
 	
 ]
 

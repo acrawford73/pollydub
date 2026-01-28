@@ -146,6 +146,7 @@ INSTALLED_APPS = [
 	'files',
 	'home',
 	'languages',
+	'searches',
 	# 'subscriptions',
 	'system_status',
 	'transcriptions',
@@ -725,6 +726,11 @@ LOGGING = {
 			'level': config('LOG_LEVEL_FILES', default=LOG_LEVEL_APPS),
 			'propagate': False,
 		},
+		'searches': {
+			'handlers': ['file', 'console'],
+			'level': config('LOG_LEVEL_SEARCHES', default=LOG_LEVEL_APPS),
+			'propagate': False,
+		},
 		'transcriptions': {
 			'handlers': ['file', 'console'],
 			'level': config('LOG_LEVEL_TRANSCRIPTIONS', default=LOG_LEVEL_APPS),
@@ -756,8 +762,8 @@ LOGGING = {
 # - Cookie file path: absolute path to a cookies.txt file (must be Netscape format;
 #   generate with: yt-dlp --cookies-from-browser chrome --cookies cookies.txt "https://www.youtube.com")
 # - Empty/None: no cookies (may fail on YouTube)
-YTDLP_COOKIE_FILE = config('YTDLP_COOKIE_FILE', default=None)
 YTDLP_COOKIES_FROM_BROWSER = config('YTDLP_COOKIES_FROM_BROWSER', default='chrome')
+YTDLP_COOKIE_FILE = config('YTDLP_COOKIE_FILE', default=None)
 
 
 # Django Debug Toolbar
