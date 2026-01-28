@@ -77,3 +77,31 @@ def srt_timestamp_format(value):
         return ""
     return format_ts(value)
 
+
+@register.filter
+def div(value, arg):
+    """
+    Divide the value by the argument.
+    Examples:
+        10|div:2 -> 5.0
+        100|div:4 -> 25.0
+    """
+    try:
+        return float(value) / float(arg)
+    except (ValueError, TypeError, ZeroDivisionError):
+        return ""
+
+
+@register.filter
+def mul(value, arg):
+    """
+    Multiply the value by the argument.
+    Examples:
+        5|mul:2 -> 10.0
+        25|mul:4 -> 100.0
+    """
+    try:
+        return float(value) * float(arg)
+    except (ValueError, TypeError):
+        return ""
+
