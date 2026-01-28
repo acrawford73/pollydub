@@ -88,7 +88,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
 
-	cap_type = 'hardsub' if caption_type == Encode.CaptionType.HARDSUB else 'softsub'
+	cap_type = 'hs' if caption_type == Encode.CaptionType.HARDSUB else 'ss'
 	tr_type = 'tc' if stt_type == Encode.SttType.TRANSCRIPTION else 'tl'
 
 	# Get the file extension from the source media

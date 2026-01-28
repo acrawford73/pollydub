@@ -35,6 +35,7 @@
           <strong>Language: </strong>{{ c.original_language }}<br />
           <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
           <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
+          <strong>Whisper Score: </strong>{{ (c.runtime / asset.metadata.duration) * 100|floatformat:0 }}%<br />
           <strong>Confidence Score: </strong>{{ c.confidence_average|floatformat:0 }}%<br />
           <a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br /><br />
           SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />
