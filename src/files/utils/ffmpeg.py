@@ -83,7 +83,7 @@ def extract_audio_segment(src_path, out_path, duration):
 		"-ar", "16000",
 		"-c:a", "pcm_s16le",
 		"-vn",
-		"-threads", settings.FFMPEG_THREADS,
+		#"-threads", settings.FFMPEG_THREADS,
 		out_path,
 	]
 	try:
