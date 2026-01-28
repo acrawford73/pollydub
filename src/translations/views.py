@@ -266,7 +266,7 @@ class TranslationUpdateView(OwnerUpdateView):
 
 class TranslationDeleteView(OwnerDeleteView):
 	model = Translation
-	template_name = 'translations/translation_confirm_delete.html'
+	template_name = 'translations/translation_delete.html'
 	context_object_name = 'translation'
 
 	def get_success_url(self):
@@ -333,7 +333,7 @@ class SegmentUpdateView(OwnerUpdateView):
 
 class SegmentDeleteView(OwnerDeleteView):
 	model = TranslationSegment
-	template_name = 'translations/segment_confirm_delete.html'
+	template_name = 'translations/segment_delete.html'
 	context_object_name = 'segment'
 
 	def get_success_url(self):

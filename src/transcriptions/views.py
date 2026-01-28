@@ -244,7 +244,7 @@ class TranscriptionUpdateView(OwnerUpdateView):
 
 class TranscriptionDeleteView(OwnerDeleteView):
 	model = Transcription
-	template_name = 'transcriptions/transcription_confirm_delete.html'
+	template_name = 'transcriptions/transcription_delete.html'
 	context_object_name = 'transcription'
 
 	def get_success_url(self):
@@ -312,7 +312,7 @@ class SegmentUpdateView(OwnerUpdateView):
 
 class SegmentDeleteView(OwnerDeleteView):
 	model = TranscriptionSegment
-	template_name = 'transcriptions/transcription_segment_confirm_delete.html'
+	template_name = 'transcriptions/transcription_segment_delete.html'
 	context_object_name = 'segment'
 
 	def get_success_url(self):

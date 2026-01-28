@@ -128,7 +128,7 @@ class EncodeDetailView(OwnerDetailView):
 
 class EncodeDeleteView(OwnerDeleteView):
 	model = Encode
-	template_name = 'encodes/encode_confirm_delete.html'
+	template_name = 'encodes/encode_delete.html'
 	context_object_name = 'asset'
 	success_url = reverse_lazy('media-list')
 

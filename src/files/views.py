@@ -95,7 +95,7 @@ class MediaUpdateView(OwnerUpdateView):
 
 class MediaDeleteView(OwnerDeleteView):
 	model = Media
-	template_name = 'files/media_confirm_delete.html'
+	template_name = 'files/media_delete.html'
 	context_object_name = 'asset'
 	success_url = reverse_lazy('media-list')
 
