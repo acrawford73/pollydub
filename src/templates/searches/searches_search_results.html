@@ -68,7 +68,8 @@
                        target="_blank" 
                        rel="noopener">
                        {{ result.highlighted_text|safe }}
-                    </a>
+                    </a><br />
+                    <small>Title: <a href="{% url 'media-detail' result.media.id %}">{{ result.media.title }}</a></small>
                   {% endif %}
                 </td>
                 <td>{{ result.type }}</td>
