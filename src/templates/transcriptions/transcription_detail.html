@@ -12,13 +12,14 @@
 <main class="flex-shrink-0">
   <div class="container">
 
-    <h4 class="mt-5"><strong>Title: </strong>{{ transcription.media.title }}</h4>
+    <h4 class="mt-5"><strong>Title: </strong><a href="{% url 'media-detail' transcription.media.id %}">{{ transcription.media.title }}</a></h4>
 
     <p><strong>Original Language: </strong>{{ transcription.original_language }}</p>
 
-    <div class="mb-3">      
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-download' transcription.id %}">Download Captions (SRT)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-text' transcription.id %}">Download Captions (TXT)</a>
+    <div class="mb-3">
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-detail-text' transcription.id %}">View Captions (Text)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download' transcription.id %}">Download Captions (.SRT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-text' transcription.id %}">Download Captions (.TXT)</a>
     </div>
 
     <div class="row">
