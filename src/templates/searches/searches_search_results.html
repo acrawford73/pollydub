@@ -37,7 +37,7 @@
     </div>
     
     {% if page_obj.has_other_pages %}
-      {% include 'pagination.html' %}
+      {% include 'pagination_top.html' %}
     {% endif %}
 
     {% if results %}
@@ -95,7 +95,7 @@
       {% endif %}
     {% endif %}
     
-    <div class="mt-4">
+    <div align="center"class="mt-4">
       <a href="{% url 'search' %}" class="btn btn-primary">New Search</a>
     </div>
   </div>
