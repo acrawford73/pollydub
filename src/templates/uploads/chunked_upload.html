@@ -9,7 +9,7 @@
 <div class="row justify-content-center">
 	<div class="col-md-10 col-lg-8">
 		<h3>Upload Media</h3>
-		<p class="text-muted">Upload a video or audio file, maximum size 2GB.<br />
+		<p class="text-muted">Upload a video or audio file, maximum size 4GB.<br />
 		The title is extracted from the file name.<br />
 		Please stay on this page until the media upload is complete.</p>
 		
@@ -24,7 +24,7 @@
 						<div class="form-text">Accepted video formats: {{ allowed_video_extensions_str|upper }}.<br />Accepted audio formats: {{ allowed_audio_extensions_str|upper }}.</div>
 					</div>
 					
-					<button type="button" class="btn btn-primary" id="select-file-btn" disabled>
+					<button type="button" class="btn btn-primary" id="select-file-btn" disabled aria-label="Start upload after selecting a file">
 						Upload
 					</button>
 				</div>
@@ -48,22 +48,24 @@
 						</div>
 						<div class="mt-2">
 							<small id="upload-stats" class="text-muted">0 / 0 bytes</small>
+							<small id="upload-speed" class="text-muted ms-2"></small>
+							<small id="time-remaining" class="text-muted ms-2"></small>
 						</div>
 					</div>
 					
 					<!-- Control Buttons -->
-					<div id="upload-controls" class="btn-group" role="group">
-						<button type="button" class="btn btn-primary" id="start-btn">
-							<i class="bi bi-play-fill"></i> Start
+					<div id="upload-controls" class="btn-group" role="group" aria-label="Upload controls">
+						<button type="button" class="btn btn-primary" id="start-btn" aria-label="Start upload">
+							<i class="bi bi-play-fill" aria-hidden="true"></i> Start
 						</button>
-						<button type="button" class="btn btn-secondary" id="pause-btn" disabled>
-							<i class="bi bi-pause-fill"></i> Pause
+						<button type="button" class="btn btn-secondary" id="pause-btn" disabled aria-label="Pause upload">
+							<i class="bi bi-pause-fill" aria-hidden="true"></i> Pause
 						</button>
-						<button type="button" class="btn btn-secondary" id="resume-btn" disabled>
-							<i class="bi bi-play-fill"></i> Resume
+						<button type="button" class="btn btn-secondary" id="resume-btn" disabled aria-label="Resume upload">
+							<i class="bi bi-play-fill" aria-hidden="true"></i> Resume
 						</button>
-						<button type="button" class="btn btn-danger" id="cancel-btn">
-							<i class="bi bi-x-circle"></i> Cancel
+						<button type="button" class="btn btn-danger" id="cancel-btn" aria-label="Cancel upload">
+							<i class="bi bi-x-circle" aria-hidden="true"></i> Cancel
 						</button>
 					</div>
 				</div>
@@ -102,6 +104,8 @@
 	const progressText = document.getElementById('progress-text');
 	const progressPercentage = document.getElementById('progress-percentage');
 	const uploadStats = document.getElementById('upload-stats');
+	const uploadSpeed = document.getElementById('upload-speed');
+	const timeRemaining = document.getElementById('time-remaining');
 	const fileNameDisplay = document.getElementById('file-name-display');
 	const uploadMessages = document.getElementById('upload-messages');
 	const uploadResult = document.getElementById('upload-result');
@@ -119,6 +123,8 @@
 	
 	let uploader = null;
 	let selectedFile = null;
+	let uploadStartTime = null;
+	let lastProgressUpdate = { bytes: 0, time: null };
 	
 	// Initialize uploader
 	function initUploader() {
@@ -169,9 +175,9 @@
 				return;
 			}
 			
-			const maxSize = 4 * 1024 * 1024 * 1024; // 4GB
+			const maxSize = 2 * 1024 * 1024 * 1024; // 2GB
 			if (file.size > maxSize) {
-				addMessage(`File size exceeds maximum of 4GB`, 'danger');
+				addMessage(`File size exceeds maximum of 2GB`, 'danger');
 				fileInput.value = '';
 				selectedFile = null;
 				selectFileBtn.disabled = true;
@@ -179,6 +185,10 @@
 			}
 			
 			addMessage(`File selected: ${file.name} (${formatBytes(file.size)})`, 'info');
+		} else {
+			// File input was cleared
+			selectedFile = null;
+			selectFileBtn.disabled = true;
 		}
 	});
 	
@@ -234,8 +244,14 @@
 	});
 	
 	cancelBtn.addEventListener('click', async function() {
-		if (confirm('Are you sure you want to cancel this upload?')) {
-			await uploader.cancel();
+		// Use a more user-friendly confirmation
+		const confirmed = confirm('Are you sure you want to cancel this upload? Progress will be lost.');
+		if (confirmed) {
+			try {
+				await uploader.cancel();
+			} catch (error) {
+				addMessage(`Error cancelling upload: ${error.message}`, 'danger');
+			}
 		}
 	});
 	
@@ -253,11 +269,45 @@
 	// Update progress
 	function updateProgress(data) {
 		const percentage = data.progress || 0;
+		const bytesUploaded = data.bytesUploaded || 0;
+		const totalBytes = data.totalBytes || 0;
+		const now = Date.now();
+		
 		progressBar.style.width = percentage + '%';
 		progressBar.setAttribute('aria-valuenow', percentage);
 		progressText.textContent = percentage + '%';
 		progressPercentage.textContent = percentage + '%';
-		uploadStats.textContent = `${formatBytes(data.bytesUploaded || 0)} / ${formatBytes(data.totalBytes || 0)} (${data.chunksUploaded || 0} / ${data.totalChunks || 0} chunks)`;
+		uploadStats.textContent = `${formatBytes(bytesUploaded)} / ${formatBytes(totalBytes)} (${data.chunksUploaded || 0} / ${data.totalChunks || 0} chunks)`;
+		
+		// Calculate upload speed and time remaining
+		if (uploadStartTime === null) {
+			uploadStartTime = now;
+			lastProgressUpdate = { bytes: bytesUploaded, time: now };
+		} else {
+			const timeDiff = (now - lastProgressUpdate.time) / 1000; // seconds
+			if (timeDiff > 0.5) { // Update every 500ms minimum
+				const bytesDiff = bytesUploaded - lastProgressUpdate.bytes;
+				const speed = bytesDiff / timeDiff; // bytes per second
+				
+				if (speed > 0) {
+					uploadSpeed.textContent = `Speed: ${formatBytes(speed)}/s`;
+					
+					const remainingBytes = totalBytes - bytesUploaded;
+					const secondsRemaining = remainingBytes / speed;
+					if (secondsRemaining < 60) {
+						timeRemaining.textContent = `ETA: ${Math.ceil(secondsRemaining)}s`;
+					} else if (secondsRemaining < 3600) {
+						timeRemaining.textContent = `ETA: ${Math.ceil(secondsRemaining / 60)}m`;
+					} else {
+						const hours = Math.floor(secondsRemaining / 3600);
+						const minutes = Math.ceil((secondsRemaining % 3600) / 60);
+						timeRemaining.textContent = `ETA: ${hours}h ${minutes}m`;
+					}
+				}
+				
+				lastProgressUpdate = { bytes: bytesUploaded, time: now };
+			}
+		}
 	}
 	
 	// Update control buttons based on status
@@ -301,12 +351,17 @@
 		const mediaId = data.media_id || 'N/A';
 		const mediaTypeLabel = mediaType === 'video' ? 'Video' : 'Audio';
 		
-		successDetails.innerHTML = `
-			<p><strong>Media Type:</strong> ${mediaTypeLabel}</p>
-			<p><strong>Upload ID:</strong> ${uploadId}</p>
-			<p><strong>Media ID:</strong> ${mediaId}</p>
-			<p><strong>File Path:</strong> ${data.file_path || 'N/A'}</p>
-		`;
+		// Use textContent to prevent XSS, then create elements safely
+		const details = [
+			{ label: 'Media Type', value: mediaTypeLabel },
+			{ label: 'Upload ID', value: uploadId },
+			{ label: 'Media ID', value: mediaId },
+			{ label: 'File Path', value: data.file_path || 'N/A' }
+		];
+		
+		successDetails.innerHTML = details.map(d => 
+			`<p><strong>${escapeHtml(d.label)}:</strong> ${escapeHtml(d.value)}</p>`
+		).join('');
 		addMessage('Upload completed successfully!', 'success');
 	}
 	
@@ -315,8 +370,20 @@
 		uploadResult.classList.remove('d-none');
 		errorMessage.classList.remove('d-none');
 		successMessage.classList.add('d-none');
-		errorDetails.textContent = error.message || 'Unknown error occurred';
-		addMessage(`Upload failed: ${error.message || 'Unknown error'}`, 'danger');
+		
+		let errorMsg = error.message || 'Unknown error occurred';
+		
+		// Provide helpful error messages for common issues
+		if (errorMsg.includes('network') || errorMsg.includes('fetch') || errorMsg.includes('Failed to fetch')) {
+			errorMsg = 'Network error: Please check your internet connection and try again.';
+		} else if (errorMsg.includes('413') || errorMsg.includes('too large')) {
+			errorMsg = 'File too large: Maximum file size is 2GB.';
+		} else if (errorMsg.includes('timeout')) {
+			errorMsg = 'Upload timeout: The upload took too long. Please try again.';
+		}
+		
+		errorDetails.textContent = errorMsg;
+		addMessage(`Upload failed: ${errorMsg}`, 'danger');
 	}
 	
 	// Reset UI
@@ -330,8 +397,12 @@
 		progressText.textContent = '0%';
 		progressPercentage.textContent = '0%';
 		uploadStats.textContent = '0 / 0 bytes';
+		uploadSpeed.textContent = '';
+		timeRemaining.textContent = '';
 		fileNameDisplay.textContent = '';
 		selectFileBtn.disabled = true;
+		uploadStartTime = null;
+		lastProgressUpdate = { bytes: 0, time: null };
 		
 		if (uploader) {
 			uploader.reset();
@@ -353,10 +424,16 @@
 		const messageDiv = document.createElement('div');
 		messageDiv.className = `alert ${alertClass} alert-dismissible fade show`;
 		messageDiv.setAttribute('role', 'alert');
-		messageDiv.innerHTML = `
-			${text}
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-		`;
+		// Safely escape HTML to prevent XSS
+		const textNode = document.createTextNode(text);
+		const closeBtn = document.createElement('button');
+		closeBtn.type = 'button';
+		closeBtn.className = 'btn-close';
+		closeBtn.setAttribute('data-bs-dismiss', 'alert');
+		closeBtn.setAttribute('aria-label', 'Close');
+		
+		messageDiv.appendChild(textNode);
+		messageDiv.appendChild(closeBtn);
 		uploadMessages.appendChild(messageDiv);
 		
 		// Auto-remove after 5 seconds
@@ -365,6 +442,13 @@
 				messageDiv.remove();
 			}
 		}, 5000);
+	}
+	
+	// Escape HTML to prevent XSS
+	function escapeHtml(text) {
+		const div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
 	}
 	
 	// Format bytes
