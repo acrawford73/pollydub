@@ -78,6 +78,7 @@ class MediaDetailView(OwnerDetailView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Media Detail'
+		context['whisper_score'] = 100 - (context['asset'].captions.all()[0].runtime / context['asset'].metadata.duration * 100)
 		return context
 
 
