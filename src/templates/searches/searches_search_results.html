@@ -15,7 +15,7 @@
     <h4 class="mt-5">Search Results</h4>
     
     {% if query %}
-      <p class="text-muted">Searching for: <strong>&quot;{{ query }}&quot;</strong></p>
+      <p class="text-muted">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }} found for: <strong>&quot;{{ query }}&quot;</strong></p>
     {% endif %}
     
     <div class="row mb-3">
