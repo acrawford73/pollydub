@@ -175,13 +175,13 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 				logger.debug(f"Inserting subtitles into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")		
 				encoded_abs_path = ffmpeg.insert_srt_into_video(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
 			
-			finished_at = timezone.now()
-			runtime = round((finished_at - started_at).total_seconds(), 3)
-			
 			# Temp file auto-deletes when context manager exits
 			logger.debug(f"Temporary SRT file will auto-delete: path={temp_srt_path}, media={media_id}, user={user_id}")
 		
 		# Process encoding results after temp file is deleted
+		finished_at = timezone.now()
+		runtime = round((finished_at - started_at).total_seconds(), 3)
+		
 		try:
 			# Create or update encode record!
 			# The unique constraint allows same media+target_language with different stt_type or caption_type
@@ -259,6 +259,14 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 
 			logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
 			return encode.id
+
+		except Exception as e:
+			logger.error(f"Error processing encoding results: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
+			media.status = Media.Status.FAILED
+			media.last_error = str(e)
+			media.save(update_fields=['status', 'last_error'])
+			logger.error(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+			raise RuntimeError(f"Error processing encoding results: media={media_id}, language={language_code}, user={user_id}, error='{str(e)}'") from e
 
 	except Exception as e:
 		logger.error(f"Error creating temporary SRT file or encoding failed: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
