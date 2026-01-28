@@ -7,7 +7,7 @@
 <!-- Begin page content -->
 <main class="flex-shrink-0">
   <div class="container">
-    
+
     <div class="mt-4">
       <a href="{% url 'search' %}" class="btn btn-primary">New Search</a>
     </div>
@@ -15,7 +15,7 @@
     <h4 class="mt-5">Search Results</h4>
     
     {% if query %}
-      <p class="text-muted">Searching for: &quot;<strong>{{ query }}</strong>&quot;</p>
+      <p class="text-muted">Searching for: <strong>&quot;{{ query }}&quot;</strong></p>
     {% endif %}
     
     <div class="row mb-3">
@@ -43,9 +43,9 @@
             <tr align="center" class="table-primary">
               <th>Title</th>
               <th>Type</th>
-              <th>Media Type</th>
-              <th>Segment #</th>
-              <th>Segment Text</th>
+              <th>Media</th>
+              <th>#</th>
+              <th>Text</th>
             </tr>
           </thead>
           <tbody>
