@@ -159,7 +159,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 		with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
 			temp_srt_path = temp_srt_file.name
 			create_srt_file(segments, temp_srt_path)
-			logger.debug(f"SRT content written directly to temporary file: path={temp_srt_path}, language={language_code}, media={media_id}, user={user_id}")
+			logger.debug(f"SRT data written to temporary file: path={temp_srt_path}, language={language_code}, media={media_id}, user={user_id}")
 			started_at = timezone.now()
 			if caption_type == Encode.CaptionType.HARDSUB:
 				logger.debug(f"Burning captions into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")

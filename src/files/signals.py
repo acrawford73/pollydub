@@ -1,9 +1,27 @@
 from django.db import transaction
-from django.db.models.signals import post_delete
+from django.db.models.signals import post_delete, pre_delete
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
 
 from .models import Media
+from encodes.models import Encode
+
+
+@receiver(pre_delete, sender=Media)
+def collect_encode_files(sender, instance, **kwargs):
+	"""
+	Collect encode files before Media deletion.
+	Since Encode records are deleted via CASCADE, we need to collect
+	the encode_file references before the Media instance is deleted.
+	"""
+	encode_files = []
+	encodes = Encode.objects.filter(media=instance)
+	for encode in encodes:
+		if encode.encode_file:
+			encode_files.append(encode.encode_file)
+	
+	# Store encode files on the instance so they're available in post_delete
+	instance._encode_files_to_delete = encode_files
 
 
 @receiver(post_delete, sender=Media)
@@ -12,6 +30,10 @@ def delete_media_file(sender, instance, **kwargs):
 		instance.media_file,
 		instance.audio_file,
 	]
+	
+	# Add encode files collected in pre_delete
+	if hasattr(instance, '_encode_files_to_delete'):
+		files.extend(instance._encode_files_to_delete)
 
 	for f in files:
 		if not f:
