@@ -293,7 +293,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 # 	])
 
 
-def emit_srt_line(start_time, end_time, words, confidence):
+def emit_srt_line(idx, start_time, end_time, words, confidence):
 	text = " ".join(w.word.strip() for w in words)
 
 	srt_lines.append({
@@ -421,7 +421,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 
 
-
+	MAX_DURATION = 5.0
 	idx = 1
 
 	for seg in segments:
@@ -436,7 +436,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 			# Check duration before adding the word to keep timing stable
 			if word.end - start_time > MAX_DURATION and current_words:
-				emit_srt_line(start_time, current_words[-1].end, current_words, confidence)
+				emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
 				idx += 1
 
 				current_words = []
@@ -446,7 +446,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 		# Flush remainder of the segment
 		if current_words:
-			emit_srt_line(start_time, current_words[-1].end, current_words, confidence)
+			emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
 			idx += 1
 
 
