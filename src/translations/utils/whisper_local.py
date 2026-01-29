@@ -77,6 +77,8 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	Translates from the foreign original language to target language (English ONLY).
 	"""
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	from faster_whisper import BatchedInferencePipeline
+	pipeline = BatchedInferencePipeline(model)
 	
 	# Improve transcription quality
 	vad_params = {
@@ -86,7 +88,8 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	# 	'overlap': 0.5,
 	}
 
-	segments, info = model.transcribe(
+	#segments, info = model.transcribe(
+	segments, info = pipeline.transcribe(
 		audio_path,
 		language=target_language_code,
 		temperature=0,  # if temp higher than 0, beam_size not used

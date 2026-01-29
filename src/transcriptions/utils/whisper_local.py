@@ -302,6 +302,9 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# else:
 	# 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	# BatchedInferencePipeline accepts batch_size and processes audio in batched chunks for better throughput
+	from faster_whisper import BatchedInferencePipeline
+	pipeline = BatchedInferencePipeline(model)
 
 	# Improve transcription quality
 	vad_params = {
@@ -313,7 +316,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	# Whisper transcribes to English by default so specify the language code
 	# Use beam_size=1 to speed up the process for now
-	segments, info = model.transcribe(
+	segments, info = pipeline.transcribe(
 		audio_path,
 		language=language_code,
 		temperature=0,  # if temp higher than 0, beam_size not used
