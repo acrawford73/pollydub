@@ -95,11 +95,12 @@ FFMPEG_THREADS=4
 EXTRACT_AUDIO_LIMIT=300
 
 # Language Models (must be *-ct2)
-WHISPER_MODEL=whisper-small-ct2
-WHISPER_MODEL_ENGLISH=whisper-base.en-ct2
+WHISPER_MODEL=whisper-small-ct2-int8f32
+WHISPER_MODEL_ENGLISH=whisper-base.en-ct2-int8f32
 WHISPER_MODELS_PATH=/home/ubuntu/models/whisper
 WHISPER_DEVICE=cpu
-WHISPER_COMPUTE_TYPE=int8
+WHISPER_COMPUTE_TYPE=int8_float32
+WHISPER_BATCH_SIZE=8
 WHISPER_CPU_THREADS=4
 WHISPER_NUM_WORKERS=2
 ARGOS_MODELS_PATH=/home/ubuntu/models/argos
