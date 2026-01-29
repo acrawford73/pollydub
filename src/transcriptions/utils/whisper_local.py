@@ -432,6 +432,9 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 					"text": text,
 					"confidence": confidence
 				})
+				stime = srt_tools.format_ts(start_time)
+				etime = srt_tools.format_ts(end_time)
+				logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
 				current_words = []
 				start_time = None
 
@@ -446,10 +449,10 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 				"confidence": confidence
 			})
 
-		# Log each segment as it's being transcribed
-		stime = srt_tools.format_ts(start_time)
-		etime = srt_tools.format_ts(end_time)
-		logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
+			# Log each segment as it's being transcribed
+			stime = srt_tools.format_ts(start_time)
+			etime = srt_tools.format_ts(end_time)
+			logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
 		idx += 1
 
 
