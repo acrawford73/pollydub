@@ -100,7 +100,8 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 		hallucination_silence_threshold=2,
 		vad_filter=True,
 		vad_parameters=vad_params,
-		#log_progress=True
+		#log_progress=True,
+		batch_size=settings.WHISPER_BATCH_SIZE
 	)
 	
 	# Show what metadata comes back from whisper translation
