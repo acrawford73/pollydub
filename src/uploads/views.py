@@ -564,39 +564,6 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			new_file = str(media_id) + '.' + file_ext.lstrip('.')
 			new_file_path = final_dir / new_file
 			
-			# ???
-			# # Check if file still exists at final_file_path (Django might have moved it)
-			# # If Django's FileField moved the file, check where it actually is
-			# actual_file_path = str(final_file_path)
-			# if is_video and media_record.media_file:
-			# 	# Django might have moved the file, check the FileField's path
-			# 	filefield_path = media_record.media_file.path if hasattr(media_record.media_file, 'path') else None
-			# 	if filefield_path and os.path.exists(filefield_path) and filefield_path != str(final_file_path):
-			# 		actual_file_path = filefield_path
-			# 		logger.debug(f"FileField moved file to: {actual_file_path}, upload_id={upload_id}, user={user_id}")
-			# elif not is_video and media_record.media_file:
-			# 	# Django might have moved the file, check the FileField's path
-			# 	filefield_path = media_record.media_file.path if hasattr(media_record.media_file, 'path') else None
-			# 	if filefield_path and os.path.exists(filefield_path) and filefield_path != str(final_file_path):
-			# 		actual_file_path = filefield_path
-			# 		logger.debug(f"FileField moved file to: {actual_file_path}, upload_id={upload_id}, user={user_id}")
-			
-			# # Only rename if the file exists and is different from the target name
-			# if os.path.exists(actual_file_path) and actual_file_path != str(new_file_path):
-			# 	try:
-			# 		os.rename(actual_file_path, str(new_file_path))
-			# 		logger.debug(f"{media_type.capitalize()} file renamed: from={actual_file_path}, to={new_file_path}, upload_id={upload_id}, user={user_id}")
-			# 		final_file_path = str(new_file_path)
-			# 	except Exception as e:
-			# 		logger.error(f"Failed to rename {media_type} file: from={actual_file_path}, to={new_file_path}, upload_id={upload_id}, user={user_id}, error='{e}'")
-			# 		# Continue with actual path if rename fails
-			# 		final_file_path = str(actual_file_path)
-			# 		new_file_path = actual_file_path
-			# else:
-			# 	# File already has the correct name or doesn't exist
-			# 	final_file_path = str(actual_file_path) if os.path.exists(actual_file_path) else str(final_file_path)
-			# 	new_file_path = str(final_file_path)
-
 			# Update media record with new file path and file name
 			# NOTE: This isn't necessary
 			media_record.file_path = str(new_file_path)
@@ -671,13 +638,6 @@ class ChunkedUploadCancelView(LoginRequiredMixin, View):
 	
 	def post(self, request, upload_id):
 		user_id = str(request.user.id)
-		
-		# try:
-		# 	uuid_check = upload_id
-		# 	uuid.UUID(str(uuid_check))
-		# except (ValueError, TypeError):
-		# 	logger.warning(f"Invalid upload_id format in ChunkedUploadCancelView: user={user_id}")
-		# 	return JsonResponse({'error': 'Invalid upload_id format'}, status=400)
 		
 		logger.debug(f"Cancelling chunked upload: upload_id={upload_id}, user={user_id}")
 		try:
