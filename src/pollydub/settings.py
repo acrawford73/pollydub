@@ -596,6 +596,7 @@ DRF_PAGING_SIZE = int(config('DRF_PAGING_SIZE'))
 
 REST_FRAMEWORK = {
 	'DEFAULT_AUTHENTICATION_CLASSES': [
+		'apis.authentication.APIKeyAuthentication',
 		'rest_framework.authentication.BasicAuthentication',
 		'rest_framework.authentication.SessionAuthentication',
 		'rest_framework.authentication.TokenAuthentication',

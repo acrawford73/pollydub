@@ -41,8 +41,10 @@ class CustomUserAdmin(UserAdmin):
 				)
 			},
 		),
-		(_("Important dates"), {"fields": ("last_login", "date_joined")}),
+		(_("Important dates"), {"fields": ("last_login", "date_joined", "api_key_created_at")}),
+		(_("API access"), {"fields": ("api_key_set_display",)}),
 	)
+	readonly_fields = ("api_key_set_display",)
 	add_fieldsets = (
 		(
 			None,
@@ -52,9 +54,13 @@ class CustomUserAdmin(UserAdmin):
 			},
 		),
 	)
-	list_display = ("email", "first_name", "last_name", "is_staff", "is_active", "active_sessions_count", "active_sessions")
+	list_display = ("email", "first_name", "last_name", "is_staff", "is_active", "api_key_set_display", "active_sessions_count", "active_sessions")
 	search_fields = ("email", "first_name", "last_name")
 	ordering = ("email",)
+
+	def api_key_set_display(self, obj):
+		return "Yes" if obj.api_key else "No"
+	api_key_set_display.short_description = "API key set"
 
 	def active_sessions_count(self, obj):
 		sessions = Session.objects.filter(expire_date__gte=now())  # Only get valid sessions

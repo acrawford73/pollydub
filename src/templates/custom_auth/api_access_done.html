@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% load core_filters %}
+
+{% block content %}
+
+<main class="flex-shrink-0">
+	<div class="container" align="center">
+
+		<h3 class="mt-5">Your API Key</h3>
+		<p class="text-warning"><strong>Copy this key now. It will not be shown again.</strong></p>
+
+		{% row %}
+		{% col "col-md-8" %}
+		<div class="input-group mb-3">
+			<input type="text" class="form-control font-monospace" id="api-key-value" value="{{ api_key }}" readonly aria-label="API key">
+			<button class="btn btn-outline-secondary" type="button" id="copy-btn">Copy</button>
+		</div>
+		<p class="text-muted small">Use in requests as a header:</p>
+		<pre class="bg-light p-2 rounded small">Authorization: Bearer <span id="key-preview">{{ api_key|truncatechars:12 }}...</span></pre>
+		<pre class="bg-light p-2 rounded small">X-Api-Key: <span id="key-preview-2">{{ api_key|truncatechars:12 }}...</span></pre>
+		<p><a href="{% url 'profile' %}">Back to Profile</a></p>
+		{% endcol %}
+		{% endrow %}
+
+	</div>
+</main>
+
+<script>
+(function() {
+	var input = document.getElementById('api-key-value');
+	var copyBtn = document.getElementById('copy-btn');
+	if (input && copyBtn) {
+		copyBtn.addEventListener('click', function() {
+			input.select();
+			input.setSelectionRange(0, 99999);
+			navigator.clipboard.writeText(input.value).then(function() {
+				copyBtn.textContent = 'Copied!';
+				setTimeout(function() { copyBtn.textContent = 'Copy'; }, 2000);
+			});
+		});
+	}
+})();
+</script>
+
+{% endblock %}

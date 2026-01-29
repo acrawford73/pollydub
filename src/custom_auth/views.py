@@ -1,5 +1,8 @@
+import secrets
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib.auth.hashers import make_password
+from django.utils import timezone
 
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.http import urlsafe_base64_encode
@@ -111,6 +114,30 @@ def profile(request):
 		'translation_count': translation_count,
 		'dub_count': dub_count,
 		'encode_count': encode_count
+	})
+
+
+@login_required
+def request_api_access(request):
+	if request.method != 'POST':
+		return redirect('profile')
+	raw_key = secrets.token_urlsafe(32)
+	user = request.user
+	user.api_key = make_password(raw_key)
+	user.api_key_created_at = timezone.now()
+	user.save(update_fields=['api_key', 'api_key_created_at'])
+	request.session['api_key_once'] = raw_key
+	return redirect('api_access_done')
+
+
+@login_required
+def api_access_done(request):
+	raw_key = request.session.pop('api_key_once', None)
+	if raw_key is None:
+		return redirect('profile')
+	return render(request, 'custom_auth/api_access_done.html', {
+		'page_title': 'API Key',
+		'api_key': raw_key,
 	})
 
 
