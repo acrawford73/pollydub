@@ -437,6 +437,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 				logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
 				current_words = []
 				start_time = None
+				idx += 1
 
 		if current_words:
 			end_time = current_words[-1].end
