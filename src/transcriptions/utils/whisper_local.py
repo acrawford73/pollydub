@@ -424,7 +424,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 			if word.end - start_time >= MAX_DURATION:
 				end_time = word.end
-				text = " ".join(w.word for w in current_words)
+				text = " ".join(w.word.strip() for w in current_words)
 				srt_lines.append({
 					"idx": idx,
 					"start": start_time,
@@ -440,7 +440,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 		if current_words:
 			end_time = current_words[-1].end
-			text = " ".join(w.word for w in current_words)
+			text = " ".join(w.word.strip() for w in current_words)
 			srt_lines.append({
 				"idx": idx,
 				"start": start_time,
