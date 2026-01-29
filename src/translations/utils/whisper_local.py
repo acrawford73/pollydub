@@ -60,7 +60,7 @@ def get_whisper_model(model_size, device_type, compute_type):
 			"model_size_or_path": str(model_path_local),
 			"local_files_only": True,
 			"cpu_threads": settings.WHISPER_CPU_THREADS,
-			"num_workers": settings.WHISPER_NUM_WORKERS,
+			#"num_workers": settings.WHISPER_NUM_WORKERS,
 		}
 		if device_type != "auto":
 			model_kwargs["device"] = device_type

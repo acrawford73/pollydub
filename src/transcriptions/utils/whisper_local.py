@@ -134,7 +134,7 @@ def get_whisper_model(model_size, device_type, compute_type):
 					"compute_type": compute_type,
 					"local_files_only": True,
 					"cpu_threads": settings.WHISPER_CPU_THREADS,
-					"num_workers": settings.WHISPER_NUM_WORKERS,
+					#"num_workers": settings.WHISPER_NUM_WORKERS,
 				}
 
 				_whisper_model = WhisperModel(**model_kwargs)
@@ -231,8 +231,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 			task='transcribe', 
 			beam_size=5,
 			vad_filter=True,
-			vad_parameters=vad_params,
-			batch_size=4
+			vad_parameters=vad_params
 		)
 		
 		# The detected language is in the info object
@@ -329,7 +328,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		# repetition_penalty=1,
 		vad_filter=True,
 		vad_parameters=vad_params,
-		log_progress=True,
+		#log_progress=True,
 		batch_size=settings.WHISPER_BATCH_SIZE
 	)
 
