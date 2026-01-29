@@ -604,7 +604,7 @@ REST_FRAMEWORK = {
 	],
 	'DEFAULT_RENDERER_CLASSES': [
 		'rest_framework.renderers.JSONRenderer', 
-		'rest_framework.renderers.BrowsableAPIRenderer',
+		#'rest_framework.renderers.BrowsableAPIRenderer',
 	],
 	'DEFAULT_THROTTLE_CLASSES': [
 		'apis.throttling.AnonSustainedThrottle',
@@ -613,9 +613,9 @@ REST_FRAMEWORK = {
 		'apis.throttling.UserBurstThrottle',
 	],
 	'DEFAULT_THROTTLE_RATES': {
-		'anon_sustained': '1000/day',
-		'anon_burst': '10/minute',
-		'user_sustained': '5000/day',
+		'anon_sustained': '1800/hour',
+		'anon_burst': '30/minute',
+		'user_sustained': '3600/hour',
 		'user_burst': '60/minute',
 	},
 	'DEFAULT_FILTER_BACKENDS': [
