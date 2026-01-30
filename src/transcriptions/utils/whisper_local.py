@@ -46,7 +46,7 @@ def compute_confidence(seg):
 def _join_words_for_srt(words):
 	"""Join word tokens for one SRT line. Collapse space around hyphen so hyphenated words stay together (e.g. 'world -renowned' -> 'world-renowned')."""
 	text = " ".join(w.word.strip() for w in words)
-	return text.replace(" - ", "-").replace(" -", "-")
+	return text.replace(" - ", "-").replace(" -", "-").replace(" ,", ",")
 
 
 ### Persist Whisper model in system memory
@@ -460,9 +460,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 					"text": text,
 					"confidence": confidence,
 				})
-				logger.debug(
-					f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}"
-				)
+				logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
 				idx += 1
 				current_words = []
 				start_time = None
@@ -478,9 +476,30 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 				"text": text,
 				"confidence": confidence,
 			})
-			logger.debug(
-				f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}"
-			)
+			logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
 			idx += 1
 
 	return srt_lines
+
+
+	# ## IGNORE THIS - JUST FOR REFERENCE
+	# ## Original
+	# srt_lines = []
+	# idx = 1
+	# for seg in segments:
+	# 	start = seg.start
+	# 	end = seg.end
+	# 	text = seg.text.strip()
+	# 	confidence = compute_confidence(seg)
+	# 	srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence})
+
+	# 	# Log each segment as it's being transcribed
+	# 	start_time = srt_tools.format_ts(start)
+	# 	end_time = srt_tools.format_ts(end)
+	# 	logger.debug(f"Transcribe segment={idx}|{start_time}|{end_time}|{confidence}|{text}|, media={media_id}, user={user_id}")
+		
+	# 	# Progress could be tracked here
+		
+	# 	idx += 1
+
+	# return srt_lines
