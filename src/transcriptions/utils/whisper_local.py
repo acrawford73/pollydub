@@ -44,9 +44,9 @@ def compute_confidence(seg):
 
 
 def _join_words_for_srt(words):
-	"""Join word tokens for one SRT line. Collapse ' - ' to '-' so hyphenated words stay together."""
+	"""Join word tokens for one SRT line. Collapse space around hyphen so hyphenated words stay together (e.g. 'world -renowned' -> 'world-renowned')."""
 	text = " ".join(w.word.strip() for w in words)
-	return text.replace(" - ", "-")
+	return text.replace(" - ", "-").replace(" -", "-")
 
 
 ### Persist Whisper model in system memory
@@ -447,6 +447,10 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 						current_words.append(words_list[i])
 					else:
 						break
+				# Don't break before a word that starts with hyphen (e.g. '-renowned' after 'world')
+				while i + 1 < len(words_list) and words_list[i + 1].word.strip().startswith("-"):
+					i += 1
+					current_words.append(words_list[i])
 				end_time = current_words[-1].end
 				text = _join_words_for_srt(current_words)
 				srt_lines.append({
