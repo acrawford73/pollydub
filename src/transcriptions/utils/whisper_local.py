@@ -293,22 +293,6 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 # 	])
 
 
-def emit_srt_line(idx, start_time, end_time, words, confidence):
-	text = " ".join(w.word.strip() for w in words)
-
-	srt_lines.append({
-		"idx": idx,
-		"start": start_time,
-		"end": end_time,
-		"text": text,
-		"confidence": confidence,
-	})
-
-	stime = srt_tools.format_ts(start_time)
-	etime = srt_tools.format_ts(end_time)
-	logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
-
-
 # Primarily transcribe to English, but will also transcribe to other languages
 # Use the English-only models if the original language is English
 # Original foreign languages: French, German, Italian, Spanish
@@ -420,9 +404,11 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# 	idx += 1
 
 
-
+	# ## Chop up the segment for readability
+	# # This is needed after adding faster-whisper batched pipeline above
 	MAX_DURATION = 5.0
 	idx = 1
+	srt_lines = []
 
 	for seg in segments:
 		confidence = compute_confidence(seg)
@@ -436,7 +422,18 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 			# Check duration before adding the word to keep timing stable
 			if word.end - start_time > MAX_DURATION and current_words:
-				emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
+				#emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
+				text = " ".join(w.word.strip() for w in words)
+				srt_lines.append({
+					"idx": idx,
+					"start": start_time,
+					"end": end_time,
+					"text": text,
+					"confidence": confidence,
+				})
+				stime = srt_tools.format_ts(start_time)
+				etime = srt_tools.format_ts(end_time)
+				logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
 				idx += 1
 
 				current_words = []
@@ -446,12 +443,24 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 		# Flush remainder of the segment
 		if current_words:
-			emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
+			#emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
+			text = " ".join(w.word.strip() for w in words)
+
+			srt_lines.append({
+				"idx": idx,
+				"start": start_time,
+				"end": end_time,
+				"text": text,
+				"confidence": confidence,
+			})
+
+			stime = srt_tools.format_ts(start_time)
+			etime = srt_tools.format_ts(end_time)
+			logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
 			idx += 1
 
 
-	# ## Chop up the segment for readability
-	# # This is needed after adding faster-whisper batched pipeline above
+	
 	# MAX_DURATION = 5.0
 	# idx = 1
 	# srt_lines = []
@@ -505,6 +514,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 
 
+	## Original
 	# srt_lines = []
 	# idx = 1
 	# for seg in segments:
