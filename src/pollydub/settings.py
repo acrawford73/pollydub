@@ -378,6 +378,8 @@ WHISPER_COMPUTE_TYPE = config('WHISPER_COMPUTE_TYPE')
 WHISPER_BATCH_SIZE = int(config('WHISPER_BATCH_SIZE'))
 WHISPER_CPU_THREADS = int(config('WHISPER_CPU_THREADS'))
 WHISPER_NUM_WORKERS = int(config('WHISPER_NUM_WORKERS'))
+# Max duration (seconds) per SRT line for readability; segments are split at word boundaries
+WHISPER_SRT_MAX_DURATION = float(config('WHISPER_SEGMENT_MAX_DURATION', default=5.0))
 
 
 ### STRIPE PAYMENTS
