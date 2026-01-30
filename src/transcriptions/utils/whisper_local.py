@@ -406,58 +406,58 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	# ## Chop up the segment for readability
 	# # This is needed after adding faster-whisper batched pipeline above
-	MAX_DURATION = 5.0
-	idx = 1
-	srt_lines = []
+	# MAX_DURATION = 5.0
+	# idx = 1
+	# srt_lines = []
 
-	for seg in segments:
-		confidence = compute_confidence(seg)
+	# for seg in segments:
+	# 	confidence = compute_confidence(seg)
 
-		current_words = []
-		start_time = None
+	# 	current_words = []
+	# 	start_time = None
 
-		for word in seg.words:
-			if start_time is None:
-				start_time = word.start
+	# 	for word in seg.words:
+	# 		if start_time is None:
+	# 			start_time = word.start
 
-			# Check duration before adding the word to keep timing stable
-			if word.end - start_time > MAX_DURATION and current_words:
-				#emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
-				text = " ".join(w.word.strip() for w in words)
-				srt_lines.append({
-					"idx": idx,
-					"start": start_time,
-					"end": end_time,
-					"text": text,
-					"confidence": confidence,
-				})
-				stime = srt_tools.format_ts(start_time)
-				etime = srt_tools.format_ts(end_time)
-				logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
-				idx += 1
+	# 		# Check duration before adding the word to keep timing stable
+	# 		if word.end - start_time > MAX_DURATION and current_words:
+	# 			#emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
+	# 			text = " ".join(w.word.strip() for w in current_words)
+	# 			srt_lines.append({
+	# 				"idx": idx,
+	# 				"start": start_time,
+	# 				"end": end_time,
+	# 				"text": text,
+	# 				"confidence": confidence,
+	# 			})
+	# 			stime = srt_tools.format_ts(start_time)
+	# 			etime = srt_tools.format_ts(end_time)
+	# 			logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
+	# 			idx += 1
 
-				current_words = []
-				start_time = word.start
+	# 			current_words = []
+	# 			start_time = word.start
 
-			current_words.append(word)
+	# 		current_words.append(word)
 
-		# Flush remainder of the segment
-		if current_words:
-			#emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
-			text = " ".join(w.word.strip() for w in words)
+	# 	# Flush remainder of the segment
+	# 	if current_words:
+	# 		#emit_srt_line(idx, start_time, current_words[-1].end, current_words, confidence)
+	# 		text = " ".join(w.word.strip() for w in current_words)
 
-			srt_lines.append({
-				"idx": idx,
-				"start": start_time,
-				"end": end_time,
-				"text": text,
-				"confidence": confidence,
-			})
+	# 		srt_lines.append({
+	# 			"idx": idx,
+	# 			"start": start_time,
+	# 			"end": end_time,
+	# 			"text": text,
+	# 			"confidence": confidence,
+	# 		})
 
-			stime = srt_tools.format_ts(start_time)
-			etime = srt_tools.format_ts(end_time)
-			logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
-			idx += 1
+	# 		stime = srt_tools.format_ts(start_time)
+	# 		etime = srt_tools.format_ts(end_time)
+	# 		logger.debug(f"Transcribe segment={idx}|{stime}|{etime}|{confidence}|{text}|, media={media_id}, user={user_id}")
+	# 		idx += 1
 
 
 	
@@ -515,22 +515,22 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 
 	## Original
-	# srt_lines = []
-	# idx = 1
-	# for seg in segments:
-	# 	start = seg.start
-	# 	end = seg.end
-	# 	text = seg.text.strip()
-	# 	confidence = compute_confidence(seg)
-	# 	srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence})
+	srt_lines = []
+	idx = 1
+	for seg in segments:
+		start = seg.start
+		end = seg.end
+		text = seg.text.strip()
+		confidence = compute_confidence(seg)
+		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence})
 
-	# 	# Log each segment as it's being transcribed
-	# 	start_time = srt_tools.format_ts(start)
-	# 	end_time = srt_tools.format_ts(end)
-	# 	logger.debug(f"Transcribe segment={idx}|{start_time}|{end_time}|{confidence}|{text}|, media={media_id}, user={user_id}")
+		# Log each segment as it's being transcribed
+		start_time = srt_tools.format_ts(start)
+		end_time = srt_tools.format_ts(end)
+		logger.debug(f"Transcribe segment={idx}|{start_time}|{end_time}|{confidence}|{text}|, media={media_id}, user={user_id}")
 		
-	# 	# Progress could be tracked here
+		# Progress could be tracked here
 		
-	# 	idx += 1
+		idx += 1
 
 	return srt_lines
