@@ -140,7 +140,13 @@ class WhisperModel(models.Model):
 		GPU = 'GPU'
 	class ComputeType(models.TextChoices):
 		INT8 = 'int8'
+		INT16 = 'int16'
 		FLOAT16 = 'float16'
+		FLOAT32 = 'float32'
+		INT8FLOAT16 = 'int8_float16'
+		INT8FLOAT32 = 'int8_float32'
+		BFLOAT16 = 'bfloat16'
+		INT8BFLOAT16 = 'int8_bfloat16'
 	model_size = models.CharField(max_length=64, default="", null=False, blank=False, help_text='The model name based on its size.')
 	model_size_offline = models.CharField(max_length=64, default="", null=False, blank=False, help_text="The 'offline' converted model folder name.")
 	device = models.CharField(max_length=16, choices=Device.choices, default=Device.CPU)
@@ -149,7 +155,7 @@ class WhisperModel(models.Model):
 	class Meta:
 		ordering = ['model_size']
 	def __str__(self):
-		return self.model_size
+		return self.model_size_offline
 
 
 class ArgosModel(models.Model):
@@ -159,10 +165,10 @@ class ArgosModel(models.Model):
 	https://github.com/argosopentech/argos-translate
 	'''
 	language_name = models.CharField(max_length=50, default="", blank=True)
-	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagecodesfrom')
-	language_code_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagecodesto')
 	model_name = models.CharField(max_length=50, null=True, blank=True)
 	model_file = models.FileField(upload_to='argos/', null=True, blank=True)
+	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='argoslanguagecodesfrom')
+	language_code_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='argoslanguagecodesto')
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
@@ -174,11 +180,12 @@ class ArgosModel(models.Model):
 class MarianModel(models.Model):
 	''' 
 	List of language models supported from Marian MT.
-	Allegedly better quality than Argos. We'll see.
 	'''
 	language_name = models.CharField(max_length=50, default="", blank=True)
 	model_name = models.CharField(max_length=50, null=True, blank=True)
 	model_file = models.FileField(upload_to='marian/', null=True, blank=True)
+	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='marianlanguagecodesfrom')
+	language_code_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='marianlanguagecodesto')
 	enabled = models.BooleanField(default=True)
 
 	class Meta:

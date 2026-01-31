@@ -46,7 +46,7 @@ def compute_confidence(seg):
 def _join_words_for_srt(words):
 	"""Join word tokens for one SRT line. Collapse space around hyphen so hyphenated words stay together (e.g. 'world -renowned' -> 'world-renowned')."""
 	text = " ".join(w.word.strip() for w in words)
-	return text.replace(" - ", "-").replace(" -", "-").replace(" ,", ",").replace(" .", ".").replace(" !", "!").replace(" ?", "?").replace(" :", ":").replace(" ;", ";")
+	return text.replace(" - ", "-").replace(" -", "-").replace(" ,", ",").replace(" .", ".").replace(" !", "!").replace(" ?", "?").replace(" :", ":").replace(" ;", ";").replace(" %", "%")
 
 
 ### Persist Whisper model in system memory
@@ -282,7 +282,7 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 	return original_language
 
 
-# Buld write of transcription segments
+# Bulk write of transcription segments
 # def save_segments(transcription, whisper_segments):
 # 	""" When faster-whisper returns segments, write them immediately. """
 # 	Segment.objects.bulk_create([
