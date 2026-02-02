@@ -23,9 +23,9 @@ UseDNS NO
 ## PostgreSQL
 
 ```bash
-sudo chmod 600 /etc/postgresql/17/main/pg_ctl.conf
-sudo chmod 600 /etc/postgresql/17/main/start.conf
-sudo chmod 600 /etc/postgresql/17/main/postgresql.conf
+sudo chmod 600 /etc/postgresql/15/main/pg_ctl.conf
+sudo chmod 600 /etc/postgresql/15/main/start.conf
+sudo chmod 600 /etc/postgresql/15/main/postgresql.conf
 ```
 
 ## Fail2Ban
@@ -64,10 +64,11 @@ maxretry = 4
 action = %(action_)s
 ```
   
-Make sure UFW firewall has SSH enabled.
+Make sure UFW firewall has SSH enabled and is enabled. Always open the SSH port prior to enabling the firewall, otherwise you may be permanently locked out.
 
 ```bash
 sudo ufw allow ssh
+sudo ufw enable
 ```
 
 Restart the fail2ban service.
@@ -86,4 +87,10 @@ Check the fail2ban logs for banned IPs.
 
 ```bash
 sudo fail -F /var/log/fail2ban.log
+```
+
+Rsyslog may need to be installed on Debian systems, in order for /var/log/auth.log to be available.
+
+```bash
+sudo apt install rsyslog
 ```

@@ -298,11 +298,14 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 # 	])
 
 
-# Primarily transcribe to English, but will also transcribe to other languages
-# Use the English-only models if the original language is English
-# Original foreign languages: French, German, Italian, Spanish
-# Whisper transcribes to English by default so specify the language code
+
 def transcribe_to_srt(media_id, user_id, audio_path, language_code):
+	"""
+	Primarily transcribe to English, but will also transcribe to other languages
+	Use the English-only models if the original language is English
+	Original foreign languages: French, German, Italian, Spanish
+	Whisper transcribes to English by default so specify the language code
+	"""
 	# if language_code == 'en':
 	# 	model = get_whisper_model(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	# else:
