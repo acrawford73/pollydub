@@ -25,7 +25,7 @@ SESSION_COOKIE_DOMAIN='.pollydub.com'
 SESSION_COOKIE_SAMESITE='Lax'
 SESSION_CACHE_ALIAS='session'
 CORS_ALLOWED_ORIGINS='https://pollydub.com'
-MEDIA_ROOT=/home/ubuntu/pollydub/media_files/media
+MEDIA_ROOT=/home/django/pollydub/media_files/media
 
 # Redis
 REDIS_DEFAULT='redis://127.0.0.1:6379/0'
@@ -35,7 +35,7 @@ REDIS_SESSION='redis://127.0.0.1:6379/3'
 REDIS_UPLOADS='redis://127.0.0.1:6379/4'
 
 # Celery
-CELERY_ENABLE_UTC=False
+CELERY_ENABLE_UTC=True
 CELERY_RESULT_EXPIRES=3600
 CELERY_WORKER_CONCURRENCY=8
 CELERY_WORKER_AUTOSCALE_MIN=1
@@ -85,7 +85,7 @@ UPLOAD_CLEANUP_HOURS=6
 UPLOAD_COUNT_SYSTEM_MAX=10
 
 # Downloads
-YTDLP_COOKIE_FILE=/home/ubuntu/cookies.txt
+YTDLP_COOKIE_FILE=/home/django/cookies.txt
 YTDLP_COOKIES_FROM_BROWSER=chrome
 
 # FFMPEG
@@ -100,12 +100,12 @@ WHISPER_MODEL_ENGLISH=whisper-base.en-ct2-int8f32
 WHISPER_MODELS_PATH=/home/ubuntu/models/whisper
 WHISPER_DEVICE=cpu
 WHISPER_COMPUTE_TYPE=int8_float32
-WHISPER_BATCH_SIZE=8
+WHISPER_BATCH_SIZE=4
 WHISPER_CPU_THREADS=4
 WHISPER_NUM_WORKERS=2
-WHISPER_SEGMENT_MAX_DURATION=5.0
-ARGOS_MODELS_PATH=/home/ubuntu/models/argos
-MARIAN_MODELS_PATH=/home/ubuntu/models/marian
+WHISPER_SEGMENT_MAX_DURATION=4.5
+ARGOS_MODELS_PATH=/home/django/models/argos
+MARIAN_MODELS_PATH=/home/django/models/marian
 
 # Stripe
 STRIPE_PUBLISHABLE_KEY='pk_test_your_publishable_key'
