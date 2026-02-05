@@ -188,7 +188,7 @@ def get_whisper_model(model_size, device_type, compute_type):
 ## Rewrite detect language by putting inside 'transcribe_to_srt'
 ## based on CGPT recommendation
 
-# Detect the language of the audio file using faster_whisper
+# Detect the language of the audio file using faster-whisper
 def detect_language(media_id, user_id, audio_path, audio_duration):
 	"""Detect the language of the extracted audio file using faster_whisper.
 	Limits processing to the first settings.EXTRACT_AUDIO_LIMIT (seconds) to reduce detection time.
@@ -351,67 +351,6 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# Prepared for segment model bulk create
 	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
 	
-
-	### FIX FOR INCORRECT PUNCTUATION PLACEMENT FOR REVERSE LANGUAGES
-
-	# FROM: https://stackoverflow.com/questions/69424382/fixing-rtl-texts-from-logical-to-visual-before-embedding-in-video-as-subtitle/77587568?noredirect=1#comment138344140_77587568
-	# Such preprocessing for FFmpeg's subtitles is possible. 
-	# Here is an example of a python script that parses an existing .srt file, 
-	# determines for every section if it is rtl or not, 
-	# and adds the Right to Left Embedding unicode character to the beginning of the section if it is indeed rtl, 
-	# and the Pop Directional Formatting to the section's end. 
-	# When burned in by FFmpeg, the result solves both broken sentences and punctuation placement.
-	
-	# # Source - https://stackoverflow.com/a
-	# # Posted by Ron Regev, modified by community. See post 'Timeline' for change history
-	# # Retrieved 2026-01-14, License - CC BY-SA 4.0
-	# import pysrt
-	# from collections import Counter
-	# import unicodedata as ud
-	
-	# # Function that detects the dominant writing direction of a string
-	# # https://stackoverflow.com/a/75739782/10327858
-	# def dominant_strong_direction(s):
-	# 	count = Counter([ud.bidirectional(c) for c in list(s)])
-	# 	rtl_count = count['R'] + count['AL'] + count['RLE'] + count["RLI"]
-	# 	ltr_count = count['L'] + count['LRE'] + count["LRI"] 
-	# 	return "rtl" if rtl_count > ltr_count else "ltr"
-	
-	# filename = "file.srt"
-	# subs = pysrt.open(filename)
-	# for sub in subs:
-	# 	if dominant_strong_direction(sub.text) == "rtl":
-	# 		sub.text = "\u202b"+sub.text+"\u202c"
-	
-	# subs.save(filename, encoding='utf-8')
-
-	# Include words in the SRT lines
-	# srt_lines = []
-	# idx = 1
-	# for seg in segments:
-	# 	word_list = []
-	# 	start = seg.start
-	# 	end = seg.end
-	# 	text = seg.text.strip()
-	# 	confidence = compute_confidence(seg)
-
-	# 	word_idx = 1
-	# 	for word in seg.words:
-	# 		word_list.append({"idx": word_idx, "start": word.start, "end": word.end, "text": word.word})
-	# 		word_idx += 1
-
-	# 	srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence, "words": word_list})
-
-	# 	# Log each segment as it's being transcribed
-	# 	start_time = srt_tools.format_ts(start)
-	# 	end_time = srt_tools.format_ts(end)
-	# 	logger.debug(f"Transcribing segment={idx}|{start_time}|{end_time}|{text}|{confidence}, media={media_id}, user={user_id}")
-		
-	# 	# Progress could be tracked here
-		
-	# 	idx += 1
-
-
 	# ## Chop up the segment for readability
 	# # This is needed after adding faster-whisper batched pipeline above
 
@@ -426,7 +365,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 			# No word timestamps: emit one line per segment
 			start, end = seg.start, seg.end
 			text = seg.text.strip()
-			srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence})
+			srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence, "words": []})
 			logger.debug(
 				f"Transcribe segment={idx}|{srt_tools.format_ts(start)}|{srt_tools.format_ts(end)}|{confidence}|{text}|, media={media_id}, user={user_id}"
 			)
@@ -462,6 +401,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 					"end": end_time,
 					"text": text,
 					"confidence": confidence,
+					"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words],
 				})
 				logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
 				idx += 1
@@ -478,6 +418,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 				"end": end_time,
 				"text": text,
 				"confidence": confidence,
+				"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words],
 			})
 			logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
 			idx += 1

@@ -8,7 +8,7 @@ from django.utils.decorators import method_decorator
 
 CACHE_TTL = 60 * 60
 
-@method_decorator(cache_page(CACHE_TTL), name='dispatch')
+
 class Terms(TemplateView):
 	template_name = 'core/terms.html'
 	
@@ -18,7 +18,6 @@ class Terms(TemplateView):
 		return context
 
 
-@method_decorator(cache_page(CACHE_TTL), name='dispatch')
 class Privacy(TemplateView):
 	template_name = 'core/privacy.html'
 	
@@ -28,7 +27,6 @@ class Privacy(TemplateView):
 		return context
 
 
-@method_decorator(cache_page(CACHE_TTL), name='dispatch')
 class License(TemplateView):
 	template_name = 'core/license.html'
 
@@ -38,7 +36,6 @@ class License(TemplateView):
 		return context
 
 
-@method_decorator(cache_page(CACHE_TTL), name='dispatch')
 class Help(LoginRequiredMixin, TemplateView):
 	template_name = 'core/help.html'
 
@@ -48,7 +45,6 @@ class Help(LoginRequiredMixin, TemplateView):
 		return context
 
 
-@method_decorator(cache_page(CACHE_TTL), name='dispatch')
 class Guidelines(TemplateView):
 	template_name = 'core/guidelines.html'
 
@@ -58,7 +54,6 @@ class Guidelines(TemplateView):
 		return context
 
 
-@method_decorator(cache_page(CACHE_TTL), name='dispatch')
 class FAQ(TemplateView):
 	template_name = 'core/faq.html'
 

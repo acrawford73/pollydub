@@ -83,7 +83,6 @@ def extract_audio_segment(src_path, out_path, duration):
 		"-ar", "16000",
 		"-c:a", "pcm_s16le",
 		"-vn",
-		#"-threads", settings.FFMPEG_THREADS,
 		out_path,
 	]
 	try:
@@ -105,7 +104,7 @@ def extract_audio_to_wav(src_path, out_path, user_id):
 		"-ar", "16000",
 		"-c:a", "pcm_s16le",
 		"-vn",  # this is to remove video stream, ignored if audio only
-		#"-threads", settings.FFMPEG_THREADS,
+		"-threads", str(settings.FFMPEG_THREADS),
 		out_path,
 	]
 	try:
