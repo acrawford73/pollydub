@@ -401,7 +401,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 					"end": end_time,
 					"text": text,
 					"confidence": confidence,
-					"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words],
+					"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words if w.end is not None and w.start is not None and w.end > w.start],
 				})
 				logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
 				idx += 1
@@ -418,7 +418,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 				"end": end_time,
 				"text": text,
 				"confidence": confidence,
-				"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words],
+				"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words if w.end is not None and w.start is not None and w.end > w.start],
 			})
 			logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
 			idx += 1
