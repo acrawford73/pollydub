@@ -146,8 +146,9 @@ class SearchResultsView(LoginRequiredMixin, TemplateView):
 					'segment_text': segment.text,
 				})
 			
-			# Sort results by media title, then segment index
-			results.sort(key=lambda x: (x['media'].title, x['segment_idx']))
+			# Sort results by media created descending (newest first), then by segment index
+			results.sort(key=lambda x: x['segment_idx'])
+			results.sort(key=lambda x: x['media'].created, reverse=True)
 			
 			# Highlight matched text in results
 			for result in results:
