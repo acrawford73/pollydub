@@ -1,5 +1,6 @@
 import uuid
 import logging
+import csv
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
@@ -25,6 +26,7 @@ from .tasks import transcribe_captions_task
 from transcriptions.utils.srt_tools import format_ts
 
 from .forms import TranscriptionSelectForm, TranscriptionForm, SegmentForm
+
 
 import io
 import matplotlib
@@ -131,6 +133,21 @@ def TranscriptionDownloadText(request, pk):
 	segments_text = segments_text.replace(". ", ".\r\n")
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.txt"'
+	return response
+
+
+@login_required
+def TranscriptionDownloadCSV(request, pk):
+	""" Download Captions (CSV) """
+	transcription = get_object_or_404(Transcription, pk=pk)
+	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
+	buffer = io.StringIO()
+	writer = csv.writer(buffer)
+	writer.writerow(["index", "start", "end", "text"])
+	for segment in segments:
+		writer.writerow([segment.idx, segment.start, segment.end, segment.text])
+	response = HttpResponse(buffer.getvalue(), content_type='text/csv')
+	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.csv"'
 	return response
 
 

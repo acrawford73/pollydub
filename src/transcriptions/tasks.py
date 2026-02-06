@@ -157,7 +157,7 @@ def transcribe_captions_task(self, media_id, user_id):
 			)
 			word_objs = []
 			for seg_dict, segment_id in zip(segment_data, segment_ids):
-				word_idx = 1
+				word_idx = 0
 				for w in seg_dict.get("words", []):
 					start_ts = round(float(w["start"]), 3)
 					end_ts = round(float(w["end"]), 3)
