@@ -4,7 +4,10 @@ import tempfile
 import time
 from pathlib import Path
 
+from django.utils import timezone
 from django.conf import settings
+
+from languages.models import Language
 
 from faster_whisper import WhisperModel
 
@@ -14,7 +17,13 @@ logger = logging.getLogger('translations')
 
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
-_models_cache = {}
+#_models_cache = {}
+
+from threading import Lock
+
+_whisper_model = None
+_whisper_lock = Lock()
+
 
 
 ### Faster Whisper transcribes and translates from source audio files.
@@ -38,11 +47,13 @@ def compute_confidence(seg):
 
 def get_whisper_model(model_size, device_type, compute_type):
 	"""
-	Load specified offline installed Whisper model
-	Files must be stored on server under ~/models/whisper
+	Get Whisper model and persist in system memory.
+	The Whisper model is loaded for each Celery worker.
 	"""
-	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
+	started = timezone.now()
 
+	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
+	
 	if not model_path_local.exists():
 		logger.error(f"Whisper model not found: {model_path_local}")
 		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
@@ -50,25 +61,62 @@ def get_whisper_model(model_size, device_type, compute_type):
 
 	if device_type == "auto" or compute_type == "auto":
 		logger.warning(f"Do not pass 'auto' for 'device' or 'compute_type' parameters: device_type={device_type}, compute_type={compute_type}")
+	
+	global _whisper_model
+	if _whisper_model is None:
+		with _whisper_lock:
+			if _whisper_model is None:
+				from faster_whisper import WhisperModel
+				
+				model_kwargs = {
+					"model_size_or_path": str(model_path_local),
+					"device": device_type,
+					"compute_type": compute_type,
+					"local_files_only": True,
+					"cpu_threads": settings.WHISPER_CPU_THREADS,
+					#"num_workers": settings.WHISPER_NUM_WORKERS,
+				}
 
-	key = (str(model_path_local), device_type, compute_type)
-	logger.debug(f"Getting custom Whisper model: key={key}")
-	if key not in _models_cache:
-		# Build kwargs conditionally - don't pass None for "auto" values
-		# as the underlying CTranslate2 library doesn't accept None
-		model_kwargs = {
-			"model_size_or_path": str(model_path_local),
-			"local_files_only": True,
-			"cpu_threads": settings.WHISPER_CPU_THREADS,
-			#"num_workers": settings.WHISPER_NUM_WORKERS,
-		}
-		if device_type != "auto":
-			model_kwargs["device"] = device_type
-		if compute_type != "auto":
-			model_kwargs["compute_type"] = compute_type
+				_whisper_model = WhisperModel(**model_kwargs)
+	finished = timezone.now()
+	runtime = round((finished - started).total_seconds(), 3)
+	logger.debug(f"Whisper model load time: {runtime}s, model={model_path_local}")
+	return _whisper_model
+
+
+# def get_whisper_model(model_size, device_type, compute_type):
+# 	"""
+# 	Load specified offline installed Whisper model
+# 	Files must be stored on server under ~/models/whisper
+# 	"""
+# 	model_path_local = WHISPER_MODELS_BASE_PATH / model_size
+
+# 	if not model_path_local.exists():
+# 		logger.error(f"Whisper model not found: {model_path_local}")
+# 		raise FileNotFoundError(f"Whisper model not found: {model_path_local}")
+# 	logger.debug(f"Whisper model found: {model_path_local}")
+
+# 	if device_type == "auto" or compute_type == "auto":
+# 		logger.warning(f"Do not pass 'auto' for 'device' or 'compute_type' parameters: device_type={device_type}, compute_type={compute_type}")
+
+# 	key = (str(model_path_local), device_type, compute_type)
+# 	logger.debug(f"Getting custom Whisper model: key={key}")
+# 	if key not in _models_cache:
+# 		# Build kwargs conditionally - don't pass None for "auto" values
+# 		# as the underlying CTranslate2 library doesn't accept None
+# 		model_kwargs = {
+# 			"model_size_or_path": str(model_path_local),
+# 			"local_files_only": True,
+# 			"cpu_threads": settings.WHISPER_CPU_THREADS,
+# 			#"num_workers": settings.WHISPER_NUM_WORKERS,
+# 		}
+# 		if device_type != "auto":
+# 			model_kwargs["device"] = device_type
+# 		if compute_type != "auto":
+# 			model_kwargs["compute_type"] = compute_type
 		
-		_models_cache[key] = WhisperModel(**model_kwargs)
-	return _models_cache[key]
+# 		_models_cache[key] = WhisperModel(**model_kwargs)
+# 	return _models_cache[key]
 
 
 def translate_to_srt(media_id, user_id, audio_path, target_language_code):

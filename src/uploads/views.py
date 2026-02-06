@@ -615,6 +615,11 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			# Detect the original language
 			from celery import chain
 			chain(extract_audio_task.s(media_id, user_id), transcribe_captions_task.si(media_id, user_id)).delay()
+
+			# Just extract audio, user decides transcribe or translate in the UI.
+			# Useful when testing translations
+			#extract_audio_task.delay(media_id, user_id)
+
 			# logger.debug(f"Media chained tasks queued: media={media_id}, user={user_id}")
 			logger.debug(f"Transcription chained task queued: media={media_id}, user={user_id}")
 
