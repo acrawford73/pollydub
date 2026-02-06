@@ -27,6 +27,7 @@ from transcriptions.utils.srt_tools import format_ts
 
 from .forms import TranscriptionSelectForm, TranscriptionForm, SegmentForm
 
+from docx import Document
 
 import io
 import matplotlib
@@ -148,6 +149,25 @@ def TranscriptionDownloadCSV(request, pk):
 		writer.writerow([segment.idx, segment.start, segment.end, segment.text])
 	response = HttpResponse(buffer.getvalue(), content_type='text/csv')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.csv"'
+	return response
+
+
+@login_required
+def TranscriptionDownloadWord(request, pk):
+	""" Download Captions (Word document): segment text only, each segment separated by empty line. """
+	transcription = get_object_or_404(Transcription, pk=pk)
+	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
+	document = Document()
+	segments_list = list(segments)
+	for i, segment in enumerate(segments_list):
+		document.add_paragraph(segment.text or "")
+		if i < len(segments_list) - 1:
+			document.add_paragraph()
+	buffer = io.BytesIO()
+	document.save(buffer)
+	buffer.seek(0)
+	response = HttpResponse(buffer.getvalue(), content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.docx"'
 	return response
 
 
