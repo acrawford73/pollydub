@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
+from django.utils import timezone
 from rest_framework import authentication
 from rest_framework import exceptions
 
@@ -42,7 +43,10 @@ class APIKeyAuthentication(authentication.BaseAuthentication):
 
 	def _authenticate_key(self, raw_key):
 		users = User.objects.filter(api_key__isnull=False).exclude(api_key='')
+		now = timezone.now()
 		for user in users:
+			if user.api_key_expires_at and now > user.api_key_expires_at:
+				continue
 			if check_password(raw_key, user.api_key):
 				return user
 		return None

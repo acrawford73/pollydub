@@ -1,4 +1,7 @@
 import secrets
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib.auth.hashers import make_password
@@ -123,9 +126,11 @@ def request_api_access(request):
 		return redirect('profile')
 	raw_key = secrets.token_urlsafe(32)
 	user = request.user
+	now = timezone.now()
 	user.api_key = make_password(raw_key)
-	user.api_key_created_at = timezone.now()
-	user.save(update_fields=['api_key', 'api_key_created_at'])
+	user.api_key_created_at = now
+	user.api_key_expires_at = now + timedelta(days=settings.API_KEY_EXPIRY_DAYS)
+	user.save(update_fields=['api_key', 'api_key_created_at', 'api_key_expires_at'])
 	request.session['api_key_once'] = raw_key
 	return redirect('api_access_done')
 

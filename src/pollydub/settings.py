@@ -102,6 +102,9 @@ LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 AUTHENTICATION_BACKENDS = ('django.contrib.auth.backends.ModelBackend',)
 
+# API key expiry (days). Configurable via API_KEY_EXPIRY_DAYS in .env.
+API_KEY_EXPIRY_DAYS = int(config('API_KEY_EXPIRY_DAYS', default=30))
+
 
 ### ADMIN HONEYPOT
 # pip install django-admin-honeypot-updated-2021

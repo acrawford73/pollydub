@@ -40,6 +40,7 @@ class User(AbstractUser):
 	email = models.EmailField(_("email address"), unique=True,)
 	api_key = models.CharField(max_length=128, null=True, blank=True)
 	api_key_created_at = models.DateTimeField(null=True, blank=True)
+	api_key_expires_at = models.DateTimeField(null=True, blank=True)
 	objects = CustomUserManager()
 	USERNAME_FIELD = "email"
 	REQUIRED_FIELDS = []

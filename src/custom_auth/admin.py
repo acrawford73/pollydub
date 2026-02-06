@@ -41,7 +41,7 @@ class CustomUserAdmin(UserAdmin):
 				)
 			},
 		),
-		(_("Important dates"), {"fields": ("last_login", "date_joined", "api_key_created_at")}),
+		(_("Important dates"), {"fields": ("last_login", "date_joined", "api_key_created_at", "api_key_expires_at")}),
 		(_("API access"), {"fields": ("api_key_set_display",)}),
 	)
 	readonly_fields = ("api_key_set_display",)
