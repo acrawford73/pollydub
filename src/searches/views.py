@@ -88,9 +88,8 @@ class SearchResultsView(LoginRequiredMixin, TemplateView):
 			
 			# Apply text search
 			if whole_word:
-				# For whole word, we need to use regex or split the query
-				# Using regex word boundaries
-				pattern = r'\b' + re.escape(query) + r'\b'
+				# Explicit boundaries: not in middle of a word (portable across DB regex engines)
+				pattern = r'(^|[^a-zA-Z0-9_])' + re.escape(query) + r'([^a-zA-Z0-9_]|$)'
 				if case_sensitive:
 					transcription_segments = transcription_segments.filter(text__regex=pattern)
 				else:
@@ -125,7 +124,7 @@ class SearchResultsView(LoginRequiredMixin, TemplateView):
 			
 			# Apply text search
 			if whole_word:
-				pattern = r'\b' + re.escape(query) + r'\b'
+				pattern = r'(^|[^a-zA-Z0-9_])' + re.escape(query) + r'([^a-zA-Z0-9_]|$)'
 				if case_sensitive:
 					translation_segments = translation_segments.filter(text__regex=pattern)
 				else:
@@ -153,9 +152,10 @@ class SearchResultsView(LoginRequiredMixin, TemplateView):
 			# Highlight matched text in results
 			for result in results:
 				result['highlighted_text'] = self._highlight_text(
-					result['segment_text'], 
-					query, 
-					case_sensitive
+					result['segment_text'],
+					query,
+					case_sensitive,
+					whole_word
 				)
 		
 		# Paginate results
@@ -168,30 +168,22 @@ class SearchResultsView(LoginRequiredMixin, TemplateView):
 		
 		return context
 	
-	def _highlight_text(self, text, query, case_sensitive):
+	def _highlight_text(self, text, query, case_sensitive, whole_word=False):
 		"""Highlight the matched query text by wrapping it in <strong> tags."""
 		if not query:
 			return text
-		
-		if case_sensitive:
-			pattern = re.escape(query)
+		escaped = re.escape(query)
+		if whole_word:
+			# Only highlight when query is a whole word (same boundaries as DB filter)
+			pattern = r'(?<![a-zA-Z0-9_])' + escaped + r'(?![a-zA-Z0-9_])'
 		else:
-			pattern = re.escape(query)
-			flags = re.IGNORECASE
-		
-		if case_sensitive:
-			highlighted = re.sub(
-				pattern,
-				lambda m: f'<strong>{m.group()}</strong>',
-				text
-			)
-		else:
-			highlighted = re.sub(
-				pattern,
-				lambda m: f'<strong>{m.group()}</strong>',
-				text,
-				flags=re.IGNORECASE
-			)
-		
+			pattern = escaped
+		flags = 0 if case_sensitive else re.IGNORECASE
+		highlighted = re.sub(
+			pattern,
+			lambda m: f'<strong>{m.group()}</strong>',
+			text,
+			flags=flags
+		)
 		return highlighted
 
