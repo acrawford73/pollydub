@@ -15,6 +15,7 @@ python manage.py loaddata encodes/fixtures/encodes/sttmode.json
 
 python manage.py loaddata files/fixtures/files/mediastatus.json
 python manage.py loaddata files/fixtures/files/mediaformat.json
+python manage.py loaddata files/fixtures/files/contenttype.json
 
 python manage.py loaddata languages/fixtures/languages/font.json
 python manage.py loaddata languages/fixtures/languages/fontstyle.json

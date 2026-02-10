@@ -17,6 +17,14 @@ from languages.models import Language
 
 
 
+class ContentType(models.Model):
+	content = models.CharField(max_length=50, default="", null=False, blank=False)
+	class Meta:
+		ordering = ['content']
+	def __str__(self):
+		return self.content
+
+
 def media_path(instance, filename):
 	user_id = instance.owner.id
 	return f"{user_id}/original/{filename}"
@@ -24,14 +32,6 @@ def media_path(instance, filename):
 def audio_path(instance, filename):
 	user_id = instance.owner.id
 	return f"{user_id}/audio/{filename}"
-
-
-class ContentType(models.Model):
-	content = models.CharField(max_length=50, default="", null=False, blank=False)
-	class Meta:
-		ordering = ['content']
-	def __str__(self):
-		return self.content
 
 
 class Media(models.Model):
