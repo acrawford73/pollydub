@@ -22,7 +22,7 @@
     {% endif %}
 
     <div class="mb-3">
-      <a class="btn btn-outline-primary" href="{{ url 'media-update' asset.id }}">Edit</a>&nbsp;&nbsp;<a class="btn btn-outline-info" href="{{ asset.media_file.url }}" download>Download Original Media</a>
+      <a class="btn btn-outline-primary" href="{% url 'media-update' asset.id %}">Edit</a>&nbsp;&nbsp;<a class="btn btn-outline-info" href="{{ asset.media_file.url }}" download>Download Original Media</a>
     </div>
 
     <hr />
