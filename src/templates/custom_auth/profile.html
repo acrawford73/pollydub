@@ -68,7 +68,7 @@
 			<p>{% if request.user.api_key_expires_at %}Expires: {{ request.user.api_key_expires_at|date:"F j, Y g:iA" }}{% endif %}</p>
 			<form method="post" action="{% url 'request_api_access' %}" class="d-inline" onsubmit="return confirm('Generate a new API key? The current key will stop working.');">
 				{% csrf_token %}
-				<button type="submit" class="btn btn-outline-warning btn-sm">Regenerate API key</button>
+				<button type="submit" class="btn btn-outline-primary btn-sm">Regenerate API key</button>
 			</form>
 		{% else %}
 			<form method="post" action="{% url 'request_api_access' %}">
