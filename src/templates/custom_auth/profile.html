@@ -63,17 +63,17 @@
 		
 		<h5 class="mt-4">API Access</h5>
 		{% if request.user.api_key %}
-			<p>API access is enabled.</p>
+			<p><button class="btn btn-sm btn-outline-success">Enabled</button></p>
 			<p>Key created: {{ request.user.api_key_created_at|date:"F j, Y g:iA" }}</p>
 			<p>{% if request.user.api_key_expires_at %}Expires: {{ request.user.api_key_expires_at|date:"F j, Y g:iA" }}{% endif %}</p>
 			<form method="post" action="{% url 'request_api_access' %}" class="d-inline" onsubmit="return confirm('Generate a new API key? The current key will stop working.');">
 				{% csrf_token %}
-				<button type="submit" class="btn btn-outline-primary btn-sm">Regenerate API key</button>
+				<button type="submit" class="btn btn-outline-primary btn-sm">Regenerate API Key</button>
 			</form>
 		{% else %}
 			<form method="post" action="{% url 'request_api_access' %}">
 				{% csrf_token %}
-				<button type="submit" class="btn btn-primary btn-sm">Request API access</button>
+				<button type="submit" class="btn btn-primary btn-sm">Request API Access</button>
 			</form>
 		{% endif %}
 		{% endcol %}
