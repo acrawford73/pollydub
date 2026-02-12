@@ -111,4 +111,3 @@ def translate_segments_preserving_timing(segments, target_language):
 			split_translation_by_duration(group)
 		)
 	return translated_segments
-

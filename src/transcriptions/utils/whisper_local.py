@@ -46,6 +46,7 @@ def compute_confidence(seg):
 def _join_words_for_srt(words):
 	"""Join word tokens for one SRT line. Collapse space around hyphen so hyphenated words stay together (e.g. 'world -renowned' -> 'world-renowned')."""
 	text = " ".join(w.word.strip() for w in words)
+	# this is not sustainable
 	return text.replace(" - ", "-").replace(" -", "-").replace(" ,", ",").replace(" .", ".").replace(" !", "!").replace(" ?", "?").replace(" :", ":").replace(" ;", ";").replace(" %", "%")
 
 

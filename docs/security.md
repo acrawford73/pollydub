@@ -28,9 +28,21 @@ sudo chmod 600 /etc/postgresql/15/main/start.conf
 sudo chmod 600 /etc/postgresql/15/main/postgresql.conf
 ```
 
+## UFW Firewall
+
+Make sure UFW firewall has SSH enabled and is enabled. Always open the SSH port prior to enabling the firewall, otherwise you may be permanently locked out.
+
+```bash
+sudo systemctl enable ufw
+sudo systemctl restart ufw
+sudo systemctl status ufw
+sudo ufw allow ssh
+sudo ufw enable
+```
+
 ## Fail2Ban
 
-- Protect the server from anonymous login attempts.
+Protect the server from anonymous login attempts.
 
 Install the Fail2Ban package.
 
@@ -62,13 +74,6 @@ port = ssh
 logpath = /var/log/auth.log
 maxretry = 4
 action = %(action_)s
-```
-  
-Make sure UFW firewall has SSH enabled and is enabled. Always open the SSH port prior to enabling the firewall, otherwise you may be permanently locked out.
-
-```bash
-sudo ufw allow ssh
-sudo ufw enable
 ```
 
 Restart the fail2ban service.
