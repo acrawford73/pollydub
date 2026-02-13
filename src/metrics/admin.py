@@ -4,9 +4,10 @@ from .models import Metric, MetricType, MetricApp
 
 @admin.register(Metric)
 class MetricAdmin(admin.ModelAdmin):
-	list_display = ['metric_app', 'metric_type', 'owner', 'created']
+	list_display = ['id', 'metric_app', 'metric_type', 'owner__email', 'created_at']
 	#search_fields = ['metric_app']
 	list_filter = ['metric_app', 'metric_type']
+	readonly_fields = ['id', 'metric_app', 'metric_type', 'metadata', 'owner', 'created_at']
 	class Meta:
 		model = Metric
 

@@ -42,13 +42,8 @@ class Metric(models.Model):
 	""" Model for user activity aka analytics. """
 	metric_app = models.ForeignKey(MetricApp, on_delete=models.PROTECT, null=False, blank=False)
 	metric_type = models.ForeignKey(MetricType, on_delete=models.PROTECT, null=False, blank=False)
-	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='owner_metrics')
-
-	# Data
-	metric_title = models.CharField(max_length=255, default='', null=False, blank=False)
-	metric_value = models.IntegerField(default=0, null=False, blank=False)
-	metric_metadata = models.JSONField(default=dict, blank=True)
-
+	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='metrics')
+	metadata = models.JSONField(default=dict, blank=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 	class Meta:
 		ordering = ['-created_at']
