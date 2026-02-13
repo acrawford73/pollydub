@@ -19,11 +19,11 @@ class MetricApp(models.Model):
 	Model for the applications supported in this project.
 	Provides Metric model with applications names.
 	"""
-	app_name = models.CharField(max_length=64, default='', null=False, blank=False)
+	app_name = models.CharField(max_length=100, default='', null=False, blank=False)
 	class Meta:
 		ordering = ['app_name']
 	def __str__(self):
-		return self.id
+		return str(self.id)
 
 
 class MetricType(models.Model):
@@ -31,11 +31,11 @@ class MetricType(models.Model):
 	Model for metric type.
 	Provides Metric model the types of metric for analytics.
 	"""
-	type_name = models.CharField(max_length=64, default='', null=False, blank=False)
+	type_name = models.CharField(max_length=100, default='', null=False, blank=False)
 	class Meta:
 		ordering = ['type_name']
 	def __str__(self):
-		return self.id
+		return str(self.id)
 
 
 class Metric(models.Model):
@@ -52,4 +52,4 @@ class Metric(models.Model):
 			Index(fields=['-created_at']),
 		]
 	def __str__(self):
-		return self.id
+		return str(self.id)
