@@ -42,10 +42,19 @@ class Metric(models.Model):
 	metric_app = models.ForeignKey(MetricApp, on_delete=models.PROTECT, null=False, blank=False)
 	metric_type = models.ForeignKey(MetricType, on_delete=models.PROTECT, null=False, blank=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='owner_metrics')
-	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='metrics')
-	# ?
+
+	# Data
+	metric_title = models.CharField(max_length=255, default='', null=False, blank=False)
+	metric_value = models.IntegerField(default=0, null=False, blank=False)
+	metric_metadata = models.JSONField(default=dict, blank=True)
+	metric_status = models.CharField(max_length=32, choices=Status.choices, default=Status.ACTIVE)
+
 	created_at = models.DateTimeField(auto_now_add=True)
 	class Meta:
 		ordering = ['-created_at']
+		indexes = [
+			Index(fields=['metric_app', 'metric_type', 'owner']),
+			Index(fields=['-created_at']),
+		]
 	def __str__(self):
 		return self.id

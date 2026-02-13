@@ -1,6 +1,8 @@
 from django.shortcuts import render
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView
+from django.utils import timezone
+from django.conf import settings
 
 from custom_auth.owner import OwnerListView
 
