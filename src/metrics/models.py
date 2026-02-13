@@ -1,16 +1,16 @@
 import datetime
 
-from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import Index
+from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
+from django.contrib.auth.models import User
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
-from django.conf import settings
-
-from files.models import Media
+from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 
 
 
@@ -50,6 +50,7 @@ class Metric(models.Model):
 		indexes = [
 			Index(fields=['metric_app', 'metric_type', 'owner']),
 			Index(fields=['-created_at']),
+			GinIndex(fields=['metadata']),
 		]
 	def __str__(self):
 		return str(self.id)
