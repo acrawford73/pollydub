@@ -1,18 +1,12 @@
 # Security
 
-## APT Package Management
-
-```bash
-sudo apt install apt-show-versions debsums
-```
-
 ## SSH
 
 Designate the user to login with and place it in the AllowUsers field.
 
 ```ini
 PermitRootLogin NO
-AllowUsers {user}
+AllowUsers user1 user2
 MaxAuthTries 3
 MaxSessions 3
 TCPKeepAlive NO

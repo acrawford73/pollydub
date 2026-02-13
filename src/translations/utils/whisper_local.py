@@ -148,7 +148,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 		task='translate',
 		beam_size=5,
 		word_timestamps=True,
-		hallucination_silence_threshold=2,
+		hallucination_silence_threshold=2.0,
 		vad_filter=True,
 		vad_parameters=vad_params,
 		#log_progress=True,

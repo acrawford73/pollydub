@@ -12,6 +12,7 @@ src/encodes/migrations/0*
 src/files/migrations/0*
 src/languages/migrations/0*
 src/metrics/migrations/0*
+src/searches/migrations/0*
 src/subscriptions/migrations/0*
 src/transcriptions/migrations/0*
 src/translations/migrations/0*

@@ -336,7 +336,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		task='transcribe',
 		beam_size=5,
 		word_timestamps=True,
-		hallucination_silence_threshold=2,
+		hallucination_silence_threshold=2.0,
 		# repetition_penalty=1,
 		vad_filter=True,
 		vad_parameters=vad_params,

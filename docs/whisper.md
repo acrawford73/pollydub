@@ -28,6 +28,12 @@ Install `git` and `gitlfs`. `gitlfs` allows download of the model binaries from 
 sudo apt install git git-lfs
 ```
 
+In the project folder, install Torch without CUDA packages. This must be done before installing Whisper packages.
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
 Install faster-whisper and relevant packages. Use the `deploy/whisper/requirements.txt` file.
 
 ```bash
