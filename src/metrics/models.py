@@ -33,7 +33,7 @@ class MetricType(models.Model):
 	"""
 	type_name = models.CharField(max_length=64, default='', null=False, blank=False)
 	class Meta:
-		ordering = ['metric_type']
+		ordering = ['type_name']
 	def __str__(self):
 		return self.id
 
