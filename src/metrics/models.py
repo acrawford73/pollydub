@@ -39,7 +39,7 @@ class MetricType(models.Model):
 
 
 class Metric(models.Model):
-	""" Model for user activity aka analytics. """
+	""" Model for site activity for analytics. """
 	metric_app = models.ForeignKey(MetricApp, on_delete=models.PROTECT, null=False, blank=False)
 	metric_type = models.ForeignKey(MetricType, on_delete=models.PROTECT, null=False, blank=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='metrics')
