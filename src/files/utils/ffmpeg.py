@@ -94,8 +94,45 @@ def extract_audio_segment(src_path, out_path, duration):
 		raise RuntimeError(f"Audio segment extraction failed: from path={src_path}, to path={out_path}, duration={duration}, error='{str(e)}'") from e
 
 
-def extract_audio_to_wav(src_path, out_path, user_id):
-	logger.debug(f"Extracting audio to WAV: from path={src_path}, to path={out_path}, user={user_id}")
+def find_audio_snr(src_path, media_id, user_id):
+	logger.debug(f"Finding audio SNR: path={src_path}, media={media_id}, user={user_id}")
+	cmd = [
+		settings.FFMPEG_BIN, "-y",
+		"-i", src_path,
+		"-af", "volumedetect",
+	]
+
+	try:
+		out = run_cmd(cmd)
+		logger.debug(f"Audio SNR: {out}dB, path={src_path}, media={media_id}, user={user_id}")
+		return out
+	except RuntimeError as e:
+		logger.error(f"Failed to find SNR: path={src_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Failed to find SNR: path={src_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+
+def apply_audio_noise_reduction(src_path, out_path, media_id, user_id):
+	logger.debug(f"Applying noise reduction: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
+	cmd = [
+		settings.FFMPEG_BIN, "-y",
+		"-i", src_path,
+		"-af", "noisereduce=nr=0.005:nf=10:nm=0.01:aa=0.01",
+		out_path,
+	]
+	
+	try:
+		run_cmd(cmd)
+		logger.info(f"Successfully applied audio noise reduction: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
+		return out_path
+	except RuntimeError as e:
+		logger.error(f"Failed to apply noise reduction on audio: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Noise reduction failed: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+	except Exception as e:
+		logger.error(f"Failed to apply noise reduction on audio: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Noise reduction failed: from path={src_path}, to path={out_path}, user={user_id}, error='{str(e)}'") from e
+
+
+def extract_audio_to_wav(src_path, out_path, media_id, user_id):
 	# Ideal for Whisper: WAV, PCM 16 bit, 16 kHz, Mono
 	cmd = [
 		settings.FFMPEG_BIN, "-y",
@@ -109,11 +146,11 @@ def extract_audio_to_wav(src_path, out_path, user_id):
 	]
 	try:
 		run_cmd(cmd)
-		logger.info(f"Successfully extracted audio: from path={src_path}, to path={out_path}, user={user_id}")
+		logger.info(f"Successfully extracted audio: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
 		return out_path
 	except RuntimeError as e:
-		logger.error(f"Failed to extract audio: from path={src_path}, to path={out_path}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Audio extraction failed: from path={src_path}, to path={out_path}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"Failed to extract audio: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Audio extraction failed: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
 def get_video_metadata(file_path):

@@ -50,9 +50,18 @@ def update_cache_status(media_id, status, progress, user_id):
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 30})
 def extract_audio_task(self, media_id, user_id):
 	"""
+	Old method:
 	1. Extract audio from video or audio file
 	2. Detect the spoken language after extraction
+
+	New method:
+	1. Extract audio from video/audio unchanged
+	2. Find SNR of the audio
+	3. Apply noise reduction
+	4. Convert to proper WAV format for Whisper
+	5. Detect the spoken language after extraction
 	"""
+	
 	try:
 		media = Media.objects.get(pk=media_id)
 		user_id = media.owner.id
@@ -81,7 +90,7 @@ def extract_audio_task(self, media_id, user_id):
 		
 		logger.debug(f"Extracting audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 		try:
-			extract_audio_to_wav(src_path, str(audio_path), media.owner.id)
+			extract_audio_to_wav(src_path, str(audio_path), media_id, media.owner.id)
 			if not audio_path.exists():
 				raise FileNotFoundError(f"FFmpeg did not extract audio file: from path={src_path}, to path={audio_path}, video={media_id}, user={user_id}")
 			with audio_path.open("rb") as f:
