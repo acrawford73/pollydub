@@ -78,11 +78,11 @@ def extract_audio_segment(src_path, out_path, duration):
 	cmd = [
 		settings.FFMPEG_BIN, "-y",
 		"-i", src_path,
+		"-vn",
 		"-t", str(duration),
 		"-ac", "1",
 		"-ar", "16000",
 		"-c:a", "pcm_s16le",
-		"-vn",
 		out_path,
 	]
 	try:
@@ -111,36 +111,23 @@ def find_audio_snr(src_path, media_id, user_id):
 		raise RuntimeError(f"Failed to find SNR: path={src_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
-def apply_audio_noise_reduction(src_path, out_path, media_id, user_id):
-	logger.debug(f"Applying noise reduction: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
-	cmd = [
-		settings.FFMPEG_BIN, "-y",
-		"-i", src_path,
-		"-af", "noisereduce=nr=0.005:nf=10:nm=0.01:aa=0.01",
-		out_path,
-	]
-	
-	try:
-		run_cmd(cmd)
-		logger.info(f"Successfully applied audio noise reduction: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
-		return out_path
-	except RuntimeError as e:
-		logger.error(f"Failed to apply noise reduction on audio: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Noise reduction failed: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
-	except Exception as e:
-		logger.error(f"Failed to apply noise reduction on audio: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Noise reduction failed: from path={src_path}, to path={out_path}, user={user_id}, error='{str(e)}'") from e
-
+## What Actually Improves Transcription Quality
+## From real world production use:
+# - Consistent loudness helps more than heavy denoise
+# - Removing very low frequency rumble with highpass at 80 to 120 Hz helps
+# - Avoid clipping at all costs
+# - Do not over filter
 
 def extract_audio_to_wav(src_path, out_path, media_id, user_id):
 	# Ideal for Whisper: WAV, PCM 16 bit, 16 kHz, Mono
 	cmd = [
 		settings.FFMPEG_BIN, "-y",
 		"-i", src_path,
+		"-vn",  # this is to remove video stream, ignored if audio only
+		# "-af", "highpass=f=100,afftdn=nf=-25,loudnorm=I=-16:TP=-1.5:LRA=11",
 		"-ac", "1",
 		"-ar", "16000",
 		"-c:a", "pcm_s16le",
-		"-vn",  # this is to remove video stream, ignored if audio only
 		"-threads", str(settings.FFMPEG_THREADS),
 		out_path,
 	]
