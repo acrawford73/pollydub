@@ -17,7 +17,7 @@ from encodes.models import Encode
 from languages.models import Language, Font
 from transcriptions.models import Transcription
 
-from files.utils import ffmpeg
+from files.utils.ffmpeg import run_cmd, extract_audio_segment, extract_audio_to_wav
 from transcriptions.utils import whisper_local, srt_tools
 from transcriptions.tasks import transcribe_captions_task
 from translations.utils import translate_local

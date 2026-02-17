@@ -638,7 +638,8 @@ REST_FRAMEWORK = {
 
 
 ### LOGGING
-
+LOG_SIZE_MB = int(config('LOG_SIZE_MB', default=10))
+LOG_FILES = int(config('LOG_FILES', default=10))
 LOGS_DIR = os.path.join(os.path.dirname(BASE_DIR), 'logs')
 os.makedirs(LOGS_DIR, exist_ok=True)
 
@@ -666,8 +667,8 @@ LOGGING = {
         "file": {
             "class": "concurrent_log_handler.ConcurrentRotatingFileHandler",
             "filename": DJANGO_LOG_FILE,
-            "maxBytes": 20 * 1024 * 1024,
-            "backupCount": 5,
+            "maxBytes": LOG_SIZE_MB * 1024 * 1024,
+            "backupCount": LOG_FILES,
             "formatter": "default",
         },
         "console": {
