@@ -47,8 +47,8 @@ if PRODUCTION_ENABLED == True:
 	X_FRAME_OPTIONS = config('X_FRAME_OPTIONS')
 
 	## Cookies
-	CSRF_USE_SESSIONS = config('CSRF_USE_SESSIONS', default=False, cast=bool)
-	CSRF_COOKIE_SECURE = config('CSRF_COOKIE_SECURE', default=False, cast=bool)
+	CSRF_USE_SESSIONS = config('CSRF_USE_SESSIONS', default=True, cast=bool)
+	CSRF_COOKIE_SECURE = config('CSRF_COOKIE_SECURE', default=True, cast=bool)
 	CSRF_COOKIE_SAMESITE = config('CSRF_COOKIE_SAMESITE', default='Lax')
 	CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', cast=Csv())
 	CSRF_COOKIE_DOMAIN = config('CSRF_COOKIE_DOMAIN')
@@ -56,7 +56,7 @@ if PRODUCTION_ENABLED == True:
 	CSRF_COOKIE_HTTPONLY = False
 
 	## Session
-	SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=False, cast=bool)
+	SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=True, cast=bool)
 	SESSION_COOKIE_AGE = int(config('SESSION_COOKIE_AGE'))
 	SESSION_COOKIE_NAME = config('SESSION_COOKIE_NAME')
 	SESSION_COOKIE_DOMAIN = config('SESSION_COOKIE_DOMAIN')
@@ -102,7 +102,7 @@ LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 AUTHENTICATION_BACKENDS = ('django.contrib.auth.backends.ModelBackend',)
 
-# API key expiry (days). Configurable via API_KEY_EXPIRY_DAYS in .env.
+# API Key Expiry (days)
 API_KEY_EXPIRY_DAYS = int(config('API_KEY_EXPIRY_DAYS', default=30))
 
 
@@ -637,124 +637,210 @@ REST_FRAMEWORK = {
 }
 
 
-### Logging Configuration
-LOGS_DIR = os.path.join(os.path.dirname(BASE_DIR), 'logs')
-# LOGS_DIR = os.path.join(BASE_DIR, 'logs')
-error_filename = os.path.join(LOGS_DIR, 'django.log')
-if not os.path.exists(LOGS_DIR):
-	try:
-		os.mkdir(LOGS_DIR)
-	except PermissionError:
-		pass
+### LOGGING
 
-if not os.path.isfile(error_filename):
-	open(error_filename, 'a').close()
+LOGS_DIR = os.path.join(os.path.dirname(BASE_DIR), 'logs')
+os.makedirs(LOGS_DIR, exist_ok=True)
+
+DJANGO_LOG_FILE = os.path.join(LOGS_DIR, 'django.log')
 
 LOG_LEVEL_DJANGO = config('LOG_LEVEL_DJANGO', default='INFO')
 LOG_LEVEL_APPS = config('LOG_LEVEL_APPS', default='INFO')
 
 LOGGING = {
-	'version': 1,
-	'disable_existing_loggers': False,
-	'filters': {
-		'require_debug_false': {
-			'()': 'django.utils.log.RequireDebugFalse',
-		},
-	},
-	'formatters': {
-		'default': {
-			#'format': '{levelname} {asctime} {name} {module} {message}',
-			'format': '{levelname} {asctime} {name} {message}',
-			'style': '{',
-		},
-		'verbose': {
-			'format': '{levelname} {asctime} {name} {module} {process:d} {thread:d} {message}',
-			'style': '{',
-		},
-	},
-	'handlers': {
-		'file': {
-			'class': 'logging.handlers.RotatingFileHandler',
-			'filename': error_filename,
-			'formatter': 'default',
-			'maxBytes': 1024 * 1024 * 2,  # 2 MB
-			'backupCount': 5,
-		},
-		'console': {
-			'class': 'logging.StreamHandler',
-			'stream': 'ext://sys.stdout',
-			'formatter': 'default',
-		},
-		# 'mail_admins': {
-		# 	'level': 'ERROR',
-		# 	'class': 'django.utils.log.AdminEmailHandler',
-		# 	'filters': ['require_debug_false'],
-		# },
-	},
-	'loggers': {
-		'django': {
-			'handlers': ['file', 'console'],
-			#'handlers': ['console'],
-			'level': config('LOG_LEVEL_DJANGO', default='INFO'),
-			'propagate': True,
-		},
-		'apis': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_APIS', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'core': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_CORE', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'downloads': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_DOWNLOADS', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'dubs': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_DUBS', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'encodes': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_ENCODES', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'files': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_FILES', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'searches': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_SEARCHES', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'transcriptions': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_TRANSCRIPTIONS', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'translations': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_TRANSLATIONS', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-		'uploads': {
-			'handlers': ['file', 'console'],
-			'level': config('LOG_LEVEL_UPLOADS', default=LOG_LEVEL_APPS),
-			'propagate': False,
-		},
-	},
-# 	'root': {
-# 		#'handlers': ['file', 'console'],
-# 		'handlers': ['console'],
-# 		'level': LOG_LEVEL_DJANGO,
-# 	},
+    "version": 1,
+    "disable_existing_loggers": False,
+
+    "formatters": {
+        "default": {
+            "format": "{levelname} {asctime} {process:d} {name} {message}",
+            "style": "{",
+        },
+        "verbose": {
+            "format": "{levelname} {asctime} {process:d} {thread:d} {name} {module} {message}",
+            "style": "{",
+        },
+    },
+
+    "handlers": {
+        "file": {
+            "class": "concurrent_log_handler.ConcurrentRotatingFileHandler",
+            "filename": DJANGO_LOG_FILE,
+            "maxBytes": 20 * 1024 * 1024,
+            "backupCount": 5,
+            "formatter": "default",
+        },
+        "console": {
+            "class": "logging.StreamHandler",
+            "stream": "ext://sys.stdout",
+            "formatter": "default",
+        },
+    },
+
+    "root": {
+        "handlers": ["file"],
+        "level": LOG_LEVEL_DJANGO,
+    },
+
+    "loggers": {
+        "django": {
+            "handlers": ["file"],
+            "level": LOG_LEVEL_DJANGO,
+            "propagate": False,
+        },
+
+        "apis": {
+            "level": config("LOG_LEVEL_APIS", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+        "core": {
+            "level": config("LOG_LEVEL_CORE", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+        "downloads": {
+            "level": config("LOG_LEVEL_DOWNLOADS", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+        "dubs": {
+            "level": config("LOG_LEVEL_DUBS", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+        "encodes": {
+            "level": config("LOG_LEVEL_ENCODES", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+        "files": {
+            "level": config("LOG_LEVEL_FILES", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+        "searches": {
+            "level": config("LOG_LEVEL_SEARCHES", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+        "transcriptions": {
+            "level": config("LOG_LEVEL_TRANSCRIPTIONS", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+        "translations": {
+            "level": config("LOG_LEVEL_TRANSLATIONS", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+        "uploads": {
+            "level": config("LOG_LEVEL_UPLOADS", default=LOG_LEVEL_APPS),
+            "propagate": True,
+        },
+    },
 }
+
+
+
+# ### Logging Configuration
+# LOGS_DIR = os.path.join(os.path.dirname(BASE_DIR), 'logs')
+# LOG_LEVEL_DJANGO = config('LOG_LEVEL_DJANGO', default='INFO')
+# LOG_LEVEL_APPS = config('LOG_LEVEL_APPS', default='INFO')
+
+# LOGGING = {
+# 	'version': 1,
+# 	'disable_existing_loggers': False,
+# 	'filters': {
+# 		'require_debug_false': {
+# 			'()': 'django.utils.log.RequireDebugFalse',
+# 		},
+# 	},
+# 	'formatters': {
+# 		'default': {
+# 			#'format': '{levelname} {asctime} {name} {module} {message}',
+# 			'format': '{levelname} {asctime} {name} {message}',
+# 			'style': '{',
+# 		},
+# 		'verbose': {
+# 			'format': '{levelname} {asctime} {name} {module} {process:d} {thread:d} {message}',
+# 			'style': '{',
+# 		},
+# 	},
+# 	'handlers': {
+# 		'file': {
+# 			'class': 'logging.handlers.RotatingFileHandler',
+# 			'filename': error_filename,
+# 			'formatter': 'default',
+# 			'maxBytes': 1024 * 1024 * 2,  # 2 MB
+# 			'backupCount': 5,
+# 		},
+# 		'console': {
+# 			'class': 'logging.StreamHandler',
+# 			'stream': 'ext://sys.stdout',
+# 			'formatter': 'default',
+# 		},
+# 		# 'mail_admins': {
+# 		# 	'level': 'ERROR',
+# 		# 	'class': 'django.utils.log.AdminEmailHandler',
+# 		# 	'filters': ['require_debug_false'],
+# 		# },
+# 	},
+# 	'loggers': {
+# 		'django': {
+# 			'handlers': ['file', 'console'],
+# 			#'handlers': ['console'],
+# 			'level': config('LOG_LEVEL_DJANGO', default='INFO'),
+# 			'propagate': True,
+# 		},
+# 		'apis': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_APIS', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 		'core': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_CORE', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 		'downloads': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_DOWNLOADS', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 		'dubs': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_DUBS', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 		'encodes': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_ENCODES', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 		'files': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_FILES', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 		'searches': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_SEARCHES', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 		'transcriptions': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_TRANSCRIPTIONS', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 		'translations': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_TRANSLATIONS', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 		'uploads': {
+# 			'handlers': ['file', 'console'],
+# 			'level': config('LOG_LEVEL_UPLOADS', default=LOG_LEVEL_APPS),
+# 			'propagate': False,
+# 		},
+# 	},
+# # 	'root': {
+# # 		#'handlers': ['file', 'console'],
+# # 		'handlers': ['console'],
+# # 		'level': LOG_LEVEL_DJANGO,
+# # 	},
+# }
 
 
 ### YT-DLP

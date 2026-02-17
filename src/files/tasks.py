@@ -17,7 +17,7 @@ from encodes.models import Encode
 from languages.models import Language, Font
 from transcriptions.models import Transcription
 
-from files.utils.ffmpeg import run_cmd, ffprobe_duration, extract_audio_to_wav
+from files.utils import ffmpeg
 from transcriptions.utils import whisper_local, srt_tools
 from transcriptions.tasks import transcribe_captions_task
 from translations.utils import translate_local
@@ -93,13 +93,22 @@ def extract_audio_task(self, media_id, user_id):
 			extract_audio_to_wav(src_path, str(audio_path), media_id, media.owner.id)
 			if not audio_path.exists():
 				raise FileNotFoundError(f"FFmpeg did not extract audio file: from path={src_path}, to path={audio_path}, video={media_id}, user={user_id}")
+			# Save the audio file to the media object '_xxxxxxx.wav'
 			with audio_path.open("rb") as f:
 				media.audio_file.save(audio_path.name, File(f), save=False)
+			# Update the audio_file field in the DB
 			media.save(update_fields=['audio_file'])
 			logger.debug(f"Audio file saved: from path={src_path}, to path={audio_path}, media={media_id}, user={user_id}")
 		except Exception:
 			logger.exception(f"Failed to extract or save audio: from path={src_path}, to path={audio_path}, video={media_id}, user={user_id}")
 			raise
+
+
+		# SNR detection and Denoising
+		# snr_level = find_audio_snr(audio_path, media_id, media.owner.id)
+		# if snr_level < 18:
+		# 	denoise_audio(audio_path, media_id, media.owner.id)
+
 
 		# Also detect the native language while we're at it
 		logger.debug(f"Starting language detection: media={media.id}, task=extract_audio_task, user={user_id}")

@@ -43,7 +43,7 @@ def create_srt_file(segments, file_path):
 			f.write(f"{segment['text']}\n\n")
 
 
-def _cleanup_encode_file(path, media_id, user_id, context="cleanup"):
+def cleanup_encode_file(path, media_id, user_id, context="cleanup"):
 	"""Try to delete an encode file on disk; log warning on failure."""
 	try:
 		p = Path(path)
@@ -176,7 +176,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-		_cleanup_encode_file(encode_path, media_id, user_id, "Phase 3 failure")
+		cleanup_encode_file(encode_path, media_id, user_id, "Phase 3 failure")
 		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}") from e
 
 	# Phase 4: Persist results (update_or_create, save file, metadata, statuses)
@@ -228,7 +228,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 				encode.save(update_fields=['status', 'last_error'])
 				logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
 				logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
-				_cleanup_encode_file(encoded_abs_path, media_id, user_id, "invalid metadata")
+				cleanup_encode_file(encoded_abs_path, media_id, user_id, "invalid metadata")
 				raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
 		except Exception as e:
 			logger.exception(f"Failed to get metadata from encoded video: path={encode_path}, media={media_id}, user={user_id}")
@@ -239,7 +239,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 			media.status = Media.Status.FAILED
 			media.save(update_fields=['status'])
 			logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
-			_cleanup_encode_file(encoded_abs_path, media_id, user_id, "metadata exception")
+			cleanup_encode_file(encoded_abs_path, media_id, user_id, "metadata exception")
 			raise RuntimeError(f"Failed to get metadata from encoded video: path={encode_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 	except Exception as e:
 		logger.exception(f"Error processing encoding results: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
@@ -252,7 +252,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-		_cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure")
+		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure")
 		raise RuntimeError(f"Error processing encoding results: media={media_id}, language={language_code}, user={user_id}, error='{str(e)}'") from e
 
 

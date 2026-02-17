@@ -95,16 +95,27 @@ def extract_audio_segment(src_path, out_path, duration):
 
 
 def find_audio_snr(src_path, media_id, user_id):
+	"""
+	Determine the SNR of the audio file.
+	Finds the average volume level of the audio file.
+	"""
+	with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+		out_path = temp_file.name
+
 	logger.debug(f"Finding audio SNR: path={src_path}, media={media_id}, user={user_id}")
 	cmd = [
 		settings.FFMPEG_BIN, "-y",
 		"-i", src_path,
 		"-af", "volumedetect",
+		"-threads", str(settings.FFMPEG_THREADS),
+		out_path,
 	]
 
 	try:
 		out = run_cmd(cmd)
 		logger.debug(f"Audio SNR: {out}dB, path={src_path}, media={media_id}, user={user_id}")
+		if os.path.exists(out_path):
+			os.remove(out_path)
 		return out
 	except RuntimeError as e:
 		logger.error(f"Failed to find SNR: path={src_path}, media={media_id}, user={user_id}, error='{e}'")
@@ -118,19 +129,22 @@ def find_audio_snr(src_path, media_id, user_id):
 # - Avoid clipping at all costs
 # - Do not over filter
 
-def extract_audio_to_wav(src_path, out_path, media_id, user_id):
+def extract_audio_to_wav(src_path, out_path, media_id, user_id): #, audio_snr):
 	# Ideal for Whisper: WAV, PCM 16 bit, 16 kHz, Mono
 	cmd = [
 		settings.FFMPEG_BIN, "-y",
 		"-i", src_path,
 		"-vn",  # this is to remove video stream, ignored if audio only
-		# "-af", "highpass=f=100,afftdn=nf=-25,loudnorm=I=-16:TP=-1.5:LRA=11",
 		"-ac", "1",
 		"-ar", "16000",
 		"-c:a", "pcm_s16le",
 		"-threads", str(settings.FFMPEG_THREADS),
 		out_path,
 	]
+
+	# if audio_snr < 18:
+	# 	cmd.extend(["-af", "highpass=f=100,afftdn=nf=-25,loudnorm=I=-16:TP=-1.5:LRA=11",])
+
 	try:
 		run_cmd(cmd)
 		logger.info(f"Successfully extracted audio: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
@@ -224,7 +238,7 @@ def validate_video_file(file_path):
 	- Verify codec information
 	"""
 	media_formats = MediaFormat.objects.filter(media_type=Media.MediaType.VIDEO)
-
+	
 	# validation with .ext
 	allowed_video_extensions_ext = [format.media_extension for format in media_formats]
 	ALLOWED_EXTENSIONS = allowed_video_extensions_ext
