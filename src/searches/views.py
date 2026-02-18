@@ -218,8 +218,11 @@ class SearchHistoryView(OwnerListView):
 
 
 class SearchHistoryClearView(LoginRequiredMixin, View):
-	""" Clear user's search history. """
+	"""Clear all search history records for the current user."""
+
+	def get(self, request, *args, **kwargs):
+		return redirect('search-history')
+
 	def post(self, request, *args, **kwargs):
 		SearchHistory.objects.filter(owner=request.user).delete()
 		return redirect('search-history')
-	

@@ -14,6 +14,15 @@
 
     <h4 class="mt-5">Search History</h4>
 
+    {% if search_history %}
+    <div class="mb-3">
+      <form method="post" action="{% url 'search-history-clear' %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger">Clear history</button>
+      </form>
+    </div>
+    {% endif %}
+
     {% if page_obj.has_other_pages %}
       {% include 'pagination_top.html' %}
     {% endif %}

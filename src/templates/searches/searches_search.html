@@ -12,7 +12,12 @@
     <h4 class="mt-5">Keyword Search: Transcriptions &amp; Translations</h4>
     
     <p><a href="{% url 'search-history' %}" class="btn btn-primary">Search History</a></p>
-    <p><a href="{% url 'search-history-clear' %}" class="btn btn-info">Clear Search History</a></p>
+    <div class="mb-3">
+      <form method="post" action="{% url 'search-history-clear' %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger">Clear history</button>
+      </form>
+    </div>
 
     <form method="get" action="{% url 'search-results' %}" class="mt-4">
       <div class="row">
