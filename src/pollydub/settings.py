@@ -687,48 +687,38 @@ LOGGING = {
         "django": {
             "handlers": ["file"],
             "level": LOG_LEVEL_DJANGO,
-            "propagate": False,
+            "propagate": True,
         },
 
         "apis": {
             "level": config("LOG_LEVEL_APIS", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
         "core": {
             "level": config("LOG_LEVEL_CORE", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
         "downloads": {
             "level": config("LOG_LEVEL_DOWNLOADS", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
         "dubs": {
             "level": config("LOG_LEVEL_DUBS", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
         "encodes": {
             "level": config("LOG_LEVEL_ENCODES", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
         "files": {
             "level": config("LOG_LEVEL_FILES", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
         "searches": {
             "level": config("LOG_LEVEL_SEARCHES", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
         "transcriptions": {
             "level": config("LOG_LEVEL_TRANSCRIPTIONS", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
         "translations": {
             "level": config("LOG_LEVEL_TRANSLATIONS", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
         "uploads": {
             "level": config("LOG_LEVEL_UPLOADS", default=LOG_LEVEL_APPS),
-            "propagate": True,
         },
     },
 }
