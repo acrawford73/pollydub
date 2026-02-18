@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<!-- Begin page content -->
+<main class="flex-shrink-0">
+  <div class="container">
+
+    <div class="mt-4">
+      <a href="{% url 'search' %}" class="btn btn-primary">New Search</a>
+    </div>
+
+    <h4 class="mt-5">Search History</h4>
+
+    {% if page_obj.has_other_pages %}
+      {% include 'pagination_top.html' %}
+    {% endif %}
+
+    {% if search_history %}
+      <div class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead>
+            <tr class="table-primary">
+              <th>Query</th>
+              <th>Created at</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in search_history %}
+              <tr>
+                <td>
+                  <a href="{% url 'search-results' %}?q={{ item.query|urlencode }}{% if item.case_sensitive %}&case_sensitive=on{% endif %}{% if item.whole_word %}&whole_word=on{% endif %}{% if item.language_id %}&language={{ item.language_id }}{% endif %}">
+                    {{ item.query }}
+                  </a>
+                </td>
+                <td>{{ item.created_at|date:"F j, Y g:i A" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        {% include 'pagination.html' %}
+      {% endif %}
+    {% else %}
+      <div class="alert alert-info mt-4">
+        <p>You have no search history yet.</p>
+      </div>
+    {% endif %}
+
+    <div align="center" class="mt-4">
+      <a href="{% url 'search' %}" class="btn btn-primary">New Search</a>
+    </div>
+	
+  </div>
+</main>
+
+{% endblock %}

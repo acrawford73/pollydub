@@ -1,14 +1,19 @@
 import re
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views import View
 from django.core.paginator import Paginator
+from django.shortcuts import redirect
 
+from custom_auth.owner import OwnerListView
+
+from searches.models import SearchHistory
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 from languages.models import Language
 
 
-class SearchView(LoginRequiredMixin, TemplateView):
+class SearchView(OwnerTemplateView):
 	template_name = 'searches/searches_search.html'
 
 	def get_context_data(self, **kwargs):
@@ -24,7 +29,7 @@ class SearchView(LoginRequiredMixin, TemplateView):
 		return context
 
 
-class SearchResultsView(LoginRequiredMixin, TemplateView):
+class SearchResultsView(OwnerTemplateView):
 	template_name = 'searches/searches_search_results.html'
 
 	def get_context_data(self, **kwargs):
@@ -187,3 +192,24 @@ class SearchResultsView(LoginRequiredMixin, TemplateView):
 		)
 		return highlighted
 
+
+class SearchHistoryView(OwnerListView):
+	""" Show user's recent search history. """
+	template_name = 'searches/searches_search_history.html'
+	model = SearchHistory
+	context_object_name = 'search_history'
+	ordering = ['-created_at']
+	paginate_by = 20
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Search History'
+		return context
+
+
+class SearchHistoryClearView(LoginRequiredMixin, View):
+	""" Clear user's search history. """
+	def post(self, request, *args, **kwargs):
+		SearchHistory.objects.filter(owner=request.user).delete()
+		return redirect('search-history')
+	
