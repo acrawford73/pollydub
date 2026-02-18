@@ -1,20 +1,16 @@
 [Unit]
-Description=Gunicorn WSGI
+Description=Gunicorn daemon for Django Project
+Before=nginx.service
 After=network.target
 
 [Service]
-User=www-data
-Group=www-data
-WorkingDirectory=/home/django/pollydub
-Environment="DJANGO_SETTINGS_MODULE=pollydub.settings"
-
-ExecStart=/home/django/pollydub/bin/gunicorn pollydub.wsgi:application \
-    --workers 4 \
-    --bind 127.0.0.1:8000 \
-    --capture-output
-
 Restart=always
-RestartSec=3
+User=django
+Group=django
+WorkingDirectory=/home/django/pollydub/src
+ExecStart=/usr/bin/gunicorn3 --name=pollydub --bind unix:/home/django/gunicorn.socket --config /etc/gunicorn.d/gunicorn.py pollydub.wsgi:application --capture-output
+SyslogIdentifier=gunicorn
 
 [Install]
 WantedBy=multi-user.target
+	
