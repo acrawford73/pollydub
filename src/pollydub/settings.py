@@ -687,7 +687,7 @@ LOGGING = {
         "django": {
             "handlers": ["file"],
             "level": LOG_LEVEL_DJANGO,
-            "propagate": True,
+            "propagate": False,
         },
 
         "apis": {
