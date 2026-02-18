@@ -72,7 +72,17 @@ class SearchResultsView(OwnerTemplateView):
 				context['selected_language'] = None
 		
 		results = []
-		
+
+		# Record search in history when user runs a search with a language selected
+		if query and context['selected_language']:
+			SearchHistory.objects.create(
+				owner=self.request.user,
+				query=query,
+				case_sensitive=case_sensitive,
+				whole_word=whole_word,
+				language=context['selected_language'],
+			)
+
 		if query:
 			# Build search query
 			if case_sensitive:
