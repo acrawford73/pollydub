@@ -1,4 +1,4 @@
-from .logging_utils import apply_cached_log_levels
+from .utils import apply_cached_log_levels
 
 
 class DynamicLogLevelMiddleware:
