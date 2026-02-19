@@ -14,7 +14,7 @@ class LanguageListView(LoginRequiredMixin, ListView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related('font', 'voice').filter(enabled=True)
+		qs = qs.select_related('font').filter(enabled=True)
 		return qs
 
 	def get_context_data(self, **kwargs):
