@@ -142,7 +142,7 @@ INSTALLED_APPS = [
 	# Project Apps
 	'apis',
 	'core',
-	#'core.apps.CoreConfig',
+	'core.apps.CoreConfig',
 	'dictionaries',
 	'downloads',
 	'dubs',
@@ -161,6 +161,7 @@ INSTALLED_APPS = [
 
 
 MIDDLEWARE = [
+	'core.middleware.DynamicLogLevelMiddleware',
 	# The 'UpdateCacheMiddleware' and 'FetchFromCacheMiddleware' are for caching all requests
 	# 'django.middleware.cache.UpdateCacheMiddleware', # First
 	'django.middleware.security.SecurityMiddleware',

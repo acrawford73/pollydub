@@ -4,7 +4,7 @@ from django.dispatch import receiver
 from django.core.cache import cache
 from .models import LoggerConfig
 
-CACHE_KEY = 'dynamic_logger_levels'
+CACHE_KEY = "dynamic_logger_levels"
 
 
 def rebuild_cache():
