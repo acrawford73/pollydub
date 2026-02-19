@@ -1,12 +1,11 @@
 import logging
 from django.core.cache import cache
 
-CACHE_KEY = 'dynamic_logger_levels'
+CACHE_KEY = "dynamic_logger_levels"
 
 
 def apply_cached_log_levels():
 	configs = cache.get(CACHE_KEY)
-
 	if not configs:
 		return
 
