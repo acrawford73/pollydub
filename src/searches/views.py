@@ -32,6 +32,36 @@ class SearchView(OwnerTemplateView):
 class SearchResultsView(OwnerTemplateView):
 	template_name = 'searches/searches_search_results.html'
 
+	def get(self, request, *args, **kwargs):
+		if request.GET.get('from_form') == '1':
+			query = request.GET.get('q', '').strip()
+			language_id = request.GET.get('language', '')
+			if language_id:
+				try:
+					selected_language = Language.objects.get(id=language_id)
+				except Language.DoesNotExist:
+					selected_language = None
+			else:
+				try:
+					selected_language = Language.objects.get(language_code='en')
+				except Language.DoesNotExist:
+					selected_language = None
+			if query and selected_language:
+				SearchHistory.objects.create(
+					owner=request.user,
+					query=query,
+					case_sensitive=request.GET.get('case_sensitive', '') == 'on',
+					whole_word=request.GET.get('whole_word', '') == 'on',
+					language=selected_language,
+				)
+			# Redirect to same URL without from_form so refresh/pagination don't re-record
+			params = request.GET.copy()
+			if 'from_form' in params:
+				del params['from_form']
+			redirect_url = request.path + ('?' + params.urlencode() if params else '')
+			return redirect(redirect_url)
+		return super().get(request, *args, **kwargs)
+
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Search Results'
@@ -72,16 +102,6 @@ class SearchResultsView(OwnerTemplateView):
 				context['selected_language'] = None
 		
 		results = []
-
-		# Record search in history when user runs a search with a language selected
-		if query and context['selected_language']:
-			SearchHistory.objects.create(
-				owner=self.request.user,
-				query=query,
-				case_sensitive=case_sensitive,
-				whole_word=whole_word,
-				language=context['selected_language'],
-			)
 
 		if query:
 			# Build search query
@@ -218,7 +238,7 @@ class SearchHistoryView(OwnerListView):
 
 
 class SearchHistoryClearView(LoginRequiredMixin, View):
-	"""Clear all search history records for the current user."""
+	"""Clear search history for the current user."""
 
 	def get(self, request, *args, **kwargs):
 		return redirect('search-history')
