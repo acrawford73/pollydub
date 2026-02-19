@@ -142,6 +142,7 @@ INSTALLED_APPS = [
 	# Project Apps
 	'apis',
 	'core',
+	#'core.apps.CoreConfig',
 	'dictionaries',
 	'downloads',
 	'dubs',
@@ -680,7 +681,7 @@ LOGGING = {
 
     "root": {
         "handlers": ["file"],
-        "level": LOG_LEVEL_DJANGO,
+        "level": "INFO",
     },
 
     "loggers": {
