@@ -142,7 +142,7 @@ INSTALLED_APPS = [
 	# Project Apps
 	'apis',
 	'core',
-	'core.apps.CoreConfig',
+	#'core.apps.CoreConfig',
 	'dictionaries',
 	'downloads',
 	'dubs',
