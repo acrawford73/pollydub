@@ -83,7 +83,7 @@ s3transfer==0.14.0
 safetensors==0.7.0
 sentencepiece==0.2.1
 six==1.17.0
-sqlparse==0.5.3
+sqlparse==0.5.4
 sympy==1.14.0
 tiktoken==0.12.0
 tldextract==5.3.1
