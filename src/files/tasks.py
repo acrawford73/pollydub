@@ -59,7 +59,7 @@ def extract_audio_task(self, media_id, user_id):
 	2. Find SNR of the audio
 	3. Apply noise reduction
 	4. Convert to proper WAV format for Whisper
-	5. Detect the spoken language after extraction
+	5. Perform short transcription with time limit, simultaneously detects the spoken language
 	"""
 	
 	try:

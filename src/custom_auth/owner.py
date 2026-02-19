@@ -12,7 +12,7 @@ class OwnerListView(LoginRequiredMixin, ListView):
 		#     return qs
 		# else:
 		#     return qs.filter(owner=self.request.user)
-		return qs.filter(owner=self.request.user)
+		return qs.filter(owner=self.request.user).exclude('api_key', 'api_key_created_at', 'api_key_expires_at')
 
 
 class OwnerDetailView(LoginRequiredMixin, DetailView):
