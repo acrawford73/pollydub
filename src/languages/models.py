@@ -2,7 +2,18 @@ from django.db import models
 from django.urls import reverse
 from django.contrib.contenttypes.fields import GenericForeignKey
 
-from dubs.models import Voice
+
+
+class Voice(models.Model):
+	""" Voice models for dubbing. """
+	voice_name = models.CharField(max_length=50, default="", null=False, blank=False)
+	voice_model = models.CharField(max_length=50, default="", null=True, blank=True)
+	enabled = models.BooleanField(default=True)
+
+	class Meta:
+		ordering = ['voice_name']
+	def __str__(self):
+		return f"{self.voice_name} - {self.voice_model}"
 
 
 class FontStyle(models.Model):
