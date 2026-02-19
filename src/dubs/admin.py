@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Dub
+from .models import Dub, Voice
 
 
 @admin.register(Dub)
@@ -12,3 +12,12 @@ class DubAdmin(admin.ModelAdmin):
 		'runtime', 'status', 'last_error']
 	class Meta:
 		model = Dub
+
+
+@admin.register(Voice)
+class VoiceAdmin(admin.ModelAdmin):
+	list_display = ['voice_name', 'voice_model', 'enabled']
+	search_fields = ['voice_name']
+	list_filter = ['enabled']
+	class Meta:
+		model = Voice

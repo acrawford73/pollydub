@@ -4,18 +4,6 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 
 
 
-class Voice(models.Model):
-	""" Voice models for dubbing. """
-	voice_name = models.CharField(max_length=50, default="", null=False, blank=False)
-	voice_model = models.CharField(max_length=50, default="", null=True, blank=True)
-	enabled = models.BooleanField(default=True)
-
-	class Meta:
-		ordering = ['voice_name']
-	def __str__(self):
-		return f"{self.voice_name} - {self.voice_model}"
-
-
 class FontStyle(models.Model):
 	""" 
 	Supported system Font styles.
@@ -68,7 +56,6 @@ class Language(models.Model):
 	language_name_native = models.CharField(max_length=64, null=True, blank=True, help_text='The language name in its native language.')  # Francais
 	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True, help_text='The two or three digit language code as per ISO-639-1.')  # en, fr, etc.
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names', help_text='The font used for burned captions.')
-	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, null=True, blank=True, related_name='voice_names')
 	original_supported = models.BooleanField(default=False, help_text='Original detected language that can be translated from.')
 	enabled = models.BooleanField(default=True)
 
