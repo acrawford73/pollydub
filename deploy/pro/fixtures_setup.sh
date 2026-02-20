@@ -7,7 +7,9 @@
 ### It will wipe out any additional values added after the project setup!
 ### ------------------------------------------------------------------------
 
-## Deploy project fixtures to database by importing fixture data
+## Deploy project defaults to database by importing fixture data
+
+python manage.py loaddata core/fixtures/core/loggerconfig.json
 
 python manage.py loaddata encodes/fixtures/encodes/encodeprofile.json
 python manage.py loaddata encodes/fixtures/encodes/captiontype.json
