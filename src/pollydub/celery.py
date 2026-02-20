@@ -39,12 +39,13 @@ app.conf.worker_prefetch_multiplier = settings.CELERY_WORKER_PREFETCH_MULTIPLIER
 
 
 from celery.signals import worker_ready, task_prerun
-from core.utils import apply_cached_log_levels
 
 @worker_ready.connect
 def setup_dynamic_logging(**kwargs):
+	from core.utils import apply_cached_log_levels
 	apply_cached_log_levels()
 
 @task_prerun.connect
 def refresh_log_levels_before_task(*args, **kwargs):
+	from core.utils import apply_cached_log_levels
 	apply_cached_log_levels()
