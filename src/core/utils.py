@@ -24,6 +24,7 @@ from .models import LoggerConfig
 # No duplication
 # No inconsistent workers
 
+
 CACHE_KEY = "dynamic_logger_levels"
 CACHE_KEY_VERSION = "dynamic_logger_version"
 
