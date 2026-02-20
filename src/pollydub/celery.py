@@ -4,6 +4,9 @@ from celery import Celery
 from django.conf import settings
 from celery.schedules import crontab
 
+from core.utils import apply_cached_log_levels
+apply_cached_log_levels()
+
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'pollydub.settings')
 app = Celery('pollydub')
@@ -36,8 +39,4 @@ app.conf.visibility_timeout = visibility_timeout
 app.conf.task_always_eager = settings.CELERY_TASK_ALWAYS_EAGER
 
 app.conf.worker_prefetch_multiplier = settings.CELERY_WORKER_PREFETCH_MULTIPLIER
-
-
-from core.utils import apply_cached_log_levels
-apply_cached_log_levels()
 

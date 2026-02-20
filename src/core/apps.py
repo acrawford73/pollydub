@@ -1,6 +1,4 @@
 from django.apps import AppConfig
-from django.core.cache import cache
-import logging
 
 
 class CoreConfig(AppConfig):
@@ -9,4 +7,3 @@ class CoreConfig(AppConfig):
 
 	def ready(self):
 		import core.signals  # registers signals
-

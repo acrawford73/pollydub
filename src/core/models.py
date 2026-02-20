@@ -4,11 +4,11 @@ from django.db import models
 class LoggerConfig(models.Model):
 	class LogLevel(models.TextChoices):
 		"""
-		DEBUG: Low level system information for debugging purposes
-		INFO: General system information
-		WARNING: Minor problem
-		ERROR: Major problem
-		CRITICAL: Critical problem
+		DEBUG:		Low level system information for debugging purposes
+		INFO:		General system information
+		WARNING:	Minor problem
+		ERROR:		Major problem
+		CRITICAL:	Critical problem
 		"""
 		DEBUG = 'DEBUG'
 		INFO = 'INFO'
