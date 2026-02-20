@@ -5,38 +5,44 @@ from django.core.cache import cache
 from django.db.utils import ProgrammingError
 from .models import LoggerConfig
 
+
 CACHE_KEY = "dynamic_logger_levels"
+CACHE_KEY_VERSION = "dynamic_logger_version"
 
 
 def rebuild_cache():
-	try:
-		configs = {
-			obj.name: obj.level
-			for obj in LoggerConfig.objects.all()
-		}
-		cache.set(CACHE_KEY, configs, timeout=60)
-	except ProgrammingError:
-		# Table does not exist yet, ignore
-		pass
+    """
+    Rebuild cache and bump version.
+    Database is source of truth.
+    """
+    try:
+        configs = {
+            obj.name: obj.level
+            for obj in LoggerConfig.objects.all()
+        }
+
+        cache.set(CACHE_KEY, configs, timeout=None)
+
+        # Safely increment version
+        try:
+            cache.incr(CACHE_KEY_VERSION)
+        except Exception:
+            cache.set(CACHE_KEY_VERSION, 1, timeout=None)
+
+    except ProgrammingError:
+        # Table does not exist during migrations
+        pass
+
+    except Exception:
+        # Redis unavailable
+        pass
 
 
 @receiver(post_save, sender=LoggerConfig)
 def update_logger_on_save(sender, instance, **kwargs):
-	rebuild_cache()
-
-	level = getattr(logging, instance.level.upper(), None)
-	if level:
-		logger = logging.getLogger(instance.name)
-
-		if logger.level != level:
-			logger.setLevel(level)
-
-			logging.getLogger("core").warning(
-				f"Admin updated dynamic log level: "
-				f"{instance.name} -> {instance.level}"
-			)
+    rebuild_cache()
 
 
 @receiver(post_delete, sender=LoggerConfig)
 def update_logger_on_delete(sender, **kwargs):
-	rebuild_cache()
+    rebuild_cache()

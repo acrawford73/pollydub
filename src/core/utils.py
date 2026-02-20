@@ -1,45 +1,74 @@
 import logging
 from django.core.cache import cache
+from django.utils import timezone
 from django.db.utils import ProgrammingError
 from .models import LoggerConfig
 
 
 CACHE_KEY = "dynamic_logger_levels"
-CACHE_KEY_APPLIED = "dynamic_logger_levels_applied"
+CACHE_KEY_VERSION = "dynamic_logger_version"
+
+_last_seen_version = None
 
 
 def rebuild_cache_from_db():
+	"""
+	Rebuild logger config cache from database.
+	Database is source of truth.
+	"""
 	try:
 		configs = {}
-		
+
 		for obj in LoggerConfig.objects.all():
 			configs[obj.name] = obj.level
 
-		cache.set(CACHE_KEY, configs, timeout=60)
+		cache.set(CACHE_KEY, configs, timeout=None)
+
+		# Initialize version if not set
+		if cache.get(CACHE_KEY_VERSION) is None:
+			cache.set(CACHE_KEY_VERSION, 1, timeout=None)
+
 		return configs
 
+	except ProgrammingError:
+		# Table not ready during migrations
+		return {}
+
 	except Exception:
-		# Redis or DB not available
+		# Redis or DB unavailable
 		return {}
 
 
 def apply_cached_log_levels():
-	# Check if Redis cache is available
+	"""
+	Apply dynamic log levels using version-based invalidation.
+	Only refresh when version changes.
+	"""
+	global _last_seen_version
+
 	try:
-		configs = cache.get(CACHE_KEY)
+		current_version = cache.get(CACHE_KEY_VERSION)
 	except Exception:
-		# unavailable
+		# Redis unavailable
 		return
 
-	# from cache
-	if not configs:
+	# If version not initialized yet
+	if current_version is None:
 		configs = rebuild_cache_from_db()
-		
-	# from db
+		_last_seen_version = cache.get(CACHE_KEY_VERSION)
+	elif current_version == _last_seen_version:
+		# Nothing changed
+		return
+	else:
+		try:
+			configs = cache.get(CACHE_KEY) or {}
+		except Exception:
+			return
+
+		_last_seen_version = current_version
+
 	if not configs:
 		return
-
-	applied = cache.get(CACHE_KEY_APPLIED, {})
 
 	for name, level_name in configs.items():
 		level = getattr(logging, level_name.upper(), None)
@@ -48,14 +77,9 @@ def apply_cached_log_levels():
 
 		logger = logging.getLogger(name)
 
-		# Only update if level actually changed
 		if logger.level != level:
 			logger.setLevel(level)
 
-			applied[name] = level_name
-
 			logging.getLogger("core").info(
-				f"Dynamic log level changed: {name} -> {level_name}"
+				f"Dynamic log level updated: {name} -> {level_name}"
 			)
-
-	cache.set(CACHE_KEY_APPLIED, applied, timeout=60)
