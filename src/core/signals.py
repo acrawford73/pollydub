@@ -33,7 +33,7 @@ def update_logger_on_save(sender, instance, **kwargs):
 
 			logging.getLogger("django").warning(
 				f"Admin updated dynamic log level: "
-				f"{instance.name} → {instance.level}"
+				f"{instance.name} -> {instance.level}"
 			)
 
 

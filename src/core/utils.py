@@ -1,7 +1,7 @@
 import logging
 from django.core.cache import cache
 from django.db.utils import ProgrammingError
-from core.models import LoggerConfig
+from .models import LoggerConfig
 
 
 CACHE_KEY = "dynamic_logger_levels"
@@ -55,7 +55,7 @@ def apply_cached_log_levels():
 			applied[name] = level_name
 
 			logging.getLogger("django").info(
-				f"Dynamic log level changed: {name} → {level_name}"
+				f"Dynamic log level changed: {name} -> {level_name}"
 			)
 
 	cache.set(CACHE_KEY_APPLIED, applied, timeout=60)
