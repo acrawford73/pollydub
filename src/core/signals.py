@@ -14,7 +14,7 @@ def rebuild_cache():
 			obj.name: obj.level
 			for obj in LoggerConfig.objects.all()
 		}
-		cache.set(CACHE_KEY, configs, timeout=None)
+		cache.set(CACHE_KEY, configs, timeout=60)
 	except ProgrammingError:
 		# Table does not exist yet, ignore
 		pass
@@ -26,7 +26,15 @@ def update_logger_on_save(sender, instance, **kwargs):
 
 	level = getattr(logging, instance.level.upper(), None)
 	if level:
-		logging.getLogger(instance.name).setLevel(level)
+		logger = logging.getLogger(instance.name)
+
+		if logger.level != level:
+			logger.setLevel(level)
+
+			logging.getLogger("django").warning(
+				f"Admin updated dynamic log level: "
+				f"{instance.name} → {instance.level}"
+			)
 
 
 @receiver(post_delete, sender=LoggerConfig)

@@ -6,9 +6,9 @@ class LoggerConfig(models.Model):
 		"""
 		DEBUG: Low level system information for debugging purposes
 		INFO: General system information
-		WARNING: Information describing a minor problem that has occurred.
-		ERROR: Information describing a major problem that has occurred.
-		CRITICAL: Information describing a critical problem that has occurred.
+		WARNING: Minor problem
+		ERROR: Major problem
+		CRITICAL: Critical problem
 		"""
 		DEBUG = 'DEBUG'
 		INFO = 'INFO'
@@ -18,6 +18,7 @@ class LoggerConfig(models.Model):
 
 	name = models.CharField(max_length=255, unique=True)
 	level = models.CharField(max_length=20, choices=LogLevel.choices, default=LogLevel.INFO)
+	# expires_at = models.DateTimeField(null=True, blank=True)
 
 	def __str__(self):
 		return f"{self.name} -> {self.level}"
