@@ -54,7 +54,7 @@ def apply_cached_log_levels():
 
 			applied[name] = level_name
 
-			logging.getLogger("django").info(
+			logging.getLogger("core").info(
 				f"Dynamic log level changed: {name} -> {level_name}"
 			)
 

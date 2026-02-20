@@ -31,7 +31,7 @@ def update_logger_on_save(sender, instance, **kwargs):
 		if logger.level != level:
 			logger.setLevel(level)
 
-			logging.getLogger("django").warning(
+			logging.getLogger("core").warning(
 				f"Admin updated dynamic log level: "
 				f"{instance.name} -> {instance.level}"
 			)
