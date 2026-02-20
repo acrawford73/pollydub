@@ -4,8 +4,8 @@ from celery import Celery
 from django.conf import settings
 from celery.schedules import crontab
 
-from core.utils import apply_cached_log_levels
-apply_cached_log_levels()
+# from core.utils import apply_cached_log_levels
+# apply_cached_log_levels()
 
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'pollydub.settings')
