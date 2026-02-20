@@ -4,6 +4,15 @@ from django.utils import timezone
 from django.db.utils import ProgrammingError
 from .models import LoggerConfig
 
+## NOTE:
+# Database remains source of truth.
+# Cache holds full config.
+# Version increments notify all processes.
+# Web workers update on next request.
+# Celery workers update on next task.
+# No per process hacks.
+# No inconsistent logger states.
+
 
 CACHE_KEY = "dynamic_logger_levels"
 CACHE_KEY_VERSION = "dynamic_logger_version"
