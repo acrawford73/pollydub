@@ -691,36 +691,36 @@ LOGGING = {
             "propagate": False,
         },
 
-        "apis": {
-            "level": config("LOG_LEVEL_APIS", default=LOG_LEVEL_APPS),
-        },
-        "core": {
-            "level": config("LOG_LEVEL_CORE", default=LOG_LEVEL_APPS),
-        },
-        "downloads": {
-            "level": config("LOG_LEVEL_DOWNLOADS", default=LOG_LEVEL_APPS),
-        },
-        "dubs": {
-            "level": config("LOG_LEVEL_DUBS", default=LOG_LEVEL_APPS),
-        },
-        "encodes": {
-            "level": config("LOG_LEVEL_ENCODES", default=LOG_LEVEL_APPS),
-        },
-        "files": {
-            "level": config("LOG_LEVEL_FILES", default=LOG_LEVEL_APPS),
-        },
-        "searches": {
-            "level": config("LOG_LEVEL_SEARCHES", default=LOG_LEVEL_APPS),
-        },
-        "transcriptions": {
-            "level": config("LOG_LEVEL_TRANSCRIPTIONS", default=LOG_LEVEL_APPS),
-        },
-        "translations": {
-            "level": config("LOG_LEVEL_TRANSLATIONS", default=LOG_LEVEL_APPS),
-        },
-        "uploads": {
-            "level": config("LOG_LEVEL_UPLOADS", default=LOG_LEVEL_APPS),
-        },
+        # "apis": {
+        #     "level": config("LOG_LEVEL_APIS", default=LOG_LEVEL_APPS),
+        # },
+        # "core": {
+        #     "level": config("LOG_LEVEL_CORE", default=LOG_LEVEL_APPS),
+        # },
+        # "downloads": {
+        #     "level": config("LOG_LEVEL_DOWNLOADS", default=LOG_LEVEL_APPS),
+        # },
+        # "dubs": {
+        #     "level": config("LOG_LEVEL_DUBS", default=LOG_LEVEL_APPS),
+        # },
+        # "encodes": {
+        #     "level": config("LOG_LEVEL_ENCODES", default=LOG_LEVEL_APPS),
+        # },
+        # "files": {
+        #     "level": config("LOG_LEVEL_FILES", default=LOG_LEVEL_APPS),
+        # },
+        # "searches": {
+        #     "level": config("LOG_LEVEL_SEARCHES", default=LOG_LEVEL_APPS),
+        # },
+        # "transcriptions": {
+        #     "level": config("LOG_LEVEL_TRANSCRIPTIONS", default=LOG_LEVEL_APPS),
+        # },
+        # "translations": {
+        #     "level": config("LOG_LEVEL_TRANSLATIONS", default=LOG_LEVEL_APPS),
+        # },
+        # "uploads": {
+        #     "level": config("LOG_LEVEL_UPLOADS", default=LOG_LEVEL_APPS),
+        # },
     },
 }
 
