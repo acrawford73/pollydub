@@ -4,9 +4,6 @@ from celery import Celery
 from django.conf import settings
 from celery.schedules import crontab
 
-from core.utils import apply_cached_log_levels
-apply_cached_log_levels()
-
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'pollydub.settings')
 app = Celery('pollydub')
@@ -40,3 +37,14 @@ app.conf.task_always_eager = settings.CELERY_TASK_ALWAYS_EAGER
 
 app.conf.worker_prefetch_multiplier = settings.CELERY_WORKER_PREFETCH_MULTIPLIER
 
+
+from celery.signals import worker_ready, task_prerun
+from core.utils import apply_cached_log_levels
+
+@worker_ready.connect
+def setup_dynamic_logging(**kwargs):
+	apply_cached_log_levels()
+
+@task_prerun.connect
+def refresh_log_levels_before_task(*args, **kwargs):
+	apply_cached_log_levels()
