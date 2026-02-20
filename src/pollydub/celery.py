@@ -38,6 +38,7 @@ app.conf.task_always_eager = settings.CELERY_TASK_ALWAYS_EAGER
 app.conf.worker_prefetch_multiplier = settings.CELERY_WORKER_PREFETCH_MULTIPLIER
 
 
+# For logging in Celery workers
 from celery.signals import worker_ready, task_prerun
 
 @worker_ready.connect

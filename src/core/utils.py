@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.db.utils import ProgrammingError
 from .models import LoggerConfig
 
-## NOTE:
+## Features:
 # Database remains source of truth.
 # Cache holds full config.
 # Version increments notify all processes.
@@ -13,6 +13,16 @@ from .models import LoggerConfig
 # No per process hacks.
 # No inconsistent logger states.
 
+## Final Production Behavior
+# Admin changes level
+# Signal rebuilds cache
+# Version increments
+# Next request or task
+# Version mismatch
+# Loggers update everywhere
+# No restart services
+# No duplication
+# No inconsistent workers
 
 CACHE_KEY = "dynamic_logger_levels"
 CACHE_KEY_VERSION = "dynamic_logger_version"

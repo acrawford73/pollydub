@@ -6,4 +6,5 @@ class CoreConfig(AppConfig):
 	name = "core"
 
 	def ready(self):
-		import core.signals  # registers signals
+		# register signals
+		import core.signals
