@@ -1,4 +1,5 @@
 from django.views.generic import CreateView, UpdateView, DeleteView, ListView, DetailView, TemplateView, FormView
+from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 
@@ -75,7 +76,7 @@ class OwnerDeleteView(LoginRequiredMixin, DeleteView):
 
 class OwnerTemplateView(LoginRequiredMixin, TemplateView):
 	"""
-	Sub-class the ListView to pass the request to the form.
+	Sub-class the ListView to pass the request to the template.
 	"""
 	def get_queryset(self):
 		qs = super(OwnerTemplateView, self).get_queryset()
@@ -89,6 +90,16 @@ class OwnerFormView(LoginRequiredMixin, FormView):
 	def get_queryset(self):
 		qs = super(OwnerFormView, self).get_queryset()
 		return qs.filter(owner=self.request.user)
+
+
+class OwnerView(LoginRequiredMixin, View):
+	"""
+	Sub-class the View to pass the request.
+	"""
+	def get_queryset(self):
+		qs = super(OwnerView, self).get_queryset()
+		return qs.filter(owner=self.request.user)
+
 
 
 # References

@@ -5,12 +5,13 @@ from django.views import View
 from django.core.paginator import Paginator
 from django.shortcuts import redirect
 
-from custom_auth.owner import OwnerListView, OwnerTemplateView
+from custom_auth.owner import OwnerListView, OwnerTemplateView, OwnerView
 
 from searches.models import SearchHistory
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 from languages.models import Language
+
 
 
 class SearchView(OwnerTemplateView):
@@ -237,7 +238,7 @@ class SearchHistoryView(OwnerListView):
 		return context
 
 
-class SearchHistoryClearView(LoginRequiredMixin, View):
+class SearchHistoryClearView(OwnerView):
 	"""Clear search history for the current user."""
 
 	def get(self, request, *args, **kwargs):
@@ -245,4 +246,4 @@ class SearchHistoryClearView(LoginRequiredMixin, View):
 
 	def post(self, request, *args, **kwargs):
 		SearchHistory.objects.filter(owner=request.user).delete()
-		return redirect('search-history')
+		return redirect('search')
