@@ -25,6 +25,7 @@ from threading import Lock
 _whisper_model = None
 _whisper_lock = Lock()
 
+# multiple models
 # _models = {}
 # _models_lock = Lock()
 
@@ -129,7 +130,7 @@ def _join_words_for_srt(words):
 
 def get_whisper_model(model_size, device_type, compute_type):
 	"""
-	Get Whisper model and persist in system memory.
+	Get Whisper model for transcription and persist in system memory.
 	The Whisper model is loaded for each Celery worker.
 	"""
 	started = timezone.now()

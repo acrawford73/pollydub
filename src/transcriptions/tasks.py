@@ -103,7 +103,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		# 	return existing.id
 
 		if existing.status == Transcription.Status.TRANSCRIBING:
-			logger.warning("Skipping transcription, already in progress: media=%s, transcription=%s", media.id, existing.id)
+			logger.warning("Transcription already in progress, skipping: media=%s, transcription=%s", media.id, existing.id)
 			return None
 
 	try:

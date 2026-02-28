@@ -66,8 +66,8 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 	# 1. Load media
 	try:
-		media = Media.objects.select_related('owner').get(pk=media_id)
-		user_id = media.owner_id
+		media = Media.objects.select_related('owner', 'original_language').get(pk=media_id)
+		user_id = media.owner.id
 	except Media.DoesNotExist:
 		logger.error("Media not found: media=%s, task=translate_captions_task, user=%s", media_id, user_id)
 		return None

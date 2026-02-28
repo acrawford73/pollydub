@@ -139,5 +139,5 @@ weasel==0.4.3
 websockets==15.0.1
 wrapt==2.0.1
 xx-sent-ud-sm==3.8.0
-yt-dlp==2026.1.31
+yt-dlp==2026.2.21
 yt-dlp-ejs==0.3.2

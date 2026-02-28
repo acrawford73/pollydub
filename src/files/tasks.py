@@ -54,7 +54,7 @@ def extract_audio_task(self, media_id, user_id):
 	1. Extract audio from video or audio file
 	2. Detect the spoken language after extraction
 
-	New method:
+	New method: to be implemented
 	1. Extract audio from video/audio unchanged
 	2. Find SNR of the audio
 	3. Apply noise reduction
@@ -63,7 +63,7 @@ def extract_audio_task(self, media_id, user_id):
 	"""
 	
 	try:
-		media = Media.objects.get(pk=media_id)
+		media = Media.objects.select_related('owner').get(pk=media_id)
 		user_id = media.owner.id
 		logger.debug(f"Starting audio extraction task: task=extract_audio_task, media={media.id}, user={user_id}")
 		logger.debug(f"Media record retrieved: task=extract_audio_task, media={media.id}, user={user_id}")
