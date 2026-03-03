@@ -154,12 +154,17 @@ def TranscriptionDownloadCSV(request, pk):
 
 @login_required
 def TranscriptionDownloadWord(request, pk):
-	""" Download Captions (Word document): segment text only, one paragraph per segment. """
+	""" Download Captions (Word document): text only, one sentence per line. """
 	transcription = get_object_or_404(Transcription, pk=pk)
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	document = Document()
-	for segment in segments:
-		document.add_paragraph(segment.text or "")
+	segments_text = "\r\n".join([segment.text or "" for segment in segments])
+	segments_text = segments_text.replace("\r\n", " ")
+	segments_text = segments_text.replace(". ", ".\r\n")
+	for sentence in segments_text.split("\r\n"):
+		sentence = sentence.strip()
+		if sentence:
+			document.add_paragraph(sentence)
 	buffer = io.BytesIO()
 	document.save(buffer)
 	buffer.seek(0)
