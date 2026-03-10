@@ -7,11 +7,17 @@ from celery import shared_task, chain, group, Task
 logger = logging.getLogger('core')
 
 
-#autoretry_for=(Exception,), retry_kwargs={"max_retries": 3, "countdown": 30}
-@shared_task(bind=True, name='clear_sessions', queue='sessions')
+class BaseTaskWithRetry(Task):
+	""" Class for retrying tasks with a delay and exponential backoff. """
+	autoretry_for = (Exception,)
+	retry_kwargs = {'max_retries': 1, 'countdown': 10}
+	retry_backoff = True
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
 def clear_sessions(self):
 	"""Clear expired sessions"""
-	logger.debug("Starting task: task=clear_sessions")
+	logger.debug("Starting core task: task=clear_sessions")
 	try:
 		from importlib import import_module
 		engine = import_module(settings.SESSION_ENGINE)

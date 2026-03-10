@@ -569,7 +569,7 @@ CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=3600))  # 1 
 
 # Route specific tasks to queues
 CELERY_TASK_ROUTES = {
-	'core.tasks': {'queue': 'session'},
+	'core.tasks': {'queue': 'sessions'},
 	'downloads.tasks': {'queue': 'downloads'},
 	'uploads.tasks': {'queue': 'uploads'},
 	'encodes.tasks': {'queue': 'celery_tasks'},
