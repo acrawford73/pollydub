@@ -56,7 +56,7 @@ CELERYD_GROUP="ubuntu"
 
 # You may add these options for Celery Beat
 CELERYBEAT_LOG_LEVEL="INFO"
-CELERYBEAT_LOG_FILE="/var/log/celery/beat.log"
+CELERYBEAT_LOG_FILE="/var/log/celery/celerybeat.log"
 CELERYBEAT_PID_FILE="/home/ubuntu/pollydub/pids/beat.pid"
 
 # Flower
