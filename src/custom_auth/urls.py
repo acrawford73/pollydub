@@ -50,9 +50,9 @@ urlpatterns = [
     # Custom Auth
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/profile/', custom_auth.views.profile, name='profile'),
-	path('accounts/profile/request-api-access/', custom_auth.views.request_api_access, name='request_api_access'),
+	path('accounts/profile/api-access-request/', custom_auth.views.api_access_request, name='api_access_request'),
 	path('accounts/profile/api-access-done/', custom_auth.views.api_access_done, name='api_access_done'),
-    path('accounts/profile/revoke-api-access/', custom_auth.views.revoke_api_access, name='revoke_api_access'),
+    path('accounts/profile/api-access-revoke/', custom_auth.views.api_access_revoke, name='api_access_revoke'),
     ## The URLs supported by auth are:
     # accounts/login/ [name='login']
     # accounts/logout/ [name='logout']

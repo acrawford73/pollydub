@@ -121,7 +121,7 @@ def profile(request):
 
 
 @login_required
-def request_api_access(request):
+def api_access_request(request):
 	if request.method != 'POST':
 		return redirect('profile')
 	raw_key = secrets.token_urlsafe(32)
@@ -136,7 +136,7 @@ def request_api_access(request):
 
 
 @login_required
-def revoke_api_access(request):
+def api_access_revoke(request):
 	if request.method != 'POST':
 		return redirect('profile')
 	user = request.user
