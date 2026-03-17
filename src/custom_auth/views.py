@@ -136,6 +136,18 @@ def request_api_access(request):
 
 
 @login_required
+def revoke_api_access(request):
+	if request.method != 'POST':
+		return redirect('profile')
+	user = request.user
+	user.api_key = None
+	user.api_key_created_at = None
+	user.api_key_expires_at = None
+	user.save(update_fields=['api_key', 'api_key_created_at', 'api_key_expires_at'])
+	return redirect('profile')
+
+
+@login_required
 def api_access_done(request):
 	raw_key = request.session.pop('api_key_once', None)
 	if raw_key is None:

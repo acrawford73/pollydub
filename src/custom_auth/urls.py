@@ -52,6 +52,7 @@ urlpatterns = [
     path('accounts/profile/', custom_auth.views.profile, name='profile'),
 	path('accounts/profile/request-api-access/', custom_auth.views.request_api_access, name='request_api_access'),
 	path('accounts/profile/api-access-done/', custom_auth.views.api_access_done, name='api_access_done'),
+    path('accounts/profile/revoke-api-access/', custom_auth.views.revoke_api_access, name='revoke_api_access'),
     ## The URLs supported by auth are:
     # accounts/login/ [name='login']
     # accounts/logout/ [name='logout']
