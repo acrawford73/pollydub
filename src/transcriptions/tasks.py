@@ -64,8 +64,8 @@ class BaseTaskWithRetry(Task):
 	retry_backoff = True
 
 
-@shared_task(name='transcribe_captions_task', bind=True, base=BaseTaskWithRetry)
-def transcribe_captions_task(self, media_id, user_id, *args, **kwargs):
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def transcribe_captions_task(self, media_id, user_id):
 	media = None
 	transcription = None
 
