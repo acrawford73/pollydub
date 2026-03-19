@@ -521,15 +521,6 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 				upload_session.save()
 				return JsonResponse({'error': f'Failed to move {media_type} file to final location: {str(e)}'}, status=500)
 
-			# shutil.move(temp_file_path, final_file_path)
-			# if os.path.exists(final_file_path):
-			# 	logger.debug(f"{media_type.capitalize()} file moved: from={temp_file_path}, to={final_file_path}, upload_id={upload_id}, user={user_id}")
-			# else:
-			# 	logger.error(f"Failed to move {media_type} file: from={temp_file_path}, to={final_file_path}, upload_id={upload_id}, user={user_id}")
-			# 	upload_session.status = ChunkedUpload.Status.FAILED
-			# 	upload_session.save()
-			# 	return JsonResponse({'error': 'Failed to move file to final location'}, status=500)
-			
 			# Create Media record first to get the media_id
 			# We'll use a temporary name, then rename the file after we have the ID
 			with open(final_file_path, 'rb') as f:

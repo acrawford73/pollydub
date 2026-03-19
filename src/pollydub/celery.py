@@ -9,6 +9,7 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'pollydub.settings')
 app = Celery('pollydub')
 
 app.config_from_object('django.conf:settings', namespace='CELERY')
+
 app.autodiscover_tasks()
 
 visibility_timeout = 60 * 60 * 24  # 1 day
