@@ -507,7 +507,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 					final_file_path = final_dir / f"{base_name}_{counter}{ext}"
 					counter += 1
 				logger.warning(f"Filename conflict resolved: file={upload_session.file_name}, path={final_file_path}, upload_id={upload_id}, user={user_id}")
-
+			
 			# Move file to final location
 			logger.debug(f"Moving {media_type} file: from={temp_file_path}, to={final_file_path}, upload_id={upload_id}, user={user_id}")
 			try:

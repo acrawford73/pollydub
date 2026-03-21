@@ -131,7 +131,10 @@ def TranscriptionDownloadText(request, pk):
 	segments_text = "\r\n".join([segment.text for segment in segments])
 	# arrange the text to have one complete sentence per line
 	segments_text = segments_text.replace("\r\n", " ")
-	segments_text = segments_text.replace(". ", ".\r\n")
+	if transcription.original_language.language_code == 'ja':
+		segments_text = segments_text.replace("。", "。\r\n")
+	else:
+		segments_text = segments_text.replace(". ", ".\r\n")
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.txt"'
 	return response
@@ -160,7 +163,11 @@ def TranscriptionDownloadWord(request, pk):
 	document = Document()
 	segments_text = "\r\n".join([segment.text or "" for segment in segments])
 	segments_text = segments_text.replace("\r\n", " ")
-	segments_text = segments_text.replace(". ", ".\r\n")
+	# check if japanese language
+	if transcription.original_language.language_code == 'ja':
+		segments_text = segments_text.replace("。", "。\r\n")
+	else:
+		segments_text = segments_text.replace(". ", ".\r\n")
 	for sentence in segments_text.split("\r\n"):
 		sentence = sentence.strip()
 		if sentence:
