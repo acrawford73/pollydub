@@ -74,6 +74,8 @@
           <ul>
             <li>SRT: <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-download' t.id %}">Download</a></li>
             <li>Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a></li>
+            <li>CSV: <a href="{% url 'translation-download-csv' t.id %}">Download</a></li>
+            <li>Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a></li>
           </ul>
           <br />          
           <!-- If the original language is English, prompt to translate to a foreign language -->

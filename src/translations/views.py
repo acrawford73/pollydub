@@ -1,5 +1,6 @@
 import uuid
 import logging
+import csv
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -24,6 +25,8 @@ from transcriptions.utils.srt_tools import format_ts
 from .forms import TranslationSelectForm, TranslationForm, SegmentForm
 
 from .tasks import translate_captions_task
+
+from docx import Document
 
 import io
 import matplotlib
@@ -126,11 +129,49 @@ def TranslationDownloadText(request, pk):
 	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
 	segments_text = "\r\n".join([segment.text for segment in segments])
 	# arrange the text to have one complete sentence per line
-	#  this doesn't work well for non-english languages due to lack of punctuation (periods)
-	# segments_text = segments_text.replace("\r\n", " ")
-	# segments_text = segments_text.replace(". ", ".\r\n")
+	segments_text = segments_text.replace("\r\n", " ")
+	if transcription.original_language.language_code == 'ja':
+		segments_text = segments_text.replace("。", "。\r\n")
+	else:
+		segments_text = segments_text.replace(". ", ".\r\n")
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.txt"'
+	return response
+
+
+@login_required
+def TranslationDownloadCSV(request, pk):
+	""" Download Captions (CSV): one segment per row. """
+	translation = get_object_or_404(Translation, pk=pk)
+	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
+	buffer = io.StringIO()
+	writer = csv.writer(buffer)
+	writer.writerow(["index", "start", "end", "text"])
+	for segment in segments:
+		writer.writerow([segment.idx, segment.start, segment.end, segment.text])
+	response = HttpResponse(buffer.getvalue(), content_type='text/csv')
+	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.csv"'
+	return response
+
+
+@login_required
+def TranslationDownloadWord(request, pk):
+	""" Download Captions (Word document): text only, one sentence per line. """
+	translation = get_object_or_404(Translation, pk=pk)
+	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
+	document = Document()
+	segments_text = "\r\n".join([segment.text or "" for segment in segments])
+	segments_text = segments_text.replace("\r\n", " ")
+	segments_text = segments_text.replace(". ", ".\r\n")
+	for sentence in segments_text.split("\r\n"):
+		sentence = sentence.strip()
+		if sentence:
+			document.add_paragraph(sentence)
+	buffer = io.BytesIO()
+	document.save(buffer)
+	buffer.seek(0)
+	response = HttpResponse(buffer.getvalue(), content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.docx"'
 	return response
 
 
