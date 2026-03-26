@@ -4,7 +4,7 @@
 
 Designate the user to login with and place it in the AllowUsers field.
 
-```ini
+```bash
 PermitRootLogin NO
 AllowUsers user1 user2
 MaxAuthTries 3

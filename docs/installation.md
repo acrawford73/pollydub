@@ -19,14 +19,14 @@ This guide will use "pollydub.com" as the example domain.
 
 ## Update System Packages
 
-```
+```bash
 sudo apt-get update
 sudo apt-get upgrade
 ```
 
 ## Install Python 3.11 and set to default
 
-```
+```bash
 sudo add-apt-repository ppa:deadsnakes/ppa -y && sudo apt update
 sudo apt install python3.11 -y
 sudo apt install python3.11-full -y
@@ -38,13 +38,13 @@ sudo update-alternatives --config python
 
 If the command is successful, you will see the following output:
 
-```
+```bash
 update-alternatives: using /usr/bin/python3.11 to provide /usr/bin/python (python) in manual mode
 ```
 
 ## Change server hostname to the domain
 
-```
+```bash
 sudo hostnamectl set-hostname pollydub.com
 ```
 
@@ -55,7 +55,7 @@ Reboot.
 
 1. Create SSH keys for the `django` user.
 
-```
+```bash
 su - django
 ssh-keygen -t rsa -b 4096
 exit
@@ -63,38 +63,38 @@ exit
 
 2. As the `root` user, copy root's authorized keys to the `django` user.
 
-```
+```bash
 cp .ssh/authorized_keys /home/django/.ssh/
 chown django:django /home/django/.ssh/authorized_keys
 ```
 
 3. Configure the SSHD service to only accept logins from the `django` user.
 
-```
+```bash
 vi /etc/ssh/sshd_config
 ```
 
 4. Allow logins for the `django` user.
 
-```
+```bash
 AllowUsers django
 ```
 
 5. Disable logins for the `root` user.
 
-```
+```bash
 PermitRootLogin no
 ```
 
 6. Save and exit.
 
-```
+```bash
 :wq
 ```
 
 7. Restart the SSHD service.
 
-```
+```bash
 systemctl restart sshd
 ```
 
@@ -102,7 +102,7 @@ systemctl restart sshd
 
 1. As root, set the password.
 
-```
+```bash
 passwd
 ```
 
@@ -112,25 +112,25 @@ passwd
 
 1. Disable unattended upgrades.
 
-```
+```bash
 sudo dpkg-reconfigure unattended-upgrades
 ```
 
 2. Install Redis caching service. 
 
-```
+```bash
 sudo apt-get install redis-server
 ```
 
 ## PostgreSQL Database
 
-```
+```bash
 sudo apt-get install postgresql
 ```
 
 Set the password for the `postgres` user.
 
-```
+```bash
 sudo passwd postgres
 ```
 
@@ -138,13 +138,13 @@ sudo passwd postgres
 
 1. Switch to 'postgres' user.
 
-```
+```bash
 su - postgres
 ```
 
 2. Create database and assign user `django` to it. Use database name that represents your project.
 
-```
+```bash
 createdb shortenerdb
 psql
 GRANT ALL PRIVILEGES ON DATABASE shortenerdb TO django;
@@ -161,25 +161,25 @@ NOTE: Verify server timezone configurations first before setting timezone in dat
 
 1. In Django, `settings.py`:
 
-```
+```python
 TIME_ZONE = 'UTC'
 ```
 
 or as an example:
 
-```
+```python
 TIME_ZONE = 'America/New_York'
 ```
 
 2. For the server, get a list of timezones:
 
-```
+```bash
 timedatectl list-timezones
 ```
 
 3. Set the timezone:
 
-```
+```bash
 sudo timedatectl set-timezone America/New_York
 ```
 
@@ -192,7 +192,7 @@ sudo timedatectl set-timezone America/New_York
 
 - Navigate to `/home/django` and get the project source from Github.
 
-```
+```bash
 cd /home/django
 git clone git@github.com:acrawford73/pollydub.git
 ```
@@ -201,7 +201,7 @@ git clone git@github.com:acrawford73/pollydub.git
 
 1. Copy the sample environment file to `.env`.
 
-```
+```bash
 cp /home/django/pollydub/deploy/env_example /home/django/pollydub/.env
 chmod 640 /home/django/pollydub/.env
 ```
@@ -221,13 +221,13 @@ The Python binary is at `/usr/bin/python3`, so Pip packages are installed right 
 
 1. Create a symlink for `python`.
 
-```
+```bash
 sudo ln -s /usr/bin/python3 /usr/bin/python
 ```
 
 2. Install project Pip packages, as the `django` user.
 
-```
+```bash
 cd /home/django/pollydub/
 
 pip install -r requirements.txt
@@ -239,7 +239,7 @@ Redis configuration in Django `/settings.py`:
 
 - For Redis local:
 
-```
+```python
 CACHES = {
 	'default': {
 		'BACKEND': 'django_redis.cache.RedisCache',
@@ -270,7 +270,7 @@ CACHES = {
 
 - For Redis cluster (replace IPs):
 
-```
+```python
 CACHES = {
 	'default': {
 		'BACKEND': 'django_redis.cache.RedisCache',
@@ -303,7 +303,7 @@ CACHES = {
 
 1. Migrate database.
 
-```
+```bash
 cd /home/django/pollydub.com/src
 
 python manage.py makemigrations
@@ -312,19 +312,19 @@ python manage.py migrate
 
 2. Copy static files to publicly accessible area.
 
-```
+```bash
 python manage.py collectstatic
 ```
 
 3. Create the first admin user for Django.
 
-```
+```bash
 python manage.py createsuperuser
 ```
 
 4. Create cache tables for Redis.
 
-```
+```bash
 python manage.py createcachetable
 ```
 
@@ -332,7 +332,7 @@ python manage.py createcachetable
 
 Create a folder called `.fonts` in the user folder.
 
-```
+```bash
 mkdir ~/.fonts
 ```
 

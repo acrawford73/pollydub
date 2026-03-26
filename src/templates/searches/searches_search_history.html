@@ -33,6 +33,8 @@
           <thead>
             <tr class="table-primary">
               <th>Query</th>
+              <th>Case-Sensitive</th>
+              <th>Whole-Word</th>
               <th>Created at</th>
             </tr>
           </thead>
@@ -44,6 +46,8 @@
                     {{ item.query }}
                   </a>
                 </td>
+                <td>{{ item.case_sensitive|yesno:"Yes,No" }}</td>
+                <td>{{ item.whole_word|yesno:"Yes,No" }}</td>
                 <td>{{ item.created_at|date:"F j, Y g:i A" }}</td>
               </tr>
             {% endfor %}

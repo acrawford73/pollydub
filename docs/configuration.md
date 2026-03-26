@@ -40,13 +40,13 @@ TTL = 3600 (default)
 
 After setting DNS records, check periodically whether they have been updated.
 
-```
+```bash
 dig pollydub.com
 ```
 
 The response should look similar to this:
 
-```
+```bash
 ; <<>> DiG 9.10.6 <<>> pollydub.com
 ;; global options: +cmd
 ;; Got answer:
@@ -71,7 +71,7 @@ pollydub.com.     3600    IN  A   45.55.137.34
 
 ### /etc/systemd/system/gunicorn.service
 
-```
+```ini
 [Unit]
 Description=Gunicorn daemon for Django
 Before=nginx.service
@@ -93,7 +93,7 @@ WantedBy=multi-user.target
 
 For reference only.
 
-```
+```python
 """gunicorn WSGI server configuration."""
 from multiprocessing import cpu_count
 from os import environ
@@ -108,7 +108,7 @@ workers = max_workers()
 
 ### After any Gunicorn changes:
 
-```
+```bash
 sudo systemctl daemon-reload
 sudo systemctl restart gunicorn.service
 ```
@@ -185,9 +185,8 @@ http {
 
 2. Copy default server config to pollydub.com, then create symlink.
 
-```
+```bash
 sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/pollydub.com
-
 ln -s /etc/nginx/sites-available/pollydub.com /etc/nginx/sites-enabled/pollydub.com
 ```
 
@@ -256,13 +255,13 @@ server {
 
 - Check for valid configuration.
 
-```
+```bash
 sudo nginx -t
 ```
 
 - Restart Nginx.
 
-```
+```bash
 sudo systemctl reload nginx
 sudo systemctl restart nginx
 ```
@@ -277,7 +276,7 @@ The **--nginx** parameter installs certificate, key, and configures Nginx config
 
 1. Register and create certificates for the domain.
 
-```
+```bash
 sudo certbot -v --nginx -d pollydub.com
 ```
 
@@ -298,7 +297,7 @@ ssl_prefer_server_ciphers on;
 
 If the configuration appears okay then run:
 
-```
+```bash
 sudo nginx -t
 
 # Reload configuration files
@@ -318,7 +317,7 @@ The website should appear successfully. Login with the admin user that was creat
 
 1. Update the backup script `scripts/backupdb.sh` for your setup.
 
-```
+```bash
 #!/bin/bash
 DB_NAME="pollydub"
 DB_USER="django"
@@ -337,13 +336,13 @@ find $BACKUP_DIR -type f -name "${DB_NAME}_*.sql.gz" -mtime +15 -exec rm {} \;
 
 2. Set the script permissions.
 
-```
+```bash
 chmod 750 backupdb.sh
 ```
 
 3. Add configuration to crontab. Adjust the cron timing as required.
 
-```
+```bash
 crontab -e
 
 0 6 * * * /home/user/project_folder/scripts/backupdb.sh >> /home/user/backups/backup.log 2>&1
