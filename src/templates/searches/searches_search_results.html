@@ -8,10 +8,26 @@
 <main class="flex-shrink-0">
   <div class="container">
 
-    <div class="mt-4">
+    <!-- <div class="mt-4">
       <a href="{% url 'search' %}" class="btn btn-primary">New Search</a>
-    </div>
-    
+    </div> -->
+    <form method="get" action="{% url 'search-results' %}" class="mt-4">
+      <input type="hidden" name="from_form" value="1">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label for="id_q" class="form-label">Search Text</label>
+            <input type="text" 
+                   class="form-control" 
+                   id="id_q" 
+                   name="q" 
+                   value="{{ request.GET.q }}" 
+                   placeholder="Enter text to search for">
+          </div>
+        </div>
+      </div>
+    </form>
+
     <h4 class="mt-5">Search Results</h4>
     
     {% if query %}
@@ -95,9 +111,6 @@
       {% endif %}
     {% endif %}
     
-    <div align="center"class="mt-4">
-      <a href="{% url 'search' %}" class="btn btn-primary">New Search</a>
-    </div>
   </div>
 </main>
 
