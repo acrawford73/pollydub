@@ -18,6 +18,7 @@
       </button>
 
       <div class="collapse navbar-collapse" id="primaryNavbar">
+
         {% if request.user.is_authenticated %}
           <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
 
@@ -108,11 +109,22 @@
           </ul>
 
         {% else %}
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+
+            <li class="nav-item">
+              <a href="{% url 'pricing' %}"
+                 class="nav-link {% if request.resolver_match.url_name == 'pricing' %}active text-white{% else %}text-white-50{% endif %}"
+                 {% if request.resolver_match.url_name == 'pricing' %}aria-current="page"{% endif %}>
+                Pricing
+              </a>
+            </li>
+          </ul>
 
           <div class="d-flex ms-auto">
             <a href="{% url 'login' %}" class="btn btn-outline-light">Login</a>
           </div>
         {% endif %}
+
       </div>
     </div>
   </nav>

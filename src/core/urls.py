@@ -9,6 +9,7 @@ urlpatterns = [
 	path('license/', views.License.as_view(), name='license'),
 	path('guidelines/', views.Guidelines.as_view(), name='guidelines'),
 	path('faq/', views.FAQ.as_view(), name='faq'),
+	path('pricing/', views.Pricing.as_view(), name='pricing'),
 
 	# Robots
 	path('robots.txt', views.Robots.as_view(content_type='text/plain'), name='robots'),
