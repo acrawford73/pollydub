@@ -6,67 +6,67 @@
 
 <!-- Begin page content -->
 <main class="flex-shrink-0">
-	<div class="container">
+  <div class="container">
 
-		<h3 class="mt-5"><strong>System Status</strong></h3><br />
-		
-		<h5>There are <strong>{{ total_count }}</strong> media files currently being processed.</h5><br />
+    <h3 class="mt-5"><strong>System Status</strong></h3><br />
+    
+    <h5>There are <strong>{{ total_count }}</strong> media files currently being processed.</h5><br />
 
-		<h4>Video</h4>
-		{% if video_count > 0 %}
-		<p>There are <strong>{{ video_count }}</strong> video files processing.</p>
-		<table class="table table-striped table-hover table-md">
-			<thead>
-				<tr class="table-primary">
-					<th>Title</th>
-					<th>Status</th>
-					<th>Progress</th>
-				</tr>
-			</thead>
-			<tbody>
-				{% for media in videos %}
-				<tr>
-					<td><a href="{% url 'media-detail' media.id %}">{{ media.title }}</a></td>
-					<td>{{ media.status }}</td>
-					<td>&nbsp;</td>
-					<!-- <td>{{ media.progress|default:"0" }}&percnt;</td> -->
-				</tr>
-				{% endfor %}
-			</tbody>
-		</table>
-		{% else %}
-		<p>No video files are processing.</p>
-		{% endif %}
+    <h4>Video</h4>
+    {% if video_count > 0 %}
+    <p>There are <strong>{{ video_count }}</strong> video files processing.</p>
+    <table class="table table-striped table-hover table-md">
+      <thead>
+        <tr class="table-primary">
+          <th>Title</th>
+          <th>Status</th>
+          <th>Progress</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for media in videos %}
+        <tr>
+          <td><a href="{% url 'media-detail' media.id %}">{{ media.title }}</a></td>
+          <td>{{ media.status }}</td>
+          <td>&nbsp;</td>
+          <!-- <td>{{ media.progress|default:"0" }}&percnt;</td> -->
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>No video files are processing.</p>
+    {% endif %}
 
-		<br />
-		<h4>Audio</h4>
-		{% if audio_count > 0 %}
-		<p>There are <strong>{{ audio_count }}</strong> audio files processing.</p>
-		<table class="table table-striped table-hover table-md">
-			<thead>
-				<tr class="table-primary">
-					<th>Title</th>
-					<th>Status</th>
-					<th>Progress</th>
-				</tr>
-			</thead>
-			<tbody>
-				{% for media in audios %}
-				<tr>
-					<td><a href="{% url 'media-detail' media.id %}">{{ media.title }}</a></td>
-					<td>{{ media.status }}</td>
-					<td>&nbsp;</td>
-					<!-- <td>{{ media.progress|default:"0" }}&percnt;</td> -->
-				</tr>
-				{% endfor %}
-			</tbody>
-		</table>
-		{% else %}
-		<p>No audio files are processing.</p>
-		{% endif %}
+    <br />
+    <h4>Audio</h4>
+    {% if audio_count > 0 %}
+    <p>There are <strong>{{ audio_count }}</strong> audio files processing.</p>
+    <table class="table table-striped table-hover table-md">
+      <thead>
+        <tr class="table-primary">
+          <th>Title</th>
+          <th>Status</th>
+          <th>Progress</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for media in audios %}
+        <tr>
+          <td><a href="{% url 'media-detail' media.id %}">{{ media.title }}</a></td>
+          <td>{{ media.status }}</td>
+          <td>&nbsp;</td>
+          <!-- <td>{{ media.progress|default:"0" }}&percnt;</td> -->
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>No audio files are processing.</p>
+    {% endif %}
 
-	<!-- container end -->
-	</div>
+  <!-- container end -->
+  </div>
 
 </main>
 

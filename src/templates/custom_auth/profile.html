@@ -5,91 +5,91 @@
 {% block content %}
 
 <main class="flex-shrink-0">
-	<div class="container" align="center">
+  <div class="container" align="center">
 
-		{% if request.user.is_authenticated %}
+    {% if request.user.is_authenticated %}
 
-		<h3 class="mt-5">Profile</h3>
-		<p>&nbsp;</p>
+    <h3 class="mt-5">Profile</h3>
+    <p>&nbsp;</p>
 
-		{% row %}
-		{% col "col-md-8 table-responsive" %}
+    {% row %}
+    {% col "col-md-8 table-responsive" %}
 
-		<table class="table">
-			<tbody>
-				<tr>
-					<th class="table-primary">Account</th>
-					<td>{{ request.user.email }}</td>
-				</tr>
-				{% if request.user.is_staff %}
-				<tr>
-					<th class="table-primary">Is Staff</th>
-					<td>{% if request.user.is_staff == True %}Yes{% else %}No{% endif %}</td>
-				</tr>
-				{% endif %}
-				<tr>
-					<th class="table-primary">Video</th>
-					<td>{{ video_count }}</td>
-				</tr>
-				<tr>
-					<th class="table-primary">Audio</th>
-					<td>{{ audio_count }}</td>
-				</tr>
-				<tr>
-					<th class="table-primary">Transcriptions</th>
-					<td>{{ transcription_count }}</td>
-				</tr>
-				<tr>
-					<th class="table-primary">Translations</th>
-					<td>{{ translation_count }}</td>
-				</tr>
-				<tr>
-					<th class="table-primary">Encodes</th>
-					<td>{{ encode_count }}</td>
-				</tr>
-				<tr>
-					<th class="table-primary">Last Login</th>
-					<td>{{ request.user.last_login|date:"F j, Y g:iA" }}</td>
-				</tr>
-				<tr>
-					<th class="table-primary">Date Joined</th>
-					<td>{{ request.user.date_joined|date:"F j, Y g:iA" }}</td>
-				</tr>
-			</tbody>
-		</table>
+    <table class="table">
+      <tbody>
+        <tr>
+          <th class="table-primary">Account</th>
+          <td>{{ request.user.email }}</td>
+        </tr>
+        {% if request.user.is_staff %}
+        <tr>
+          <th class="table-primary">Is Staff</th>
+          <td>{% if request.user.is_staff == True %}Yes{% else %}No{% endif %}</td>
+        </tr>
+        {% endif %}
+        <tr>
+          <th class="table-primary">Video</th>
+          <td>{{ video_count }}</td>
+        </tr>
+        <tr>
+          <th class="table-primary">Audio</th>
+          <td>{{ audio_count }}</td>
+        </tr>
+        <tr>
+          <th class="table-primary">Transcriptions</th>
+          <td>{{ transcription_count }}</td>
+        </tr>
+        <tr>
+          <th class="table-primary">Translations</th>
+          <td>{{ translation_count }}</td>
+        </tr>
+        <tr>
+          <th class="table-primary">Encodes</th>
+          <td>{{ encode_count }}</td>
+        </tr>
+        <tr>
+          <th class="table-primary">Last Login</th>
+          <td>{{ request.user.last_login|date:"F j, Y g:iA" }}</td>
+        </tr>
+        <tr>
+          <th class="table-primary">Date Joined</th>
+          <td>{{ request.user.date_joined|date:"F j, Y g:iA" }}</td>
+        </tr>
+      </tbody>
+    </table>
 
-		<p>&nbsp;</p>
-		<p><a href="{% url 'password_change' %}">Change Password</a></p>
-		
-		<h5 class="mt-4">API Access</h5>
-		{% if request.user.api_key %}
-			<p>
-				<button class="btn btn-sm btn-outline-success me-2">Enabled</button>
-				<form method="post" action="{% url 'api_access_revoke' %}" class="d-inline" onsubmit="return confirm('Revoke this API key? This cannot be undone.');">
-					{% csrf_token %}
-					<button type="submit" class="btn btn-sm btn-outline-danger">Revoke Access</button>
-				</form>
-			</p>
-			<p>Key created: {{ request.user.api_key_created_at|date:"F j, Y g:iA" }}</p>
-			<p>{% if request.user.api_key_expires_at %}Expires: {{ request.user.api_key_expires_at|date:"F j, Y g:iA" }}{% endif %}</p>
-			<form method="post" action="{% url 'api_access_request' %}" class="d-inline" onsubmit="return confirm('Generate a new API key? The current key will stop working.');">
-				{% csrf_token %}
-				<button type="submit" class="btn btn-outline-primary btn-sm">Regenerate API Key</button>
-			</form>
-		{% else %}
-			<form method="post" action="{% url 'api_access_request' %}">
-				{% csrf_token %}
-				<button type="submit" class="btn btn-primary btn-sm">Request API Access</button>
-			</form>
-		{% endif %}
-		{% endcol %}
-		{% endrow %}	
+    <p>&nbsp;</p>
+    <p><a href="{% url 'password_change' %}">Change Password</a></p>
+    
+    <h5 class="mt-4">API Access</h5>
+    {% if request.user.api_key %}
+      <p>
+        <button class="btn btn-sm btn-outline-success me-2">Enabled</button>
+        <form method="post" action="{% url 'api_access_revoke' %}" class="d-inline" onsubmit="return confirm('Revoke this API key? This cannot be undone.');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-danger">Revoke Access</button>
+        </form>
+      </p>
+      <p>Key created: {{ request.user.api_key_created_at|date:"F j, Y g:iA" }}</p>
+      <p>{% if request.user.api_key_expires_at %}Expires: {{ request.user.api_key_expires_at|date:"F j, Y g:iA" }}{% endif %}</p>
+      <form method="post" action="{% url 'api_access_request' %}" class="d-inline" onsubmit="return confirm('Generate a new API key? The current key will stop working.');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary btn-sm">Regenerate API Key</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'api_access_request' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-sm">Request API Access</button>
+      </form>
+    {% endif %}
+    {% endcol %}
+    {% endrow %}  
 
-		{% else %}
-		<p>Please <a href="{% url 'login' %}">login</a> to see this page.</p>
-		{% endif %}
+    {% else %}
+    <p>Please <a href="{% url 'login' %}">login</a> to see this page.</p>
+    {% endif %}
 
-	</div>
+  </div>
 </main>
 
 {% endblock %}
