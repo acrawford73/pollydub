@@ -1,7 +1,5 @@
-from django.shortcuts import render, redirect
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import CreateView, ListView, DetailView, UpdateView, DeleteView
-from django.utils.decorators import method_decorator
+from django.views.generic import ListView
 
 from .models import Language
 
