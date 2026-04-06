@@ -1,2 +1,8 @@
 .env
+.gitignore
+.git
 pushit
+logs/
+media_files/
+pids/
+static_cdn/
