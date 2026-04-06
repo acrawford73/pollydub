@@ -96,7 +96,7 @@ pyparsing==3.3.2
 python-crontab==3.3.0
 python-dateutil==2.9.0.post0
 python-decouple==3.8
-python-docx==1.1.2
+python-docx==1.2.0
 python-ipware==3.0.0
 pytz==2025.2
 PyYAML==6.0.3
