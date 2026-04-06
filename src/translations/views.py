@@ -99,14 +99,7 @@ class TranslationConfidenceView(OwnerDetailView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		translation = self.get_object()
-		
-		# Calculate average confidence from all segments
-		segments = translation.translation_segments.all()
-		if segments.exists():
-			confidence_values = [seg.confidence for seg in segments if seg.confidence is not None]
-			context['confidence_average'] = sum(confidence_values) / len(confidence_values) if confidence_values else 0.0
-		else:
-			context['confidence_average'] = 0
+		context['confidence_average'] = translation.confidence_average
 		context['page_title'] = 'Translation Confidence'
 		return context
 
