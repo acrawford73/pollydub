@@ -91,8 +91,6 @@ WantedBy=multi-user.target
 
 #### NOTE: /etc/gunicorn.d/gunicorn.py
 
-For reference only.
-
 ```python
 """gunicorn WSGI server configuration."""
 from multiprocessing import cpu_count
@@ -104,6 +102,10 @@ def max_workers():
 max_requests = 1000
 worker_class = 'gevent'
 workers = max_workers()
+
+accesslog = "/var/log/gunicorn/gunicorn.log"
+errorlog = "/var/log/gunicorn/gunicorn.log"
+loglevel = "info"
 ```
 
 ### After any Gunicorn changes:
@@ -111,6 +113,28 @@ workers = max_workers()
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl restart gunicorn.service
+```
+
+### Logrotate config
+
+```bash
+# /etc/logrotate.d/gunicorn
+
+/var/log/gunicorn/*.log {
+    daily
+    missingok
+    rotate 14
+    compress
+    delaycompress
+    notifempty
+    copytruncate
+}
+```
+
+NOTE: May need to install gevent Pip package on system.
+
+```bash
+pip install gevent
 ```
 
 ## Configure NGINX
@@ -273,6 +297,34 @@ sudo systemctl restart nginx
 ### Create LetsEncrypt Certificates with Certbot
 
 The **--nginx** parameter installs certificate, key, and configures Nginx configuration files.
+
+If Certbot is not already installed, install these packages:
+
+```bash
+sudo apt install certbot python3-certbot-nginx
+```
+
+Confirm the Nginx plugin installed.
+
+```bash
+root@pollydub:# certbot plugins
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+* nginx
+Description: Nginx Web Server plugin
+Interfaces: Installer, Authenticator, Plugin
+Entry point: nginx = certbot_nginx._internal.configurator:NginxConfigurator
+
+* standalone
+Description: Spin up a temporary webserver
+Interfaces: Authenticator, Plugin
+Entry point: standalone = certbot._internal.plugins.standalone:Authenticator
+
+* webroot
+Description: Place files in webroot directory
+Interfaces: Authenticator, Plugin
+Entry point: webroot = certbot._internal.plugins.webroot:Authenticator
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+```
 
 1. Register and create certificates for the domain.
 

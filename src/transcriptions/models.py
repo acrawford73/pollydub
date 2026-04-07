@@ -51,15 +51,6 @@ class Transcription(models.Model):
 	@property
 	def confidence_average(self):
 		"""Calculate average confidence from all transcription segments. Returns percentage (0-100)."""
-		# segments = self.transcription_segments.all()
-		# if not segments.exists():
-		# 	return 0.0
-		# confidence_values = [seg.confidence for seg in segments if seg.confidence is not None]
-		# if not confidence_values:
-		# 	return 0.0
-		# return (sum(confidence_values) / len(confidence_values)) * 100
-		
-		# alternative using Django's aggregate function
 		result = self.transcription_segments.aggregate(avg=Avg('confidence'))
 		avg = result['avg']
 		return (avg or 0.0) * 100
