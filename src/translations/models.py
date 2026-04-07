@@ -30,6 +30,7 @@ class Translation(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='translations_owner')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='translations')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='translate_targets')
+	# rtl = models.BooleanField(default=False)
 
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
