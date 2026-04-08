@@ -1,6 +1,6 @@
 # Installation Guide
 
-This document describes the installation steps to deploy the PollyDub platform. The guide is based on Digital Ocean's Marketplace Django pre-installed image {insert version}. The image uses Django v5.0, but we'll upgrade to the latest 5.x version. It includes Nginx, PostgreSQL, Certbot, and Gunicorn.
+This document describes the installation steps to deploy the PollyDub platform. The guide is based on Digital Ocean's Marketplace Django pre-installed image {insert version}. The image uses Django v5.0, but we'll upgrade to the latest 5.2.x version. It includes Nginx, PostgreSQL, Certbot, and Gunicorn.
 
 This guide will use "pollydub.com" as the example domain.
 
@@ -142,15 +142,16 @@ sudo passwd postgres
 su - postgres
 ```
 
-2. Create database and assign user `django` to it. Use database name that represents your project.
+2. Create database and assign user `pollydub` to it. Use database name that represents your project.
 
 ```bash
-createdb shortenerdb
+createdb pollydub
+createuser -P pollydub
 psql
-GRANT ALL PRIVILEGES ON DATABASE shortenerdb TO django;
-ALTER ROLE django SET client_encoding TO 'UTF8';
-ALTER ROLE django SET default_transaction_isolation TO 'read committed';
-ALTER ROLE django SET timezone TO 'UTC';
+GRANT ALL PRIVILEGES ON DATABASE pollydub TO pollydub;
+ALTER ROLE pollydub SET client_encoding TO 'UTF8';
+ALTER ROLE pollydub SET default_transaction_isolation TO 'read committed';
+ALTER ROLE pollydub SET timezone TO 'UTC';
 \q
 exit
 ```

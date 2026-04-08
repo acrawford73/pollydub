@@ -4,6 +4,7 @@ import datetime
 from django.db import models
 from django.db.models import Index
 from django.db.models import Q, F
+from django.db.models import Avg
 from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone

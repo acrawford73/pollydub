@@ -85,7 +85,7 @@ sudo systemctl status fail2ban
 Check the fail2ban logs for banned IPs.
 
 ```bash
-sudo fail -F /var/log/fail2ban.log
+sudo tail -F /var/log/fail2ban.log
 ```
 
 Rsyslog may need to be installed on Debian systems, in order for /var/log/auth.log to be available.
