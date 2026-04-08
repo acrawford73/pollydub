@@ -10,3 +10,7 @@ def max_workers():
 max_requests = 2000
 worker_class = 'gevent'
 workers = max_workers()
+
+accesslog = "/var/log/gunicorn/gunicorn.log"
+errorlog = "/var/log/gunicorn/gunicorn.log"
+loglevel = "info"

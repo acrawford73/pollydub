@@ -8,7 +8,7 @@ Prepare SSH keys specifically for SSH tunnel use. The same key will be used for 
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/tunnel -C "tunnel"
-ssh-copy-id -i ~/.ssh/tunnel.pub user@your-server-ip
+ssh-copy-id -i ~/.ssh/tunnel.pub ubuntu@your-server-ip
 ```
 
 ## Setup Systemd for PostgreSQL Tunnel
@@ -28,7 +28,7 @@ ExecStart=/usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 5432:localhost:5432 ubu
 Restart=always
 RestartSec=10
 # Make sure your known_hosts file doesn’t cause interactive prompts
-Environment=SSH_AUTH_SOCK=/run/user/%U/keyring/ssh
+Environment=SSH_AUTH_SOCK=/run/ubuntu/%U/keyring/ssh
 
 [Install]
 WantedBy=default.target
@@ -94,7 +94,7 @@ ExecStart=/usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 6379:localhost:6379 ubu
 Restart=always
 RestartSec=10
 # Make sure your known_hosts file doesn’t cause interactive prompts
-Environment=SSH_AUTH_SOCK=/run/user/%U/keyring/ssh
+Environment=SSH_AUTH_SOCK=/run/ubuntu/%U/keyring/ssh
 
 [Install]
 WantedBy=default.target

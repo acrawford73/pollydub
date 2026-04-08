@@ -21,7 +21,6 @@ src/transcriptions/migrations/0*
 src/translations/migrations/0*
 src/uploads/migrations/0*
 static_cdn/
-.cursor/
 __pycache__/
 */__pycache__/*
 *.pyc
