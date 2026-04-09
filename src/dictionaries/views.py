@@ -17,6 +17,10 @@ from languages.models import Language
 logger = logging.getLogger('dictionaries')
 
 
+def _initial_language_english():
+	pk = Language.objects.filter(language_code='en').values_list('pk', flat=True).first()
+	return {'language': pk} if pk is not None else {}
+
 
 # Platform Dictionary
 
@@ -57,6 +61,11 @@ class DictionaryCreateView(LoginRequiredMixin, CreateView):
 	model = Dictionary
 	template_name = 'dictionaries/dictionary_form.html'
 	fields = ['phrase', 'replacement', 'language']
+
+	def get_initial(self):
+		initial = super().get_initial()
+		initial.update(_initial_language_english())
+		return initial
 	
 	def get_success_url(self):
 		return reverse_lazy('dictionary-list')
@@ -135,6 +144,11 @@ class DictionaryUserCreateView(OwnerCreateView):
 	model = DictionaryUser
 	template_name = 'dictionaries/dictionaryuser_form.html'
 	fields = ['phrase', 'replacement', 'language']
+
+	def get_initial(self):
+		initial = super().get_initial()
+		initial.update(_initial_language_english())
+		return initial
 	
 	def get_success_url(self):
 		return reverse_lazy('dictionary-user-list')
