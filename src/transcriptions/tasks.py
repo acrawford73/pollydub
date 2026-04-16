@@ -25,6 +25,13 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 # TODO: Determine number of retries and timeouts
 
 
+### Key design rules (important)
+# Do NOT reload models per file, load once per worker.
+# Use process-based parallelism, not threads, Python GIL will limit you.
+# Limit CPU/GPU contention, 1 to 2 workers per CPU/GPU is usually optimal.
+# Make jobs idempotent, skip if .srt already exists.
+
+
 # def transcription_status_update_cache(media_id, status, progress, user_id):
 # 	try:
 # 		transcribe_cache = caches['transcribe_status']
@@ -121,7 +128,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 		with transaction.atomic():
 
-			# 4. Create or update transcription
+			# 4. Create or update transcription record
 			transcription, _ = Transcription.objects.select_for_update().update_or_create(
 				media=media,
 				original_language=media.original_language,

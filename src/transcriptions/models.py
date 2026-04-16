@@ -20,16 +20,13 @@ from files.models import Media
 
 class Transcription(models.Model):
 	'''
-	Model for transcriptions (captions) of a detected language.
-	Transcriptions for media (video or audio) are stored here.
-	Text saved as segmented text with timestamps and confidence scores.
+	Model for transcription tasks.
 	'''
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
 		TRANSCRIBING = 'Transcribing'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
-		UNSUPPORTED = 'Not Supported'
 
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='captions_owner')
@@ -70,8 +67,33 @@ class Transcription(models.Model):
 		return f"{self.media.title}"
 
 
+class TranscriptionWord(models.Model):
+	""" Model for storing all words with timings for a transcripion. """
+	transcription = models.ForeignKey(Transcription, on_delete=models.CASCADE, related_name='transcription_words')
+	idx = models.PositiveIntegerField(default=0)
+	start = models.FloatField(default=0.0)
+	end = models.FloatField(default=0.0)
+	text = models.CharField(max_length=100, default="")
+
+	class Meta:
+		ordering = ['idx']
+		indexes = [
+			models.Index(fields=['transcription', 'idx']),
+			models.Index(fields=['start', 'end']),
+		]
+		constraints = [
+			models.UniqueConstraint(fields=['transcription', 'idx'], name='transcription_unique_word'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='transcription_word_end_gt_start'),
+		]
+	def __str__(self):
+		return f"{self.id}"
+
+
 class TranscriptionSegment(models.Model):
-	""" Model for storing transcribed segments. """
+	"""
+	Model for storing transcribed segments. Words are combined into sentences.
+	Sentences are cut depending on segmentation rules for subtitles.
+	"""
 	transcription = models.ForeignKey(Transcription, on_delete=models.CASCADE, related_name='transcription_segments')
 	idx = models.PositiveIntegerField(default=0)
 	start = models.FloatField(default=0.0)
@@ -93,23 +115,46 @@ class TranscriptionSegment(models.Model):
 		return f"{self.transcription.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
 
 
-class TranscriptionWord(models.Model):
-	segment = models.ForeignKey(TranscriptionSegment, on_delete=models.CASCADE, related_name='transcription_words')
-	# idx_segment = models.PositiveIntegerField(default=0)
-	idx = models.PositiveIntegerField(default=0)
-	start = models.FloatField(default=0.0)
-	end = models.FloatField(default=0.0)
-	text = models.CharField(max_length=100, default="")
+# class TranscriptionSegment(models.Model):
+# 	""" Model for storing transcribed segments. """
+# 	transcription = models.ForeignKey(Transcription, on_delete=models.CASCADE, related_name='transcription_segments')
+# 	idx = models.PositiveIntegerField(default=0)
+# 	start = models.FloatField(default=0.0)
+# 	end = models.FloatField(default=0.0)
+# 	text = models.TextField(default="")
+# 	confidence = models.FloatField(default=0.0)
 
-	class Meta:
-		ordering = ['idx']
-		indexes = [
-			models.Index(fields=['segment', 'idx']),
-			models.Index(fields=['start', 'end']),
-		]
-		constraints = [
-			models.UniqueConstraint(fields=['segment', 'idx'], name='transcription_unique_word_per_segment'),
-			models.CheckConstraint(check=Q(end__gt=F('start')), name='transcription_word_end_gt_start'),
-		]
-	def __str__(self):
-		return f"{self.id}"
+# 	class Meta:
+# 		ordering = ['idx']
+# 		indexes = [
+# 			models.Index(fields=['transcription', 'idx']),
+# 			models.Index(fields=['start', 'end']),
+# 		]
+# 		constraints = [
+# 			models.UniqueConstraint(fields=['transcription', 'idx'], name='unique_segment_per_transcription'),
+# 			models.CheckConstraint(check=Q(end__gt=F('start')), name='transcription_segment_end_gt_start'),
+# 		]
+# 	def __str__(self):
+# 		return f"{self.transcription.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
+
+
+# class TranscriptionWord(models.Model):
+# 	segment = models.ForeignKey(TranscriptionSegment, on_delete=models.CASCADE, related_name='transcription_words')
+# 	# idx_segment = models.PositiveIntegerField(default=0)
+# 	idx = models.PositiveIntegerField(default=0)
+# 	start = models.FloatField(default=0.0)
+# 	end = models.FloatField(default=0.0)
+# 	text = models.CharField(max_length=100, default="")
+
+# 	class Meta:
+# 		ordering = ['idx']
+# 		indexes = [
+# 			models.Index(fields=['segment', 'idx']),
+# 			models.Index(fields=['start', 'end']),
+# 		]
+# 		constraints = [
+# 			models.UniqueConstraint(fields=['segment', 'idx'], name='transcription_unique_word_per_segment'),
+# 			models.CheckConstraint(check=Q(end__gt=F('start')), name='transcription_word_end_gt_start'),
+# 		]
+# 	def __str__(self):
+# 		return f"{self.id}"

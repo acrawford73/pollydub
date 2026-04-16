@@ -207,33 +207,20 @@ def get_whisper_model(model_size, device_type, compute_type):
 ## based on CGPT recommendation
 
 # Detect the language of the audio file using faster-whisper
-def detect_language(media_id, user_id, audio_path, audio_duration):
-	"""Detect the language of the extracted audio file using faster_whisper.
-	Limits processing to the first settings.EXTRACT_AUDIO_LIMIT (seconds) to reduce detection time.
+def detect_language(media_id, user_id, audio_path, max_segments):
+	"""Detect the language of the extracted audio file using a short transcription.
+	Limits processing to the first settings.WHISPER_MAX_AUDIO_SEGMENTS to reduce detection time.
 	Args:
-		audio_path: Path to the temporary audio file
-		audio_duration: Duration of the audio file in seconds
+		audio_path: Path to the extracted wav audio file
+		max_segments: Maximum number of audio segments to process for language detection
 	Returns:
-		str: Language code (e.g., 'en', 'fr', 'de', 'it', 'es')
+		str: Language code (e.g., 'en', 'fr', 'de', 'it', 'es', etc.)
 	"""
-	temp_audio_path = None
-	audio_limit = settings.EXTRACT_AUDIO_LIMIT
-#	if audio_duration >= audio_limit:
 	try:
-		# Create a temporary file audio segment
-		with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
-			temp_audio_path = temp_file.name
-
-		logger.debug(f"Extracting first {audio_limit}s for language detection: source={audio_path}, path={temp_audio_path}, media={media_id}, user={user_id}")
-		# Use FFMPEG to extract the first audio up to EXTRACT_AUDIO_LIMIT (seconds)
-		# Format: WAV, PCM 16 bit, 16 kHz, Mono (optimal for Whisper)
-		extract_audio_segment(audio_path, temp_audio_path, audio_limit)
-		logger.debug(f"Successfully extracted {audio_limit}s audio segment for language detection: path={temp_audio_path}, media={media_id}, user={user_id}")
-
-		# Use a multi-language model for language detection
+		# Use a multi-language model for language detection, not the '*.en' model
 		model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 
-		# Improve transcription quality
+		# "Improve" transcription quality
 		vad_params = {
 			'min_silence_duration_ms': 500,
 		# 	'speech_duration_ms': 30,
@@ -242,20 +229,26 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		}
 
 		# Don't specify language to enable automatic detection
-		# Use the temporary 2-minute file instead of the full audio file
 		segments, info = model.transcribe(
-			temp_audio_path, 
-			language=None, 
-			temperature=0, 
+			audio_path,
+			language=None,
+			temperature=0,
 			best_of=3,
-			compression_ratio_threshold=1.3, 
-			no_speech_threshold=0.6, 
+			compression_ratio_threshold=1.3,
+			no_speech_threshold=0.6,
 #			condition_on_previous_text=False,
-			task='transcribe', 
+			task='transcribe',
 			beam_size=5,
 			vad_filter=True,
-			vad_parameters=vad_params
+			vad_parameters=vad_params,
+			without_timestamps=True
 		)
+
+		count = 0
+		for _ in segments:
+			count += 1
+			if count >= max_segments:
+				break
 		
 		# The detected language is in the info object
 		detected_language = info.language.lower()  # 'en'
@@ -289,14 +282,14 @@ def detect_language(media_id, user_id, audio_path, audio_duration):
 		media.last_error = str(e)
 		media.save(update_fields=["status", "last_error"])
 		logger.error(f"Error detecting original language: audio_path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
-	finally:
-		# Clean up the temporary audio file
-		if temp_audio_path and os.path.exists(temp_audio_path):
-			try:
-				os.unlink(temp_audio_path)
-				logger.debug(f"Cleaned up temporary file: path={temp_audio_path}, user={user_id}")
-			except Exception as e:
-				logger.warning(f"Failed to clean up temporary file: path={temp_audio_path}, user={user_id}, error='{e}'")
+	# finally:
+	# 	# Clean up the temporary audio file
+	# 	if temp_audio_path and os.path.exists(temp_audio_path):
+	# 		try:
+	# 			os.unlink(temp_audio_path)
+	# 			logger.debug(f"Cleaned up temporary file: path={temp_audio_path}, user={user_id}")
+	# 		except Exception as e:
+	# 			logger.warning(f"Failed to clean up temporary file: path={temp_audio_path}, user={user_id}, error='{e}'")
 	return original_language
 
 

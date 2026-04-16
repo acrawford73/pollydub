@@ -376,16 +376,17 @@ WHISPER_MODEL_ENGLISH = config('WHISPER_MODEL_ENGLISH', default='whisper-base.en
 # Whisper models local install location
 WHISPER_MODELS_PATH = config('WHISPER_MODELS_PATH')
 # Options: cpu, cuda, mps, vulkan, opencl
-WHISPER_DEVICE = config('WHISPER_DEVICE')
-# Options: auto, int8, int16, float16, float32
-WHISPER_COMPUTE_TYPE = config('WHISPER_COMPUTE_TYPE')
+WHISPER_DEVICE = config('WHISPER_DEVICE', default='cpu')
+# Options: auto, int8, int16, float16, float32, int8_float32
+WHISPER_COMPUTE_TYPE = config('WHISPER_COMPUTE_TYPE', default='int8_float32')
 # Performance
 WHISPER_BATCH_SIZE = int(config('WHISPER_BATCH_SIZE'))
 WHISPER_CPU_THREADS = int(config('WHISPER_CPU_THREADS'))
 WHISPER_NUM_WORKERS = int(config('WHISPER_NUM_WORKERS'))
 # Max duration (seconds) per SRT line for readability; segments are split at word boundaries
 WHISPER_SRT_MAX_DURATION = float(config('WHISPER_SEGMENT_MAX_DURATION', default=5.0))
-
+# The maximum number of audio segments to process for language detection
+WHISPER_MAX_AUDIO_SEGMENTS = int(config('WHISPER_MAX_AUDIO_SEGMENTS', default=20))
 
 ### STRIPE PAYMENTS
 STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY')
@@ -693,6 +694,7 @@ LOGGING = {
             "propagate": False,
         },
 
+		# Leave here for reference
         # "apis": {
         #     "level": config("LOG_LEVEL_APIS", default=LOG_LEVEL_APPS),
         # },
@@ -739,6 +741,7 @@ YTDLP_COOKIE_FILE = config('YTDLP_COOKIE_FILE', default=None)
 
 
 # DJANO DEBUG TOOLBAR
+# DO NOT CHANGE
 if DEBUG:
 	import mimetypes
 	mimetypes.add_type('application/javascript', '.js', True)

@@ -110,7 +110,7 @@ def extract_audio_task(self, media_id, user_id):
 		# 	denoise_audio(audio_path, media_id, media.owner.id)
 
 
-		# Also detect the native language while we're at it
+		# Detect the native language
 		logger.debug(f"Starting language detection: media={media.id}, task=extract_audio_task, user={user_id}")
 		# original_language = 'en'
 		# Get duration from metadata (JSONField is a dict)
@@ -125,7 +125,7 @@ def extract_audio_task(self, media_id, user_id):
 
 		# Detect original language
 		# string returned "en"
-		original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, audio_duration)
+		original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, settings.WHISPER_MAX_AUDIO_SEGMENTS)
 		if original_language_detected:
 			try:
 				# Ensure we have a string value (handle case where it might be a list/QuerySet)

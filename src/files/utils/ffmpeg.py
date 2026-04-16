@@ -73,6 +73,7 @@ def ffprobe_duration(media_file: Path, media_id: str) -> float:
 		raise RuntimeError(f"Failed to get duration: media={media_id}, path={media_file}, error='{str(e)}'") from e
 
 
+# Audio extracted for language detection
 def extract_audio_segment(src_path, out_path, duration):
 	logger.debug(f"Extracting audio segment: from path={src_path}, to path={out_path}, duration={duration}")
 	cmd = [
