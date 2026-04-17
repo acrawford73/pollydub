@@ -10,8 +10,6 @@ from django.conf import settings
 from files.models import Media
 from languages.models import Language
 
-from files.utils.ffmpeg import extract_audio_segment
-
 from transcriptions.utils import srt_tools
 
 logger = logging.getLogger('transcriptions')
@@ -274,7 +272,7 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 			raise ValueError(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
 		
 		original_language = detected_language
-		logger.debug(f"Supported language detected: language={detected_language}, media={media_id}, user={user_id}")
+		logger.debug(f"Supported language found in database: language={detected_language}, media={media_id}, user={user_id}")
 	
 	except Exception as e:
 		media = Media.objects.get(pk=media_id)

@@ -64,6 +64,8 @@ git clone https://huggingface.co/openai/whisper-small.en
 
 Convert each model to the CTranslate2 format.
 
+Run these commands inside the virtual environment!!!
+
 ```bash
 ct2-transformers-converter --model ~/models/whisper/whisper-base --output_dir ~/models/whisper/whisper-base-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
 
@@ -73,6 +75,13 @@ ct2-transformers-converter --model ~/models/whisper/whisper-small --output_dir ~
 
 ct2-transformers-converter --model ~/models/whisper/whisper-small.en --output_dir ~/models/whisper/whisper-small.en-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
 ```
+
+For int8_float32 example:
+
+```bash
+ct2-transformers-converter --model ~/models/whisper/whisper-base --output_dir ~/models/whisper/whisper-base-ct2-int8f32 --copy_files tokenizer.json preprocessor_config.json --quantization int8_float32
+```
+
 
 - `--copy_files tokenizer.json preprocessor_config.json` ensures tokenization info is available.
 - `--quantization` options: `float16` for smaller size, `int8` or other quantized formats may be supported by conversion tools and can reduce memory/CPU cost. Test to see what gives acceptable speed/accuracy for your server. [GitHub](https://github.com/SYSTRAN/faster-whisper?utm_source=chatgpt.com)    
@@ -152,11 +161,11 @@ Here is a minimal example using faster-whisper loading the local ct2 model direc
 from faster_whisper import WhisperModel
 
 # point this to the converted ct2 model dir you copied to the server
-MODEL_PATH = "/path/to/models/whisper/whisper-small-ct2"
+MODEL_PATH = "/path/to/models/whisper/whisper-small-ct2-int8f32"
 
 # device "cpu" and compute_type tuned for CPU. Try "int8" or "float32" or "float16"
 # compute_type must match what the converted model supports
-model = WhisperModel(MODEL_PATH, device="cpu", compute_type="int8")
+model = WhisperModel(MODEL_PATH, device="cpu", compute_type="int8_float32")
 
 audio_path = "/path/to/audio.wav"
 
