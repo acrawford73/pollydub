@@ -280,32 +280,8 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 		media.last_error = str(e)
 		media.save(update_fields=["status", "last_error"])
 		logger.error(f"Error detecting original language: audio_path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
-	# finally:
-	# 	# Clean up the temporary audio file
-	# 	if temp_audio_path and os.path.exists(temp_audio_path):
-	# 		try:
-	# 			os.unlink(temp_audio_path)
-	# 			logger.debug(f"Cleaned up temporary file: path={temp_audio_path}, user={user_id}")
-	# 		except Exception as e:
-	# 			logger.warning(f"Failed to clean up temporary file: path={temp_audio_path}, user={user_id}, error='{e}'")
+
 	return original_language
-
-
-# Bulk write of transcription segments
-# def save_segments(transcription, whisper_segments):
-# 	""" When faster-whisper returns segments, write them immediately. """
-# 	Segment.objects.bulk_create([
-# 		Segment(
-# 			transcription=transcription,
-# 			idx=seg["index"],
-# 			start=seg["start"],
-# 			end=seg["end"],
-# 			text=seg["text"].strip(),
-#			confidence=compute_confidence(seg),
-# 		)
-# 		for seg in whisper_segments
-# 	])
-
 
 
 def transcribe_to_srt(media_id, user_id, audio_path, language_code):
@@ -356,12 +332,12 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	from dataclasses import dataclass, asdict
 	logger.debug(f"Transcription info: {asdict(info)}, media={media_id}, user={user_id}")
 
-	# Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
+	## Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
 	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
-	
-	# ## Chop up the segment for readability
-	# # This is needed after adding faster-whisper batched pipeline above
+
+	# Chop up the segment for readability
+	# This is needed after adding faster-whisper batched pipeline above
 
 	# Split long segments into readable chunks (max duration per line); keep hyphenated words together
 	MAX_DURATION = settings.WHISPER_SRT_MAX_DURATION
@@ -433,26 +409,3 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 			idx += 1
 
 	return srt_lines
-
-
-	# ## IGNORE THIS - JUST FOR REFERENCE
-	# ## Original
-	# srt_lines = []
-	# idx = 1
-	# for seg in segments:
-	# 	start = seg.start
-	# 	end = seg.end
-	# 	text = seg.text.strip()
-	# 	confidence = compute_confidence(seg)
-	# 	srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence})
-
-	# 	# Log each segment as it's being transcribed
-	# 	start_time = srt_tools.format_ts(start)
-	# 	end_time = srt_tools.format_ts(end)
-	# 	logger.debug(f"Transcribe segment={idx}|{start_time}|{end_time}|{confidence}|{text}|, media={media_id}, user={user_id}")
-		
-	# 	# Progress could be tracked here
-		
-	# 	idx += 1
-
-	# return srt_lines
