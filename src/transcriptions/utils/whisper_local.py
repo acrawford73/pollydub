@@ -10,9 +10,12 @@ from django.conf import settings
 from files.models import Media
 from languages.models import Language
 
-from transcriptions.utils import srt_tools
+from transcriptions.utils import srt_tools, chunk_words
 
 logger = logging.getLogger('transcriptions')
+
+import whisperx
+
 
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
@@ -213,6 +216,10 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 		max_segments: Maximum number of audio segments to process for language detection
 	Returns:
 		str: Language code (e.g., 'en', 'fr', 'de', 'it', 'es', etc.)
+	Errors:
+		ValueError: If the language is not supported
+		FileNotFoundError: If the audio file is not found
+		Exception: If an error occurs during language detection
 	"""
 	try:
 		# Use a multi-language model for language detection, not the '*.en' model
@@ -286,10 +293,10 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 
 def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	"""
-	Primarily transcribe to English, but will also transcribe to other languages
-	Use the English-only models if the original language is English
-	Original foreign languages: French, German, Italian, Spanish
-	Whisper transcribes to English by default so specify the language code
+	Transcribe English and Foreign languages.
+	Use the English-only models if the original language is English.
+	Original foreign languages: French, German, Italian, Spanish, etc.
+	Whisper transcribes to English by default so specify the language code.
 	"""
 	# if language_code == 'en':
 	# 	model = get_whisper_model(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
@@ -308,6 +315,9 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# 	'overlap': 0.5,
 	}
 
+	# -----------------------------
+	# 1. Transcription (rough timing)
+	# -----------------------------
 	# segments, info = model.transcribe(
 	segments, info = pipeline.transcribe(
 		audio_path,
@@ -336,74 +346,123 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# Prepared for segment model bulk create
 	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
 
-	# Chop up the segment for readability
-	# This is needed after adding faster-whisper batched pipeline above
+	# Convert to WhisperX format
+	result = {
+		"segments": [
+			{
+				"start": seg.start,
+				"end": seg.end,
+				"text": seg.text,
+				"confidence": confidence
+			}
+			for seg in segments
+				confidence = compute_confidence(seg)
+		]
+	}
 
-	# Split long segments into readable chunks (max duration per line); keep hyphenated words together
-	MAX_DURATION = settings.WHISPER_SRT_MAX_DURATION
+	# -----------------------------
+	# 2. Alignment (precise timing)
+	# -----------------------------
+	model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
+
+	aligned_result = whisperx.align(result['segments'], model_a, metadata, audio_path, settings.WHISPER_DEVICE)
+
+	word_segments = aligned_result['word_segments']
+
+	# -----------------------------
+	# 3. Build subtitle chunks
+	# -----------------------------
+	subtitle_chunks = chunk_words(word_segments)
+
+	# -----------------------------
+	# 4. Build SRT data structure (list of dictionaries)
+	# -----------------------------
 	srt_lines = []
 	idx = 1
-	for seg in segments:
-		confidence = compute_confidence(seg)
-		words = getattr(seg, "words", None)
-		if not words:
-			# No word timestamps: emit one line per segment
-			start, end = seg.start, seg.end
-			text = seg.text.strip()
-			srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence, "words": []})
-			logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start)}|{srt_tools.format_ts(end)}|{confidence}|{text}|, media={media_id}, user={user_id}")
-			idx += 1
-			continue
-
-		words_list = list(words)
-		current_words = []
-		start_time = None
-		i = 0
-		while i < len(words_list):
-			word = words_list[i]
-			if start_time is None:
-				start_time = word.start
-			current_words.append(word)
-			if word.end - start_time >= MAX_DURATION and current_words:
-				# Don't end chunk with a lone hyphen: pull in following word(s) so hyphenated words stay together
-				while current_words and current_words[-1].word.strip() == "-":
-					if i + 1 < len(words_list):
-						i += 1
-						current_words.append(words_list[i])
-					else:
-						break
-				# Don't break before a word that starts with hyphen (e.g. '-renowned' after 'world')
-				while i + 1 < len(words_list) and words_list[i + 1].word.strip().startswith("-"):
-					i += 1
-					current_words.append(words_list[i])
-				end_time = current_words[-1].end
-				text = _join_words_for_srt(current_words)
-				srt_lines.append({
-					"idx": idx,
-					"start": start_time,
-					"end": end_time,
-					"text": text,
-					"confidence": confidence,
-					"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words if w.end is not None and w.start is not None and w.end > w.start],
-				})
-				logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
-				idx += 1
-				current_words = []
-				start_time = None
-			i += 1
-
-		if current_words:
-			end_time = current_words[-1].end
-			text = _join_words_for_srt(current_words)
-			srt_lines.append({
-				"idx": idx,
-				"start": start_time,
-				"end": end_time,
-				"text": text,
-				"confidence": confidence,
-				"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words if w.end is not None and w.start is not None and w.end > w.start],
-			})
-			logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
-			idx += 1
-
+	
+	for chunk in subtitle_chunks:
+		srt_lines.append({
+			"idx": idx,
+			"start": chunk["start"],
+			"end": chunk["end"],
+			"text": chunk["text"],
+			"confidence": chunk["confidence"],
+			"words": [{"text": w["word"], "start": w["start"], "end": w["end"]} for w in chunk["words"]]
+		})
+		logger.debug(f"Transcribe chunk={idx}|{srt_tools.format_ts(chunk['start'])}|{srt_tools.format_ts(chunk['end'])}|{chunk['confidence']}|{chunk['text']}|, media={media_id}, user={user_id}")
+		idx += 1
 	return srt_lines
+	
+
+
+	# # Chop up the segment for readability
+	# # This is needed after adding faster-whisper batched pipeline above
+
+	# # Split long segments into readable chunks (max duration per line); keep hyphenated words together
+	# MAX_SEGMENT_DURATION = settings.WHISPER_SEGMENT_MAX_DURATION
+	# srt_lines = []
+	# idx = 1
+	# for seg in segments:
+	# 	confidence = compute_confidence(seg)
+	# 	words = getattr(seg, "words", None)
+	# 	if not words:
+	# 		# No word timestamps: emit one line per segment
+	# 		start, end = seg.start, seg.end
+	# 		text = seg.text.strip()
+	# 		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence, "words": []})
+	# 		logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start)}|{srt_tools.format_ts(end)}|{confidence}|{text}|, media={media_id}, user={user_id}")
+	# 		idx += 1
+	# 		continue
+
+	# 	words_list = list(words)
+	# 	current_words = []
+	# 	start_time = None
+	# 	i = 0
+	# 	while i < len(words_list):
+	# 		word = words_list[i]
+	# 		if start_time is None:
+	# 			start_time = word.start
+	# 		current_words.append(word)
+	# 		if word.end - start_time >= MAX_SEGMENT_DURATION and current_words:
+	# 			# Don't end chunk with a lone hyphen: pull in following word(s) so hyphenated words stay together
+	# 			while current_words and current_words[-1].word.strip() == "-":
+	# 				if i + 1 < len(words_list):
+	# 					i += 1
+	# 					current_words.append(words_list[i])
+	# 				else:
+	# 					break
+	# 			# Don't break before a word that starts with hyphen (e.g. '-renowned' after 'world')
+	# 			while i + 1 < len(words_list) and words_list[i + 1].word.strip().startswith("-"):
+	# 				i += 1
+	# 				current_words.append(words_list[i])
+	# 			end_time = current_words[-1].end
+	# 			text = _join_words_for_srt(current_words)
+	# 			srt_lines.append({
+	# 				"idx": idx,
+	# 				"start": start_time,
+	# 				"end": end_time,
+	# 				"text": text,
+	# 				"confidence": confidence,
+	# 				"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words if w.end is not None and w.start is not None and w.end > w.start],
+	# 			})
+	# 			logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
+	# 			idx += 1
+	# 			current_words = []
+	# 			start_time = None
+	# 		i += 1
+
+	# 	if current_words:
+	# 		end_time = current_words[-1].end
+	# 		text = _join_words_for_srt(current_words)
+	# 		srt_lines.append({
+	# 			"idx": idx,
+	# 			"start": start_time,
+	# 			"end": end_time,
+	# 			"text": text,
+	# 			"confidence": confidence,
+	# 			"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words if w.end is not None and w.start is not None and w.end > w.start],
+	# 		})
+	# 		logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
+	# 		idx += 1
+
+	# return srt_lines

@@ -9,6 +9,9 @@ from django.conf import settings
 
 
 class CustomUserManager(UserManager):
+	"""
+	Custom user manager for the custom authentication system.
+	"""
 	def _create_user(self, email, password, **extra_fields):
 		if not email:
 			raise ValueError("Email must be set")
@@ -33,8 +36,10 @@ class CustomUserManager(UserManager):
 		return self._create_user(email, password, **extra_fields)
 
 
-# All users are stored here
 class User(AbstractUser):
+	"""
+	User model for the custom authentication system.
+	"""
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	username = None
 	email = models.EmailField(_("email address"), unique=True,)
@@ -49,9 +54,11 @@ class User(AbstractUser):
 
 
 class UserProfile(models.Model):
+	"""
+	User profile model for the custom authentication system.
+	"""
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
 	bio = models.TextField()
 	def __str__(self):
 		return f"{self.__class__.__name__} object for {self.user}"
-

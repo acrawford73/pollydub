@@ -384,7 +384,7 @@ WHISPER_BATCH_SIZE = int(config('WHISPER_BATCH_SIZE'))
 WHISPER_CPU_THREADS = int(config('WHISPER_CPU_THREADS'))
 WHISPER_NUM_WORKERS = int(config('WHISPER_NUM_WORKERS'))
 # Max duration (seconds) per SRT line for readability; segments are split at word boundaries
-WHISPER_SRT_MAX_DURATION = float(config('WHISPER_SEGMENT_MAX_DURATION', default=5.0))
+WHISPER_SEGMENT_MAX_DURATION = float(config('WHISPER_SEGMENT_MAX_DURATION', default=5.0))
 # The maximum number of audio segments to process for language detection
 WHISPER_MAX_AUDIO_SEGMENTS = int(config('WHISPER_MAX_AUDIO_SEGMENTS', default=20))
 
