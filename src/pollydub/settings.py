@@ -370,9 +370,9 @@ EXTRACT_AUDIO_LIMIT = int(config('EXTRACT_AUDIO_LIMIT', default=300))
 
 # WHISPER
 # Local options: tiny, base, small
-WHISPER_MODEL = config('WHISPER_MODEL', default='whisper-small-ct2')
+WHISPER_MODEL = config('WHISPER_MODEL', default='whisper-base-ct2-int8f32')
 # English-only transcription model. Options: tiny_en, base_en, small_en
-WHISPER_MODEL_ENGLISH = config('WHISPER_MODEL_ENGLISH', default='whisper-base.en-ct2')
+WHISPER_MODEL_ENGLISH = config('WHISPER_MODEL_ENGLISH', default='whisper-base.en-ct2-int8f32')
 # Whisper models local install location
 WHISPER_MODELS_PATH = config('WHISPER_MODELS_PATH')
 # Options: cpu, cuda, mps, vulkan, opencl
