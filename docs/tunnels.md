@@ -8,7 +8,7 @@ Prepare SSH keys specifically for SSH tunnel use. The same key will be used for 
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/tunnel -C "tunnel"
-ssh-copy-id -i ~/.ssh/tunnel.pub ubuntu@your-server-ip
+ssh-copy-id -i ~/.ssh/tunnel.pub ubuntu@remote-server-ip
 ```
 
 ## Setup Systemd for PostgreSQL Tunnel
@@ -24,7 +24,7 @@ After=network.target
 User=ubuntu
 Group=ubuntu
 ExecStartPre=/bin/sleep 10
-ExecStart=/usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 5432:localhost:5432 ubuntu@server-ip -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -o ServerAliveCountMax=3
+ExecStart=/usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 5432:localhost:5432 ubuntu@remote-server-ip -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -o ServerAliveCountMax=3
 Restart=always
 RestartSec=10
 # Make sure your known_hosts file doesn’t cause interactive prompts
@@ -59,7 +59,7 @@ sudo systemctl status postgres-tunnel
      Memory: 1.8M
         CPU: 71ms
      CGroup: /system.slice/postgres-tunnel.service
-             └─5398 /usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 5432:localhost:5432 ubuntu@server-ip -o ExitOnForwardF>
+             └─5398 /usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 5432:localhost:5432 ubuntu@remote-server-ip -o ExitOnForwardF>
 ```
 
 Verify PostgreSQL port.
@@ -90,7 +90,7 @@ After=network.target
 User=ubuntu
 Group=ubuntu
 ExecStartPre=/bin/sleep 10
-ExecStart=/usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 6379:localhost:6379 ubuntu@server-ip -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -o ServerAliveCountMax=3
+ExecStart=/usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 6379:localhost:6379 ubuntu@remote-server-ip -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -o ServerAliveCountMax=3
 Restart=always
 RestartSec=10
 # Make sure your known_hosts file doesn’t cause interactive prompts
@@ -124,7 +124,7 @@ sudo systemctl status redis-tunnel
      Memory: 1.8M
         CPU: 71ms
      CGroup: /system.slice/redis-tunnel.service
-             └─5398 /usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 6379:localhost:6379 ubuntu@server-ip -o ExitOnForwardF>
+             └─5398 /usr/bin/ssh -i /home/ubuntu/.ssh/tunnel -N -L 6379:localhost:6379 ubuntu@remote-server-ip -o ExitOnForwardF>
 ```
 
 Verify Redis port.

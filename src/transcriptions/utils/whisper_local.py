@@ -10,7 +10,7 @@ from django.conf import settings
 from files.models import Media
 from languages.models import Language
 
-from transcriptions.utils import srt_tools, chunk_words
+from transcriptions.utils import srt_tools
 
 logger = logging.getLogger('transcriptions')
 
@@ -346,33 +346,40 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# Prepared for segment model bulk create
 	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
 
+	# -----------------------------
+	# 2. Alignment (precise timing)
+	# -----------------------------
+
 	# Convert to WhisperX format
 	result = {
 		"segments": [
 			{
+				"idx": idx,
 				"start": seg.start,
 				"end": seg.end,
 				"text": seg.text,
-				"confidence": confidence
+				"confidence": compute_confidence(seg),
+				"words": [{"text": w.word, "start": w.start, "end": w.end} for w in seg.words],
 			}
-			for seg in segments
-				confidence = compute_confidence(seg)
+			for idx, seg in enumerate(segments, start=1)
 		]
 	}
 
-	# -----------------------------
-	# 2. Alignment (precise timing)
-	# -----------------------------
 	model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
 
-	aligned_result = whisperx.align(result['segments'], model_a, metadata, audio_path, settings.WHISPER_DEVICE)
+	try:
+		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio_path, settings.WHISPER_DEVICE)
+		logger.info(f"Aligned transcription result: media={media_id}, user={user_id}")
+	except Exception as e:
+		logger.error(f"Error aligning transcription segments: media={media_id}, user={user_id}, error='{e}'")
+		raise e
 
 	word_segments = aligned_result['word_segments']
 
 	# -----------------------------
 	# 3. Build subtitle chunks
 	# -----------------------------
-	subtitle_chunks = chunk_words(word_segments)
+	subtitle_chunks = srt_tools.chunk_words(word_segments)
 
 	# -----------------------------
 	# 4. Build SRT data structure (list of dictionaries)
