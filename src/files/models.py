@@ -48,12 +48,13 @@ class Media(models.Model):
 		ENCODING = 'Encoding'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
-	
+
 	class MediaType(models.TextChoices):
 		VIDEO = 'video'
 		AUDIO = 'audio'
 
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+	# upload_id = models.UUIDField(null=True, blank=True, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='medias')
 	title = models.CharField(default="", max_length=255, null=False, blank=False)
 	description = models.CharField(max_length=500, null=True, blank=True, help_text='500 characters max.')

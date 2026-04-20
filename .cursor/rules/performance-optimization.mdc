@@ -3,6 +3,7 @@ alwaysApply: true
 description: Focus on performance optimization techniques in all files of the project.
 globs: **/*.*
 ---
+- Use Python version 3.11 for all code samples.
 - Optimize query performance using Django ORM's select_related and prefetch_related for related object fetching.
 - Use Django’s cache framework with backend support (e.g., Redis) to reduce database load.
 - Implement PostgreSQL database indexing and query optimization techniques for better performance.

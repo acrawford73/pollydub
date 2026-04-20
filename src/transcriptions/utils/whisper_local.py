@@ -351,9 +351,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 			start, end = seg.start, seg.end
 			text = seg.text.strip()
 			srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence, "words": []})
-			logger.debug(
-				f"Transcribe segment={idx}|{srt_tools.format_ts(start)}|{srt_tools.format_ts(end)}|{confidence}|{text}|, media={media_id}, user={user_id}"
-			)
+			logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start)}|{srt_tools.format_ts(end)}|{confidence}|{text}|, media={media_id}, user={user_id}")
 			idx += 1
 			continue
 
