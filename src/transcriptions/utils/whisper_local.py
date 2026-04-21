@@ -33,41 +33,6 @@ _whisper_lock = Lock()
 # https://github.com/SYSTRAN/faster-whisper
 
 
-def compute_confidence(seg):
-	score = 1.0
-	if seg.avg_logprob is not None:
-		score *= min(1.0, max(0.0, (seg.avg_logprob + 1.0)))
-	if seg.no_speech_prob is not None:
-		score *= (1.0 - seg.no_speech_prob)
-	if seg.compression_ratio is not None:
-		if seg.compression_ratio > 2.4:
-			score *= 0.5
-	return round(score, 3)
-
-
-def _join_words_for_srt(words):
-	"""
-	Join word tokens for one SRT line. 
-	Collapse space around hyphen so hyphenated words stay together.
-	(e.g. 'world -renowned' -> 'world-renowned').
-	"""
-	text = " ".join(w.word.strip() for w in words)
-	replacements = (
-		(" - ", "-"),
-		(" -", "-"),
-		(" ,", ","),
-		(" .", "."),
-		(" !", "!"),
-		(" ?", "?"),
-		(" :", ":"),
-		(" ;", ";"),
-		(" %", "%"),
-	)
-	for old, new in replacements:
-		text = text.replace(old, new)
-	return text
-
-
 ### Persist Whisper model in system memory
 
 # - Each Celery worker process loads both models
@@ -237,16 +202,16 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 		segments, info = model.transcribe(
 			audio_path,
 			language=None,
-			temperature=0,
-			best_of=3,
-			compression_ratio_threshold=1.3,
-			no_speech_threshold=0.6,
+			#temperature=0,
+			#best_of=3,
+			#compression_ratio_threshold=1.3,
+			#no_speech_threshold=0.6,
 #			condition_on_previous_text=False,
 			task='transcribe',
 			beam_size=5,
 			vad_filter=True,
 			vad_parameters=vad_params,
-			without_timestamps=True
+			without_timestamps=False
 		)
 
 		count = 0
@@ -354,14 +319,12 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	result = {
 		"segments": [
 			{
-				"idx": idx,
 				"start": seg.start,
 				"end": seg.end,
 				"text": seg.text,
-				"confidence": compute_confidence(seg),
-				"words": [{"text": w.word, "start": w.start, "end": w.end} for w in seg.words],
+				#"confidence": srt_tools.compute_confidence(seg),
 			}
-			for idx, seg in enumerate(segments, start=1)
+			for seg in segments
 		]
 	}
 
@@ -385,19 +348,17 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# 4. Build SRT data structure (list of dictionaries)
 	# -----------------------------
 	srt_lines = []
-	idx = 1
-	
-	for chunk in subtitle_chunks:
+
+	for idx, chunk in enumerate(subtitle_chunks, start=1):
 		srt_lines.append({
 			"idx": idx,
 			"start": chunk["start"],
 			"end": chunk["end"],
 			"text": chunk["text"],
-			"confidence": chunk["confidence"],
+			#"confidence": chunk["confidence"],
 			"words": [{"text": w["word"], "start": w["start"], "end": w["end"]} for w in chunk["words"]]
 		})
 		logger.debug(f"Transcribe chunk={idx}|{srt_tools.format_ts(chunk['start'])}|{srt_tools.format_ts(chunk['end'])}|{chunk['confidence']}|{chunk['text']}|, media={media_id}, user={user_id}")
-		idx += 1
 	return srt_lines
 	
 
@@ -410,7 +371,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# srt_lines = []
 	# idx = 1
 	# for seg in segments:
-	# 	confidence = compute_confidence(seg)
+	# 	confidence = srt_tools.compute_confidence(seg)
 	# 	words = getattr(seg, "words", None)
 	# 	if not words:
 	# 		# No word timestamps: emit one line per segment
@@ -443,7 +404,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# 				i += 1
 	# 				current_words.append(words_list[i])
 	# 			end_time = current_words[-1].end
-	# 			text = _join_words_for_srt(current_words)
+	# 			text = srt_tools.join_words_for_srt(current_words)
 	# 			srt_lines.append({
 	# 				"idx": idx,
 	# 				"start": start_time,
@@ -460,7 +421,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	# 	if current_words:
 	# 		end_time = current_words[-1].end
-	# 		text = _join_words_for_srt(current_words)
+	# 		text = srt_tools.join_words_for_srt(current_words)
 	# 		srt_lines.append({
 	# 			"idx": idx,
 	# 			"start": start_time,

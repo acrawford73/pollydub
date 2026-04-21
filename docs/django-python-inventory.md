@@ -1,6 +1,6 @@
 # Django Python inventory
 
-Auto-generated inventory of module-level `class`, `def`, and `async def` in each Django app under `src/`, plus the `pollydub` project package. Methods and nested definitions are omitted. `**/migrations/**` paths are excluded.
+Auto-generated inventory of the full source line of each module-level `class`, `def`, and `async def` in each Django app under `src/`, plus the `pollydub` project package. Methods and nested definitions are omitted. `**/migrations/**` paths are excluded. Files with no top-level classes or functions are omitted.
 
 Regenerate:
 
@@ -10,866 +10,620 @@ python scripts/generate_django_python_inventory.py
 
 ## apis
 
-### __init__.py
-*(no top-level classes or functions)*
-
-### admin.py
-*(no top-level classes or functions)*
-
 ### apps.py
-- `class ApisConfig` — line 4
+- `class ApisConfig(AppConfig):`
 
 ### authentication.py
-- `class APIKeyAuthentication` — line 11
-
-### filters.py
-*(no top-level classes or functions)*
-
-### models.py
-*(no top-level classes or functions)*
+- `class APIKeyAuthentication(authentication.BaseAuthentication):`
 
 ### permissions.py
-- `class IsReadOnly` — line 4
-- `class IsAdminUserForObject` — line 13
-- `class AuthorModifyOrReadOnly` — line 18
+- `class IsReadOnly(permissions.BasePermission):`
+- `class IsAdminUserForObject(permissions.IsAdminUser):`
+- `class AuthorModifyOrReadOnly(permissions.IsAuthenticatedOrReadOnly):`
 
 ### serializers.py
-- `class ChunkedUploadSerializerList` — line 19
-- `class ChunkedUploadSerializerDetail` — line 27
-- `class ChunkedUploadSerializerStatus` — line 34
-- `class TranscriptionSerializerList` — line 42
-- `class TranscriptionSerializerNested` — line 51
-- `class TranscriptionSegmentSerializerList` — line 59
-- `class TranscriptionSerializerDetail` — line 66
-- `class TranscriptionSerializerStatus` — line 76
-- `class TranslationSerializerList` — line 85
-- `class TranslationSerializerNested` — line 94
-- `class TranslationSegmentSerializerList` — line 102
-- `class TranslationSerializerDetail` — line 109
-- `class TranslationSerializerStatus` — line 119
-- `class EncodeSerializerList` — line 128
-- `class EncodeSerializerNested` — line 137
-- `class EncodeSerializerDetail` — line 144
-- `class EncodeSerializerStatus` — line 154
-- `class DubSerializerList` — line 163
-- `class DubSerializerNested` — line 172
-- `class DubSerializerDetail` — line 179
-- `class DubSerializerStatus` — line 186
-- `class MediaSerializerList` — line 195
-- `class MediaSerializerDetail` — line 204
-- `class MediaSerializerStatus` — line 218
-- `class MediaFormatSerializerList` — line 225
-- `class LanguageSerializerList` — line 234
-
-### tests.py
-*(no top-level classes or functions)*
+- `class ChunkedUploadSerializerList(serializers.ModelSerializer):`
+- `class ChunkedUploadSerializerDetail(serializers.ModelSerializer):`
+- `class ChunkedUploadSerializerStatus(serializers.ModelSerializer):`
+- `class TranscriptionSerializerList(serializers.ModelSerializer):`
+- `class TranscriptionSerializerNested(serializers.ModelSerializer):`
+- `class TranscriptionSegmentSerializerList(serializers.ModelSerializer):`
+- `class TranscriptionSerializerDetail(serializers.ModelSerializer):`
+- `class TranscriptionSerializerStatus(serializers.ModelSerializer):`
+- `class TranslationSerializerList(serializers.ModelSerializer):`
+- `class TranslationSerializerNested(serializers.ModelSerializer):`
+- `class TranslationSegmentSerializerList(serializers.ModelSerializer):`
+- `class TranslationSerializerDetail(serializers.ModelSerializer):`
+- `class TranslationSerializerStatus(serializers.ModelSerializer):`
+- `class EncodeSerializerList(serializers.ModelSerializer):`
+- `class EncodeSerializerNested(serializers.ModelSerializer):`
+- `class EncodeSerializerDetail(serializers.ModelSerializer):`
+- `class EncodeSerializerStatus(serializers.ModelSerializer):`
+- `class DubSerializerList(serializers.ModelSerializer):`
+- `class DubSerializerNested(serializers.ModelSerializer):`
+- `class DubSerializerDetail(serializers.ModelSerializer):`
+- `class DubSerializerStatus(serializers.ModelSerializer):`
+- `class MediaSerializerList(serializers.ModelSerializer):`
+- `class MediaSerializerDetail(serializers.ModelSerializer):`
+- `class MediaSerializerStatus(serializers.ModelSerializer):`
+- `class MediaFormatSerializerList(serializers.ModelSerializer):`
+- `class LanguageSerializerList(serializers.ModelSerializer):`
 
 ### throttling.py
-- `class AnonSustainedThrottle` — line 3
-- `class AnonBurstThrottle` — line 6
-- `class UserSustainedThrottle` — line 9
-- `class UserBurstThrottle` — line 12
-
-### urls.py
-*(no top-level classes or functions)*
+- `class AnonSustainedThrottle(AnonRateThrottle):`
+- `class AnonBurstThrottle(AnonRateThrottle):`
+- `class UserSustainedThrottle(UserRateThrottle):`
+- `class UserBurstThrottle(UserRateThrottle):`
 
 ### views.py
-- `class ChunkedUploadListAPI` — line 35
-- `class ChunkedUploadDetailAPI` — line 47
-- `class ChunkedUploadStatusAPI` — line 62
-- `class MediaListAPI` — line 79
-- `class MediaDetailAPI` — line 92
-- `class MediaStatusAPI` — line 107
-- `class MediaFormatAPI` — line 122
-- `class TranscriptionListAPI` — line 134
-- `class TranscriptionDetailAPI` — line 146
-- `class TranscriptionStatusAPI` — line 161
-- `class TranslationListAPI` — line 178
-- `class TranslationDetailAPI` — line 190
-- `class TranslationStatusAPI` — line 205
-- `class DubListAPI` — line 222
-- `class DubDetailAPI` — line 234
-- `class DubStatusAPI` — line 249
-- `class EncodeListAPI` — line 266
-- `class EncodeDetailAPI` — line 278
-- `class EncodeStatusAPI` — line 293
-- `class LanguageListAPI` — line 310
+- `class ChunkedUploadListAPI(generics.ListAPIView):`
+- `class ChunkedUploadDetailAPI(generics.RetrieveAPIView):`
+- `class ChunkedUploadStatusAPI(generics.RetrieveAPIView):`
+- `class MediaListAPI(generics.ListAPIView):`
+- `class MediaDetailAPI(generics.RetrieveAPIView):`
+- `class MediaStatusAPI(generics.RetrieveAPIView):`
+- `class MediaFormatAPI(generics.ListAPIView):`
+- `class TranscriptionListAPI(generics.ListAPIView):`
+- `class TranscriptionDetailAPI(generics.RetrieveAPIView):`
+- `class TranscriptionStatusAPI(generics.RetrieveAPIView):`
+- `class TranslationListAPI(generics.ListAPIView):`
+- `class TranslationDetailAPI(generics.RetrieveAPIView):`
+- `class TranslationStatusAPI(generics.RetrieveAPIView):`
+- `class DubListAPI(generics.ListAPIView):`
+- `class DubDetailAPI(generics.RetrieveAPIView):`
+- `class DubStatusAPI(generics.RetrieveAPIView):`
+- `class EncodeListAPI(generics.ListAPIView):`
+- `class EncodeDetailAPI(generics.RetrieveAPIView):`
+- `class EncodeStatusAPI(generics.RetrieveAPIView):`
+- `class LanguageListAPI(generics.ListAPIView):`
 
 ## core
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class LoggerConfigAdmin` — line 7
+- `class LoggerConfigAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class CoreConfig` — line 4
+- `class CoreConfig(AppConfig):`
 
 ### middleware.py
-- `class DynamicLogLevelMiddleware` — line 4
+- `class DynamicLogLevelMiddleware:`
 
 ### models.py
-- `class LoggerConfig` — line 4
+- `class LoggerConfig(models.Model):`
 
 ### signals.py
-- `def rebuild_cache` — line 13
-- `def update_logger_on_save` — line 42
-- `def update_logger_on_delete` — line 47
+- `def rebuild_cache():`
+- `def update_logger_on_save(sender, instance, **kwargs):`
+- `def update_logger_on_delete(sender, **kwargs):`
 
 ### tasks.py
-- `class BaseTaskWithRetry` — line 10
-- `def clear_sessions` — line 18
-
-### templatetags/__init__.py
-*(no top-level classes or functions)*
+- `class BaseTaskWithRetry(Task):`
+- `def clear_sessions(self):`
 
 ### templatetags/core_filters.py
-- `def row` — line 13
-- `def endrow` — line 18
-- `def col` — line 23
-- `def endcol` — line 28
-- `def duration_format` — line 33
-- `def srt_timestamp_format` — line 68
-- `def div` — line 82
-- `def mul` — line 96
-- `def sub` — line 110
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `def row(extra_classes=""):`
+- `def endrow():`
+- `def col(extra_classes=""):`
+- `def endcol():`
+- `def duration_format(value):`
+- `def srt_timestamp_format(value):`
+- `def div(value, arg):`
+- `def mul(value, arg):`
+- `def sub(value, arg):`
 
 ### utils.py
-- `def rebuild_cache_from_db` — line 34
-- `def apply_cached_log_levels` — line 62
+- `def rebuild_cache_from_db():`
+- `def apply_cached_log_levels():`
 
 ### views.py
-- `class Terms` — line 12
-- `class Privacy` — line 21
-- `class License` — line 30
-- `class Help` — line 39
-- `class Guidelines` — line 48
-- `class FAQ` — line 57
-- `class Pricing` — line 66
-- `class Robots` — line 76
-- `class Security` — line 81
+- `class Terms(TemplateView):`
+- `class Privacy(TemplateView):`
+- `class License(TemplateView):`
+- `class Help(LoginRequiredMixin, TemplateView):`
+- `class Guidelines(TemplateView):`
+- `class FAQ(TemplateView):`
+- `class Pricing(TemplateView):`
+- `class Robots(TemplateView):`
+- `class Security(TemplateView):`
 
 ## custom_auth
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class SessionAdmin` — line 17
-- `class CustomUserAdmin` — line 28
+- `class SessionAdmin(admin.ModelAdmin):`
+- `class CustomUserAdmin(UserAdmin):`
 
 ### apps.py
-- `class CustomAuthConfig` — line 4
+- `class CustomAuthConfig(AppConfig):`
 
 ### forms.py
-- `class CustomRegistrationForm` — line 9
-- `class CustomAuthenticationForm` — line 26
+- `class CustomRegistrationForm(RegistrationForm):`
+- `class CustomAuthenticationForm(AuthenticationForm):`
 
 ### models.py
-- `class CustomUserManager` — line 11
-- `class User` — line 39
-- `class UserProfile` — line 56
+- `class CustomUserManager(UserManager):`
+- `class User(AbstractUser):`
+- `class UserProfile(models.Model):`
 
 ### owner.py
-- `class OwnerListView` — line 6
-- `class OwnerDetailView` — line 19
-- `class OwnerCreateView` — line 31
-- `class OwnerUpdateView` — line 46
-- `class OwnerDeleteView` — line 62
-- `class OwnerTemplateView` — line 77
-- `class OwnerFormView` — line 86
-- `class OwnerView` — line 95
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `class OwnerListView(LoginRequiredMixin, ListView):`
+- `class OwnerDetailView(LoginRequiredMixin, DetailView):`
+- `class OwnerCreateView(LoginRequiredMixin, CreateView):`
+- `class OwnerUpdateView(LoginRequiredMixin, UpdateView):`
+- `class OwnerDeleteView(LoginRequiredMixin, DeleteView):`
+- `class OwnerTemplateView(LoginRequiredMixin, TemplateView):`
+- `class OwnerFormView(LoginRequiredMixin, FormView):`
+- `class OwnerView(LoginRequiredMixin, View):`
 
 ### views.py
-- `class CustomPasswordResetView` — line 34
-- `class CustomPasswordResetConfirmView` — line 60
-- `class CustomPasswordResetDoneView` — line 70
-- `class CustomRegistrationView` — line 83
-- `class CustomLoginView` — line 95
-- `def profile` — line 105
-- `def api_access_request` — line 124
-- `def api_access_revoke` — line 139
-- `def api_access_done` — line 151
-- `def password_change` — line 162
-- `def password_change_done` — line 167
+- `class CustomPasswordResetView(FormView):`
+- `class CustomPasswordResetConfirmView(PasswordResetConfirmView):`
+- `class CustomPasswordResetDoneView(PasswordResetDoneView):`
+- `class CustomRegistrationView(RegistrationView):`
+- `class CustomLoginView(LoginView):`
+- `def profile(request):`
+- `def api_access_request(request):`
+- `def api_access_revoke(request):`
+- `def api_access_done(request):`
+- `def password_change(request):`
+- `def password_change_done(request):`
 
 ## dictionaries
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class DictionaryAdmin` — line 8
-- `class DictionaryUserAdmin` — line 17
-- `class InterjectionAdmin` — line 26
-- `class NoBreakAfterAdmin` — line 35
+- `class DictionaryAdmin(admin.ModelAdmin):`
+- `class DictionaryUserAdmin(admin.ModelAdmin):`
+- `class InterjectionAdmin(admin.ModelAdmin):`
+- `class NoBreakAfterAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class DictionariesConfig` — line 4
+- `class DictionariesConfig(AppConfig):`
 
 ### models.py
-- `class Dictionary` — line 11
-- `class DictionaryUser` — line 28
-- `class Interjection` — line 43
-- `class NoBreakAfter` — line 52
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `class Dictionary(models.Model):`
+- `class DictionaryUser(models.Model):`
+- `class Interjection(models.Model):`
+- `class NoBreakAfter(models.Model):`
 
 ### views.py
-- `def _initial_language_english` — line 20
-- `class DictionaryListView` — line 27
-- `class DictionaryDetailView` — line 44
-- `class DictionaryCreateView` — line 60
-- `class DictionaryUpdateView` — line 79
-- `class DictionaryDeleteView` — line 94
-- `class DictionaryUserListView` — line 110
-- `class DictionaryUserDetailView` — line 127
-- `class DictionaryUserCreateView` — line 143
-- `class DictionaryUserUpdateView` — line 162
-- `class DictionaryUserDeleteView` — line 177
+- `def _initial_language_english():`
+- `class DictionaryListView(LoginRequiredMixin, ListView):`
+- `class DictionaryDetailView(LoginRequiredMixin, DetailView):`
+- `class DictionaryCreateView(LoginRequiredMixin, CreateView):`
+- `class DictionaryUpdateView(LoginRequiredMixin, UpdateView):`
+- `class DictionaryDeleteView(LoginRequiredMixin, DeleteView):`
+- `class DictionaryUserListView(OwnerListView):`
+- `class DictionaryUserDetailView(OwnerDetailView):`
+- `class DictionaryUserCreateView(OwnerCreateView):`
+- `class DictionaryUserUpdateView(OwnerUpdateView):`
+- `class DictionaryUserDeleteView(OwnerDeleteView):`
 
 ## downloads
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class DownloadAdmin` — line 6
-- `class PlatformAdmin` — line 15
+- `class DownloadAdmin(admin.ModelAdmin):`
+- `class PlatformAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class DownloadsConfig` — line 4
+- `class DownloadsConfig(AppConfig):`
 
 ### forms.py
-- `class DownloadForm` — line 9
+- `class DownloadForm(forms.ModelForm):`
 
 ### models.py
-- `def media_path` — line 19
-- `class Download` — line 24
-- `class DownloadPlatform` — line 88
+- `def media_path(instance, filename):`
+- `class Download(models.Model):`
+- `class DownloadPlatform(models.Model):`
 
 ### tasks.py
-- `def _progress_hook_factory` — line 31
-- `def _download_media_ytdlp` — line 65
-- `def download_task_ytdlp` — line 137
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `def _progress_hook_factory(download_id, download_obj):`
+- `def _download_media_ytdlp(self, download_id, download_url, user_id, temp_dir):`
+- `def download_task_ytdlp(self, download_id, user_id):`
 
 ### utils.py
-- `def determine_platform` — line 9
+- `def determine_platform(download_url):`
 
 ### views.py
-- `class DownloadView` — line 19
-- `class DownloadStatusJSONView` — line 45
+- `class DownloadView(LoginRequiredMixin, View):`
+- `class DownloadStatusJSONView(LoginRequiredMixin, View):`
 
 ## dubs
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class DubAdmin` — line 6
-- `class VoiceAdmin` — line 18
+- `class DubAdmin(admin.ModelAdmin):`
+- `class VoiceAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class DubsConfig` — line 4
+- `class DubsConfig(AppConfig):`
 
 ### forms.py
-- `class DubForm` — line 5
+- `class DubForm(forms.ModelForm):`
 
 ### models.py
-- `def dub_path` — line 21
-- `class Dub` — line 26
-- `class Voice` — line 75
-
-### tasks.py
-*(no top-level classes or functions)*
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
-
-### utils/__init__.py
-*(no top-level classes or functions)*
-
-### utils/ffmpeg.py
-*(no top-level classes or functions)*
+- `def dub_path(instance, filename):`
+- `class Dub(models.Model):`
+- `class Voice(models.Model):`
 
 ### views.py
-- `class DubQueueView` — line 37
-- `class DubTriggerProcessView` — line 70
-- `class DubListView` — line 81
-- `class DubDetailView` — line 98
-- `class DubUpdateView` — line 114
-- `class DubDeleteView` — line 129
+- `class DubQueueView(OwnerFormView):`
+- `class DubTriggerProcessView(LoginRequiredMixin, View):`
+- `class DubListView(OwnerListView):`
+- `class DubDetailView(OwnerDetailView):`
+- `class DubUpdateView(OwnerUpdateView):`
+- `class DubDeleteView(OwnerDeleteView):`
 
 ## encodes
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class EncodeAdmin` — line 6
-- `class EncodeProfileAdmin` — line 18
-- `class CaptionTypeAdmin` — line 28
-- `class STTModeAdmin` — line 36
+- `class EncodeAdmin(admin.ModelAdmin):`
+- `class EncodeProfileAdmin(admin.ModelAdmin):`
+- `class CaptionTypeAdmin(admin.ModelAdmin):`
+- `class STTModeAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class EncodesConfig` — line 4
+- `class EncodesConfig(AppConfig):`
 
 ### forms.py
-- `class EncodeSelectTranscriptionForm` — line 8
-- `class EncodeSelectTranslationForm` — line 22
+- `class EncodeSelectTranscriptionForm(forms.Form):`
+- `class EncodeSelectTranslationForm(forms.Form):`
 
 ### models.py
-- `class EncodeProfile` — line 28
-- `def encode_path` — line 56
-- `class Encode` — line 61
-- `class CaptionType` — line 121
-- `class STTMode` — line 130
+- `class EncodeProfile(models.Model):`
+- `def encode_path(instance, filename):`
+- `class Encode(models.Model):`
+- `class CaptionType(models.Model):`
+- `class STTMode(models.Model):`
 
 ### tasks.py
-- `def create_srt_file` — line 32
-- `def cleanup_encode_file` — line 46
-- `class BaseTaskWithRetry` — line 58
-- `def encode_caption_task` — line 67
-- `def calculate_checksum_task` — line 260
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
-
-### utils/__init__.py
-*(no top-level classes or functions)*
+- `def create_srt_file(segments, file_path):`
+- `def cleanup_encode_file(path, media_id, user_id, context="cleanup"):`
+- `class BaseTaskWithRetry(Task):`
+- `def encode_caption_task(self, media_id, stt_type, caption_type, multi):`
+- `def calculate_checksum_task(self, encode_id):`
 
 ### utils/ffmpeg.py
-- `def burn_srt_into_video` — line 19
-- `def insert_srt_into_video` — line 89
-- `def insert_multi_srt_into_video` — line 150
+- `def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font):`
+- `def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native):`
+- `def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, subtitle_inputs):`
 
 ### views.py
-- `class EncodeQueueTranscriptionCaptionsView` — line 37
-- `class EncodeQueueTranscriptionSubtitlesView` — line 49
-- `class EncodeQueueTranslationCaptionsView` — line 60
-- `class EncodeQueueTranslationSubtitlesView` — line 72
-- `class EncodeQueueTranslationSubtitlesMultiView` — line 83
-- `class EncodeListView` — line 99
-- `class EncodeDetailView` — line 115
-- `class EncodeDeleteView` — line 129
-- `class EncodeTaskStatusJSONView` — line 141
+- `class EncodeQueueTranscriptionCaptionsView(LoginRequiredMixin, View):`
+- `class EncodeQueueTranscriptionSubtitlesView(LoginRequiredMixin, View):`
+- `class EncodeQueueTranslationCaptionsView(LoginRequiredMixin, View):`
+- `class EncodeQueueTranslationSubtitlesView(LoginRequiredMixin, View):`
+- `class EncodeQueueTranslationSubtitlesMultiView(LoginRequiredMixin, View):`
+- `class EncodeListView(OwnerListView):`
+- `class EncodeDetailView(OwnerDetailView):`
+- `class EncodeDeleteView(OwnerDeleteView):`
+- `class EncodeTaskStatusJSONView(LoginRequiredMixin, View):`
 
 ## files
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class ContentTypeAdmin` — line 8
-- `class MediaAdmin` — line 16
-- `class MediaStatusAdmin` — line 28
-- `class MediaFormatAdmin` — line 35
+- `class ContentTypeAdmin(admin.ModelAdmin):`
+- `class MediaAdmin(admin.ModelAdmin):`
+- `class MediaStatusAdmin(admin.ModelAdmin):`
+- `class MediaFormatAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class FilesConfig` — line 4
-
-### management/__init__.py
-*(no top-level classes or functions)*
-
-### management/commands/__init__.py
-*(no top-level classes or functions)*
+- `class FilesConfig(AppConfig):`
 
 ### management/commands/purgecdn.py
-- `class Command` — line 7
+- `class Command(BaseCommand):`
 
 ### models.py
-- `class ContentType` — line 20
-- `def media_path` — line 28
-- `def audio_path` — line 32
-- `class Media` — line 37
-- `class MediaStatus` — line 96
-- `class MediaFormat` — line 104
+- `class ContentType(models.Model):`
+- `def media_path(instance, filename):`
+- `def audio_path(instance, filename):`
+- `class Media(models.Model):`
+- `class MediaStatus(models.Model):`
+- `class MediaFormat(models.Model):`
 
 ### signals.py
-- `def collect_encode_files` — line 11
-- `def delete_media_file` — line 28
-- `def delete_old_file_on_change` — line 48
-- `def delete_replaced_files` — line 70
+- `def collect_encode_files(sender, instance, **kwargs):`
+- `def delete_media_file(sender, instance, **kwargs):`
+- `def delete_old_file_on_change(sender, instance, **kwargs):`
+- `def delete_replaced_files(sender, instance, **kwargs):`
 
 ### tasks.py
-- `def update_cache_status` — line 38
-- `def extract_audio_task` — line 51
-- `def calculate_checksum_task` — line 171
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
-
-### utils/__init__.py
-*(no top-level classes or functions)*
+- `def update_cache_status(media_id, status, progress, user_id):`
+- `def extract_audio_task(self, media_id, user_id):`
+- `def calculate_checksum_task(self, media_id):`
 
 ### utils/ffmpeg.py
-- `def run_cmd` — line 12
-- `def probe` — line 33
-- `def ffprobe_duration` — line 57
-- `def extract_audio_segment` — line 76
-- `def find_audio_snr` — line 97
-- `def extract_audio_to_wav` — line 132
-- `def get_video_metadata` — line 157
-- `def validate_video_file` — line 229
-- `def validate_audio_file` — line 334
+- `def run_cmd(cmd, env=None):`
+- `def probe(path):`
+- `def ffprobe_duration(media_file: Path, media_id: str) -> float:`
+- `def extract_audio_segment(src_path, out_path, duration):`
+- `def find_audio_snr(src_path, media_id, user_id):`
+- `def extract_audio_to_wav(src_path, out_path, media_id, user_id): #, audio_snr):`
+- `def get_video_metadata(file_path):`
+- `def validate_video_file(file_path):`
+- `def validate_audio_file(file_path):`
 
 ### views.py
-- `class MediaSelectView` — line 39
-- `class MediaListView` — line 45
-- `class MediaDetailView` — line 63
-- `class MediaUpdateView` — line 84
-- `class MediaDeleteView` — line 96
-- `class MediaTaskStatusJSONView` — line 108
-- `class MediaTriggerProcessView` — line 167
+- `class MediaSelectView(LoginRequiredMixin, View):`
+- `class MediaListView(OwnerListView):`
+- `class MediaDetailView(OwnerDetailView):`
+- `class MediaUpdateView(OwnerUpdateView):`
+- `class MediaDeleteView(OwnerDeleteView):`
+- `class MediaTaskStatusJSONView(LoginRequiredMixin, View):`
+- `class MediaTriggerProcessView(LoginRequiredMixin, View):`
 
 ## home
 
-### __init__.py
-*(no top-level classes or functions)*
-
-### admin.py
-*(no top-level classes or functions)*
-
 ### apps.py
-- `class CoreConfig` — line 4
-
-### models.py
-*(no top-level classes or functions)*
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `class CoreConfig(AppConfig):`
 
 ### views.py
-- `class Home` — line 5
+- `class Home(TemplateView):`
 
 ## landing
 
-### __init__.py
-*(no top-level classes or functions)*
-
-### admin.py
-*(no top-level classes or functions)*
-
 ### apps.py
-- `class LandingConfig` — line 4
-
-### models.py
-*(no top-level classes or functions)*
-
-### tests.py
-*(no top-level classes or functions)*
-
-### views.py
-*(no top-level classes or functions)*
+- `class LandingConfig(AppConfig):`
 
 ## languages
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class LanguageAdmin` — line 6
-- `class FontAdmin` — line 15
-- `class FontStyleAdmin` — line 24
-- `class FontMapAdmin` — line 32
+- `class LanguageAdmin(admin.ModelAdmin):`
+- `class FontAdmin(admin.ModelAdmin):`
+- `class FontStyleAdmin(admin.ModelAdmin):`
+- `class FontMapAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class LanguagesConfig` — line 4
+- `class LanguagesConfig(AppConfig):`
 
 ### models.py
-- `class FontStyle` — line 7
-- `class Font` — line 19
-- `class FontMap` — line 33
-- `class Language` — line 53
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `class FontStyle(models.Model):`
+- `class Font(models.Model):`
+- `class FontMap(models.Model):`
+- `class Language(models.Model):`
 
 ### views.py
-- `class LanguageListView` — line 7
+- `class LanguageListView(LoginRequiredMixin, ListView):`
 
 ## metrics
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class MetricAdmin` — line 6
-- `class MetricTypeAdmin` — line 16
-- `class MetricAppAdmin` — line 25
+- `class MetricAdmin(admin.ModelAdmin):`
+- `class MetricTypeAdmin(admin.ModelAdmin):`
+- `class MetricAppAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class MetricsConfig` — line 4
+- `class MetricsConfig(AppConfig):`
 
 ### models.py
-- `class MetricApp` — line 17
-- `class MetricType` — line 29
-- `class Metric` — line 41
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `class MetricApp(models.Model):`
+- `class MetricType(models.Model):`
+- `class Metric(models.Model):`
 
 ### views.py
-- `class MetricsListView` — line 12
+- `class MetricsListView(OwnerListView):`
 
 ## searches
 
-### __init__.py
-*(no top-level classes or functions)*
-
-### admin.py
-*(no top-level classes or functions)*
-
 ### apps.py
-- `class SearchesConfig` — line 4
+- `class SearchesConfig(AppConfig):`
 
 ### models.py
-- `class SearchHistory` — line 11
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `class SearchHistory(models.Model):`
 
 ### views.py
-- `class SearchView` — line 17
-- `class SearchResultsView` — line 33
-- `class SearchHistoryView` — line 227
-- `class SearchHistoryClearView` — line 241
+- `class SearchView(OwnerTemplateView):`
+- `class SearchResultsView(OwnerTemplateView):`
+- `class SearchHistoryView(OwnerListView):`
+- `class SearchHistoryClearView(OwnerView):`
 
 ## subscriptions
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class SubscriptionPlanAdmin` — line 6
-- `class CouponAdmin` — line 10
-- `class SubscriptionAdmin` — line 16
-- `class CustomDomainAdmin` — line 22
+- `class SubscriptionPlanAdmin(admin.ModelAdmin):`
+- `class CouponAdmin(admin.ModelAdmin):`
+- `class SubscriptionAdmin(admin.ModelAdmin):`
+- `class CustomDomainAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class SubscriptionsConfig` — line 4
+- `class SubscriptionsConfig(AppConfig):`
 
 ### models.py
-- `class SubscriptionPlan` — line 13
-- `class Subscription` — line 24
-- `class Coupon` — line 36
-- `class CustomDomain` — line 46
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `class SubscriptionPlan(models.Model):`
+- `class Subscription(models.Model):`
+- `class Coupon(models.Model):`
+- `class CustomDomain(models.Model):`
 
 ### views.py
-- `class SubscriptionSuccessView` — line 15
-- `class SubscriptionDetailView` — line 27
-- `class SubscriptionCancelView` — line 40
-- `class CancelSubscriptionView` — line 52
-- `class CreateCheckoutSessionView` — line 63
-- `class SubscriptionWebhookView` — line 96
-- `class CustomDomainRedirectView` — line 125
+- `class SubscriptionSuccessView(LoginRequiredMixin, View):`
+- `class SubscriptionDetailView(LoginRequiredMixin, View):`
+- `class SubscriptionCancelView(LoginRequiredMixin, View):`
+- `class CancelSubscriptionView(LoginRequiredMixin, View):`
+- `class CreateCheckoutSessionView(LoginRequiredMixin, View):`
+- `class SubscriptionWebhookView(LoginRequiredMixin, View):`
+- `class CustomDomainRedirectView(View):`
 
 ## system_status
 
-### __init__.py
-*(no top-level classes or functions)*
-
-### admin.py
-*(no top-level classes or functions)*
-
 ### apps.py
-- `class SystemStatusConfig` — line 4
-
-### models.py
-*(no top-level classes or functions)*
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `class SystemStatusConfig(AppConfig):`
 
 ### views.py
-- `def system_status` — line 8
+- `def system_status(request):`
 
 ## transcriptions
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class TranscriptionAdmin` — line 6
+- `class TranscriptionAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class TranscriptionsConfig` — line 10
+- `class TranscriptionsConfig(AppConfig):`
 
 ### forms.py
-- `class TranscriptionSelectForm` — line 10
-- `class TranscriptionForm` — line 24
-- `class SegmentForm` — line 33
+- `class TranscriptionSelectForm(forms.Form):`
+- `class TranscriptionForm(forms.ModelForm):`
+- `class SegmentForm(forms.ModelForm):`
 
 ### models.py
-- `class Transcription` — line 21
-- `class TranscriptionSegment` — line 70
-- `class TranscriptionWord` — line 93
+- `class Transcription(models.Model):`
+- `class TranscriptionSegment(models.Model):`
+- `class TranscriptionWord(models.Model):`
 
 ### tasks.py
-- `def _mark_transcription_failed` — line 47
-- `class BaseTaskWithRetry` — line 67
-- `def transcribe_captions_task` — line 75
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
-
-### utils/__init__.py
-*(no top-level classes or functions)*
-
-### utils/bulk.py
-*(no top-level classes or functions)*
+- `def _mark_transcription_failed(media, transcription, exc):`
+- `class BaseTaskWithRetry(Task):`
+- `def transcribe_captions_task(self, media_id, user_id):`
 
 ### utils/srt_tools.py
-- `def format_ts` — line 4
-- `def compute_confidence` — line 16
-- `def join_words_for_srt` — line 28
-- `def chunk_words` — line 51
+- `def format_ts(t):`
+- `def compute_confidence(seg):`
+- `def join_words_for_srt(words):`
+- `def chunk_words(words, max_chars=42, max_duration=4.5):`
 
 ### utils/whisper_local.py
-- `def get_whisper_model` — line 97
-- `def detect_language` — line 176
-- `def transcribe_to_srt` — line 259
+- `def get_whisper_model(model_size, device_type, compute_type):`
+- `def detect_language(media_id, user_id, audio_path, max_segments):`
+- `def transcribe_to_srt(media_id, user_id, audio_path, language_code):`
 
 ### views.py
-- `def seconds_to_hhmmss` — line 42
-- `class TranscriptionConfidenceGraphView` — line 50
-- `class TranscriptionConfidenceView` — line 89
-- `def TranscriptionDownload` — line 109
-- `def TranscriptionDownloadText` — line 120
-- `def TranscriptionDownloadCSV` — line 141
-- `def TranscriptionDownloadWord` — line 156
-- `class TranscriptionQueueView` — line 185
-- `class TranscriptionListView` — line 196
-- `class TranscriptionDetailView` — line 213
-- `class TranscriptionTextDetailView` — line 230
-- `class TranscriptionUpdateView` — line 247
-- `class TranscriptionDeleteView` — line 262
-- `class SegmentListView` — line 276
-- `class SegmentDetailView` — line 293
-- `class SegmentUpdateView` — line 309
+- `def seconds_to_hhmmss(x, pos):`
+- `class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):`
+- `class TranscriptionConfidenceView(OwnerDetailView):`
+- `def TranscriptionDownload(request, pk):`
+- `def TranscriptionDownloadText(request, pk):`
+- `def TranscriptionDownloadCSV(request, pk):`
+- `def TranscriptionDownloadWord(request, pk):`
+- `class TranscriptionQueueView(LoginRequiredMixin, View):`
+- `class TranscriptionListView(OwnerListView):`
+- `class TranscriptionDetailView(OwnerDetailView):`
+- `class TranscriptionTextDetailView(OwnerDetailView):`
+- `class TranscriptionUpdateView(OwnerUpdateView):`
+- `class TranscriptionDeleteView(OwnerDeleteView):`
+- `class SegmentListView(OwnerListView):`
+- `class SegmentDetailView(OwnerDetailView):`
+- `class SegmentUpdateView(OwnerUpdateView):`
 
 ## translations
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class TranslationAdmin` — line 7
-- `class WhisperModelAdmin` — line 18
-- `class TranslationMapAdmin` — line 26
-- `class ArgosModelAdmin` — line 34
-- `class MarianModelAdmin` — line 42
+- `class TranslationAdmin(admin.ModelAdmin):`
+- `class WhisperModelAdmin(admin.ModelAdmin):`
+- `class TranslationMapAdmin(admin.ModelAdmin):`
+- `class ArgosModelAdmin(admin.ModelAdmin):`
+- `class MarianModelAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class TranslationsConfig` — line 10
+- `class TranslationsConfig(AppConfig):`
 
 ### forms.py
-- `class TranslationSelectForm` — line 10
-- `class TranslationForm` — line 24
-- `class SegmentForm` — line 33
+- `class TranslationSelectForm(forms.Form):`
+- `class TranslationForm(forms.ModelForm):`
+- `class SegmentForm(forms.ModelForm):`
 
 ### models.py
-- `class Translation` — line 21
-- `class TranslationSegment` — line 67
-- `class TranslationWord` — line 91
-- `class TranslationMap` — line 112
-- `class WhisperModel` — line 134
-- `class ArgosModel` — line 158
-- `class MarianModel` — line 177
+- `class Translation(models.Model):`
+- `class TranslationSegment(models.Model):`
+- `class TranslationWord(models.Model):`
+- `class TranslationMap(models.Model):`
+- `class WhisperModel(models.Model):`
+- `class ArgosModel(models.Model):`
+- `class MarianModel(models.Model):`
 
 ### tasks.py
-- `def _mark_translation_failed` — line 32
-- `class BaseTaskWithRetry` — line 52
-- `def translate_captions_task` — line 60
-- `def translate_caption_task_foreign` — line 173
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
-
-### utils/__init__.py
-*(no top-level classes or functions)*
+- `def _mark_translation_failed(media, translation, exc):`
+- `class BaseTaskWithRetry(Task):`
+- `def translate_captions_task(self, media_id, user_id, target_language, target_language_code):`
+- `def translate_caption_task_foreign(self, media_id, user_id, translation_id, target_language_id):`
 
 ### utils/argos_local.py
-- `class ArgosTranslator` — line 7
+- `class ArgosTranslator:`
 
 ### utils/marian_local.py
-- `def get_marian_model` — line 26
-- `def translate_lang_to_lang` — line 49
+- `def get_marian_model(src, tgt):`
+- `def translate_lang_to_lang(media_id, user_id, segments, src, tgt):`
 
 ### utils/redistribute.py
-- `def redistribute_text` — line 1
+- `def redistribute_text(translated_text, segments):`
 
 ### utils/sentence_grouping.py
-- `class SentenceGroup` — line 5
-- `def group_segments_into_sentences` — line 25
+- `class SentenceGroup:`
+- `def group_segments_into_sentences(segments):`
 
 ### utils/translate_local.py
-- `def group_segments_into_sentences` — line 8
-- `def translate_sentence_groups` — line 51
-- `def split_translation_by_duration` — line 61
-- `def translate_segments_preserving_timing` — line 100
+- `def group_segments_into_sentences(segments, pause_threshold=0.7, max_chars=500):`
+- `def translate_sentence_groups(sentence_groups, target_language):`
+- `def split_translation_by_duration(sentence_group):`
+- `def translate_segments_preserving_timing(segments, target_language):`
 
 ### utils/translator.py
-- `class Translator` — line 1
+- `class Translator:`
 
 ### utils/whisper_local.py
-- `def compute_confidence` — line 32
-- `def get_whisper_model` — line 48
-- `def translate_to_srt` — line 122
+- `def compute_confidence(seg):`
+- `def get_whisper_model(model_size, device_type, compute_type):`
+- `def translate_to_srt(media_id, user_id, audio_path, target_language_code):`
 
 ### views.py
-- `def seconds_to_hhmmss` — line 41
-- `class TranslationConfidenceGraphView` — line 49
-- `class TranslationConfidenceView` — line 88
-- `def TranslationDownload` — line 108
-- `def TranslationDownloadText` — line 119
-- `def TranslationDownloadCSV` — line 134
-- `def TranslationDownloadWord` — line 149
-- `class TranslationQueueView` — line 170
-- `class TranslationQueueEnglishView` — line 204
-- `class TranslationTriggerView` — line 221
-- `class TranslationListView` — line 234
-- `class TranslationDetailView` — line 251
-- `class TranslationTextDetailView` — line 268
-- `class TranslationUpdateView` — line 285
-- `class TranslationDeleteView` — line 300
-- `class SegmentListView` — line 314
-- `class SegmentDetailView` — line 331
-- `class SegmentUpdateView` — line 347
-- `class SegmentDeleteView` — line 367
+- `def seconds_to_hhmmss(x, pos):`
+- `class TranslationConfidenceGraphView(LoginRequiredMixin, View):`
+- `class TranslationConfidenceView(OwnerDetailView):`
+- `def TranslationDownload(request, pk):`
+- `def TranslationDownloadText(request, pk):`
+- `def TranslationDownloadCSV(request, pk):`
+- `def TranslationDownloadWord(request, pk):`
+- `class TranslationQueueView(OwnerFormView):`
+- `class TranslationQueueEnglishView(LoginRequiredMixin, View):`
+- `class TranslationTriggerView(LoginRequiredMixin, View):`
+- `class TranslationListView(OwnerListView):`
+- `class TranslationDetailView(OwnerDetailView):`
+- `class TranslationTextDetailView(OwnerDetailView):`
+- `class TranslationUpdateView(OwnerUpdateView):`
+- `class TranslationDeleteView(OwnerDeleteView):`
+- `class SegmentListView(OwnerListView):`
+- `class SegmentDetailView(OwnerDetailView):`
+- `class SegmentUpdateView(OwnerUpdateView):`
+- `class SegmentDeleteView(OwnerDeleteView):`
 
 ## uploads
 
-### __init__.py
-*(no top-level classes or functions)*
-
 ### admin.py
-- `class ChunkedUploadAdmin` — line 6
+- `class ChunkedUploadAdmin(admin.ModelAdmin):`
 
 ### apps.py
-- `class UploadsConfig` — line 4
-
-### management/__init__.py
-*(no top-level classes or functions)*
-
-### management/commands/__init__.py
-*(no top-level classes or functions)*
+- `class UploadsConfig(AppConfig):`
 
 ### management/commands/cleanup_incomplete_uploads.py
-- `class Command` — line 7
+- `class Command(BaseCommand):`
 
 ### models.py
-- `class ChunkedUpload` — line 13
+- `class ChunkedUpload(models.Model):`
 
 ### signals.py
-- `def delete_media_file` — line 12
-- `def delete_old_file_on_change` — line 27
-- `def delete_replaced_files` — line 48
+- `def delete_media_file(sender, instance, **kwargs):`
+- `def delete_old_file_on_change(sender, instance, **kwargs):`
+- `def delete_replaced_files(sender, instance, **kwargs):`
 
 ### tasks.py
-- `def cleanup_incomplete_uploads_task` — line 17
-
-### tests.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
+- `def cleanup_incomplete_uploads_task(self):`
 
 ### views.py
-- `class ChunkedUploadPageView` — line 40
-- `class ChunkedUploadInitView` — line 75
-- `class ChunkedUploadView` — line 179
-- `class ChunkedUploadStatusView` — line 322
-- `class ChunkedUploadCompleteView` — line 393
-- `class ChunkedUploadCancelView` — line 632
+- `class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):`
+- `class ChunkedUploadInitView(LoginRequiredMixin, View):`
+- `class ChunkedUploadView(LoginRequiredMixin, View):`
+- `class ChunkedUploadStatusView(LoginRequiredMixin, View):`
+- `class ChunkedUploadCompleteView(LoginRequiredMixin, View):`
+- `class ChunkedUploadCancelView(LoginRequiredMixin, View):`
 
 ## pollydub (project package)
 
-### __init__.py
-*(no top-level classes or functions)*
-
-### asgi.py
-*(no top-level classes or functions)*
-
 ### backends.py
-- `class SpacesBaseStorage` — line 6
-- `class StaticStorage` — line 36
-- `class MediaStorage` — line 48
-- `class PrivateMediaStorage` — line 58
+- `class SpacesBaseStorage(S3Boto3Storage):`
+- `class StaticStorage(ManifestFilesMixin, SpacesBaseStorage):`
+- `class MediaStorage(SpacesBaseStorage):`
+- `class PrivateMediaStorage(SpacesBaseStorage):`
 
 ### celery.py
-- `def setup_dynamic_logging` — line 46
-- `def refresh_log_levels_before_task` — line 51
-
-### settings.py
-*(no top-level classes or functions)*
-
-### urls.py
-*(no top-level classes or functions)*
-
-### wsgi.py
-*(no top-level classes or functions)*
+- `def setup_dynamic_logging(**kwargs):`
+- `def refresh_log_levels_before_task(*args, **kwargs):`
 
 ## Non-app
 
 ### manage.py
-- `def main` — line 7
+- `def main():`

@@ -124,7 +124,6 @@ def extract_audio_task(self, media_id, user_id):
 			raise ValueError(f"Duration not found in metadata or 0, media={media.id}, task=extract_audio_task, user={user_id}")
 
 		# Detect original language
-		# string returned "en"
 		original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, settings.WHISPER_MAX_AUDIO_SEGMENTS)
 		if original_language_detected:
 			try:
