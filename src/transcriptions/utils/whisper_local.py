@@ -3,6 +3,7 @@ import logging
 import tempfile
 import time
 from pathlib import Path
+from faster_whisper import BatchedInferencePipeline
 
 from django.utils import timezone
 from django.conf import settings
@@ -199,7 +200,10 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 		}
 
 		# Don't specify language to enable automatic detection
-		segments, info = model.transcribe(
+		pipeline = BatchedInferencePipeline(model)
+
+		#segments, info = model.transcribe(
+		segments, info = pipeline.transcribe(
 			audio_path,
 			language=None,
 			#temperature=0,
@@ -211,7 +215,7 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 			beam_size=5,
 			vad_filter=True,
 			vad_parameters=vad_params,
-			without_timestamps=False
+			without_timestamps=True
 		)
 
 		count = 0
@@ -269,7 +273,6 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	# BatchedInferencePipeline accepts batch_size and processes audio in batched chunks for better throughput
-	from faster_whisper import BatchedInferencePipeline
 	pipeline = BatchedInferencePipeline(model)
 
 	# Improve transcription quality
@@ -294,7 +297,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		condition_on_previous_text=False,
 		task='transcribe',
 		beam_size=5,
-		word_timestamps=True,
+		word_timestamps=False, # word timestamps added later
 		hallucination_silence_threshold=2.0,
 		# repetition_penalty=1,
 		vad_filter=True,
@@ -312,24 +315,40 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
 
 	# -----------------------------
-	# 2. Alignment (precise timing)
+	# 2. WhisperX Alignment (precise timing)
 	# -----------------------------
 
-	# Convert to WhisperX format
+	# Convert transcription segments to WhisperX format
+	# Calculate the average confidence score for the entire transcription, instead of per segment
+	# result = {'segments': []}
+	# confidence_sum = 0.0
+	# confidence_score = 0.0
+	# segment_count = 0
+	# for seg in segments:
+	# 	result['segments'].append({
+	# 		'start': seg.start,
+	# 		'end': seg.end,
+	# 		'text': seg.text,
+	# 	})
+	# 	confidence_sum += srt_tools.compute_confidence(seg)
+	# 	segment_count += 1
+
+	# if segment_count:
+	# 	confidence_score = round((confidence_sum / segment_count) * 100, 2)
+
 	result = {
 		"segments": [
 			{
 				"start": seg.start,
 				"end": seg.end,
 				"text": seg.text,
-				#"confidence": srt_tools.compute_confidence(seg),
 			}
 			for seg in segments
 		]
 	}
 
+	# Align the transcription segments to the audio
 	model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
-
 	try:
 		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio_path, settings.WHISPER_DEVICE)
 		logger.info(f"Aligned transcription result: media={media_id}, user={user_id}")
@@ -337,16 +356,23 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		logger.error(f"Error aligning transcription segments: media={media_id}, user={user_id}, error='{e}'")
 		raise e
 
-	word_segments = aligned_result['word_segments']
+	aligned_word_segments = aligned_result['word_segments']
+
+	# print(f"Aligned word segments: {aligned_word_segments}")
 
 	# -----------------------------
-	# 3. Build subtitle chunks
+	# 3. Rebuild subtitle segments from aligned word segments
 	# -----------------------------
-	subtitle_chunks = srt_tools.chunk_words(word_segments)
+
+	subtitle_chunks = srt_tools.segmentation_rules(aligned_word_segments)
+
+	# print(f"Subtitle chunks: {subtitle_chunks}")
 
 	# -----------------------------
-	# 4. Build SRT data structure (list of dictionaries)
+	# 4. Build SRT data structure (list of dictionaries) with index
+	# This data is saved to the database
 	# -----------------------------
+
 	srt_lines = []
 
 	for idx, chunk in enumerate(subtitle_chunks, start=1):
@@ -355,12 +381,12 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 			"start": chunk["start"],
 			"end": chunk["end"],
 			"text": chunk["text"],
-			#"confidence": chunk["confidence"],
-			"words": [{"text": w["word"], "start": w["start"], "end": w["end"]} for w in chunk["words"]]
+			"words": chunk["words"],
 		})
-		logger.debug(f"Transcribe chunk={idx}|{srt_tools.format_ts(chunk['start'])}|{srt_tools.format_ts(chunk['end'])}|{chunk['confidence']}|{chunk['text']}|, media={media_id}, user={user_id}")
-	return srt_lines
+		logger.debug(f"Transcribe chunk={idx}|{srt_tools.format_ts(chunk['start'])}|{srt_tools.format_ts(chunk['end'])}|{chunk['text']}|, media={media_id}, user={user_id}")
 	
+	return srt_lines #, confidence_score
+
 
 
 	# # Chop up the segment for readability

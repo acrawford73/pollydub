@@ -126,13 +126,13 @@
         {% if asset.status == "Ready" or asset.status == "Failed" %}
           {% if asset.captions.all.count > 0 %}
             <strong>Transcribed Video</strong><br />
-            <a class="btn btn-primary" href="{% url 'encode-queue-transcription-captions' asset.id %}">Create Video with Captions</a><br /><br />
-            <a class="btn btn-primary" href="{% url 'encode-queue-transcription-subtitles' asset.id %}">Create Video with Subtitles</a><br /><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-transcription-captions' asset.id %}">Create Video with HardSubs</a><br /><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-transcription-subtitles' asset.id %}">Create Video with SoftSubs</a><br /><br />
           {% endif %}
           {% if asset.translations.all.count > 0 %}
             <strong>Translated Video</strong><br />
-            <a class="btn btn-primary" href="{% url 'encode-queue-translation-captions' asset.id %}">Create Video with Captions</a><br /><br />
-            <a class="btn btn-primary" href="{% url 'encode-queue-translation-subtitles' asset.id %}">Create Video with Subtitles</a><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-translation-captions' asset.id %}">Create Video with HardSubs</a><br /><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-translation-subtitles' asset.id %}">Create Video with SoftSubs</a><br />
           {% endif %}
         {% endif %}
         <br />

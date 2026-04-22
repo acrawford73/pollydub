@@ -1,6 +1,6 @@
 # PollyDub
 
-Transcribe or translate spoken audio into text.
+Prototype for transcription, translation, and subtitling into video.
 
 ## Main functions
 

@@ -152,7 +152,7 @@ def transcribe_captions_task(self, media_id, user_id):
 						start=round(float(seg['start']), 3),
 						end=round(float(seg['end']), 3),
 						text=seg['text'].strip(),
-						confidence=float(seg['confidence']),
+						#confidence=float(seg['confidence']),
 					)
 					for seg in segment_data
 				]
