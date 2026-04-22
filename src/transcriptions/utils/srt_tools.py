@@ -56,12 +56,12 @@ def words_list_for_segment(segment_words):
 	List of word records, each with index (1-based), start, end, text (for subtitle segment payloads).
 	"""
 	word_list = []
-	for idx, w in enumerate(segment_words, start=1):
+	for i, w in enumerate(segment_words, start=1):
 		text = w.get("word", w.get("text", ""))
 		if isinstance(text, str):
 			text = text.strip()
 		word_list.append({
-			"index": idx,
+			"idx": i,
 			"start": w["start"],
 			"end": w["end"],
 			"text": text,
@@ -69,7 +69,7 @@ def words_list_for_segment(segment_words):
 	return word_list
 
 
-def segmentation_rules(words, max_chars=settings.WHISPER_SEGMENT_MAX_CHARS, max_duration=settings.WHISPER_SEGMENT_MAX_DURATION):
+def subtitle_segmentation_rules(words, max_chars=settings.WHISPER_SEGMENT_MAX_CHARS, max_duration=settings.WHISPER_SEGMENT_MAX_DURATION):
 	"""
 	Segmentation Rules:
 	Chunk words into SRT-compatible segments.
@@ -77,7 +77,7 @@ def segmentation_rules(words, max_chars=settings.WHISPER_SEGMENT_MAX_CHARS, max_
 	Each returned dict includes ``words``: a list of ``{index, start, end, text}``
 	(index is 1-based; start/end in seconds; text from the token).
 	"""
-	chunks = []
+	segments = []
 	current = []
 	start_time = None
 
@@ -94,7 +94,7 @@ def segmentation_rules(words, max_chars=settings.WHISPER_SEGMENT_MAX_CHARS, max_
 		duration = w["end"] - start_time
 
 		if len(text) >= max_chars or duration >= max_duration:
-			chunks.append({
+			segments.append({
 				"start": start_time,
 				"end": w["end"],
 				"text": text,
@@ -105,14 +105,14 @@ def segmentation_rules(words, max_chars=settings.WHISPER_SEGMENT_MAX_CHARS, max_
 
 	if current:
 		joined = " ".join([x["word"] for x in current])
-		chunks.append({
+		segments.append({
 			"start": current[0]["start"],
 			"end": current[-1]["end"],
 			"text": joined,
 			"words": words_list_for_segment(current),
 		})
 
-	return chunks
+	return segments
 
 
 	# # Chop up the segment for readability

@@ -158,13 +158,12 @@ def transcribe_captions_task(self, media_id, user_id):
 				]
 			)
 
-			# 6. Persist segment words (start, end, text per word)
+			# 6. Persist segment words (idx, start, end, text per word)
 			segment_ids = list(
 				TranscriptionSegment.objects.filter(transcription=transcription).order_by("idx").values_list("id", flat=True)
 			)
 			word_objs = []
 			for seg_dict, segment_id in zip(segment_data, segment_ids):
-				word_idx = 0
 				for w in seg_dict.get("words", []):
 					start_ts = round(float(w["start"]), 3)
 					end_ts = round(float(w["end"]), 3)
@@ -173,13 +172,12 @@ def transcribe_captions_task(self, media_id, user_id):
 					word_objs.append(
 						TranscriptionWord(
 							segment_id=segment_id,
-							idx=word_idx,
+							idx=int(w["idx"]),
 							start=start_ts,
 							end=end_ts,
 							text=(w["text"] or "")[:100],
 						)
 					)
-					word_idx += 1
 			if word_objs:
 				TranscriptionWord.objects.bulk_create(word_objs)
 

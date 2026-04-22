@@ -318,7 +318,6 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# 2. WhisperX Alignment (precise timing)
 	# -----------------------------
 
-	# Convert transcription segments to WhisperX format
 	# Calculate the average confidence score for the entire transcription, instead of per segment
 	# result = {'segments': []}
 	# confidence_sum = 0.0
@@ -332,10 +331,11 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# 	})
 	# 	confidence_sum += srt_tools.compute_confidence(seg)
 	# 	segment_count += 1
-
+	# 
 	# if segment_count:
 	# 	confidence_score = round((confidence_sum / segment_count) * 100, 2)
 
+	# Convert transcription segments to WhisperX format
 	result = {
 		"segments": [
 			{
@@ -347,7 +347,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		]
 	}
 
-	# Align the transcription segments to the audio
+	# Align the transcription segments to the original extracted audio
 	model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
 	try:
 		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio_path, settings.WHISPER_DEVICE)
@@ -358,34 +358,29 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	aligned_word_segments = aligned_result['word_segments']
 
-	# print(f"Aligned word segments: {aligned_word_segments}")
-
 	# -----------------------------
 	# 3. Rebuild subtitle segments from aligned word segments
 	# -----------------------------
 
-	subtitle_chunks = srt_tools.segmentation_rules(aligned_word_segments)
-
-	# print(f"Subtitle chunks: {subtitle_chunks}")
+	subtitle_segments = srt_tools.subtitle_segmentation_rules(aligned_word_segments)
 
 	# -----------------------------
-	# 4. Build SRT data structure (list of dictionaries) with index
-	# This data is saved to the database
+	# 4. Build SRT data structure (list of dictionaries) with index for database
 	# -----------------------------
 
 	srt_lines = []
 
-	for idx, chunk in enumerate(subtitle_chunks, start=1):
+	for idx, seg in enumerate(subtitle_segments, start=1):
 		srt_lines.append({
 			"idx": idx,
-			"start": chunk["start"],
-			"end": chunk["end"],
-			"text": chunk["text"],
-			"words": chunk["words"],
+			"start": seg["start"],
+			"end": seg["end"],
+			"text": seg["text"],
+			"words": seg["words"],
 		})
-		logger.debug(f"Transcribe chunk={idx}|{srt_tools.format_ts(chunk['start'])}|{srt_tools.format_ts(chunk['end'])}|{chunk['text']}|, media={media_id}, user={user_id}")
+		logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(seg['start'])}|{srt_tools.format_ts(seg['end'])}|{seg['text']}|, media={media_id}, user={user_id}")
 	
-	return srt_lines #, confidence_score
+	return srt_lines
 
 
 
