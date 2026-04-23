@@ -3,10 +3,12 @@ import logging
 import tempfile
 import time
 from pathlib import Path
+from faster_whisper import BatchedInferencePipeline
 
 from django.utils import timezone
 from django.conf import settings
 
+from files.models import Media
 from languages.models import Language
 
 from faster_whisper import WhisperModel
@@ -14,6 +16,8 @@ from faster_whisper import WhisperModel
 from transcriptions.utils import srt_tools
 
 logger = logging.getLogger('translations')
+
+import whisperx
 
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
@@ -66,7 +70,6 @@ def get_whisper_model(model_size, device_type, compute_type):
 	if _whisper_model is None:
 		with _whisper_lock:
 			if _whisper_model is None:
-				from faster_whisper import WhisperModel
 				
 				model_kwargs = {
 					"model_size_or_path": str(model_path_local),
@@ -125,8 +128,8 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	Translates from the foreign original language to target language (English ONLY).
 	"""
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
-	from faster_whisper import BatchedInferencePipeline
-	pipeline = BatchedInferencePipeline(model)
+	# from faster_whisper import BatchedInferencePipeline
+	# pipeline = BatchedInferencePipeline(model)
 	
 	# Improve transcription quality
 	vad_params = {
@@ -136,8 +139,13 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	# 	'overlap': 0.5,
 	}
 
-	#segments, info = model.transcribe(
-	segments, info = pipeline.transcribe(
+
+	# -----------------------------
+	# 1. Translation (rough timing)
+	# -----------------------------
+	
+	segments, info = model.transcribe(
+	# segments, info = pipeline.transcribe(
 		audio_path,
 		language=target_language_code,
 		temperature=0,  # if temp higher than 0, beam_size not used
@@ -147,12 +155,12 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 		condition_on_previous_text=False,
 		task='translate',
 		beam_size=5,
-		word_timestamps=True,
+		word_timestamps=False,
 		hallucination_silence_threshold=2.0,
 		vad_filter=True,
 		vad_parameters=vad_params,
 		#log_progress=True,
-		batch_size=settings.WHISPER_BATCH_SIZE
+		# batch_size=settings.WHISPER_BATCH_SIZE
 	)
 	
 	# Show what metadata comes back from whisper translation
@@ -161,23 +169,79 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	
 	# Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
-	logger.debug(f"Translating audio segments: media={media_id}, user={user_id}")
-	
-	srt_lines = []
-	idx = 1
-	for seg in segments:
-		start = seg.start
-		end = seg.end
-		text = seg.text.strip()
-		confidence = compute_confidence(seg)
-		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence})
+	logger.info(f"Translating audio segments: media={media_id}, user={user_id}")
 
-		# Log each segment as it's being transcribed
-		start_time = srt_tools.format_ts(start)
-		end_time = srt_tools.format_ts(end)
-		logger.debug(f"Translate segment={idx}|{start_time}|{end_time}|{confidence}|{text}|, media={media_id}, user={user_id}")
-		
-		# Progress could be tracked here
-		
-		idx += 1
+
+	# -----------------------------
+	# 2. WhisperX Alignment (precise timing)
+	# -----------------------------
+
+	# Convert transcription segments to WhisperX format
+	result = {
+		"segments": [
+			{
+				"start": seg.start,
+				"end": seg.end,
+				"text": seg.text,
+				# "confidence": seg.confidence,
+			}
+			for seg in segments
+		]
+	}
+
+	# Align the transcription segments to the original extracted audio
+	model_a, metadata = whisperx.load_align_model(language_code=target_language_code, device=settings.WHISPER_DEVICE)
+	# model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
+	try:
+		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio_path, settings.WHISPER_DEVICE)
+		logger.info(f"Aligned translation result: media={media_id}, user={user_id}")
+	except Exception as e:
+		logger.error(f"Error aligning translation segments: media={media_id}, user={user_id}, error='{e}'")
+		raise e
+
+	aligned_word_segments = aligned_result['word_segments']
+
+	# -----------------------------
+	# 3. Rebuild subtitle segments from aligned word segments
+	# -----------------------------
+
+	subtitle_segments = srt_tools.subtitle_segmentation_rules(aligned_word_segments)
+
+	# -----------------------------
+	# 4. Build translation segment & word data (list of dictionaries) for database
+	# -----------------------------
+
+	srt_lines = []
+
+	for idx, seg in enumerate(subtitle_segments, start=1):
+		srt_lines.append({
+			"idx": idx,
+			"start": seg["start"],
+			"end": seg["end"],
+			"text": seg["text"],
+			"words": seg["words"],
+		})
+		logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(seg['start'])}|{srt_tools.format_ts(seg['end'])}|{seg['text']}|, media={media_id}, user={user_id}")
+
 	return srt_lines
+
+
+
+	# srt_lines = []
+	# idx = 1
+	# for seg in segments:
+	# 	start = seg.start
+	# 	end = seg.end
+	# 	text = seg.text.strip()
+	# 	confidence = compute_confidence(seg)
+	# 	srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence})
+
+	# 	# Log each segment as it's being transcribed
+	# 	start_time = srt_tools.format_ts(start)
+	# 	end_time = srt_tools.format_ts(end)
+	# 	logger.debug(f"Translate segment={idx}|{start_time}|{end_time}|{confidence}|{text}|, media={media_id}, user={user_id}")
+		
+	# 	# Progress could be tracked here
+		
+	# 	idx += 1
+	# return srt_lines

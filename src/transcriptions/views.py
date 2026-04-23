@@ -146,10 +146,10 @@ def TranscriptionDownloadText(request, pk):
 	transcription = get_object_or_404(Transcription, pk=pk)
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	segments_text = "\r\n".join([segment.text for segment in segments])
-	
 	# arrange the text to have one complete sentence per line
 	segments_text = segments_text.replace("\r\n", " ")
 
+	# Check end of sentence character based on language
 	if transcription.original_language.language_code == 'ja':
 		segments_text = segments_text.replace("。", "。\r\n")
 		segments_text = segments_text.replace("？", "？\r\n")
@@ -195,7 +195,7 @@ def TranscriptionDownloadWord(request, pk):
 	segments_text = "\r\n".join([segment.text or "" for segment in segments])
 	segments_text = segments_text.replace("\r\n", " ")
 	
-	# check if japanese
+	# Check end of sentence character based on language
 	if transcription.original_language.language_code == 'ja':
 		segments_text = segments_text.replace("。", "。\r\n")
 		segments_text = segments_text.replace("？", "？\r\n")

@@ -11,12 +11,13 @@ from django.conf import settings
 from files.models import Media
 from languages.models import Language
 
+from faster_whisper import WhisperModel
+
 from transcriptions.utils import srt_tools
 
 logger = logging.getLogger('transcriptions')
 
 import whisperx
-
 
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
@@ -116,7 +117,6 @@ def get_whisper_model(model_size, device_type, compute_type):
 	if _whisper_model is None:
 		with _whisper_lock:
 			if _whisper_model is None:
-				from faster_whisper import WhisperModel
 				
 				model_kwargs = {
 					"model_size_or_path": str(model_path_local),
@@ -274,7 +274,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	
 	# BatchedInferencePipeline accepts batch_size and processes audio in batched chunks for better throughput
-	# april 22 2026, removing batching for now, too many transcription text issues
+	# April 22 2026, removing batching for now, too many transcription text issues
 	# pipeline = BatchedInferencePipeline(model)
 
 	# Improve transcription quality
@@ -314,7 +314,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	## Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
 	# Prepared for segment model bulk create
-	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
+	logger.info(f"Transcribing audio segments: media={media_id}, user={user_id}")
 
 	# -----------------------------
 	# 2. WhisperX Alignment (precise timing)
@@ -344,6 +344,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 				"start": seg.start,
 				"end": seg.end,
 				"text": seg.text,
+				# "confidence": seg.confidence,
 			}
 			for seg in segments
 		]

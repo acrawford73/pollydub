@@ -4,6 +4,7 @@ import logging
 
 from celery import shared_task, chain, group, Task
 from django.conf import settings
+from django.utils import timezone
 from pathlib import Path
 
 from django.core.files.base import ContentFile
@@ -13,7 +14,7 @@ from django.utils import timezone
 
 from files.models import Media
 from languages.models import Language
-from translations.models import Translation, TranslationSegment
+from translations.models import Translation, TranslationSegment, TranslationWord
 
 from transcriptions.utils import srt_tools
 from translations.utils import whisper_local, translate_local
@@ -115,7 +116,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		with transaction.atomic():
 			
 			# 4. Create or update translation
-			translation, created = Translation.objects.select_for_update().update_or_create(
+			translation, _ = Translation.objects.select_for_update().update_or_create(
 				media=media,
 				target_language=target_language,
 				defaults={
@@ -126,8 +127,6 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 					"status": Translation.Status.TRANSLATING,
 				},
 			)
-			if not created and translation.started_at:
-				started_at = translation.started_at
 			
 			# 5. Persist segments
 			TranslationSegment.objects.filter(translation=translation).delete()
@@ -140,13 +139,36 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 						start=round(float(seg["start"]), 3),
 						end=round(float(seg["end"]), 3),
 						text=seg["text"].strip(),
-						confidence=float(seg["confidence"]),
+						# confidence=float(seg["confidence"]),
 					)
 					for seg in segment_data
 				]
 			)
 
-			# 6. Final media states
+			# 6. Persist segment words (idx, start, end, text per word)
+			segment_ids = list(
+				TranslationSegment.objects.filter(translation=translation).order_by("idx").values_list("id", flat=True)
+			)
+			word_objs = []
+			for seg_dict, segment_id in zip(segment_data, segment_ids):
+				for w in seg_dict.get("words", []):
+					start_ts = round(float(w["start"]), 3)
+					end_ts = round(float(w["end"]), 3)
+					if end_ts <= start_ts:
+						continue
+					word_objs.append(
+						TranslationWord(
+							segment_id=segment_id,
+							idx=int(w["idx"]),
+							start=start_ts,
+							end=end_ts,
+							text=(w["text"] or "")[:100],
+						)
+					)
+			if word_objs:
+				TranslationWord.objects.bulk_create(word_objs)
+			
+			# 7. Final media states
 			translation.status = Translation.Status.COMPLETE
 			translation.save(update_fields=["status"])
 			logger.debug("Translation status updated: status=%s, task=translate_captions_task, translation=%s, media=%s, user=%s", translation.status, translation.id, media.id, user_id)

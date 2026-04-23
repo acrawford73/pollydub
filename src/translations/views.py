@@ -21,6 +21,7 @@ from files.models import Media
 from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils.srt_tools import format_ts
+from transcriptions.views import no_break_after_check
 
 from .forms import TranslationSelectForm, TranslationForm, SegmentForm
 
@@ -123,8 +124,25 @@ def TranslationDownloadText(request, pk):
 	segments_text = "\r\n".join([segment.text for segment in segments])
 	# arrange the text to have one complete sentence per line
 	segments_text = segments_text.replace("\r\n", " ")
-	segments_text = segments_text.replace(". ", ".\r\n")
-	segments_text = segments_text.replace("? ", "?\r\n")
+
+	# Check end of sentence character based on language
+	if translation.target_language.language_code == 'ja':
+		segments_text = segments_text.replace("。", "。\r\n")
+		segments_text = segments_text.replace("？", "？\r\n")
+	else:
+		segments_text = segments_text.replace("? ", "?\r\n")
+		segments_text = no_break_after_check(segments_text, translation.target_language)
+
+	# make the first letter of a sentence is capitalized
+	capitalized_lines = []
+	for sentence in segments_text.split("\r\n"):
+		sentence = sentence.strip()
+		if sentence:
+			if sentence[0].isalpha() and not sentence[0].isupper():
+				sentence = sentence[0].upper() + sentence[1:]
+		capitalized_lines.append(sentence)
+	segments_text = "\r\n".join(capitalized_lines)
+
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.txt"'
 	return response
@@ -150,15 +168,27 @@ def TranslationDownloadWord(request, pk):
 	""" Download Captions (Word document): text only, one sentence per line. """
 	translation = get_object_or_404(Translation, pk=pk)
 	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
-	document = Document()
 	segments_text = "\r\n".join([segment.text or "" for segment in segments])
 	segments_text = segments_text.replace("\r\n", " ")
-	segments_text = segments_text.replace(". ", ".\r\n")
-	segments_text = segments_text.replace("? ", "?\r\n")
+
+	# Check end of sentence character based on language
+	if translation.target_language.language_code == 'ja':
+		segments_text = segments_text.replace("。", "。\r\n")
+		segments_text = segments_text.replace("？", "？\r\n")
+	else:
+		segments_text = segments_text.replace("? ", "?\r\n")
+		segments_text = no_break_after_check(segments_text, translation.target_language)
+
+	# Begin Word document
+	document = Document()
 	for sentence in segments_text.split("\r\n"):
 		sentence = sentence.strip()
 		if sentence:
+			# capitalize the first letter of a sentence
+			if sentence[0].isalpha() and not sentence[0].isupper():
+				sentence = sentence[0].upper() + sentence[1:]
 			document.add_paragraph(sentence)
+
 	buffer = io.BytesIO()
 	document.save(buffer)
 	buffer.seek(0)
