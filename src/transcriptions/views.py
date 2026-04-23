@@ -156,7 +156,17 @@ def TranscriptionDownloadText(request, pk):
 	else:
 		segments_text = segments_text.replace("? ", "?\r\n")
 		segments_text = no_break_after_check(segments_text, transcription.original_language)
-		
+
+	# make the first letter of a sentence is capitalized
+	capitalized_lines = []
+	for sentence in segments_text.split("\r\n"):
+		sentence = sentence.strip()
+		if sentence:
+			if sentence[0].isalpha() and not sentence[0].isupper():
+				sentence = sentence[0].upper() + sentence[1:]
+		capitalized_lines.append(sentence)
+	segments_text = "\r\n".join(capitalized_lines)
+
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.txt"'
 	return response
@@ -185,7 +195,7 @@ def TranscriptionDownloadWord(request, pk):
 	segments_text = "\r\n".join([segment.text or "" for segment in segments])
 	segments_text = segments_text.replace("\r\n", " ")
 	
-	# check if japanese language
+	# check if japanese
 	if transcription.original_language.language_code == 'ja':
 		segments_text = segments_text.replace("。", "。\r\n")
 		segments_text = segments_text.replace("？", "？\r\n")
@@ -193,12 +203,16 @@ def TranscriptionDownloadWord(request, pk):
 		segments_text = segments_text.replace("? ", "?\r\n")
 		segments_text = no_break_after_check(segments_text, transcription.original_language)
 
+	# Begin Word document
+	document = Document()
 	for sentence in segments_text.split("\r\n"):
 		sentence = sentence.strip()
 		if sentence:
+			# capitalize the first letter of a sentence
+			if sentence[0].isalpha() and not sentence[0].isupper():
+				sentence = sentence[0].upper() + sentence[1:]
 			document.add_paragraph(sentence)
 
-	document = Document()
 	buffer = io.BytesIO()
 	document.save(buffer)
 	buffer.seek(0)
