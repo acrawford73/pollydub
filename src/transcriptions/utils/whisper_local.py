@@ -272,8 +272,10 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# else:
 	# 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
+	
 	# BatchedInferencePipeline accepts batch_size and processes audio in batched chunks for better throughput
-	pipeline = BatchedInferencePipeline(model)
+	# april 22 2026, removing batching for now, too many transcription text issues
+	# pipeline = BatchedInferencePipeline(model)
 
 	# Improve transcription quality
 	vad_params = {
@@ -286,8 +288,8 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# -----------------------------
 	# 1. Transcription (rough timing)
 	# -----------------------------
-	# segments, info = model.transcribe(
-	segments, info = pipeline.transcribe(
+	segments, info = model.transcribe(
+	#segments, info = pipeline.transcribe(
 		audio_path,
 		language=language_code,
 		temperature=0,  # if temp higher than 0, beam_size not used
@@ -303,7 +305,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		vad_filter=True,
 		vad_parameters=vad_params,
 		#log_progress=True,
-		batch_size=settings.WHISPER_BATCH_SIZE
+		# batch_size=settings.WHISPER_BATCH_SIZE  # for batched pipeline
 	)
 
 	# Show what metadata comes back from whisper transcription
@@ -365,7 +367,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(aligned_word_segments)
 
 	# -----------------------------
-	# 4. Build SRT data structure (list of dictionaries) with index for database
+	# 4. Build transcription segment & word data (list of dictionaries) for database
 	# -----------------------------
 
 	srt_lines = []
@@ -379,10 +381,13 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 			"words": seg["words"],
 		})
 		logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(seg['start'])}|{srt_tools.format_ts(seg['end'])}|{seg['text']}|, media={media_id}, user={user_id}")
-	
+
 	return srt_lines
 
 
+# ------------------------
+# REFERENCE
+# ------------------------
 
 	# # Chop up the segment for readability
 	# # This is needed after adding faster-whisper batched pipeline above

@@ -20,6 +20,7 @@ from custom_auth.owner import OwnerTemplateView, OwnerFormView
 from .models import Transcription, TranscriptionSegment
 from files.models import Media
 from languages.models import Language
+from dictionaries.models import NoBreakAfter
 
 from .tasks import transcribe_captions_task
 
@@ -38,13 +39,36 @@ from matplotlib.ticker import PercentFormatter, FuncFormatter
 logger = logging.getLogger('transcriptions')
 
 
-
 def seconds_to_hhmmss(x, pos):
 	hours = int(x // 3600)
 	minutes = int((x % 3600) // 60)
 	seconds = int(x % 60)
 	milliseconds = int((x - int(x)) * 1000)
 	return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+
+def no_break_after_check(segments_text, language):
+	"""
+	Replace ". " with ".\r\n" to put each sentence on its own line, except
+	where the period belongs to a NoBreakAfter item (e.g. "Mr.", "e.g.").
+	Mask each "{item} " with a sentinel containing no ". ", run the global
+	replace, then restore. Longest items first so overlapping tokens
+	(e.g. "e.g." vs "g.") mask correctly.
+	"""
+	no_break_after_list = list(NoBreakAfter.objects.filter(language=language).values_list('item', flat=True))
+	if no_break_after_list:
+		placeholders = {}
+		for i, item in enumerate(sorted(no_break_after_list, key=len, reverse=True)):
+			placeholder = f"\x00NOBRK{i}\x00"
+			placeholders[placeholder] = item
+			segments_text = segments_text.replace(f"{item} ", f"{placeholder} ")
+			
+		segments_text = segments_text.replace(". ", ".\r\n")
+		for placeholder, item in placeholders.items():
+			segments_text = segments_text.replace(placeholder, item)
+		return segments_text
+	else:
+		return segments_text.replace(". ", ".\r\n")
 
 
 class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):
@@ -122,6 +146,7 @@ def TranscriptionDownloadText(request, pk):
 	transcription = get_object_or_404(Transcription, pk=pk)
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	segments_text = "\r\n".join([segment.text for segment in segments])
+	
 	# arrange the text to have one complete sentence per line
 	segments_text = segments_text.replace("\r\n", " ")
 
@@ -129,9 +154,9 @@ def TranscriptionDownloadText(request, pk):
 		segments_text = segments_text.replace("。", "。\r\n")
 		segments_text = segments_text.replace("？", "？\r\n")
 	else:
-		segments_text = segments_text.replace(". ", ".\r\n")
 		segments_text = segments_text.replace("? ", "?\r\n")
-	
+		segments_text = no_break_after_check(segments_text, transcription.original_language)
+		
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.txt"'
 	return response
@@ -157,7 +182,6 @@ def TranscriptionDownloadWord(request, pk):
 	""" Download Captions (Word document): text only, one sentence per line. """
 	transcription = get_object_or_404(Transcription, pk=pk)
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
-	document = Document()
 	segments_text = "\r\n".join([segment.text or "" for segment in segments])
 	segments_text = segments_text.replace("\r\n", " ")
 	
@@ -166,14 +190,15 @@ def TranscriptionDownloadWord(request, pk):
 		segments_text = segments_text.replace("。", "。\r\n")
 		segments_text = segments_text.replace("？", "？\r\n")
 	else:
-		segments_text = segments_text.replace(". ", ".\r\n")
 		segments_text = segments_text.replace("? ", "?\r\n")
+		segments_text = no_break_after_check(segments_text, transcription.original_language)
 
 	for sentence in segments_text.split("\r\n"):
 		sentence = sentence.strip()
 		if sentence:
 			document.add_paragraph(sentence)
 
+	document = Document()
 	buffer = io.BytesIO()
 	document.save(buffer)
 	buffer.seek(0)
