@@ -4,7 +4,7 @@ from .models import Encode, EncodeProfile, CaptionType, STTMode
 
 @admin.register(Encode)
 class EncodeAdmin(admin.ModelAdmin):
-	list_display = ['media__title', 'status', 'owner__email', 'created_at']
+	list_display = ['media__title', 'caption_type', 'status', 'created_at']
 	search_fields = ['media__title', 'owner__email', 'last_error']
 	list_filter = ['status', 'stt_type', 'caption_type', 'owner__email']
 	readonly_fields = ['id', 'owner', 'media', 'target_language', 'stt_type', 'caption_type', 
