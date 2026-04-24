@@ -84,7 +84,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		logger.error("Media not found: media=%s, task=transcribe_captions_task, user=%s", media_id, user_id)
 		return None
 
-	logger.debug("Starting transcription task: task=transcribe_captions_task, media=%s, user=%s", media.id, user_id)
+	logger.info("Starting transcription task: task=transcribe_captions_task, media=%s, user=%s", media.id, user_id)
 
 	# Check if original_language is set
 	if not media.original_language:

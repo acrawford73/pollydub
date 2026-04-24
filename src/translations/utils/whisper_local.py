@@ -124,8 +124,8 @@ def get_whisper_model(model_size, device_type, compute_type):
 
 def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	"""
-	Translate audio to SRT using Whisper model.
-	Translates from the foreign original language to target language (English ONLY).
+	Translate audio using Whisper model.
+	Translates from the original Foreign language to English only.
 	"""
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	# from faster_whisper import BatchedInferencePipeline
@@ -166,11 +166,8 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	# Show what metadata comes back from whisper translation
 	from dataclasses import dataclass, asdict
 	logger.debug(f"Translation info: {asdict(info)}, media={media_id}, user={user_id}")
-	
-	# Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
-	# Prepared for segment model bulk create
-	logger.info(f"Translating audio segments: media={media_id}, user={user_id}")
 
+	logger.info(f"Translating audio segments: media={media_id}, user={user_id}")
 
 	# -----------------------------
 	# 2. WhisperX Alignment (precise timing)
@@ -189,14 +186,15 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 		]
 	}
 
-	# Align the transcription segments to the original extracted audio
+	# Align the translation segments to the original extracted audio
+	logger.info(f"Translation alignment with WhisperX started: media={media_id}, user={user_id}")
 	model_a, metadata = whisperx.load_align_model(language_code=target_language_code, device=settings.WHISPER_DEVICE)
 	# model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
 	try:
 		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio_path, settings.WHISPER_DEVICE)
-		logger.info(f"Aligned translation result: media={media_id}, user={user_id}")
+		logger.info(f"Translation alignment with WhisperX completed: media={media_id}, user={user_id}")
 	except Exception as e:
-		logger.error(f"Error aligning translation segments: media={media_id}, user={user_id}, error='{e}'")
+		logger.error(f"Error occurred during translation alignment with WhisperX: media={media_id}, user={user_id}, error='{e}'")
 		raise e
 
 	aligned_word_segments = aligned_result['word_segments']
@@ -220,8 +218,9 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 			"end": seg["end"],
 			"text": seg["text"],
 			"words": seg["words"],
+			# "confidence": compute_confidence(seg),
 		})
-		logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(seg['start'])}|{srt_tools.format_ts(seg['end'])}|{seg['text']}|, media={media_id}, user={user_id}")
+		logger.debug(f"Translate segment={idx}|{srt_tools.format_ts(seg['start'])}|{srt_tools.format_ts(seg['end'])}|{seg['text']}|, media={media_id}, user={user_id}")
 
 	return srt_lines
 

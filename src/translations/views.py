@@ -218,7 +218,6 @@ class TranslationQueueView(OwnerFormView):
 	def form_valid(self, form):
 		lang = form.cleaned_data['language']
 		
-		# Begin translation task
 		translate_captions_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
 
 		logger.debug(f"TranslateQueueView, translation task queued: media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
@@ -241,7 +240,6 @@ class TranslationQueueEnglishView(LoginRequiredMixin, View):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		english_lang = get_object_or_404(Language, language_code='en')
 		
-		# Begin translation task
 		translate_captions_task.delay(media.id, request.user.id, english_lang.id, english_lang.language_code)
 		
 		logger.debug(f"TranslationQueueEnglishView, translation task queued: media={media.id}, to language=EN, user={request.user.id}")

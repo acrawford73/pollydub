@@ -71,8 +71,8 @@ def words_list_for_segment(segment_words):
 
 def subtitle_segmentation_rules(words, max_chars=settings.WHISPER_SEGMENT_MAX_CHARS, max_duration=settings.WHISPER_SEGMENT_MAX_DURATION):
 	"""
-	Segmentation Rules:
-	Chunk words into SRT-compatible segments.
+	SubtitleSegmentation Rules:
+	Process words into SRT-compatible segments.
 	A segment is split into multiple segments if it exceeds the max characters or duration.
 	Each returned dict includes ``words``: a list of ``{index, start, end, text}``
 	(index is 1-based; start/end in seconds; text from the token).

@@ -89,6 +89,7 @@ class TranslationSegment(models.Model):
 
 
 class TranslationWord(models.Model):
+	""" Model for words contained in translated segments. """
 	segment = models.ForeignKey(TranslationSegment, on_delete=models.CASCADE, related_name="translation_words")
 	idx = models.PositiveIntegerField(default=0)
 	start = models.FloatField(default=0.0)
@@ -107,6 +108,29 @@ class TranslationWord(models.Model):
 		]
 	def __str__(self):
 		return f"{self.id}"
+
+
+class TranslationSentence(models.Model):
+	""" Model for translated sentences from transcribed segments. """
+	translation = models.ForeignKey(Translation, on_delete=models.CASCADE, related_name='translation_sentences')
+	idx = models.PositiveIntegerField()
+	start = models.FloatField()
+	end = models.FloatField()
+	text = models.TextField()
+
+	class Meta:
+		ordering = ['idx']
+		indexes = [
+			models.Index(fields=['translation', 'idx']),
+			models.Index(fields=['start', 'end']),
+		]
+		constraints = [
+			models.UniqueConstraint(fields=['translation', 'idx'], name='unique_sentence_per_translation'),
+			models.CheckConstraint(check=Q(end__gt=F('start')), name='translation_sentence_end_gt_start'),
+		]
+
+	def __str__(self):
+		return f"{self.translation.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
 
 
 class TranslationMap(models.Model):

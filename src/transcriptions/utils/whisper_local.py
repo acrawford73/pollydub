@@ -218,12 +218,11 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 			without_timestamps=True
 		)
 
-		count = 0
-		for _ in segments:
-			count += 1
-			if count >= max_segments:
-				break
-		
+		# # I don't think this this is needed
+		# for i, _ in enumerate(segments):
+		# 	if i >= max_segments:
+		# 		break
+
 		# The detected language is in the info object
 		detected_language = info.language.lower()  # 'en'
 		probability = info.language_probability * 100
@@ -244,8 +243,8 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 		original_language_supported = Language.objects.filter(original_supported=True, language_code=detected_language).exists()
 		if not original_language_supported:
 			# original_language = Language.objects.get(language_code='en').first()
-			logger.error(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
-			raise ValueError(f"Unsupported language detected: language={detected_language}, media={media_id}, user={user_id}")
+			logger.error(f"Unsupported language: language={detected_language}, media={media_id}, user={user_id}")
+			raise ValueError(f"Unsupported language: language={detected_language}, media={media_id}, user={user_id}")
 		
 		original_language = detected_language
 		logger.debug(f"Supported language found in database: language={detected_language}, media={media_id}, user={user_id}")
@@ -265,7 +264,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	Transcribe English and Foreign languages.
 	Use the English-only models if the original language is English.
 	Original foreign languages: French, German, Italian, Spanish, etc.
-	Whisper transcribes to English by default so specify the language code.
+	Whisper transcribes to English by default so specify the language code if not English.
 	"""
 	# if language_code == 'en':
 	# 	model = get_whisper_model(settings.WHISPER_MODEL_ENGLISH, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
@@ -312,8 +311,6 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	from dataclasses import dataclass, asdict
 	logger.debug(f"Transcription info: {asdict(info)}, media={media_id}, user={user_id}")
 
-	## Build SRT list of dictionaries with 'index', 'start', 'end', 'text' keys
-	# Prepared for segment model bulk create
 	logger.info(f"Transcribing audio segments: media={media_id}, user={user_id}")
 
 	# -----------------------------
@@ -346,17 +343,19 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 				"text": seg.text,
 				# "confidence": seg.confidence,
 			}
+			# The transcription process happens when looping over segments
 			for seg in segments
 		]
 	}
 
 	# Align the transcription segments to the original extracted audio
+	logger.info(f"Transcription alignment with WhisperX started: media={media_id}, user={user_id}")
 	model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
 	try:
 		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio_path, settings.WHISPER_DEVICE)
-		logger.info(f"Aligned transcription result: media={media_id}, user={user_id}")
+		logger.info(f"Transcription alignment with WhisperX completed: media={media_id}, user={user_id}")
 	except Exception as e:
-		logger.error(f"Error aligning transcription segments: media={media_id}, user={user_id}, error='{e}'")
+		logger.error(f"Error occurred during transcription alignment with WhisperX: media={media_id}, user={user_id}, error='{e}'")
 		raise e
 
 	aligned_word_segments = aligned_result['word_segments']
@@ -391,7 +390,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 # ------------------------
 
 	# # Chop up the segment for readability
-	# # This is needed after adding faster-whisper batched pipeline above
+	# # This is needed after adding faster-whisper batched pipeline method
 
 	# # Split long segments into readable chunks (max duration per line); keep hyphenated words together
 	# MAX_SEGMENT_DURATION = settings.WHISPER_SEGMENT_MAX_DURATION

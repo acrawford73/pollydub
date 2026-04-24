@@ -59,8 +59,10 @@ class BaseTaskWithRetry(Task):
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_captions_task(self, media_id, user_id, target_language, target_language_code):
-
-	# NOTE: target_language is a foreign key
+	"""
+	Translates from the original language, Foreign to English.
+	NOTE: target_language is a foreign key
+	"""
 
 	media = None
 	translation = None
@@ -73,7 +75,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		logger.error("Media not found: media=%s, task=translate_captions_task, user=%s", media_id, user_id)
 		return None
 
-	logger.debug("Starting translation task: task=translate_captions_task, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language.language_code.upper(), target_language_code.upper(), media_id, user_id)
+	logger.info("Starting translation task: task=translate_captions_task, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language.language_code.upper(), target_language_code.upper(), media_id, user_id)
 
 	# Normalize target_language to Language instance (it may be passed as an ID)
 	if isinstance(target_language, (int, str)):
@@ -217,7 +219,7 @@ def translate_caption_task_foreign(self, media_id, user_id, translation_id, targ
 
 		for segment, text in zip(group.segments, split_texts):
 			translated_segments.append(
-				TranslationSegment(
+				TranslationSentence(
 					translation=translation,
 					idx=segment.order,
 					start=segment.start,
@@ -225,8 +227,46 @@ def translate_caption_task_foreign(self, media_id, user_id, translation_id, targ
 					text=text,
 				)
 			)
+	
+	try:
+		with transaction.atomic():
+			# TranslationSentence.objects.filter(translation=translation).delete()
+			# TranslationSentence.objects.bulk_create(translated_segments)
 
-	with transaction.atomic():
-		TranslationSegment.objects.filter(translation=translation).delete()
-		TranslationSegment.objects.bulk_create(translated_segments)
+			# Create or update translation
+			translation, _ = Translation.objects.select_for_update().update_or_create(
+				media=media,
+				target_language=target_language,
+				defaults={
+					"owner": media.owner,
+					"started_at": started_at,
+					"finished_at": finished_at,
+					"runtime": runtime,
+					"status": Translation.Status.TRANSLATING,
+				},
+			)
+			
+			# 5. Persist segments
+			TranslationSentence.objects.filter(translation=translation).delete()
 
+			TranslationSentence.objects.bulk_create(
+				[
+					TranslationSentence(
+						translation=translation,
+						idx=int(seg["idx"]),
+						start=round(float(seg["start"]), 3),
+						end=round(float(seg["end"]), 3),
+						text=seg["text"].strip(),
+						# confidence=float(seg["confidence"]),
+					)
+					for seg in segment_data
+				]
+			)
+			
+		logger.info("Translation completed successfully: runtime=%ss, task=translate_caption_task_foreign, media=%s, translation=%s, runtime=%ss, user=%s", runtime, media.id, translation.id, runtime, user_id)
+		return translation.id
+
+	except Exception as exc:
+		logger.error("Translation failed: task=translate_caption_task_foreign, media=%s, user=%s, error=%s", media_id, user_id, exc, exc_info=True)
+		_mark_translation_failed(media, translation, exc)
+		raise
