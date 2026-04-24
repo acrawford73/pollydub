@@ -17,7 +17,7 @@ class BaseTaskWithRetry(Task):
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def clear_sessions(self):
 	"""Clear expired sessions"""
-	logger.debug("Starting core task: task=clear_sessions")
+	logger.info("Starting core task: task=clear_sessions")
 	try:
 		from importlib import import_module
 		engine = import_module(settings.SESSION_ENGINE)
@@ -26,4 +26,18 @@ def clear_sessions(self):
 		return True
 	except BaseException as e:
 		logger.exception(f"Error clearing expired sessions: task=clear_sessions, error='{e}'")
+		return False
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def cleanup_task_results(self):
+	"""Clean up task results older than configurable days (30 days default)"""
+	logger.info("Starting core task: task=cleanup_task_results")
+	try:
+		from django.core import management
+		management.call_command('cleanup_task_results', days=15)
+		logger.info("Successfully cleaned up task results: task=cleanup_task_results")
+		return True
+	except BaseException as e:
+		logger.exception(f"Error cleaning up task results: task=cleanup_task_results, error='{e}'")
 		return False

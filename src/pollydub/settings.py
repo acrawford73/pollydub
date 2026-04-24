@@ -595,6 +595,11 @@ CELERY_BEAT_SCHEDULE = {
 		'task': 'core.tasks.clear_sessions',
 		'schedule': crontab(hour=1, minute=1, day_of_week=6),
 	},
+	# Purge django_celery_results entries older than 30 days, every Sunday 2:01am
+	'cleanup_task_results': {
+		'task': 'core.tasks.cleanup_task_results',
+		'schedule': crontab(hour=2, minute=1, day_of_week=0),
+	},
 	# Clean incomplete upload files
 	# 'cleanup_incomplete_uploads_task': {
 	# 	'task': 'uploads.tasks.cleanup_incomplete_uploads_task',
