@@ -57,3 +57,11 @@ class NoBreakAfter(models.Model):
 	def __str__(self):
 		return self.item
 
+
+class Conjunction(models.Model):
+	item = models.CharField(max_length=32, default="", null=False, blank=False)
+	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='conjunction_languages')
+	class Meta:
+		ordering = ['item']
+	def __str__(self):
+		return self.item
