@@ -11,7 +11,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
-from .models import Dictionary, DictionaryUser
+from .models import Dictionary, DictionaryUser, NoBreakAfter, Interjection, Conjunction
 from languages.models import Language
 
 logger = logging.getLogger('dictionaries')
