@@ -1,9 +1,8 @@
 import os
+import time
 import logging
 import tempfile
-import time
 from pathlib import Path
-from faster_whisper import BatchedInferencePipeline
 
 from django.utils import timezone
 from django.conf import settings
@@ -12,14 +11,14 @@ from files.models import Media
 from languages.models import Language
 
 from faster_whisper import WhisperModel
+from faster_whisper import BatchedInferencePipeline
+import whisperx
+WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 from transcriptions.utils import srt_tools
 
 logger = logging.getLogger('transcriptions')
 
-import whisperx
-
-WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 # _models_cache = {}
 
@@ -298,7 +297,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		condition_on_previous_text=False,
 		task='transcribe',
 		beam_size=5,
-		word_timestamps=False, # word timestamps added later
+		word_timestamps=False, # word timestamps added during WhisperX alignment
 		hallucination_silence_threshold=2.0,
 		# repetition_penalty=1,
 		vad_filter=True,
@@ -343,31 +342,62 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 				"text": seg.text,
 				# "confidence": seg.confidence,
 			}
-			# The transcription process happens when looping over segments
+			# The actual transcription happens when looping over segments
 			for seg in segments
 		]
 	}
 
-	# Align the transcription segments to the original extracted audio
-	logger.info(f"Transcription alignment with WhisperX started: media={media_id}, user={user_id}")
-	model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
+	# -----------------------------
+	# 2. WhisperX aligns the transcription segments based on the original extracted audio
+	# Creates accurate word timestamps aligned to voice
+	# -----------------------------
+
+	logger.info(f"WhisperX alignment started: media={media_id}, user={user_id}")
 	try:
-		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio_path, settings.WHISPER_DEVICE)
-		logger.info(f"Transcription alignment with WhisperX completed: media={media_id}, user={user_id}")
+		audio = whisperx.load_audio(audio_path)
+		logger.debug(f"WhisperX loaded audio: path={audio_path}, media={media_id}, user={user_id}")
 	except Exception as e:
-		logger.error(f"Error occurred during transcription alignment with WhisperX: media={media_id}, user={user_id}, error='{e}'")
+		logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise e
 
+	try:
+		model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
+		logger.debug(f"WhisperX loaded align model: language={info.language}, media={media_id}, user={user_id}")
+	except Exception as e:
+		logger.error(f"Error loading WhisperX alignment model: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
+		raise e
+
+	try:
+		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
+		logger.info(f"WhisperX alignment completed: media={media_id}, user={user_id}")
+	except Exception as e:
+		logger.error(f"Error occurred during WhisperX alignment: media={media_id}, user={user_id}, error='{e}'")
+		raise e
+
+	# describe data structure for debugging
 	aligned_word_segments = aligned_result['word_segments']
 
-	# -----------------------------
-	# 3. Rebuild subtitle segments from aligned word segments
-	# -----------------------------
-
-	subtitle_segments = srt_tools.subtitle_segmentation_rules(aligned_word_segments)
+	print(f"Aligned Word Segments: {aligned_word_segments}")
 
 	# -----------------------------
-	# 4. Build transcription segment & word data (list of dictionaries) for database
+	# 3. WhisperX diarization tags the speaker
+	# -----------------------------
+
+	# where is the diarization model?
+	# https://github.com/m-bain/whisperX/blob/main/whisperx/diarize.py
+	# diarize_model = DiarizationPipeline(token=YOUR_HF_TOKEN, device=settings.WHISPER_DEVICE)
+	# diarize_segments = whisperx.diarize_model(audio)
+	# result = whisperx.assign_word_speakers(diarize_segments, aligned_result)
+	# print(result["segments"]) # segments are now assigned speaker IDs
+
+	# -----------------------------
+	# 4. Rebuild subtitle segments from aligned word segments
+	# -----------------------------
+
+	subtitle_segments = srt_tools.subtitle_segmentation_rules(aligned_word_segments, settings.WHISPER_SEGMENT_MAX_CHARS, settings.WHISPER_SEGMENT_MAX_DURATION)
+
+	# -----------------------------
+	# 5. Build transcription segment & word data (list of dictionaries) for database
 	# -----------------------------
 
 	srt_lines = []

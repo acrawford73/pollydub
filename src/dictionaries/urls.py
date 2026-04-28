@@ -16,4 +16,22 @@ urlpatterns = [
 	path('dictionary/user/<int:pk>/edit/', views.DictionaryUserUpdateView.as_view(), name='dictionary-user-update'),
 	path('dictionary/user/<int:pk>/delete/', views.DictionaryUserDeleteView.as_view(), name='dictionary-user-delete'),
 
+	path('conjunction/', views.ConjunctionListView.as_view(), name='conjunction-list'),
+	path('conjunction/<int:pk>/', views.ConjunctionDetailView.as_view(), name='conjunction-detail'),
+	path('conjunction/create/', views.ConjunctionCreateView.as_view(), name='conjunction-create'),
+	path('conjunction/<int:pk>/edit/', views.ConjunctionUpdateView.as_view(), name='conjunction-update'),
+	path('conjunction/<int:pk>/delete/', views.ConjunctionDeleteView.as_view(), name='conjunction-delete'),
+
+	path('nobreakafter/', views.NoBreakAfterListView.as_view(), name='nobreakafter-list'),
+	path('nobreakafter/<int:pk>/', views.NoBreakAfterDetailView.as_view(), name='nobreakafter-detail'),
+	path('nobreakafter/create/', views.NoBreakAfterCreateView.as_view(), name='nobreakafter-create'),
+	path('nobreakafter/<int:pk>/edit/', views.NoBreakAfterUpdateView.as_view(), name='nobreakafter-update'),
+	path('nobreakafter/<int:pk>/delete/', views.NoBreakAfterDeleteView.as_view(), name='nobreakafter-delete'),
+	
+	path('interjection/', views.InterjectionListView.as_view(), name='interjection-list'),
+	path('interjection/<int:pk>/', views.InterjectionDetailView.as_view(), name='interjection-detail'),
+	path('interjection/create/', views.InterjectionCreateView.as_view(), name='interjection-create'),
+	path('interjection/<int:pk>/edit/', views.InterjectionUpdateView.as_view(), name='interjection-update'),
+	path('interjection/<int:pk>/delete/', views.InterjectionDeleteView.as_view(), name='interjection-delete'),
+
 ]

@@ -1,5 +1,8 @@
 from django.conf import settings
 
+import logging
+logger = logging.getLogger('transcriptions')
+
 
 # Functions for SRT data
 
@@ -69,9 +72,9 @@ def words_list_for_segment(segment_words):
 	return word_list
 
 
-def subtitle_segmentation_rules(words, max_chars=settings.WHISPER_SEGMENT_MAX_CHARS, max_duration=settings.WHISPER_SEGMENT_MAX_DURATION):
+def subtitle_segmentation_rules(words, max_chars, max_duration):
 	"""
-	SubtitleSegmentation Rules:
+	Subtitle Segmentation Rules:
 	Process words into SRT-compatible segments.
 	A segment is split into multiple segments if it exceeds the max characters or duration.
 	Each returned dict includes ``words``: a list of ``{index, start, end, text}``
@@ -80,9 +83,11 @@ def subtitle_segmentation_rules(words, max_chars=settings.WHISPER_SEGMENT_MAX_CH
 	segments = []
 	current = []
 	start_time = None
+	min_duration = 1.0
 
 	for w in words:
 		if "start" not in w or "end" not in w:
+			logger.warning(f"Word missing start or end timestamp: {w}")
 			continue
 
 		if start_time is None:
@@ -93,7 +98,9 @@ def subtitle_segmentation_rules(words, max_chars=settings.WHISPER_SEGMENT_MAX_CH
 
 		duration = w["end"] - start_time
 
-		if len(text) >= max_chars or duration >= max_duration:
+		# handle hard and soft constraints
+
+		if (len(text) >= max_chars) or (duration >= max_duration):
 			segments.append({
 				"start": start_time,
 				"end": w["end"],

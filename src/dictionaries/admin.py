@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from .models import Dictionary, DictionaryUser
-from .models import Interjection, NoBreakAfter, Conjunction
+from .models import NoBreakAfter, Interjection, Conjunction
 
 
 @admin.register(Dictionary)
@@ -22,15 +22,6 @@ class DictionaryUserAdmin(admin.ModelAdmin):
 		model = DictionaryUser
 
 
-@admin.register(Interjection)
-class InterjectionAdmin(admin.ModelAdmin):
-	list_display = ['item', 'language']
-	search_fields = ['item']
-	list_filter = ['language']
-	class Meta:
-		model = Interjection
-
-
 @admin.register(NoBreakAfter)
 class NoBreakAfterAdmin(admin.ModelAdmin):
 	list_display = ['item', 'language']
@@ -39,6 +30,14 @@ class NoBreakAfterAdmin(admin.ModelAdmin):
 	class Meta:
 		model = NoBreakAfter
 
+
+@admin.register(Interjection)
+class InterjectionAdmin(admin.ModelAdmin):
+	list_display = ['item', 'language']
+	search_fields = ['item']
+	list_filter = ['language']
+	class Meta:
+		model = Interjection
 
 @admin.register(Conjunction)
 class ConjunctionAdmin(admin.ModelAdmin):

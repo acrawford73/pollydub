@@ -92,7 +92,6 @@ class TranscriptionSegment(models.Model):
 
 class TranscriptionWord(models.Model):
 	segment = models.ForeignKey(TranscriptionSegment, on_delete=models.CASCADE, related_name='transcription_words')
-	# idx_segment = models.PositiveIntegerField(default=0)
 	idx = models.PositiveIntegerField(default=0)
 	start = models.FloatField(default=0.0)
 	end = models.FloatField(default=0.0)

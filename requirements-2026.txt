@@ -136,7 +136,7 @@ opentelemetry-semantic-conventions==0.62b0
 optuna==4.8.0
 packaging==25.0
 pandas==3.0.2
-pillow==12.1.1
+pillow==12.2.0
 portalocker==3.2.0
 preshed==3.0.12
 primePy==1.3

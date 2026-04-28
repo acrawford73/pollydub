@@ -118,7 +118,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		media.status = Media.Status.TRANSCRIBING
 		media.save(update_fields=['status'])
 
-		# 3. Transcribe audio
+		# 3. Transcribe audio with performance timing
 		started_at = timezone.now()
 
 		segment_data = whisper_local.transcribe_to_srt(media.id, user_id, media.audio_file.path, media.original_language.language_code)

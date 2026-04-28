@@ -186,3 +186,251 @@ class DictionaryUserDeleteView(OwnerDeleteView):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Delete Dictionary Phrase'
 		return context
+
+
+# Conjunctions
+
+class ConjunctionListView(LoginRequiredMixin, ListView):
+	model = Conjunction
+	template = 'dictionaries/conjunction_list.html'
+	context_object_name = 'assets'
+	ordering = ['item']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('language')
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Conjunction List'
+		return context
+
+
+class ConjunctionDetailView(LoginRequiredMixin, DetailView):
+	model = Conjunction
+	template = 'dictionaries/conjunction_detail.html'
+	context_object_name = 'asset'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('language')
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Conjunction'
+		return context
+
+
+class ConjunctionCreateView(LoginRequiredMixin, CreateView):
+	model = Conjunction
+	template = 'dictionaries/conjunction_form.html'
+	fields = ['item', 'language']
+
+	def get_initial(self):
+		initial = super().get_initial()
+		initial.update(_initial_language_english())
+		return initial
+	
+	def get_success_url(self):
+		return reverse_lazy('conjunction-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Create Conjunction'
+		return context
+
+
+class ConjunctionUpdateView(LoginRequiredMixin, UpdateView):
+	model = Conjunction
+	template = 'dictionaries/conjunction_form.html'
+	context_object_name = 'asset'
+	fields = ['item', 'language']
+	
+	def get_success_url(self):
+		return reverse_lazy('conjunction-list')
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Update Conjunction'
+		return context
+
+class ConjunctionDeleteView(LoginRequiredMixin, DeleteView):
+	model = Conjunction
+	template = 'dictionaries/conjunction_delete.html'
+	context_object_name = 'asset'
+
+	def get_success_url(self):
+		return reverse_lazy('conjunction-list')
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Delete Conjunction'
+		return context
+
+
+# No Break After
+
+class NoBreakAfterListView(LoginRequiredMixin, ListView):
+	model = NoBreakAfter
+	template = 'dictionaries/nobreakafter_list.html'
+	context_object_name = 'assets'
+	ordering = ['item']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('language')
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'No Break After List'
+		return context
+
+
+class NoBreakAfterDetailView(LoginRequiredMixin, DetailView):
+	model = NoBreakAfter
+	template = 'dictionaries/nobreakafter_detail.html'
+	context_object_name = 'asset'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('language')
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'No Break After'
+		return context
+
+
+class NoBreakAfterCreateView(LoginRequiredMixin, CreateView):
+	model = NoBreakAfter
+	template = 'dictionaries/nobreakafter_form.html'
+	fields = ['item', 'language']
+
+	def get_initial(self):
+		initial = super().get_initial()
+		initial.update(_initial_language_english())
+		return initial
+	
+	def get_success_url(self):
+		return reverse_lazy('nobreakafter-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Create No Break After'
+		return context
+
+
+class NoBreakAfterUpdateView(LoginRequiredMixin, UpdateView):
+	model = NoBreakAfter
+	template = 'dictionaries/nobreakafter_form.html'
+	context_object_name = 'asset'
+	fields = ['item', 'language']
+	
+	def get_success_url(self):
+		return reverse_lazy('nobreakafter-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Update No Break After'
+		return context
+
+
+class NoBreakAfterDeleteView(LoginRequiredMixin, DeleteView):
+	model = NoBreakAfter
+	template = 'dictionaries/nobreakafter_delete.html'
+	context_object_name = 'asset'
+
+	def get_success_url(self):
+		return reverse_lazy('nobreakafter-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Delete No Break After'
+		return context
+
+
+# Interjections
+
+class InterjectionListView(LoginRequiredMixin, ListView):
+	model = Interjection
+	template = 'dictionaries/interjection_list.html'
+	context_object_name = 'assets'
+	ordering = ['item']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('language')
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Interjection List'
+		return context
+
+
+class InterjectionDetailView(LoginRequiredMixin, DetailView):
+	model = Interjection
+	template = 'dictionaries/interjection_detail.html'
+	context_object_name = 'asset'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('language')
+		return qs
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Interjection'
+		return context
+
+
+class InterjectionCreateView(LoginRequiredMixin, CreateView):
+	model = Interjection
+	template = 'dictionaries/interjection_form.html'
+	fields = ['item', 'language']
+
+	def get_initial(self):
+		initial = super().get_initial()
+		initial.update(_initial_language_english())
+		return initial
+	
+	def get_success_url(self):
+		return reverse_lazy('interjection-list')
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Create Interjection'
+		return context
+
+
+class InterjectionUpdateView(LoginRequiredMixin, UpdateView):
+	model = Interjection
+	template = 'dictionaries/interjection_form.html'
+	context_object_name = 'asset'
+	fields = ['item', 'language']
+	
+	def get_success_url(self):
+		return reverse_lazy('interjection-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Update Interjection'
+		return context
+
+
+class InterjectionDeleteView(LoginRequiredMixin, DeleteView):
+	model = Interjection
+	template = 'dictionaries/interjection_delete.html'
+	context_object_name = 'asset'
+
+	def get_success_url(self):
+		return reverse_lazy('interjection-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Delete Interjection'
+		return context
