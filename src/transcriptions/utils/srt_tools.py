@@ -81,7 +81,7 @@ def words_list_for_segment(segment_words):
 
 def check_hard_constraints(text, duration, max_chars, max_duration, min_duration):
 	""" Check hard constraints for a subtitle length and duration. """
-	if (len(text) > max_chars) or (duration > max_duration) or (duration < min_duration):
+	if (len(text) >= max_chars) or (duration >= max_duration): # or (duration <= min_duration):
 		# Constraint met because outside the hard limits, therefore subtitle is flagged for segmentation
 		return True
 	return False
