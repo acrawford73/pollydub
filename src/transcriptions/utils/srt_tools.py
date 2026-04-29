@@ -79,9 +79,9 @@ def words_list_for_segment(segment_words):
 
 ### Constraints for subtitle segment rules
 
-def check_hard_constraints(text, duration, max_chars, max_duration, min_duration):
+def check_hard_constraints(text, duration, max_chars, max_duration):
 	""" Check hard constraints for a subtitle length and duration. """
-	if (len(text) >= max_chars) or (duration >= max_duration): # or (duration <= min_duration):
+	if (len(text) >= max_chars) or (duration >= max_duration):
 		# Constraint met because outside the hard limits, therefore subtitle is flagged for segmentation
 		return True
 	return False
@@ -96,7 +96,7 @@ def check_soft_constraints(text, language):
 	# Don't break the segment after conjunction words. Ex. "and", "or", "but", "yet", "so"
 	text = check_conjunction(text, language)
 	
-	# Remove filler words from segment text. Ex. "um", "uh", "ah", "ohh"
+	# Remove filler words from segment text. Ex. "um", "umm", "uh", "ah", "ohh"
 	text = check_filler_words(text, language)
 	
 	return text
@@ -117,7 +117,10 @@ def check_no_break_after(text, language):
 
 
 def check_conjunction(text, language):
-	""" Check subtitle text for conjunction words. """
+	""" 
+	Check subtitle text for conjunction words. 
+	Conjunction words are used to help define split points.
+	"""
 	try:
 		conjunction_words = Conjunction.objects.filter(language=language).values_list('item', flat=True)
 	except Exception as e:
@@ -141,6 +144,27 @@ def check_filler_words(text, language):
 	for word in filler_words:
 		text = text.replace(word, "")
 	return text
+
+
+def check_cps(text, duration):
+	""" 
+	Check subtitle text Character Per Second (CPS) limit. 
+	If the CPS is greater than the limit, cut the segment.
+	If the CPS is above the ideal low, cut the segment.
+	"""
+	# CPS_IDEAL_HIGH = 17
+	CPS_IDEAL_LOW = 12
+	CPS_LIMIT = 20
+
+	cps = len(text / duration)
+	if cps > CPS_LIMIT:
+		# split text into two lines
+		# divide timing 
+		# mid = (start + end) / 2
+		return True
+	if cps >= CPS_IDEAL_LOW:
+		return True
+	return False
 
 
 def check_dictionary_replacements(text, language, user):
@@ -174,10 +198,8 @@ def check_dictionary_replacements(text, language, user):
 def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, language, user):
 	"""
 	Subtitle Segmentation Rules:
-	Process words into SRT-compatible segments.
-	A segment is split into multiple segments if it exceeds the max characters or duration.
-	Each returned dict includes ``words``: a list of ``{index, start, end, text}``
-	(index is 1-based; start/end in seconds; text from the token).
+	Processes aligned words into SRT-compatible subtitle segments.
+	Returns a list of segment dictionaries: {index, start, end, text, words[{index, start, end, text}]}.
 	"""
 	segments = []
 	current = []
@@ -205,21 +227,24 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 		# check for no break afters
 		# check for conjunctions
 		# check for interjections
+		## Dictionaries
 		# check for system dictionary phrases
 		# check for user dictionary phrases
 
-		#if (len(text) >= max_chars) or (duration >= max_duration) or (duration <= min_duration):
-		if check_hard_constraints(text, duration, max_chars, max_duration, min_duration):
+		#if (len(text) >= max_chars) or (duration >= max_duration):
+		if check_hard_constraints(text, duration, max_chars, max_duration):
 			segments.append({
 				"start": start_time,
 				"end": w["end"],
 				"text": text,
 				"words": words_list_for_segment(current),
 			})
+			# Reset current and start time for a new segment
 			current = []
 			start_time = None
 
 	if current:
+		# add one last segment to segments list
 		joined = " ".join([x["word"] for x in current])
 		segments.append({
 			"start": current[0]["start"],

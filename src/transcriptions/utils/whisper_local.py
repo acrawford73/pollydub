@@ -392,6 +392,12 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	# -----------------------------
 	# 4. Rebuild subtitle segments from aligned word segments
+	# Aligned word segments data example:
+	# [
+	# 	{'word': 'Hi', 'start': np.float64(0.223), 'end': np.float64(0.385), 'score': np.float64(0.829)}, 
+	# 	{'word': 'folks,', 'start': np.float64(0.466), 'end': np.float64(0.749), 'score': np.float64(0.939)},
+	# 	...
+	# ]
 	# -----------------------------
 
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(
