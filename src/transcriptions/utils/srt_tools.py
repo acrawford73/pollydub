@@ -91,10 +91,10 @@ def check_soft_constraints(text, language):
 	""" Check soft constraints for subtitle text. """
 	
 	# Don't break the segment after these words. Ex. "Dr.", "Mr."
-	text = check_no_break_after(text, language):
+	text = check_no_break_after(text, language)
 	
 	# Don't break the segment after conjunction words. Ex. "and", "or", "but", "yet", "so"
-	text = check_conjunction(text, language):
+	text = check_conjunction(text, language)
 	
 	# Remove filler words from segment text. Ex. "um", "uh", "ah", "ohh"
 	text = check_filler_words(text, language)
