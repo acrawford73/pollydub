@@ -27,11 +27,13 @@ Located in the `docs` folder.
 
 Located in the `deploy` folder.
 
-Development configurations: `deploy/dev/`
-
 Production configurations: `deploy/pro/`
 
+Development configurations: `deploy/dev/`
+
 ## System Requirements
+
+Rough estimates...
 
 ### Minimum
 
@@ -42,7 +44,33 @@ Production configurations: `deploy/pro/`
 ### Pro
 
 - 32 Core CPU +
-- 16 GB RAM +
-- 512 TB OS
-- 2 TB Storage +
+- 32 GB RAM +
+- 300 GB OS
+- 4 TB Storage +
 - S3 compatible object store
+
+### Breakdown by Nodes
+
+Django (Web)
+
+- 4 Core CPU
+- 8 GB RAM
+- 50 GB Storage
+
+Redis (Cache, Queue)
+
+- 2 Core CPU
+- 4 GB RAM
+- 30 GB Storage
+
+Celery (Transcription, Translations, FFmpeg)
+
+- 32 Core CPU
+- 32 GB RAM
+- 500 GB Storage
+
+PostgreSQL (Database)
+
+- 2 CPU
+- 4 GB RAM
+- 50 GB Storage

@@ -385,9 +385,11 @@ WHISPER_CPU_THREADS = int(config('WHISPER_CPU_THREADS'))
 WHISPER_NUM_WORKERS = int(config('WHISPER_NUM_WORKERS'))
 # Max duration (seconds) per SRT line for readability; segments are split at word boundaries
 WHISPER_SEGMENT_MAX_DURATION = float(config('WHISPER_SEGMENT_MAX_DURATION', default=5.0))
+WHISPER_SEGMENT_MIN_DURATION = float(config('WHISPER_SEGMENT_MIN_DURATION', default=1.0))
 WHISPER_SEGMENT_MAX_CHARS = int(config('WHISPER_SEGMENT_MAX_CHARS', default=42))
 # The maximum number of audio segments to process for language detection
 WHISPER_MAX_AUDIO_SEGMENTS = int(config('WHISPER_MAX_AUDIO_SEGMENTS', default=20))
+
 
 ### STRIPE PAYMENTS
 STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY')
@@ -400,6 +402,7 @@ CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
 
 ### SESSIONS
+# Expired sessions are cleaned up by the cleanup_sessions task
 # SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db' # Hybrid: DB + Cache
 SESSION_CACHE_ALIAS = config('SESSION_CACHE_ALIAS')
@@ -736,7 +739,7 @@ LOGGING = {
 
 
 ### YT-DLP
-# Cookie configuration for yt-dlp to avoid bot detection
+# Cookie configuration for yt-dlp to avoid bot detection - WIP
 # Options:
 # - Browser name: 'chrome', 'firefox', 'edge', 'opera', 'safari', 'brave', 'vivaldi'
 # - Cookie file path: absolute path to a cookies.txt file (must be Netscape format;
@@ -747,7 +750,7 @@ YTDLP_COOKIE_FILE = config('YTDLP_COOKIE_FILE', default=None)
 
 
 # DJANO DEBUG TOOLBAR
-# DO NOT CHANGE
+# DO NOT CHANGE!!!
 if DEBUG:
 	import mimetypes
 	mimetypes.add_type('application/javascript', '.js', True)

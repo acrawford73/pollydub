@@ -1,11 +1,14 @@
 from django.conf import settings
 
+from dictionaries.models import Dictionary, DictionaryUser
+from dictionaries.models import NoBreakAfter, Interjection, Conjunction
+
 import logging
 logger = logging.getLogger('transcriptions')
 
 
-# Functions for SRT data
 
+# Functions for SRT data
 
 def format_ts(t):
 	"""
@@ -36,6 +39,7 @@ def join_words_for_srt(words):
 	Join word tokens for one SRT line. 
 	Collapse space around hyphen so hyphenated words stay together.
 	(e.g. 'world -renowned' -> 'world-renowned').
+	This is needed when using batched inference pipeline.
 	"""
 	text = " ".join(w.word.strip() for w in words)
 	replacements = (
@@ -56,7 +60,8 @@ def join_words_for_srt(words):
 
 def words_list_for_segment(segment_words):
 	"""
-	List of word records, each with index (1-based), start, end, text (for subtitle segment payloads).
+	Create list of word records.
+	Each record contains index (1-based), start, end, text (for subtitle segment).
 	"""
 	word_list = []
 	for i, w in enumerate(segment_words, start=1):
@@ -72,7 +77,101 @@ def words_list_for_segment(segment_words):
 	return word_list
 
 
-def subtitle_segmentation_rules(words, max_chars, max_duration):
+### Constraints for subtitle segment rules
+
+def check_hard_constraints(text, duration, max_chars, max_duration, min_duration):
+	""" Check hard constraints for a subtitle length and duration. """
+	if (len(text) > max_chars) or (duration > max_duration) or (duration < min_duration):
+		# Constraint met because outside the hard limits, therefore subtitle is flagged for segmentation
+		return True
+	return False
+
+
+def check_soft_constraints(text, language):
+	""" Check soft constraints for subtitle text. """
+	
+	# Don't break the segment after these words. Ex. "Dr.", "Mr."
+	text = check_no_break_after(text, language):
+	
+	# Don't break the segment after conjunction words. Ex. "and", "or", "but", "yet", "so"
+	text = check_conjunction(text, language):
+	
+	# Remove filler words from segment text. Ex. "um", "uh", "ah", "ohh"
+	text = check_filler_words(text, language)
+	
+	return text
+
+
+def check_no_break_after(text, language):
+	""" Check subtitle text for no break after words. """
+	try:
+		nba_words = NoBreakAfter.objects.filter(language=language).values_list('item', flat=True)
+	except NoBreakAfter.DoesNotExist:
+		logger.error(f"Error getting no brek after words from database NoBreakAfter model:e: {language}")
+		return False
+	# check segment text for no break after words. If found, return True.
+	for word in nba_words:
+		if word in text:
+			return True
+	return False
+
+
+def check_conjunction(text, language):
+	""" Check subtitle text for conjunction words. """
+	try:
+		conjunction_words = Conjunction.objects.filter(language=language).values_list('item', flat=True)
+	except Exception as e:
+		logger.error(f"Error getting conjunction words from database Conjunction model: {e}")
+		return False
+	# check segment text for conjunction words. If found, return True.
+	for word in conjunction_words:
+		if word in text:
+			return True
+	return False
+
+
+def check_filler_words(text, language):
+	""" Check subtitle text for filler words to be removed. """
+	try:
+		filler_words = Interjection.objects.filter(language=language).values_list('item', flat=True)
+	except Exception as e:
+		logger.error(f"Error getting filler words from database Interjection model: {e}")
+		return False
+	# remove filler words from text
+	for word in filler_words:
+		text = text.replace(word, "")
+	return text
+
+
+def check_dictionary_replacements(text, language, user):
+	""" Check dictionary replacements phrases for text to be replaced. """
+	try:
+		system_dictionary = Dictionary.objects.filter(language=language).values_list('phrase', 'replacement', flat=True)
+	except Exception as e:
+		logger.error(f"Error getting system dictionary from database Dictionary model: {e}")
+		return False
+	if system_dictionary:
+		for phrase, replacement in system_dictionary:
+			text = text.replace(phrase, replacement)
+	
+	try:
+		user_dictionary = DictionaryUser.objects.filter(owner=user, language=language).values_list('phrase', 'replacement', flat=True)
+	except Exception as e:
+		logger.error(f"Error getting user dictionary from database DictionaryUser model: {e}")
+		return False
+	if user_dictionary:
+		for phrase, replacement in user_dictionary:
+			text = text.replace(phrase, replacement)
+
+	return text
+
+
+
+### -------------------------------------------------------------
+### Subtitle Segmentation Rules
+### -------------------------------------------------------------
+
+def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, language, user):
 	"""
 	Subtitle Segmentation Rules:
 	Process words into SRT-compatible segments.
@@ -83,7 +182,6 @@ def subtitle_segmentation_rules(words, max_chars, max_duration):
 	segments = []
 	current = []
 	start_time = None
-	min_duration = 1.0
 
 	for w in words:
 		if "start" not in w or "end" not in w:
@@ -98,9 +196,20 @@ def subtitle_segmentation_rules(words, max_chars, max_duration):
 
 		duration = w["end"] - start_time
 
-		# handle hard and soft constraints
+		### handle hard and soft constraints
+		## Hard
+		# min/max duration
+		# max subtitle length
+		# min subtitle duration
+		## Soft
+		# check for no break afters
+		# check for conjunctions
+		# check for interjections
+		# check for system dictionary phrases
+		# check for user dictionary phrases
 
-		if (len(text) >= max_chars) or (duration >= max_duration):
+		#if (len(text) >= max_chars) or (duration >= max_duration) or (duration <= min_duration):
+		if check_hard_constraints(text, duration, max_chars, max_duration, min_duration):
 			segments.append({
 				"start": start_time,
 				"end": w["end"],
