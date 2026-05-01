@@ -4,7 +4,7 @@ from .models import Language, Font, FontStyle, FontMap
 
 @admin.register(Language)
 class LanguageAdmin(admin.ModelAdmin):
-	list_display = ['language_name', 'language_name_native', 'language_code', 'font', 'original_supported', 'enabled']
+	list_display = ['language_name', 'language_name_native', 'language_code', 'font', 'original_supported', 'rtl','enabled']
 	search_fields = ['language_name']
 	list_filter = ['enabled']
 	class Meta:

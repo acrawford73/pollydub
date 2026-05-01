@@ -257,12 +257,12 @@ LANGUAGES = [
 	('de', 'Deutsch'),
 	('it', 'Italiano'),
 	('pt', 'Português'),
-	('ru', 'Русский'),
-	('zh', '汉语'),
+	('cs', 'Čeština'),
+	# ('ru', 'Русский'),
+	# ('zh', '汉语'),
 	('ja', '日本語'),
-	('ko', '한국어'),
-	('ar', 'العربية'),
-	('hi', 'हिन्दी'),
+	# ('ko', '한국어'),
+	# ('ar', 'العربية'),
 ]
 LOCALE_PATHS = [
 	BASE_DIR / 'locale',
@@ -662,86 +662,87 @@ LOG_LEVEL_DJANGO = config('LOG_LEVEL_DJANGO', default='INFO')
 LOG_LEVEL_APPS = config('LOG_LEVEL_APPS', default='INFO')
 
 LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
+	"version": 1,
+	"disable_existing_loggers": False,
 
-    "formatters": {
-        "default": {
-            "format": "{levelname} {asctime} {process:d} {name} {message}",
-            "style": "{",
-        },
-        "verbose": {
-            "format": "{levelname} {asctime} {process:d} {thread:d} {name} {module} {message}",
-            "style": "{",
-        },
-    },
+	"formatters": {
+		"default": {
+			"format": "{levelname} {asctime} {process:d} {name} {message}",
+			"style": "{",
+		},
+		"verbose": {
+			"format": "{levelname} {asctime} {process:d} {thread:d} {name} {module} {message}",
+			"style": "{",
+		},
+	},
 
-    "handlers": {
-        "file": {
-            "class": "concurrent_log_handler.ConcurrentRotatingFileHandler",
-            "filename": DJANGO_LOG_FILE,
-            "maxBytes": LOG_SIZE_MB * 1024 * 1024,
-            "backupCount": LOG_FILES,
-            "formatter": "default",
-        },
-        "console": {
-            "class": "logging.StreamHandler",
-            "stream": "ext://sys.stdout",
-            "formatter": "default",
-        },
-    },
+	"handlers": {
+		"file": {
+			"class": "concurrent_log_handler.ConcurrentRotatingFileHandler",
+			"filename": DJANGO_LOG_FILE,
+			"maxBytes": LOG_SIZE_MB * 1024 * 1024,
+			"backupCount": LOG_FILES,
+			"formatter": "default",
+		},
+		"console": {
+			"class": "logging.StreamHandler",
+			"stream": "ext://sys.stdout",
+			"formatter": "default",
+		},
+	},
 
-    "root": {
-        "handlers": ["file"],
-        "level": "INFO",
-    },
+	"root": {
+		"handlers": ["file"],
+		"level": "INFO",
+	},
 
-    "loggers": {
-        "django": {
-            "handlers": ["file"],
-            "level": LOG_LEVEL_DJANGO,
-            "propagate": False,
-        },
+	"loggers": {
+		"django": {
+			"handlers": ["file"],
+			"level": LOG_LEVEL_DJANGO,
+			"propagate": False,
+		},
 
 		# Leave here for reference
-        # "apis": {
-        #     "level": config("LOG_LEVEL_APIS", default=LOG_LEVEL_APPS),
-        # },
-        # "core": {
-        #     "level": config("LOG_LEVEL_CORE", default=LOG_LEVEL_APPS),
-        # },
-        # "downloads": {
-        #     "level": config("LOG_LEVEL_DOWNLOADS", default=LOG_LEVEL_APPS),
-        # },
-        # "dubs": {
-        #     "level": config("LOG_LEVEL_DUBS", default=LOG_LEVEL_APPS),
-        # },
-        # "encodes": {
-        #     "level": config("LOG_LEVEL_ENCODES", default=LOG_LEVEL_APPS),
-        # },
-        # "files": {
-        #     "level": config("LOG_LEVEL_FILES", default=LOG_LEVEL_APPS),
-        # },
-        # "searches": {
-        #     "level": config("LOG_LEVEL_SEARCHES", default=LOG_LEVEL_APPS),
-        # },
-        # "transcriptions": {
-        #     "level": config("LOG_LEVEL_TRANSCRIPTIONS", default=LOG_LEVEL_APPS),
-        # },
-        # "translations": {
-        #     "level": config("LOG_LEVEL_TRANSLATIONS", default=LOG_LEVEL_APPS),
-        # },
-        # "uploads": {
-        #     "level": config("LOG_LEVEL_UPLOADS", default=LOG_LEVEL_APPS),
-        # },
-    },
+		# All handled in core.LoggerConfig
+		# "apis": {
+		#     "level": config("LOG_LEVEL_APIS", default=LOG_LEVEL_APPS),
+		# },
+		# "core": {
+		#     "level": config("LOG_LEVEL_CORE", default=LOG_LEVEL_APPS),
+		# },
+		# "downloads": {
+		#     "level": config("LOG_LEVEL_DOWNLOADS", default=LOG_LEVEL_APPS),
+		# },
+		# "dubs": {
+		#     "level": config("LOG_LEVEL_DUBS", default=LOG_LEVEL_APPS),
+		# },
+		# "encodes": {
+		#     "level": config("LOG_LEVEL_ENCODES", default=LOG_LEVEL_APPS),
+		# },
+		# "files": {
+		#     "level": config("LOG_LEVEL_FILES", default=LOG_LEVEL_APPS),
+		# },
+		# "searches": {
+		#     "level": config("LOG_LEVEL_SEARCHES", default=LOG_LEVEL_APPS),
+		# },
+		# "transcriptions": {
+		#     "level": config("LOG_LEVEL_TRANSCRIPTIONS", default=LOG_LEVEL_APPS),
+		# },
+		# "translations": {
+		#     "level": config("LOG_LEVEL_TRANSLATIONS", default=LOG_LEVEL_APPS),
+		# },
+		# "uploads": {
+		#     "level": config("LOG_LEVEL_UPLOADS", default=LOG_LEVEL_APPS),
+		# },
+	},
 }
 
 
 ### YT-DLP
 # Cookie configuration for yt-dlp to avoid bot detection - WIP
 # Options:
-# - Browser name: 'chrome', 'firefox', 'edge', 'opera', 'safari', 'brave', 'vivaldi'
+# - Browser name options: 'chrome', 'firefox', 'edge', 'opera', 'safari', 'brave', 'vivaldi'
 # - Cookie file path: absolute path to a cookies.txt file (must be Netscape format;
 #   generate with: yt-dlp --cookies-from-browser chrome --cookies cookies.txt "https://www.youtube.com")
 # - Empty/None: no cookies (may fail on YouTube)

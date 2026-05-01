@@ -159,7 +159,7 @@ def check_cps(text, duration):
 	cps = len(text / duration)
 	if cps > CPS_LIMIT:
 		# split text into two lines
-		# divide timing 
+		# divide timing
 		# mid = (start + end) / 2
 		return True
 	if cps >= CPS_IDEAL_LOW:
