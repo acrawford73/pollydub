@@ -142,7 +142,7 @@ sudo passwd postgres
 su - postgres
 ```
 
-2. Create database and assign user `pollydub` to it. Use database name that represents your project.
+2. Create database and assign user `pollydub` to it. Use database name that represents your project. THese commands relate to PostgreSQL 14. If a newer version of PostgreSQL is used, additional commands are required.
 
 ```bash
 createdb pollydub
@@ -269,7 +269,7 @@ CACHES = {
 }
 ```
 
-- For Redis cluster (replace IPs):
+- For Redis cluster (replace IPs with internal IPs):
 
 ```python
 CACHES = {
