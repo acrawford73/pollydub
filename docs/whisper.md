@@ -28,13 +28,14 @@ Install `git` and `gitlfs`. `gitlfs` allows download of the model binaries from 
 sudo apt install git git-lfs
 ```
 
-In the project folder, install Torch without CUDA packages. This must be done before installing Whisper packages.
+In the project folder, install Torch as CPU only, without CUDA packages. This must be done before installing Whisper packages. Remove Torch if installed already.
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip uninstall -y torch torchaudio torchcodec
+pip install --pre torch torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Install faster-whisper and relevant packages. Use the `deploy/whisper/requirements.txt` file.
+Install faster-whisper and relevant packages. Use the `~/pollydub/requirements.txt` file. Check with the developer for the correct project requirements file.
 
 ```bash
 pip install -r requirements.txt
@@ -42,10 +43,10 @@ pip install -r requirements.txt
 
 ## Whisper Models
 
-Create a models directory. Make sure the service user has read permissions.
+Create the models directory. Make sure the service user has read permissions.
 
 ```bash
-mkdir -p ~/models
+mkdir -p ~/models/whisper
 ```
 
 Navigate to the models directory above. Clone the Open AI Whisper Git repositories that are relevant to the project use cases. For example: Tiny, Base, and Small are suitable for CPU uses. Medium, Large, Turbo are for GPUs. Try Medium to see how it performs with your CPU hardware. The processing time may be acceptable with the additional accuracy.
@@ -117,6 +118,30 @@ Check the contents of the directories: `ls -lh whisper-base-ct2`. Output:
 -rw-rw-r-- 1 ubuntu ubuntu 1.1M Dec 16 20:14 vocabulary.json
 ```
 
+## Translation Models
+
+Create the models directory. Make sure the service user has read permissions.
+
+```bash
+mkdir -p ~/models/argos
+```
+
+Based on the translation pairs that will be used, copy all the Argos Translate model files into this folder.
+
+For example:
+
+```bash
+-rw-r--r-- 1 ubuntu ubuntu  83M Apr  8 06:14 translate-de_en-1_0.argosmodel
+-rw-r--r-- 1 ubuntu ubuntu  84M Apr  8 06:14 translate-en_de-1_0.argosmodel
+-rw-r--r-- 1 ubuntu ubuntu  84M Apr  8 06:14 translate-en_es-1_0.argosmodel
+-rw-r--r-- 1 ubuntu ubuntu  63M Apr  8 06:14 translate-en_fr-1_9.argosmodel
+-rw-r--r-- 1 ubuntu ubuntu  84M Apr  8 06:14 translate-en_it-1_0.argosmodel
+-rw-r--r-- 1 ubuntu ubuntu 115M Apr  8 06:14 translate-en_ja-1_1.argosmodel
+-rw-r--r-- 1 ubuntu ubuntu 272M Apr  8 06:14 translate-es_en-1_9.argosmodel
+-rw-r--r-- 1 ubuntu ubuntu  64M Apr  8 06:14 translate-fr_en-1_9.argosmodel
+...
+```
+
 ## Whisper Environment Variables
 
 Set environment variables to force transformers & huggingface hub into offline mode. This prevents any hidden network calls. Also disable telemetry.
@@ -136,13 +161,14 @@ export OPENBLAS_NUM_THREADS=4
 ```
 
 - `HF_HUB_OFFLINE=1` tells the Hugging Face Hub to not make HTTP calls.    
-- `TRANSFORMERS_OFFLINE=1` instructs Transformers to avoid remote downloads.  
-    These exist so your server will not attempt to reach the Hub once models are local. However, some code paths may still raise an error if files are missing locally, so ensure all needed files are present in the model directory. [Hugging Face+1](https://huggingface.co/docs/huggingface_hub/v0.23.0/en/package_reference/environment_variables?utm_source=chatgpt.com)
 
+- `TRANSFORMERS_OFFLINE=1` instructs Transformers to avoid remote downloads.  
+
+These exist so your server will not attempt to reach the Hub once model references are local. However, some code paths may still raise an error if files are missing locally, so ensure all needed files are present in the model directory. [Hugging Face+1](https://huggingface.co/docs/huggingface_hub/v0.23.0/en/package_reference/environment_variables?utm_source=chatgpt.com)
 
 ## Testing
 
-Test transcription locally on the internet-connected machine if desired. Can be confirmed with a Wireshark capture.
+Test locally on the internet-connected machine if desired. Can be confirmed with a Wireshark capture.
 
 ```bash
 sudo tcpdump -nvvA -s0 -i {eth} host {server-ip} -w whisper.pcap

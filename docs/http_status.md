@@ -1,5 +1,7 @@
 # HTTP STATUS CODES
 
+Reference documentation of HTTP status codes.
+
 https://www.django-rest-framework.org/api-guide/status-codes/
 
 ## Helper functions

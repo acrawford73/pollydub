@@ -359,6 +359,30 @@ mkdir ~/.fonts
 
 Copy all the unzipped font packages for the project into this folder.
 
+```bash
+drwxr-xr-x 2 ubuntu ubuntu 4.0K Apr  8 06:17 Amiri
+drwxr-xr-x 2 ubuntu ubuntu 4.0K Apr  8 06:17 Lato
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Naskh_Arabic
+drwxrwxr-x 3 ubuntu ubuntu 4.0K May  1 20:53 Noto_Nastaliq_Urdu
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans_Arabic
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans_Armenian
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans_Bengali
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans_Devanagari
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans_Hebrew
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans_JP
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans_KR
+drwxr-xr-x 3 ubuntu ubuntu 4.0K May  1 20:48 Noto_Sans_SC
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans_TC
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Noto_Sans_Thai
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Open_Sans
+drwxr-xr-x 2 ubuntu ubuntu 4.0K Apr  8 06:17 PT_Sans
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Roboto
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Roboto_Mono
+drwxr-xr-x 2 ubuntu ubuntu 4.0K Apr  8 06:17 source-sans-pro
+drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Vazirmatn
+```
+
 ## Server Configuration Guide
 
 Complete the [Configuration Guide](configuration.md)
