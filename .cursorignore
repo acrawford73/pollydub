@@ -1,7 +1,7 @@
+pushit
 .env
 .gitignore
-.git
-pushit
+.git/
 logs/
 media_files/
 pids/

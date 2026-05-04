@@ -71,6 +71,6 @@ Celery (Transcription, Translations, FFmpeg)
 
 PostgreSQL (Database)
 
-- 2 CPU
+- 2 Core CPU
 - 4 GB RAM
 - 50 GB Storage
