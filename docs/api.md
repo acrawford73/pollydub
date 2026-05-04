@@ -36,10 +36,14 @@ Detail: /api/encode/{uuid}
 
 List: /api/dubs/
 
-Detail: /api/dubs/{uuid}
+Detail: /api/dub/{uuid}
+
+### Uploads
+
+List: /api/uploads/
+
+Detail: /api/upload/{uuid}
 
 ### Languages
 
 List: /api/languages/
-
-Detail: /api/language/{int}
