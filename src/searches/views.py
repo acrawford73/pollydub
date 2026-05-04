@@ -5,7 +5,7 @@ from django.views import View
 from django.core.paginator import Paginator
 from django.shortcuts import redirect
 
-from custom_auth.owner import OwnerListView, OwnerTemplateView, OwnerView
+from custom_auth.owner import OwnerListView, OwnerDeleteView, OwnerTemplateView, OwnerView
 
 from searches.models import SearchHistory
 from transcriptions.models import Transcription, TranscriptionSegment
