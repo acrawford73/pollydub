@@ -45,13 +45,13 @@ pip install -r requirements.txt
 Create a models directory. Make sure the service user has read permissions.
 
 ```bash
-mkdir -p /opt/models
+mkdir -p ~/models
 ```
 
 Navigate to the models directory above. Clone the Open AI Whisper Git repositories that are relevant to the project use cases. For example: Tiny, Base, and Small are suitable for CPU uses. Medium, Large, Turbo are for GPUs. Try Medium to see how it performs with your CPU hardware. The processing time may be acceptable with the additional accuracy.
 
 ```bash
-cd /opt/models
+cd ~/models
 
 git clone https://huggingface.co/openai/whisper-base
 git clone https://huggingface.co/openai/whisper-base.en
@@ -128,6 +128,11 @@ export HF_HOME=/home/ubuntu/.cache/huggingface
 export HF_TOKEN_PATH=/home/ubuntu/.cache/huggingface/token
 export HF_HUB_DISABLE_TELEMETRY=1
 export DO_NOT_TRACK=1
+
+export OMP_NUM_THREADS=4
+export MKL_NUM_THREADS=4
+export NUMEXPR_NUM_THREADS=4
+export OPENBLAS_NUM_THREADS=4
 ```
 
 - `HF_HUB_OFFLINE=1` tells the Hugging Face Hub to not make HTTP calls.    

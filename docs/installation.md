@@ -236,7 +236,7 @@ pip install -r requirements.txt
 
 ## Prepare Redis Configuration
 
-Redis configuration in Django `/settings.py`:
+The Redis cache configurations are already prepared in `settings.py`, for a single Redis instance. Redis cache configurations can point to a cluster of Redis hosts instead.
 
 - For Redis local:
 
@@ -327,6 +327,21 @@ python manage.py createsuperuser
 
 ```bash
 python manage.py createcachetable
+```
+
+5. Load the system default fixtures. These are loaded ONCE for the initial system setup.
+
+```bash
+cd ~/pollydub
+cp deploy/pro/fixtures_setup.sh .
+chmod +x fixtures_setup.sh
+./fixtures_setup.sh
+```
+
+The fixtures setup script can be removed after successfully loaded.
+
+```bash
+rm fixtures_setup.sh
 ```
 
 ## Install System Fonts for Translations

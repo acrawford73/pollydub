@@ -2,16 +2,20 @@
 
 ## SSH
 
-Designate the user to login with and place it in the AllowUsers field.
+Designate the SSH user(s) and place them in the AllowUsers field. Tunneling is enabled in order to access Flower at localhost:5555.
 
 ```bash
-PermitRootLogin NO
+AllowAgentForwarding no
+AllowTcpForwarding no
+X11Forwarding no
+PermitRootLogin no
 AllowUsers user1 user2
 MaxAuthTries 3
 MaxSessions 3
-TCPKeepAlive NO
-X11Forwarding NO
-UseDNS NO
+TCPKeepAlive no
+X11Forwarding no
+PermitTunnel yes
+UseDNS no
 ```
 
 ## PostgreSQL
@@ -24,12 +28,13 @@ sudo chmod 600 /etc/postgresql/15/main/postgresql.conf
 
 ## UFW Firewall
 
-Make sure UFW firewall has SSH enabled and is enabled. Always open the SSH port prior to enabling the firewall, otherwise you may be permanently locked out.
+Make sure UFW firewall is active and has SSH enabled. Always open the SSH port prior to enabling the firewall, otherwise you may be permanently locked out, unless console access is available.
 
 ```bash
 sudo systemctl enable ufw
 sudo systemctl restart ufw
 sudo systemctl status ufw
+
 sudo ufw allow ssh
 sudo ufw enable
 ```
