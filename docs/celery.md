@@ -4,6 +4,10 @@
 
 Celery is installed during the Pip installation of all required packages for the project.
 
+```bash
+pip install celery django-celery-beat django_celery_results flower
+```
+
 ## Configuration
 
 Create the log folder for Celery, and set ownership the same django user.
@@ -13,7 +17,7 @@ sudo mkdir -p /var/log/celery
 sudo chown -R ubuntu:ubuntu /var/log/celery
 ```
 
-From the 'deploy/pro/celery' folder, copy the following Celery files for systemd.
+From the `deploy/pro/celery` folder, copy the following Celery files for systemd.
 
 ```bash
 sudo cp ~/pollydub/deploy/pro/celery/celery.service /etc/systemd/system/
@@ -21,7 +25,7 @@ sudo cp ~/pollydub/deploy/pro/celery/celerybeat.service /etc/systemd/system/
 sudo cp ~/pollydub/deploy/pro/celery/flower.service /etc/systemd/system/
 ```
 
-From the 'deploy/pro/celery' folder, copy the Celery defaults file.
+From the `deploy/pro/celery` folder, copy the Celery defaults file.
 
 ```bash
 sudo cp ~/pollydub/deploy/pro/celery/celery.txt /etc/default/celery
