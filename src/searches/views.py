@@ -242,8 +242,11 @@ class SearchHistoryView(OwnerListView):
 class SearchHistoryDeleteView(OwnerDeleteView):
 	"""Delete a search history item for the current user."""
 	model = SearchHistory
-	context_object_name = 'asset'
 	success_url = reverse_lazy('search-history')
+
+	def get(self, request, *args, **kwargs):
+		"""No confirmation page; ignore GET (e.g. bookmarked URL)."""
+		return redirect(self.success_url)
 
 
 class SearchHistoryClearView(OwnerView):

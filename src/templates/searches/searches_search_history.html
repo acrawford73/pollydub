@@ -50,7 +50,12 @@
                 <td>{{ item.case_sensitive|yesno:"Yes,No" }}</td>
                 <td>{{ item.whole_word|yesno:"Yes,No" }}</td>
                 <td>{{ item.created_at|date:"F j, Y g:i A" }}</td>
-                <td><a href="{% url 'search-history-item-delete' item.id %}" class="btn btn-outline-danger">Delete</a></td>
+                <td>
+                  <form method="post" action="{% url 'search-history-item-delete' item.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger">Delete</button>
+                  </form>
+                </td>
               </tr>
             {% endfor %}
           </tbody>
