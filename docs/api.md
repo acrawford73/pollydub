@@ -32,6 +32,12 @@ List: /api/encodes/
 
 Detail: /api/encode/{uuid}
 
+### Dubs
+
+List: /api/dubs/
+
+Detail: /api/dubs/{uuid}
+
 ### Languages
 
 List: /api/languages/
