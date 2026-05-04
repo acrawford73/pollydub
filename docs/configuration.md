@@ -3,11 +3,10 @@
 ## Summary
 
 1. Update DNS records
-2. Configure Gunicorn
-3. Configure Nginx
-4. Create LetsEncrypt Certificates
-5. Final Test
-6. Backup Cron
+2. Configure Nginx
+3. Create LetsEncrypt Certificates
+4. Final Test
+5. Backup Cron
 
 
 ## Update DNS records
@@ -65,76 +64,6 @@ pollydub.com.     3600    IN  A   45.55.137.34
 ;; SERVER: 10.1.0.1#53(10.1.0.1)
 ;; WHEN: Wed May 07 15:14:30 ADT 2025
 ;; MSG SIZE  rcvd: 59
-```
-
-## Configure Gunicorn Service
-
-### /etc/systemd/system/gunicorn.service
-
-```ini
-[Unit]
-Description=Gunicorn daemon for Django
-Before=nginx.service
-After=network.target
-
-[Service]
-WorkingDirectory=/home/django/pollydub.com/src
-ExecStart=/usr/bin/gunicorn3 --name=shortener --bind unix:/home/django/gunicorn.socket --error-logfile /var/log/gunicorn/error.log --config /etc/gunicorn.d/gunicorn.py shortener.wsgi:application
-Restart=always
-SyslogIdentifier=gunicorn
-User=django
-Group=django
-
-[Install]
-WantedBy=multi-user.target
-```
-
-#### NOTE: /etc/gunicorn.d/gunicorn.py
-
-```python
-"""gunicorn WSGI server configuration."""
-from multiprocessing import cpu_count
-from os import environ
-
-def max_workers():
-    return cpu_count() * 2 + 1
-
-max_requests = 1000
-worker_class = 'gevent'
-workers = max_workers()
-
-accesslog = "/var/log/gunicorn/gunicorn.log"
-errorlog = "/var/log/gunicorn/gunicorn.log"
-loglevel = "info"
-```
-
-### After any Gunicorn changes:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl restart gunicorn.service
-```
-
-### Logrotate config
-
-```bash
-# /etc/logrotate.d/gunicorn
-
-/var/log/gunicorn/*.log {
-    daily
-    missingok
-    rotate 14
-    compress
-    delaycompress
-    notifempty
-    copytruncate
-}
-```
-
-NOTE: May need to install gevent Pip package on system.
-
-```bash
-pip install gevent
 ```
 
 ## Configure NGINX

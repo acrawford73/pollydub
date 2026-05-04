@@ -14,7 +14,8 @@ This guide will use "pollydub.com" as the example domain.
 6. Deploy new Django project source.
 7. Install Pip packages.
 8. Prepare new Django project with database.
-9. Complete Server Configuration Guide.
+9. Setup Celery and Gunicorn
+10. Complete Server Configuration Guide.
 
 
 ## Update System Packages
@@ -344,7 +345,11 @@ The fixtures setup script can be removed after successfully loaded.
 rm fixtures_setup.sh
 ```
 
-## Install System Fonts for Translations
+## Setup Celery and Gunicorn Systemd Services
+
+Instructions are in the files `docs/celery.md` and `docs/gunicorn.md` respectively.
+
+## Install System Fonts
 
 Create a folder called `.fonts` in the user folder.
 
