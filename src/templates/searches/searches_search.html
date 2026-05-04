@@ -17,7 +17,7 @@
         <div class="mb-3">
           <form method="post" action="{% url 'search-history-clear' %}" class="d-inline">
             {% csrf_token %}
-            <a href="{% url 'search-history' %}" class="btn btn-outline-primary">Search History</a> | <button type="submit" class="btn btn-outline-info">Clear history</button>
+            <a href="{% url 'search-history' %}" class="btn btn-outline-primary">Search History</a>
           </form>
         </div>
 
