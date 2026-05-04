@@ -242,15 +242,8 @@ class SearchHistoryView(OwnerListView):
 class SearchHistoryDeleteView(OwnerDeleteView):
 	"""Delete a search history item for the current user."""
 	model = SearchHistory
-	context_object_name = 'search_history'
+	context_object_name = 'asset'
 	success_url = reverse_lazy('search-history')
-
-	def get(self, request, *args, **kwargs):
-		return redirect('search-history')
-
-	def post(self, request, *args, **kwargs):
-		SearchHistory.objects.filter(owner=request.user).delete()
-		return redirect('search-history')
 
 
 class SearchHistoryClearView(OwnerView):
