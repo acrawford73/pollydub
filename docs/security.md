@@ -10,8 +10,8 @@ AllowTcpForwarding no
 X11Forwarding no
 PermitRootLogin no
 AllowUsers user1 user2
-MaxAuthTries 3
-MaxSessions 3
+MaxAuthTries 5
+MaxSessions 5
 TCPKeepAlive no
 X11Forwarding no
 PermitTunnel yes

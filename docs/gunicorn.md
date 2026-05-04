@@ -4,7 +4,7 @@
 
 ### Installation
 
-Gunicorn is installed as a Pip package, included in the requirements.txt file.
+Gunicorn is installed as a Pip package, included in the `requirements.txt` file.
 
 ```bash
 pip install gunicorn
@@ -33,7 +33,7 @@ sudo systemctl start gunicorn
 sudo systemctl status gunicorn
 ```
 
-The gunicorn status should look like this:
+The expected status output:
 
 ```bash
 

@@ -1,8 +1,8 @@
 # Celery Installation and Configuration
 
-## Install
+## Installation
 
-Celery is installed during the Pip installation of all required packages for the project.
+Celery is installed as a Pip packages, included in the `requirements.txt` file.
 
 ```bash
 pip install celery django-celery-beat django_celery_results flower
@@ -10,7 +10,7 @@ pip install celery django-celery-beat django_celery_results flower
 
 ## Configuration
 
-Create the log folder for Celery, and set ownership the same django user.
+Create the log folder for Celery, and set ownership the same `django` user.
 
 ```bash
 sudo mkdir -p /var/log/celery
@@ -46,7 +46,7 @@ sudo systemctl start celery
 sudo systemctl status celery
 ```
 
-The status output should look like this:
+The expected status output:
 
 ```bash
 ● celery.service - Celery Worker Service
@@ -88,7 +88,7 @@ sudo systemctl start celerybeat
 sudo systemctl status celerybeat
 ```
 
-The status output should look like this:
+The expected status output:
 
 ```bash
 ● celerybeat.service - Celery Beat Service
@@ -117,7 +117,7 @@ sudo systemctl start flower
 sudo systemctl status flower
 ```
 
-The status output should look like this:
+The expected status output:
 
 ```bash
 ● flower.service - Flower Celery Monitoring
