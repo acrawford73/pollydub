@@ -16,6 +16,7 @@ import whisperx
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 from transcriptions.utils import srt_tools
+from transcriptions.utils.whisperx_align import load_align_model as load_whisperx_align_model
 
 logger = logging.getLogger('transcriptions')
 
@@ -350,7 +351,11 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		raise e
 
 	try:
-		model_a, metadata = whisperx.load_align_model(language_code=info.language, device=settings.WHISPER_DEVICE)
+		model_a, metadata = load_whisperx_align_model(
+			info.language,
+			settings.WHISPER_DEVICE,
+			settings.WHISPERX_ALIGN_MODELS_PATH,
+		)
 		logger.debug(f"WhisperX loaded align model: language={info.language}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error loading WhisperX alignment model: language={info.language}, media={media_id}, user={user_id}, error='{e}'")

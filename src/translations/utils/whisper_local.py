@@ -16,6 +16,7 @@ import whisperx
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 from transcriptions.utils import srt_tools
+from transcriptions.utils.whisperx_align import load_align_model as load_whisperx_align_model
 
 logger = logging.getLogger('translations')
 
@@ -124,6 +125,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	"""
 	Translate audio using Whisper model.
 	Translates from the original Foreign language to English only.
+	FOREIGN --> ENGLISH
 	"""
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	# from faster_whisper import BatchedInferencePipeline
@@ -136,7 +138,6 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	# 	'threshold': 0.5,
 	# 	'overlap': 0.5,
 	}
-
 
 	# -----------------------------
 	# 1. Translation (rough timing)
@@ -198,7 +199,11 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 		raise e
 
 	try:
-		model_a, metadata = whisperx.load_align_model(language_code=target_language_code, device=settings.WHISPER_DEVICE)
+		model_a, metadata = load_whisperx_align_model(
+			target_language_code,
+			settings.WHISPER_DEVICE,
+			settings.WHISPERX_ALIGN_MODELS_PATH,
+		)
 		logger.debug(f"WhisperX loaded align model: language={target_language_code}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error loading WhisperX alignment model: language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
@@ -217,7 +222,14 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	# 3. Rebuild subtitle segments from aligned word segments
 	# -----------------------------
 
-	subtitle_segments = srt_tools.subtitle_segmentation_rules(aligned_word_segments)
+	subtitle_segments = srt_tools.subtitle_segmentation_rules(
+		aligned_word_segments, 
+		settings.WHISPER_SEGMENT_MAX_CHARS, 
+		settings.WHISPER_SEGMENT_MAX_DURATION,
+		settings.WHISPER_SEGMENT_MIN_DURATION,
+		target_language_code,
+		user_id,
+	)
 
 	# -----------------------------
 	# 4. Build translation segment & word data (list of dictionaries) for database

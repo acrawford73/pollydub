@@ -112,6 +112,7 @@ WHISPER_SEGMENT_MAX_CHARS=42
 WHISPER_MAX_AUDIO_SEGMENTS=20
 ARGOS_MODELS_PATH=/home/django/models/argos
 MARIAN_MODELS_PATH=/home/django/models/marian
+WHISPERX_ALIGN_MODELS_PATH=/home/ubuntu/models/whisperx
 
 # Stripe
 STRIPE_PUBLISHABLE_KEY='pk_test_your_publishable_key'

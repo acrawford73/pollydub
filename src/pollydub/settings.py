@@ -389,6 +389,8 @@ WHISPER_SEGMENT_MIN_DURATION = float(config('WHISPER_SEGMENT_MIN_DURATION', defa
 WHISPER_SEGMENT_MAX_CHARS = int(config('WHISPER_SEGMENT_MAX_CHARS', default=42))
 # The maximum number of audio segments to process for language detection
 WHISPER_MAX_AUDIO_SEGMENTS = int(config('WHISPER_MAX_AUDIO_SEGMENTS', default=20))
+# WhisperX forced-alignment models (wav2vec2 / torchaudio)
+WHISPERX_ALIGN_MODELS_PATH = config('WHISPERX_ALIGN_MODELS_PATH', default=str(Path(WHISPER_MODELS_PATH) / 'whisperx'),)
 
 
 ### STRIPE PAYMENTS
