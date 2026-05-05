@@ -30,7 +30,6 @@ class Translation(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='translations_owner')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='translations')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='translate_targets')
-	# rtl = models.BooleanField(default=False)
 
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
@@ -164,15 +163,17 @@ class WhisperModel(models.Model):
 		INT16 = 'int16'
 		FLOAT16 = 'float16'
 		FLOAT32 = 'float32'
-		INT8FLOAT16 = 'int8_float16'
-		INT8FLOAT32 = 'int8_float32'
+		INT8_FLOAT16 = 'int8_float16'
+		INT8_FLOAT32 = 'int8_float32'
 		BFLOAT16 = 'bfloat16'
-		INT8BFLOAT16 = 'int8_bfloat16'
+		INT8_BFLOAT16 = 'int8_bfloat16'
+	
 	model_size = models.CharField(max_length=64, default="", null=False, blank=False, help_text='The model name based on its size.')
 	model_size_offline = models.CharField(max_length=64, default="", null=False, blank=False, help_text="The 'offline' converted model folder name.")
 	device = models.CharField(max_length=16, choices=Device.choices, default=Device.CPU)
 	compute_type = models.CharField(max_length=32, choices=ComputeType.choices, default=ComputeType.INT8, help_text='The quantization used when converting models to ct2.')
 	enabled = models.BooleanField(default=True)
+
 	class Meta:
 		ordering = ['model_size']
 	def __str__(self):
