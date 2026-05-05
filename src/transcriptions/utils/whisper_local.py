@@ -217,7 +217,7 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 			without_timestamps=True
 		)
 
-		# # I don't think this this is needed
+		# # This isn't needed for language detection
 		# for i, _ in enumerate(segments):
 		# 	if i >= max_segments:
 		# 		break
@@ -227,18 +227,7 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 		probability = info.language_probability * 100
 		logger.debug(f"Language detected: language={detected_language}, probability={probability:.2f}%, media={media_id}, user={user_id}")
 
-		# DEBUG: Show the initial segments used to detect the language
-		# idx = 1
-		# for seg in segments:
-		# 	start = seg.start
-		# 	end = seg.end
-		# 	text = seg.text.strip()
-		# 	start_time = srt_tools.format_ts(start)
-		# 	end_time = srt_tools.format_ts(end)
-		# 	logger.debug(f"Detected segment={idx}|{start_time}|{end_time}|{text}, media={media_id}, user={user_id}")
-		# 	idx += 1
-
-		# is this original_language supported in the Language model?
+		# Is this language enabled in the system?
 		original_language_enabled = Language.objects.filter(enabled=True, language_code=detected_language).exists()
 		if not original_language_enabled:
 			# original_language = Language.objects.get(language_code='en').first()
@@ -377,8 +366,6 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# describe data structure for debugging
 	aligned_word_segments = aligned_result['word_segments']
 
-	print(f"Aligned Word Segments: {aligned_word_segments}")
-
 	# -----------------------------
 	# 3. WhisperX diarization tags the speaker
 	# -----------------------------
@@ -423,7 +410,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 			"text": seg["text"],
 			"words": seg["words"],
 		})
-		logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(seg['start'])}|{srt_tools.format_ts(seg['end'])}|{seg['text']}|, media={media_id}, user={user_id}")
+		logger.debug(f"Transcribed segment={idx}|{srt_tools.format_ts(seg['start'])}|{srt_tools.format_ts(seg['end'])}|{seg['text']}|, media={media_id}, user={user_id}")
 
 	return srt_lines
 

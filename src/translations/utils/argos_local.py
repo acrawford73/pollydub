@@ -4,6 +4,7 @@ from argostranslate import translate
 
 logger = logging.getLogger('translations')
 
+
 class ArgosTranslator:
 	""" Translate text using Argos Translate. """
 	def translate(self, text, source_lang, target_lang):

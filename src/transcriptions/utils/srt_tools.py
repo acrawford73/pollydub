@@ -224,9 +224,7 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 		# max subtitle length
 		# min subtitle duration
 		## Soft
-		# check for no break afters
-		# check for conjunctions
-		# check for interjections
+		# check for no break afters, conjunctions, interjections
 		## Dictionaries
 		# check for system dictionary phrases
 		# check for user dictionary phrases

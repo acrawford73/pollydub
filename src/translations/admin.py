@@ -5,7 +5,7 @@ from .models import WhisperModel, ArgosModel, MarianModel
 
 @admin.register(Translation)
 class TranslationAdmin(admin.ModelAdmin):
-	list_display = ['media__title', 'owner__email', 'target_language', 'created_at', 'status']
+	list_display = ['media__title', 'media__original_language', 'target_language', 'created_at', 'status']
 	search_fields = ['media__title', 'owner__email', 'last_error']
 	list_filter = ['status', 'target_language']
 	readonly_fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
