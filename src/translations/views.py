@@ -25,7 +25,7 @@ from transcriptions.views import no_break_after_check
 
 from .forms import TranslationSelectForm, TranslationForm, SegmentForm
 
-from .tasks import translate_captions_task
+from .tasks import translate_captions_task, translate_captions_task_foreign
 
 from docx import Document
 
