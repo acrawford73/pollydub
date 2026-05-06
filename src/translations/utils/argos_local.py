@@ -3,7 +3,7 @@ logger = logging.getLogger('translations')
 
 from languages.models import Language
 from argostranslate import translate
-from argostranslate.translate import LanguageNotFoundError, UnsupportedLanguagePairError, NotInstalledError, UnknownError
+from argostranslate.translate import UnsupportedLanguagePairError, NotInstalledError, UnknownError
 
 
 class ArgosTranslator:
@@ -16,9 +16,6 @@ class ArgosTranslator:
 			translated_text = translate.translate(text, source_lang_code, target_lang_code)
 			logger.debug(f"Translation with Argos Translate successful: source_lang={source_lang_code}, target_lang={target_lang_code}, media={media_id}, user={user_id}")
 			return translated_text
-		except LanguageNotFoundError as e:
-			logger.error(f"Language not found: media={media_id}, user={user_id}, error='{e}'")
-			return None
 		except UnsupportedLanguagePairError as e:
 			logger.error(f"Argos Unsupported language pair: media={media_id}, user={user_id}, error='{e}'")
 			return None
