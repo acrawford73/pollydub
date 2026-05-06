@@ -123,14 +123,18 @@ def get_whisper_model(model_size, device_type, compute_type):
 
 def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	"""
-	Translate audio using Whisper model.
-	Translates from the original Foreign language to English only.
 	FOREIGN --> ENGLISH
+	Translate audio using Whisper model.
+	Translates from the Foreign language to English.
 	"""
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
 	# from faster_whisper import BatchedInferencePipeline
 	# pipeline = BatchedInferencePipeline(model)
 	
+	# -----------------------------
+	# 1. Translation (rough timing)
+	# -----------------------------
+
 	# Improve transcription quality
 	vad_params = {
 		'min_silence_duration_ms': 500,
@@ -139,10 +143,6 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	# 	'overlap': 0.5,
 	}
 
-	# -----------------------------
-	# 1. Translation (rough timing)
-	# -----------------------------
-	
 	segments, info = model.transcribe(
 	# segments, info = pipeline.transcribe(
 		audio_path,
@@ -204,16 +204,16 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 			settings.WHISPER_DEVICE,
 			settings.WHISPERX_ALIGN_MODELS_PATH,
 		)
-		logger.debug(f"WhisperX loaded align model: language={target_language_code}, media={media_id}, user={user_id}")
+		logger.debug(f"WhisperX loaded align model: model={model_a}, language={target_language_code}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error loading WhisperX alignment model: language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
 		raise e
 
 	try:
 		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
-		logger.info(f"WhisperX alignment completed: media={media_id}, user={user_id}")
+		logger.info(f"WhisperX alignment completed: model={model_a}, media={media_id}, user={user_id}")
 	except Exception as e:
-		logger.error(f"Error occurred during WhisperX alignment: media={media_id}, user={user_id}, error='{e}'")
+		logger.error(f"Error occurred during WhisperX alignment: model={model_a}, media={media_id}, user={user_id}, error='{e}'")
 		raise e
 
 	aligned_word_segments = aligned_result['word_segments']
@@ -270,3 +270,4 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 		
 	# 	idx += 1
 	# return srt_lines
+
