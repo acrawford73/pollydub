@@ -16,10 +16,9 @@ import whisperx
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 from transcriptions.utils import srt_tools
-from transcriptions.utils.whisperx_align import load_align_model as load_whisperx_align_model
+from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
 
 logger = logging.getLogger('transcriptions')
-
 
 # _models_cache = {}
 
