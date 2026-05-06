@@ -194,19 +194,15 @@ from translations.utils.redistribute import redistribute_text
 from translations.utils.argos_local import ArgosTranslator
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def translate_captions_task_foreign(self, media_id, user_id, translation_id, target_language_id):
+def translate_captions_task_foreign(self, media_id, user_id, target_language_id, target_language_code):
 	""" 
 	Translate Captions Task for English to Foreign Languages only.
 	Can use alternative translation models.
 	"""
-	translation = Translation.objects.select_related('target_language').prefetch_related('segments').get(id=translation_id)
-
-	# target_language = translation.language.__class__.objects.get(id=target_language_id)
-	target_language = translation.target_language.id
+	translation = Translation.objects.select_related('target_language').prefetch_related('segments').get(media=media_id)
 
 	# Specify the translator model
 	translator = ArgosTranslator()
-	# translator = MarianTranslator() ?
 
 	# Convert segments into a list
 	segments = list(translation.segments.all())
@@ -217,17 +213,17 @@ def translate_captions_task_foreign(self, media_id, user_id, translation_id, tar
 	translated_segments = []
 
 	for group in groups:
-		translated_text = translator.translate(media_id, user_id, group.text, translation.language, target_language)
+		translated_text = translator.translate(media_id, user_id, group.text, translation.language, target_language_code)
 		split_texts = redistribute_text(translated_text, group.segments)
 
 		for segment, text in zip(group.segments, split_texts):
 			translated_segments.append(
 				TranslationSentence(
 					translation=translation,
-					idx=segment.order,
+					idx=segment.idx,
 					start=segment.start,
 					end=segment.end,
-					text=text,
+					text=segment.text,
 				)
 			)
 	
@@ -237,12 +233,12 @@ def translate_captions_task_foreign(self, media_id, user_id, translation_id, tar
 			# Create or update translation
 			translation, _ = Translation.objects.select_for_update().update_or_create(
 				media=media,
-				target_language=target_language,
+				target_language=target_language_id,
 				defaults={
 					"owner": media.owner,
 					"started_at": started_at,
 					"finished_at": finished_at,
-					"runtime": runtime,
+					# "runtime": runtime,
 					"status": Translation.Status.TRANSLATING,
 				},
 			)

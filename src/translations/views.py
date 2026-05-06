@@ -198,6 +198,12 @@ def TranslationDownloadWord(request, pk):
 
 
 class TranslationQueueView(OwnerFormView):
+	"""
+	FOREIGN --> ENGLISH
+	Queue translation task for foreign language translation.
+	Form used to select the target language.
+	Example: GET /translation/<uuid:pk>/queue/
+	"""
 	model = Media
 	template_name = 'translations/translation_form.html'
 	form_class = TranslationSelectForm
@@ -232,6 +238,7 @@ class TranslationQueueView(OwnerFormView):
 
 class TranslationQueueEnglishView(LoginRequiredMixin, View):
 	"""
+	FOREIGN --> ENGLISH
 	Queue translation task for English only.
 	No form needed - automatically uses English language.
 	Example: GET /translation/<uuid:pk>/queue/english/

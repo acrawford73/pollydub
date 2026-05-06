@@ -108,3 +108,18 @@ class TranscriptionWord(models.Model):
 		]
 	def __str__(self):
 		return f"{self.id}"
+
+
+class AlignmentModel(models.Model):
+	""" 
+	Model for storing wav2vec2.0 alignment models references for each language. 
+	Each model must be downloaded and stored locally.
+	Example: https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-english
+	"""
+	model_name = models.CharField(max_length=255, default="", help_text="These model names come from HuggingFace.co, referred to 'wav2vec2.0' models.")
+	model_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='whisperx_align_models')
+
+	class Meta:
+		ordering = ['model_language']
+	def __str__(self):
+		return f"{self.model_name} - {self.model_language.language_code.upper()}"
