@@ -194,7 +194,7 @@ from translations.utils.redistribute import redistribute_text
 from translations.utils.argos_local import ArgosTranslator
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def translate_caption_task_foreign(self, media_id, user_id, translation_id, target_language_id):
+def translate_captions_task_foreign(self, media_id, user_id, translation_id, target_language_id):
 	""" 
 	Translate Captions Task for English to Foreign Languages only.
 	Can use alternative translation models.
