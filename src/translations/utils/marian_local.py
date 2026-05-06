@@ -8,11 +8,11 @@ from django.conf import settings
 
 from transformers import MarianMTModel, MarianTokenizer, MarianConfig
 
-from translations.utils import srt_tools
+from transcriptions.utils import srt_tools
 
 logger = logging.getLogger('translations')
 
-
+BASE_MARIAN_MODELS_PATH = Path(settings.MARIAN_MODELS_PATH)
 
 # class MarianTranslator:
 # 	def translate(self, text, source_lang, target_lang):
@@ -31,7 +31,7 @@ def get_marian_model(src, tgt):
 	configuration = MarianConfig()
 
 	model_name = f"Helsinki-NLP/opus-mt-{src}-{tgt}"
-	model_path_local = MARIAN_MODELS_BASE_PATH / model_name
+	model_path_local = BASE_MARIAN_MODELS_PATH / model_name
 	if not model_path_local.exists():
 		logger.error(f"Marian model not found: {model_path_local}")
 		raise FileNotFoundError(f"Marian model not found: {model_path_local}")
