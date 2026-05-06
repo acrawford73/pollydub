@@ -14,34 +14,32 @@ class TranslationAdmin(admin.ModelAdmin):
 		model = Translation
 
 
-@admin.register(WhisperModel)
-class WhisperModelAdmin(admin.ModelAdmin):
-	list_display = ['model_size', 'model_size_offline', 'device', 'compute_type', 'enabled']
-	list_filter = ['enabled', 'device', 'compute_type']
-	class Meta:
-		model = WhisperModel
-
-
 @admin.register(TranslationMap)
 class TranslationMapAdmin(admin.ModelAdmin):
-	list_display = ['translation_name', 'language_from', 'language_to', 'translation_model', 'enabled']
-	list_filter = ['enabled', 'translation_model']
+	list_display = ['translation_name', 'language_from', 'language_to', 'translation_model']
+	list_filter = ['translation_model']
 	class Meta:
 		model = TranslationMap
 
 
+@admin.register(WhisperModel)
+class WhisperModelAdmin(admin.ModelAdmin):
+	list_display = ['model_size', 'model_size_offline', 'device', 'compute_type']
+	list_filter = ['device', 'compute_type']
+	class Meta:
+		model = WhisperModel
+
+
 @admin.register(ArgosModel)
 class ArgosModelAdmin(admin.ModelAdmin):
-	list_display = ['language_name', 'language_code_from', 'language_code_to', 'model_name', 'enabled']
-	list_filter = ['enabled']
+	list_display = ['language_name', 'language_code_from', 'language_code_to', 'model_name']
 	class Meta:
 		model = ArgosModel
 
 
 @admin.register(MarianModel)
 class MarianModelAdmin(admin.ModelAdmin):
-	list_display = ['language_name', 'model_name', 'enabled']
-	list_filter = ['enabled']
+	list_display = ['language_name', 'model_name']
 	class Meta:
 		model = MarianModel
 

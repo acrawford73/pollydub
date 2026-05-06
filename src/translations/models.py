@@ -190,7 +190,6 @@ class ArgosModel(models.Model):
 	model_file = models.FileField(upload_to='argos/', null=True, blank=True)
 	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='argoslanguagecodesfrom')
 	language_code_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='argoslanguagecodesto')
-	enabled = models.BooleanField(default=True)
 
 	class Meta:
 		ordering = ['language_name']
@@ -207,7 +206,6 @@ class MarianModel(models.Model):
 	model_file = models.FileField(upload_to='marian/', null=True, blank=True)
 	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='marianlanguagecodesfrom')
 	language_code_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='marianlanguagecodesto')
-	enabled = models.BooleanField(default=True)
 
 	class Meta:
 		ordering = ['language_name']
