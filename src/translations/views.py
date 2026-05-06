@@ -218,14 +218,14 @@ class TranslationQueueView(OwnerFormView):
 	def form_valid(self, form):
 		lang = form.cleaned_data['language']
 		
-		translate_captions_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
+		translate_captions_task_foreign.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
 
 		logger.debug(f"TranslateQueueView, translation task queued: media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
 		return redirect('media-detail', pk=self.media.id)
 
 	def get_context_data(self, **kwargs):
 		ctx = super().get_context_data(**kwargs)
-		ctx['page_title'] = 'Translation - Select Language'
+		ctx['page_title'] = 'Translation - Select TargetLanguage'
 		ctx['media'] = self.media
 		return ctx
 

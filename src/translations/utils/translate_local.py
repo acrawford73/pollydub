@@ -1,5 +1,5 @@
 import re
-from translations.utils import whisper_local
+from translations.utils import whisper_local, argos_local, marian_local
 
 
 SENTENCE_END_RE = re.compile(r"[.!?]$")

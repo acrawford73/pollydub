@@ -1,3 +1,3 @@
 class Translator:
-	def translate(self, text, source_lang, target_lang):
+	def translate(self, media_id, user_id, text, source_lang, target_lang):
 		raise NotImplementedError

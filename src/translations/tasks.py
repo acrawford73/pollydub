@@ -208,13 +208,16 @@ def translate_caption_task_foreign(self, media_id, user_id, translation_id, targ
 	translator = ArgosTranslator()
 	# translator = MarianTranslator() ?
 
+	# Convert segments into a list
 	segments = list(translation.segments.all())
+
+	# Group segments into full sentences
 	groups = group_segments_into_sentences(segments)
 
 	translated_segments = []
 
 	for group in groups:
-		translated_text = translator.translate(group.text, translation.language, target_language)
+		translated_text = translator.translate(media_id, user_id, group.text, translation.language, target_language)
 		split_texts = redistribute_text(translated_text, group.segments)
 
 		for segment, text in zip(group.segments, split_texts):
@@ -230,8 +233,6 @@ def translate_caption_task_foreign(self, media_id, user_id, translation_id, targ
 	
 	try:
 		with transaction.atomic():
-			# TranslationSentence.objects.filter(translation=translation).delete()
-			# TranslationSentence.objects.bulk_create(translated_segments)
 
 			# Create or update translation
 			translation, _ = Translation.objects.select_for_update().update_or_create(
@@ -246,7 +247,7 @@ def translate_caption_task_foreign(self, media_id, user_id, translation_id, targ
 				},
 			)
 			
-			# 5. Persist segments
+			# Persist segments
 			TranslationSentence.objects.filter(translation=translation).delete()
 
 			TranslationSentence.objects.bulk_create(

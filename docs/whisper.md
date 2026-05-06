@@ -28,7 +28,9 @@ Install `git` and `gitlfs`. `gitlfs` allows download of the model binaries from 
 sudo apt install git git-lfs
 ```
 
-In the project folder, install Torch as CPU only, without CUDA packages. This must be done before installing Whisper packages. Remove Torch if installed already.
+In the project folder, install Torch as CPU only, without CUDA packages. This must be done before installing Whisper packages. Remove Torch if installed already. Verify that the correct pairs of `torch` and `torchaudio` packages are installed.
+
+[Torch and TorchAudio - Installing pre-built binaries](https://docs.pytorch.org/audio/stable/installation.html)
 
 ```bash
 pip uninstall -y torch torchaudio torchcodec

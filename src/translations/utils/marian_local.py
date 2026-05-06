@@ -48,13 +48,12 @@ def get_marian_model(src, tgt):
 
 def translate_lang_to_lang(media_id, user_id, segments, src, tgt):
 	"""
-	When translating from 
-	MarianMT must be used to translate from one language to another.
+	MarianMT translates from one language to another.
 	"""
 	try:
 		model = get_marian_model(src, tgt)
 	except Exception as e:
-		logger.error(f"Error loading Marian model: {e}")
+		logger.error(f"Error loading Marian model: media={media_id}, user={user_id}, error='{e}'")
 		return None
 
 	# Tokenize and Translate
@@ -66,4 +65,5 @@ def translate_lang_to_lang(media_id, user_id, segments, src, tgt):
 	translated = model.generate(**inputs)
 	translated_text = tokenizer.batch_decode(translated, skip_special_tokens=True)
 
+	logger.debug(f"Translated: source_lang={src}, target_lang={tgt}, media={media_id}, user={user_id}")
 	return translated_text
