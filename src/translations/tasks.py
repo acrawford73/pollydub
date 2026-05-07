@@ -211,7 +211,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 			logger.warning("Skipping translation, already in progress: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
 			return None
 
-	# load the transcription for the media
+	# load the transcription info for the media
 	try:
 		transcription = Transcription.objects.select_related('owner', 'original_language').get(media=media_id)
 		user_id = transcription.owner.id
@@ -223,7 +223,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	translator = ArgosTranslator()
 
 	# Convert transcribed segments into a list
-	segments = list(transcription.captions.all())
+	segments = list(transcription.transcription_segments.all())
 
 	# Group segments into full sentences
 	sentences = translate_local.group_segments_into_sentences(segments)
