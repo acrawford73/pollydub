@@ -15,7 +15,7 @@ from django.utils import timezone
 from languages.models import Language
 from files.models import Media
 from transcriptions.models import Transcription
-from translations.models import Translation, TranslationSegment, TranslationWord
+from translations.models import Translation, TranslationSegment, TranslationWord, TranslationSentence
 
 from transcriptions.utils import srt_tools
 from translations.utils import whisper_local, translate_local
@@ -191,9 +191,9 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 # ------------------------------------------------------------
 
-from translations.utils.sentence_grouping import group_segments_into_sentences
 from translations.utils.redistribute import redistribute_text
 from translations.utils.argos_local import ArgosTranslator
+
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_captions_task_foreign(self, media_id, user_id, target_language_id, target_language_code):
@@ -201,8 +201,22 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	Translate Captions Task for English to Foreign Languages only.
 	Can use alternative translation models.
 	"""
+	translation = None
+	media = None
+
+	try:
+		target_language = Language.objects.get(pk=target_language_id)
+	except Language.DoesNotExist:
+		logger.error(
+			"Target language not found: target_language_id=%s, task=translate_captions_task_foreign, media=%s, user=%s",
+			target_language_id,
+			media_id,
+			user_id,
+		)
+		return None
+
 	# Does this transcription already exist for this media and target language?
-	existing = Translation.objects.filter(media=media_id, target_language=target_language_id).only('id', 'status').first()
+	existing = Translation.objects.filter(media=media_id, target_language=target_language).only('id', 'status').first()
 	if existing:
 		if existing.status == Translation.Status.COMPLETE:
 			logger.info("Skipping translation, already complete: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
@@ -213,8 +227,9 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 
 	# load the transcription info for the media
 	try:
-		transcription = Transcription.objects.select_related('owner', 'original_language').get(media=media_id)
+		transcription = Transcription.objects.select_related('owner', 'original_language', 'media').get(media=media_id)
 		user_id = transcription.owner.id
+		media = transcription.media
 	except Transcription.DoesNotExist:
 		logger.error("Transcription not found: media=%s, task=translate_captions_task_foreign, user=%s", media_id, user_id)
 		return None
@@ -225,28 +240,42 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	# Convert transcribed segments into a list
 	segments = list(transcription.transcription_segments.all())
 
-	# Group segments into full sentences
-	sentences = translate_local.group_segments_into_sentences(segments)
+	# Group segments into full sentences (dicts: "text", "segments")
+	sentence_groups = translate_local.group_segments_into_sentences(segments)
 
-	translated_segments = []
+	translated_rows = []
 
 	started_at = timezone.now()
 
-	for sentence in sentences:
-		translated_text = translator.translate(media_id, user_id, sentence.text, transcription.original_language.language_code, target_language_code)
-		split_texts = redistribute_text(translated_text, sentence.segments)
-
-		for segment, text in zip(sentence.segments, split_texts):
-			translated_segments.append(
-				TranslationSentence(
-					# translation=translation.id,
-					idx=segment.idx,
-					start=segment.start,
-					end=segment.end,
-					text=segment.text,
-				)
+	for group in sentence_groups:
+		translated_text = translator.translate(
+			media_id,
+			user_id,
+			group["text"],
+			transcription.original_language,
+			target_language,
+		)
+		if translated_text is None:
+			logger.warning(
+				"Argos returned no translation for sentence group: media=%s, user=%s, target_lang=%s",
+				media_id,
+				user_id,
+				target_language_code,
 			)
-	
+			translated_text = ""
+
+		split_texts = redistribute_text(translated_text, group["segments"])
+
+		for segment, piece in zip(group["segments"], split_texts):
+			translated_rows.append(
+				{
+					"idx": segment.idx,
+					"start": segment.start,
+					"end": segment.end,
+					"text": (piece or "").strip(),
+				}
+			)
+
 	finished_at = timezone.now()
 	runtime = round((finished_at - started_at).total_seconds(), 3)
 
@@ -256,16 +285,16 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 			# Create or update translation
 			translation, _ = Translation.objects.select_for_update().update_or_create(
 				media=media,
-				target_language=target_language_id,
+				target_language=target_language,
 				defaults={
-					"owner": media.owner,
+					"owner": transcription.owner,
 					"started_at": started_at,
 					"finished_at": finished_at,
 					"runtime": runtime,
 					"status": Translation.Status.TRANSLATING,
 				},
 			)
-			
+
 			# Persist segments
 			TranslationSentence.objects.filter(translation=translation).delete()
 
@@ -273,21 +302,20 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 				[
 					TranslationSentence(
 						translation=translation,
-						idx=int(seg["idx"]),
-						start=round(float(seg["start"]), 3),
-						end=round(float(seg["end"]), 3),
-						text=seg["text"].strip(),
-						# confidence=float(seg["confidence"]),
+						idx=int(row["idx"]),
+						start=round(float(row["start"]), 3),
+						end=round(float(row["end"]), 3),
+						text=row["text"],
 					)
-					for seg in segment_data
+					for row in translated_rows
 				]
 			)
-			
+
 			# Final media states
 			translation.status = Translation.Status.COMPLETE
-			transcription.save(update_fields=['status'])
+			translation.save(update_fields=['status'])
 			logger.debug("Translation status updated: status=%s, task=translate_captions_task_foreign, translation=%s, media=%s, user=%s", translation.status, translation.id, media.id, user_id)
-			
+
 			media.status = Media.Status.READY
 			media.save(update_fields=['status'])
 			logger.debug("Media status updated: status=%s, task=translate_captions_task_foreign, media=%s, user=%s", media.status, media.id, user_id)

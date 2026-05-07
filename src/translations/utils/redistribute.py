@@ -5,6 +5,14 @@ def redistribute_text(translated_text, segments):
 	original_lengths = [len(s.text) for s in segments]
 	total = sum(original_lengths)
 
+	if total == 0:
+		n = len(segments)
+		if n == 0:
+			return []
+		if n == 1:
+			return [(translated_text or "").strip()]
+		return [""] * (n - 1) + [(translated_text or "").strip()]
+
 	output = []
 	cursor = 0
 
