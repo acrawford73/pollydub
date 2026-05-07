@@ -221,9 +221,9 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 
 	# Specify the translator model, hard code for now
 	translator = ArgosTranslator()
-	
+
 	# Convert transcribed segments into a list
-	segments = list(transcription.segments.all())
+	segments = list(transcription.captions.all())
 
 	# Group segments into full sentences
 	sentences = translate_local.group_segments_into_sentences(segments)
