@@ -188,6 +188,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		raise
 
 
+# ------------------------------------------------------------
 
 from translations.utils.sentence_grouping import group_segments_into_sentences
 from translations.utils.redistribute import redistribute_text
@@ -218,6 +219,8 @@ def translate_captions_task_foreign(self, media_id, target_language_id, target_l
 
 	translated_segments = []
 
+	started_at = timezone.now()
+
 	for sentence in sentences:
 		translated_text = translator.translate(media_id, user_id, sentence.text, transcription.original_language.language_code, target_language_code)
 		split_texts = redistribute_text(translated_text, sentence.segments)
@@ -233,6 +236,9 @@ def translate_captions_task_foreign(self, media_id, target_language_id, target_l
 				)
 			)
 	
+	finished_at = timezone.now()
+	runtime = round((finished_at - started_at).total_seconds(), 3)
+
 	try:
 		with transaction.atomic():
 
@@ -244,7 +250,7 @@ def translate_captions_task_foreign(self, media_id, target_language_id, target_l
 					"owner": media.owner,
 					"started_at": started_at,
 					"finished_at": finished_at,
-					# "runtime": runtime,
+					"runtime": runtime,
 					"status": Translation.Status.TRANSLATING,
 				},
 			)
@@ -266,6 +272,15 @@ def translate_captions_task_foreign(self, media_id, target_language_id, target_l
 				]
 			)
 			
+			# Final media states
+			translation.status = Translation.Status.COMPLETE
+			transcription.save(update_fields=['status'])
+			logger.debug("Translation status updated: status=%s, task=translate_caption_task_foreign, translation=%s, media=%s, user=%s", translation.status, translation.id, media.id, user_id)
+			
+			media.status = Media.Status.READY
+			media.save(update_fields=['status'])
+			logger.debug("Media status updated: status=%s, task=translate_caption_task_foreign, media=%s, user=%s", media.status, media.id, user_id)
+
 		logger.info("Translation completed successfully: runtime=%ss, task=translate_caption_task_foreign, media=%s, translation=%s, runtime=%ss, user=%s", runtime, media.id, translation.id, runtime, user_id)
 		return translation.id
 

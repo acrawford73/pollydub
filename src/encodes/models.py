@@ -33,7 +33,9 @@ class EncodeProfile(models.Model):
 	"""
 	class EncodeExtension(models.TextChoices):
 		MP4 = 'mp4'
-
+		MKV = 'mkv'
+		MOV = 'mov'
+	
 	class EncodeCodec(models.TextChoices):
 		H264 = 'H264'
 		H265 = 'H265'

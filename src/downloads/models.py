@@ -64,9 +64,9 @@ class Download(models.Model):
 	class Meta:
 		ordering = ['-created_at']
 		indexes = [
-			models.Index(fields=['status', '-created_at']),
-			models.Index(fields=['owner', 'status']),
-			models.Index(fields=['-created_at']),
+			Index(fields=['status', '-created_at']),
+			Index(fields=['owner', 'status']),
+			Index(fields=['-created_at']),
 		]
 
 	def __str__(self):
@@ -94,7 +94,7 @@ class DownloadPlatform(models.Model):
 	class Meta:
 		ordering = ['platform_name']
 		indexes = [
-			models.Index(fields=['platform_name']),
+			Index(fields=['platform_name']),
 		]
 
 	def __str__(self):

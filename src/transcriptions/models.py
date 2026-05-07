@@ -55,12 +55,14 @@ class Transcription(models.Model):
 	
 	class Meta:
 		ordering = ['-created_at']
-		# one transcription per media
+		# one transcription per media and original language
 		constraints = [
 			models.UniqueConstraint(fields=["media", "original_language"], name="unique_media_original_language_transcription")
 		]
 		indexes = [
-			models.Index(fields=["media", "original_language"])
+			Index(fields=["media", "original_language"]),
+			Index(fields=["status"]),
+			Index(fields=["-created_at"]),
 		]
 	
 	def __str__(self):
@@ -79,8 +81,8 @@ class TranscriptionSegment(models.Model):
 	class Meta:
 		ordering = ['idx']
 		indexes = [
-			models.Index(fields=['transcription', 'idx']),
-			models.Index(fields=['start', 'end']),
+			Index(fields=['transcription', 'idx']),
+			Index(fields=['start', 'end']),
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['transcription', 'idx'], name='unique_segment_per_transcription'),
@@ -100,8 +102,8 @@ class TranscriptionWord(models.Model):
 	class Meta:
 		ordering = ['idx']
 		indexes = [
-			models.Index(fields=['segment', 'idx']),
-			models.Index(fields=['start', 'end']),
+			Index(fields=['segment', 'idx']),
+			Index(fields=['start', 'end']),
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['segment', 'idx'], name='transcription_unique_word_per_segment'),
@@ -113,9 +115,9 @@ class TranscriptionWord(models.Model):
 
 class AlignmentModel(models.Model):
 	""" 
-	Model for storing wav2vec2.0 alignment models references for each language. 
-	Each model must be downloaded and stored locally.
+	Model for storing wav2vec2.0 alignment model name references for each language.
 	Example: https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-english
+	Purpose: To control the alignment models by pre-downloading and storing locally.
 	"""
 	model_name = models.CharField(max_length=255, default="", help_text="These model names come from HuggingFace.co, referred to 'wav2vec2.0' models.")
 	model_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='whisperx_align_models')

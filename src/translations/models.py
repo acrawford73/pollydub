@@ -53,11 +53,14 @@ class Translation(models.Model):
 	
 	class Meta:
 		ordering = ['-created_at']
+		# one translation per media and target language
 		constraints = [
 			models.UniqueConstraint(fields=["media", "target_language"], name="unique_media_target_language_translation")
 		]
 		indexes = [
-			models.Index(fields=["media", "target_language"])
+			Index(fields=["media", "target_language"]),
+			Index(fields=["status"]),
+			Index(fields=["-created_at"]),
 		]
 
 	def __str__(self):
@@ -76,8 +79,8 @@ class TranslationSegment(models.Model):
 	class Meta:
 		ordering = ['idx']
 		indexes = [
-			models.Index(fields=['translation', 'idx']),
-			models.Index(fields=['start', 'end']),
+			Index(fields=['translation', 'idx']),
+			Index(fields=['start', 'end']),
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['translation', 'idx'], name='unique_segment_per_translation'),
@@ -99,8 +102,8 @@ class TranslationWord(models.Model):
 	class Meta:
 		ordering = ['idx']
 		indexes = [
-			models.Index(fields=['segment', 'idx']),
-			models.Index(fields=['start', 'end']),
+			Index(fields=['segment', 'idx']),
+			Index(fields=['start', 'end']),
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['segment', 'idx'], name='translation_unique_word_per_segment'),
@@ -121,8 +124,8 @@ class TranslationSentence(models.Model):
 	class Meta:
 		ordering = ['idx']
 		indexes = [
-			models.Index(fields=['translation', 'idx']),
-			models.Index(fields=['start', 'end']),
+			Index(fields=['translation', 'idx']),
+			Index(fields=['start', 'end']),
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['translation', 'idx'], name='unique_sentence_per_translation'),
