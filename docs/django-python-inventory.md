@@ -530,7 +530,7 @@ python scripts/generate_django_python_inventory.py
 - `def _mark_translation_failed(media, translation, exc):`
 - `class BaseTaskWithRetry(Task):`
 - `def translate_captions_task(self, media_id, user_id, target_language, target_language_code):`
-- `def translate_caption_task_foreign(self, media_id, user_id, translation_id, target_language_id):`
+- `def translate_captions_task_foreign(self, media_id, user_id, translation_id, target_language_id):`
 
 ### utils/argos_local.py
 - `class ArgosTranslator:`

@@ -195,7 +195,7 @@ from translations.utils.redistribute import redistribute_text
 from translations.utils.argos_local import ArgosTranslator
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def translate_captions_task_foreign(self, media_id, target_language_id, target_language_code):
+def translate_captions_task_foreign(self, media_id, user_id, target_language_id, target_language_code):
 	""" 
 	Translate Captions Task for English to Foreign Languages only.
 	Can use alternative translation models.
@@ -275,16 +275,16 @@ def translate_captions_task_foreign(self, media_id, target_language_id, target_l
 			# Final media states
 			translation.status = Translation.Status.COMPLETE
 			transcription.save(update_fields=['status'])
-			logger.debug("Translation status updated: status=%s, task=translate_caption_task_foreign, translation=%s, media=%s, user=%s", translation.status, translation.id, media.id, user_id)
+			logger.debug("Translation status updated: status=%s, task=translate_captions_task_foreign, translation=%s, media=%s, user=%s", translation.status, translation.id, media.id, user_id)
 			
 			media.status = Media.Status.READY
 			media.save(update_fields=['status'])
-			logger.debug("Media status updated: status=%s, task=translate_caption_task_foreign, media=%s, user=%s", media.status, media.id, user_id)
+			logger.debug("Media status updated: status=%s, task=translate_captions_task_foreign, media=%s, user=%s", media.status, media.id, user_id)
 
-		logger.info("Translation completed successfully: runtime=%ss, task=translate_caption_task_foreign, media=%s, translation=%s, runtime=%ss, user=%s", runtime, media.id, translation.id, runtime, user_id)
+		logger.info("Translation completed successfully: runtime=%ss, task=translate_captions_task_foreign, media=%s, translation=%s, runtime=%ss, user=%s", runtime, media.id, translation.id, runtime, user_id)
 		return translation.id
 
 	except Exception as exc:
-		logger.error("Translation failed: task=translate_caption_task_foreign, media=%s, user=%s, error=%s", media_id, user_id, exc, exc_info=True)
+		logger.error("Translation failed: task=translate_captions_task_foreign, media=%s, user=%s, error=%s", media_id, user_id, exc, exc_info=True)
 		_mark_translation_failed(media, translation, exc)
 		raise

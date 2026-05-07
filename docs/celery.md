@@ -71,7 +71,7 @@ May 03 22:22:30 pollydubdev celery[415990]:   . encodes.tasks.encode_caption_tas
 May 03 22:22:30 pollydubdev celery[415990]:   . files.tasks.calculate_checksum_task
 May 03 22:22:30 pollydubdev celery[415990]:   . files.tasks.extract_audio_task
 May 03 22:22:30 pollydubdev celery[415990]:   . transcriptions.tasks.transcribe_captions_task
-May 03 22:22:30 pollydubdev celery[415990]:   . translations.tasks.translate_caption_task_foreign
+May 03 22:22:30 pollydubdev celery[415990]:   . translations.tasks.translate_captions_task_foreign
 May 03 22:22:30 pollydubdev celery[415990]:   . translations.tasks.translate_captions_task
 ```
 
