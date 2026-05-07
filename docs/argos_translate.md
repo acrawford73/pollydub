@@ -14,7 +14,7 @@ pip install argostranslate
 
 ## Model Package Installation
 
-Individual models can be installed easily through the CLI.
+Individual models can be installed easily through the CLI. Run these commands within the virtual environment.
 
 ```bash
 argospm update
@@ -37,7 +37,7 @@ The model files are stored in `~/.local/share/argos-translate/`
 
 ## Argos Device
 
-Set the `ARGOS_DEVICE_TYPE` for the environment at `/etc/environment`.
+Set the `ARGOS_DEVICE_TYPE` for the environment at `/etc/environment`. Options are: `cpu`, `cuda`, or `auto`.
 
 ```bash
 export ARGOS_DEVICE_TYPE=cpu
@@ -45,13 +45,13 @@ export ARGOS_DEVICE_TYPE=cpu
 
 ## Verify Install
 
-Verify any of the installed model packages with a short translation.
+Verify any of the installed models with a short translation.
 
 ```bash
 argos-translate --from en --to fr "Hello friend!"
 ```
 
-The output should be:
+The translation should be:
 
 ```bash
 Bonjour ami!

@@ -39,6 +39,7 @@ class Translation(models.Model):
 	
 	status = models.CharField(max_length=32, choices=Status.choices, default=Status.COMPLETE)
 	last_error = models.TextField(null=True, blank=True)
+	rating = models.IntegerField(null=True, blank=True)
 
 	def get_absolute_url(self):
 		return reverse('media-detail', args=[self.media.id])
