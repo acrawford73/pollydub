@@ -12,8 +12,9 @@ from django.core.files import File
 from django.db import transaction
 from django.utils import timezone
 
-from files.models import Media
 from languages.models import Language
+from files.models import Media
+from transcriptions.models import Transcription
 from translations.models import Translation, TranslationSegment, TranslationWord
 
 from transcriptions.utils import srt_tools
@@ -200,8 +201,15 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	Translate Captions Task for English to Foreign Languages only.
 	Can use alternative translation models.
 	"""
-	# Specify the translator model, hard code for now
-	translator = ArgosTranslator()
+	# Does this transcription already exist for this media and target language?
+	existing = Translation.objects.filter(media=media_id, target_language=target_language_id).only('id', 'status').first()
+	if existing:
+		if existing.status == Translation.Status.COMPLETE:
+			logger.info("Skipping translation, already complete: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
+			return existing.id
+		if existing.status == Translation.Status.TRANSLATING:
+			logger.warning("Skipping translation, already in progress: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
+			return None
 
 	# load the transcription for the media
 	try:
@@ -211,6 +219,9 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 		logger.error("Transcription not found: media=%s, task=translate_captions_task_foreign, user=%s", media_id, user_id)
 		return None
 
+	# Specify the translator model, hard code for now
+	translator = ArgosTranslator()
+	
 	# Convert transcribed segments into a list
 	segments = list(transcription.segments.all())
 
