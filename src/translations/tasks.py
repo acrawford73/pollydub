@@ -194,32 +194,38 @@ from translations.utils.redistribute import redistribute_text
 from translations.utils.argos_local import ArgosTranslator
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def translate_captions_task_foreign(self, media_id, user_id, target_language_id, target_language_code):
+def translate_captions_task_foreign(self, media_id, target_language_id, target_language_code):
 	""" 
 	Translate Captions Task for English to Foreign Languages only.
 	Can use alternative translation models.
 	"""
-	translation = Translation.objects.select_related('target_language').prefetch_related('segments').get(media=media_id)
-
-	# Specify the translator model
+	# Specify the translator model, hard code for now
 	translator = ArgosTranslator()
 
-	# Convert segments into a list
-	segments = list(translation.segments.all())
+	# load the transcription for the media
+	try:
+		transcription = Transcription.objects.select_related('owner', 'original_language').get(media=media_id)
+		user_id = transcription.owner.id
+	except Transcription.DoesNotExist:
+		logger.error("Transcription not found: media=%s, task=translate_captions_task_foreign, user=%s", media_id, user_id)
+		return None
+
+	# Convert transcribed segments into a list
+	segments = list(transcription.segments.all())
 
 	# Group segments into full sentences
-	groups = group_segments_into_sentences(segments)
+	sentences = translate_local.group_segments_into_sentences(segments)
 
 	translated_segments = []
 
-	for group in groups:
-		translated_text = translator.translate(media_id, user_id, group.text, translation.language, target_language_code)
-		split_texts = redistribute_text(translated_text, group.segments)
+	for sentence in sentences:
+		translated_text = translator.translate(media_id, user_id, sentence.text, transcription.original_language.language_code, target_language_code)
+		split_texts = redistribute_text(translated_text, sentence.segments)
 
-		for segment, text in zip(group.segments, split_texts):
+		for segment, text in zip(sentence.segments, split_texts):
 			translated_segments.append(
 				TranslationSentence(
-					translation=translation,
+					# translation=translation.id,
 					idx=segment.idx,
 					start=segment.start,
 					end=segment.end,

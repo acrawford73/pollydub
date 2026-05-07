@@ -1,5 +1,5 @@
 import re
-from translations.utils import whisper_local, argos_local, marian_local
+from translations.utils import whisper_local, argos_local
 
 
 SENTENCE_END_RE = re.compile(r"[.!?]$")
@@ -53,7 +53,8 @@ def translate_sentence_groups(sentence_groups, target_language):
 	Adds translated_text to each sentence group
 	"""
 	for group in sentence_groups:
-		group["translated_text"] = whisper_local.translate(group["text"], target_language)
+		# this should be argos translate
+		group["translated_text"] = argos_local.translate(group["text"], target_language)
 	return sentence_groups
 
 
@@ -89,7 +90,7 @@ def split_translation_by_duration(sentence_group):
 			"start": seg.start,
 			"end": seg.end,
 			"text": " ".join(seg_words),
-			"confidence": seg.confidence,
+			# "confidence": seg.confidence,
 		})
 
 	return results

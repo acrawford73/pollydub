@@ -124,7 +124,7 @@ def get_whisper_model(model_size, device_type, compute_type):
 def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	"""
 	FOREIGN --> ENGLISH
-	Translate audio using Whisper model.
+	Translate audio using Whisper multilanguage model.
 	Translates from the Foreign language to English.
 	"""
 	model = get_whisper_model(settings.WHISPER_MODEL, settings.WHISPER_DEVICE, settings.WHISPER_COMPUTE_TYPE)
