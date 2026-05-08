@@ -40,9 +40,8 @@ class EncodeQueueTranscriptionHardSubView(LoginRequiredMixin, View):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSCRIPTION
 		subtitle_type = Encode.SubtitleType.HARDSUB
-		multi = False
 		# Chain tasks: encode_caption_task returns encode.id, which is passed to calculate_checksum_task
-		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
@@ -52,8 +51,7 @@ class EncodeQueueTranscriptionSoftSubView(LoginRequiredMixin, View):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSCRIPTION
 		subtitle_type = Encode.SubtitleType.SOFTSUB
-		multi = False
-		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
@@ -63,8 +61,7 @@ class EncodeQueueTranslationHardSubView(LoginRequiredMixin, View):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSLATION
 		subtitle_type = Encode.SubtitleType.HARDSUB
-		multi = False
-		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
@@ -74,8 +71,7 @@ class EncodeQueueTranslationSoftSubView(LoginRequiredMixin, View):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSLATION
 		subtitle_type = Encode.SubtitleType.SOFTSUB
-		multi = False
-		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
@@ -86,14 +82,13 @@ class EncodeQueueTranslationSoftSubMultiView(LoginRequiredMixin, View):
 	This feature is only available for English to Foreign translations.
 	The user can select which subtitle language to display in their video player.
 	This is a great way to bundle subtitles for multiple languages into a single video.
-	Uses ffmpeg.py: insert_multi_srt_into_video()
+	Uses ffmpeg.py: encode_multisub()
 	"""
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSLATION
-		subtitle_type = Encode.SubtitleType.SOFTSUB
-		multi = True
-		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
+		subtitle_type = Encode.SubtitleType.MULTISUB
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 

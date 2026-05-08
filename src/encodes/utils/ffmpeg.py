@@ -16,7 +16,7 @@ logger = logging.getLogger('encodes')
 # https://trac.ffmpeg.org/wiki/Encode/H.264
 
 
-def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font):
+def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font):
 	"""
 	Burns captions into video file using FFmpeg.
 	Args:
@@ -86,7 +86,7 @@ def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path
 		raise RuntimeError(f"FFmpeg: Caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
-def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native):
+def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native):
 	""" Insert captions into video as subtitle stream. """
 	
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
@@ -147,7 +147,7 @@ def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_pa
 		raise RuntimeError(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
-def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, subtitle_inputs):
+def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inputs):
 	"""
 	Insert multiple captions into video as subtitle streams.
 	Parameter 'subtitle_inputs' accepts a list of tuples, each containing an SRT file path and language object.

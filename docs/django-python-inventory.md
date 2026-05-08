@@ -277,9 +277,9 @@ python scripts/generate_django_python_inventory.py
 - `def calculate_checksum_task(self, encode_id):`
 
 ### utils/ffmpeg.py
-- `def burn_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font):`
-- `def insert_srt_into_video(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native):`
-- `def insert_multi_srt_into_video(media_id, user_id, src_media_path, encode_path, subtitle_inputs):`
+- `def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font):`
+- `def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native):`
+- `def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inputs):`
 
 ### views.py
 - `class EncodeQueueTranscriptionCaptionsView(LoginRequiredMixin, View):`

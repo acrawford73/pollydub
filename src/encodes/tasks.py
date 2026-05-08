@@ -64,23 +64,23 @@ class BaseTaskWithRetry(Task):
 
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, stt_type, subtitle_type, multi):
+def encode_caption_task(self, media_id, stt_type, subtitle_type):
 	""" Add captions by burning into the video stream. """
+	# Check that the media exists first
 	try:
 		media = Media.objects.get(pk=media_id)
+		# for logs
+		media_id = media.id
+		user_id = media.owner.id
 	except Media.DoesNotExist:
 		logger.error(f"Media not found: media={media_id}, task=encode_caption_task")
-		raise RuntimeError("Media not found for requested ID.")
-
-	# for logs
-	media_id = media.id
-	user_id = media.owner.id
+		raise RuntimeError(f"Media not found: media={media_id}, task=encode_caption_task")
 
 	# Ignore if already running an encode on this media
 	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
 	if encode:
 		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
-			logger.warning(f"Encode already in progress, skipping request: status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
+			logger.warning(f"Encode already in progress or complete, skipping request: status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
 			return None
 
 	logger.debug(f"Starting task encode_caption_task: subtitle_type={subtitle_type}, stt_type={stt_type}, media={media_id}, user={user_id}")
@@ -121,8 +121,8 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, multi):
 	src_media_ext = Path(media.media_file.path).suffix
 	src_media_ext = src_media_ext.lower()
 
-	# HardSub videos MUST be transcoded to MP4 format for caption burning
-	# SoftSub videos retain the original file extension
+	# HardSub videos MUST be transcoded to MP4 format.
+	# SoftSub and MultiSub videos retain the original file extension, because FFmpeg is only inserting subtitle data.
 	if subtitle_type == Encode.SubtitleType.HARDSUB:
 		src_media_ext = '.mp4'
 
@@ -160,16 +160,30 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, multi):
 			temp_srt_path = temp_srt_file.name
 			create_srt_file(segments, temp_srt_path)
 			logger.debug(f"SRT data written to temporary file: path={temp_srt_path}, language={language_code}, media={media_id}, user={user_id}")
+			
 			started_at = timezone.now()
+
 			if subtitle_type == Encode.SubtitleType.HARDSUB:
-				logger.debug(f"Burning captions into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
-				encoded_abs_path = ffmpeg.burn_srt_into_video(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.font.font_name)
+				logger.debug(f"Creating HardSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
+				encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.font.font_name)
+			
+			elif subtitle_type == Encode.SubtitleType.SOFTSUB:
+				logger.debug(f"Creating SoftSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
+				encoded_abs_path = ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
+			
+			elif subtitle_type == Encode.SubtitleType.MULTISUB:
+				# need a tuple of selected language objects and srt paths from the form submission
+				subtitle_inputs = list(zip(srt_paths, selected_languages))
+				# Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
+				logger.debug(f"Creating MultiSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
+				encoded_abs_path = ffmpeg.encode_multisub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
 			else:
-				logger.debug(f"Inserting subtitles into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
-				encoded_abs_path = ffmpeg.insert_srt_into_video(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
-			logger.debug(f"Temporary SRT file will auto-delete: path={temp_srt_path}, media={media_id}, user={user_id}")
+				logger.error(f"Invalid subtitle type: subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
+				raise RuntimeError(f"Invalid subtitle type: subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
+			
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
+	
 	except Exception as e:
 		logger.exception(f"Error creating temporary SRT file or encoding failed: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
 		media.status = Media.Status.FAILED
@@ -179,7 +193,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, multi):
 		cleanup_encode_file(encode_path, media_id, user_id, "Phase 3 failure")
 		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}") from e
 
-	# Phase 4: Persist results (update_or_create, save file, metadata, statuses)
+	# Phase 4 - Database: Persist results (update_or_create, save file, metadata, statuses)
 	encode = None
 	try:
 		encode, created = Encode.objects.update_or_create(
