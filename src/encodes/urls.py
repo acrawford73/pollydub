@@ -10,12 +10,13 @@ urlpatterns = [
 	path('encode/delete/<uuid:pk>/', views.EncodeDeleteView.as_view(), name='encode-delete'),
 
 	# For Transcriptions
-	path('encode/<uuid:pk>/queue/transcription/captions/', views.EncodeQueueTranscriptionCaptionsView.as_view(), name='encode-queue-transcription-captions'),
-	path('encode/<uuid:pk>/queue/transcription/subtitles/', views.EncodeQueueTranscriptionSubtitlesView.as_view(), name='encode-queue-transcription-subtitles'),
+	path('encode/<uuid:pk>/queue/transcription/hardsub/', views.EncodeQueueTranscriptionHardSubView.as_view(), name='encode-queue-transcription-hardsub'),
+	path('encode/<uuid:pk>/queue/transcription/softsub/', views.EncodeQueueTranscriptionSoftSubView.as_view(), name='encode-queue-transcription-softsub'),
 
 	# For Translations
-	path('encode/<uuid:pk>/queue/translation/captions/', views.EncodeQueueTranslationCaptionsView.as_view(), name='encode-queue-translation-captions'),
-	path('encode/<uuid:pk>/queue/translation/subtitles/', views.EncodeQueueTranslationSubtitlesView.as_view(), name='encode-queue-translation-subtitles'),
+	path('encode/<uuid:pk>/queue/translation/hardsub/', views.EncodeQueueTranslationHardSubView.as_view(), name='encode-queue-translation-hardsub'),
+	path('encode/<uuid:pk>/queue/translation/softsub/', views.EncodeQueueTranslationSoftSubView.as_view(), name='encode-queue-translation-softsub'),
+	path('encode/<uuid:pk>/queue/translation/softsub/multi/', views.EncodeQueueTranslationSoftSubMultiView.as_view(), name='encode-queue-translation-softsub-multi'),
 
 	path('encode/status.json', views.EncodeTaskStatusJSONView.as_view(), name='encode-status-json'),
 	
