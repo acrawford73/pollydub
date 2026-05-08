@@ -118,6 +118,8 @@
                 <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br />
               {% endif %}
             {% endif %}
+          {% empty %}
+            <p>No videos are available.</p><br /><br />
           {% endfor %}
 
           {% if asset.captions.all.count > 0 %}
