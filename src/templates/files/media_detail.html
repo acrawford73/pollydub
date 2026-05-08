@@ -106,9 +106,9 @@
             <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a><br /><br /> -->
           {% endif %}
         {% endif %}
+      </div>
       {% else %}
         <div class="col-md-4">&nbsp;</div>
-      </div>
       {% endif %}
 
       <!-- Encodes -->
@@ -132,20 +132,20 @@
           {% endfor %}
 
           {% if asset.captions.all.count > 0 %}
-            <strong>Transcription</strong><br />
+            <strong>From Transcription</strong><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a><br /><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSubs</a><br /><br />
           {% endif %}
           
           {% if asset.translations.all.count > 0 %}
-            <strong>Translation</strong><br />
+            <strong>From Translation</strong><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-translation-hardsub' asset.id %}">HardSubs</a><br /><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-translation-softsub' asset.id %}">SoftSubs</a><br /><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">MultiSubs</a><br /><br />
           {% endif %}
       </div>
       {% else %}
-      <div class="col-md-4">&nbsp;</div>
+        <div class="col-md-4">&nbsp;</div>
       {% endif %}
     <!-- end row -->
     </div>
