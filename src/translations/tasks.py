@@ -234,7 +234,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	# Update Media state
 	media.status = Media.Status.TRANSLATING
 	media.save(update_fields=["status"])
-	
+
 	# load the transcription info for the media
 	try:
 		transcription = Transcription.objects.select_related('owner', 'original_language', 'media').get(media=media_id)
@@ -295,11 +295,11 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 			)
 
 			# Persist segments
-			TranslationSentence.objects.filter(translation=translation).delete()
+			TranslationSegment.objects.filter(translation=translation).delete()
 
-			TranslationSentence.objects.bulk_create(
+			TranslationSegment.objects.bulk_create(
 				[
-					TranslationSentence(
+					TranslationSegment(
 						translation=translation,
 						idx=int(row["idx"]),
 						start=round(float(row["start"]), 3),
@@ -309,6 +309,22 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 					for row in translated_rows
 				]
 			)
+
+			# # Persist segments
+			# TranslationSentence.objects.filter(translation=translation).delete()
+
+			# TranslationSentence.objects.bulk_create(
+			# 	[
+			# 		TranslationSentence(
+			# 			translation=translation,
+			# 			idx=int(row["idx"]),
+			# 			start=round(float(row["start"]), 3),
+			# 			end=round(float(row["end"]), 3),
+			# 			text=row["text"],
+			# 		)
+			# 		for row in translated_rows
+			# 	]
+			# )
 
 			# Final media states
 			translation.status = Translation.Status.COMPLETE
