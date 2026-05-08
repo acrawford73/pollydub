@@ -120,26 +120,20 @@
                 {% endif %}
               </ul>
             {% endif %}
-          {% empty %}
-            <ul>
-              <li>No encoded videos are available.</li>
-            </ul>
-            <br />
           {% endfor %}
-        <!-- {% if asset.status == "Ready" or asset.status == "Failed" %} -->
+
           {% if asset.captions.all.count > 0 %}
-            <strong>Transcribed Video</strong><br />
-            <a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">Create Video with HardSubs</a><br /><br />
-            <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">Create Video with SoftSubs</a><br /><br />
+            <strong>Create Video from Transcription</strong><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a><br /><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSubs</a><br /><br />
           {% endif %}
+          
           {% if asset.translations.all.count > 0 %}
-            <strong>Translated Video</strong><br />
-            <a class="btn btn-primary" href="{% url 'encode-queue-translation-hardsub' asset.id %}">Create Video with HardSubs</a><br /><br />
-            <a class="btn btn-primary" href="{% url 'encode-queue-translation-softsub' asset.id %}">Create Video with SoftSubs</a><br />
-            <a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">Create Video with MultiSubs</a><br />
+            <strong>Create Video from Translation</strong><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-translation-hardsub' asset.id %}">HardSubs</a><br /><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-translation-softsub' asset.id %}">SoftSubs</a><br /><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">MultiSubs</a><br /><br />
           {% endif %}
-        <!-- {% endif %} -->
-        <br />
       </div>
       {% else %}
       <div class="col-md-4">
