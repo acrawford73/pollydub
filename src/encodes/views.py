@@ -75,7 +75,7 @@ class EncodeQueueTranslationSoftSubView(LoginRequiredMixin, View):
 		return redirect('media-detail', pk=media.id)
 
 
-class EncodeQueueTranslationSoftSubMultiView(LoginRequiredMixin, View):
+class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
 	"""
 	Encode video with subtitles from multiple languages.
 	Allows user to select which subtitle language to display.
