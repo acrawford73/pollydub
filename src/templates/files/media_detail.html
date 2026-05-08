@@ -122,13 +122,13 @@
           {% endfor %}
 
           {% if asset.captions.all.count > 0 %}
-            <strong>Create Video from Transcription</strong><br />
+            <strong>Transcription</strong><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a><br /><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSubs</a><br /><br />
           {% endif %}
           
           {% if asset.translations.all.count > 0 %}
-            <strong>Create Video from Translation</strong><br />
+            <strong>Translation</strong><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-translation-hardsub' asset.id %}">HardSubs</a><br /><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-translation-softsub' asset.id %}">SoftSubs</a><br /><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">MultiSubs</a><br /><br />
