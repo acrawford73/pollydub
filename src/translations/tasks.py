@@ -231,6 +231,10 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 			logger.warning("Skipping translation, already in progress: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
 			return None
 
+	# Update Media state
+	media.status = Media.Status.TRANSLATING
+	media.save(update_fields=["status"])
+	
 	# load the transcription info for the media
 	try:
 		transcription = Transcription.objects.select_related('owner', 'original_language', 'media').get(media=media_id)
@@ -240,10 +244,6 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 		logger.error("Transcription not found: media=%s, task=translate_captions_task_foreign, user=%s", media_id, user_id)
 		return None
 
-	# Update Media state
-	media.status = Media.Status.TRANSLATING
-	media.save(update_fields=["status"])
-	
 	# Specify the translator model, hard code for now
 	translator = ArgosTranslator()
 
