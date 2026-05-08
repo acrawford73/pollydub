@@ -27,8 +27,9 @@
 
     <hr />
 
-    <!-- Transcriptions -->
     <div class="row">
+
+      <!-- Transcriptions -->
       <div class="col-md-4">
         <h5>Transcription</h5>
         {% for c in asset.captions.all %}
@@ -118,8 +119,6 @@
                 <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br />
               {% endif %}
             {% endif %}
-          {% empty %}
-            <p>No videos are available.</p><br /><br />
           {% endfor %}
 
           {% if asset.captions.all.count > 0 %}
@@ -136,14 +135,13 @@
           {% endif %}
       </div>
       {% else %}
-      <div class="col-md-4">
-        &nbsp;
-      </div>
+      <div class="col-md-4">&nbsp;</div>
       {% endif %}
+    <!-- end row -->
     </div>
 
   </div>
-</div>
+</main>
 
 <script>
   let pollInterval = null;
