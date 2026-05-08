@@ -79,11 +79,11 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"FFmpeg caption burning successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		logger.debug(f"FFmpeg Hardsub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg: Caption burning failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
 def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native):
@@ -129,7 +129,7 @@ def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		cmd.extend(['-c:s', 'mov_text',])
 
 	cmd.extend([
-		'-metadata:s:s:0', f'language={language_code}',
+		'-metadata:s:s:0', f'language={language_code.lower()}',
 		'-metadata:s:s:0', f'title={language_name_native}',
 		'-disposition:s:0', 'default',
 
@@ -140,11 +140,11 @@ def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"FFmpeg subtitle insertion successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		logger.debug(f"FFmpeg SoftSub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg: Subtitle insertion failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"FFmpeg SoftSub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg SoftSub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
 def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inputs):
@@ -204,8 +204,8 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 	# Subtitle Metadata
 	for i, (_, language) in enumerate(subtitle_inputs):
 		cmd.extend([
-			f'-metadata:s:s:{i}', f'language={language.code.lower()}',
-			f'-metadata:s:s:{i}', f'title={language.name}',
+			f'-metadata:s:s:{i}', f'language={language.language_code.lower()}',
+			f'-metadata:s:s:{i}', f'title={language.language_name_native}',
 		])
 
 	# Set default subtitle for player
@@ -220,8 +220,8 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 	try:
 		run_cmd(cmd)
 		for _, language in subtitle_inputs:
-			logger.info(f"FFmpeg multi-language subtitle insertion successful: language={language.code}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
+			logger.debug(f"FFmpeg MultiSub encoding successful: language={language.language_code.upper()}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg multi-language subtitle insertion failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg multi-language subtitle insertion failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e

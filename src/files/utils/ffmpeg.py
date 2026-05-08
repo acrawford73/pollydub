@@ -155,6 +155,10 @@ def extract_audio_to_wav(src_path, out_path, media_id, user_id): #, audio_snr):
 
 
 def get_video_metadata(file_path):
+	""" 
+	Extract metadata from a video file using FFprobe.
+	Returns tuple: (is_valid, error_message, metadata) 
+	"""
 	logger.debug(f"Getting video metadata: path={file_path}")
 
 	file_path = Path(file_path)
