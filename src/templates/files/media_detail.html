@@ -82,23 +82,26 @@
           CSV: <a href="{% url 'translation-download-csv' t.id %}">Download</a><br />
           Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a><br />
           <br /><br />
-          <!-- If the original language is English, prompt to translate to a foreign language -->
-          <!-- User can translate to more than one language -->
-          {% if asset.original_language.language_code == "en" %}
-            <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a>
-          {% endif %}
-          <br /><br />
         {% empty %}
           <!-- If the original language is a foreign language, just translate to English for now. -->
           <!-- Otherwise, prompt to select the foreign target language -->
           <!-- Foreign to Foreign translations may be supported later on. -->
-          {% if asset.original_language.language_code != "en" %}
-            <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
-          {% else %}
+          {% if asset.original_language.language_code == "en" %}
             <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a>
+          {% else %}
+            <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
           {% endif %}
           <br />
         {% endfor %}
+        {% if asset.translations.all.count > 0 %}  
+          <!-- If the original language is English, prompt to translate to a foreign language -->
+          <!-- User can translate to more than one language -->
+          {% if asset.original_language.language_code == "en" %}
+            <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a><br /><br />
+          <!-- {% else %}
+            <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a><br /><br /> -->
+          {% endif %}
+        {% endif %}
       </div>
       {% endif %}
 
@@ -133,6 +136,7 @@
             <strong>Translated Video</strong><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-translation-hardsub' asset.id %}">Create Video with HardSubs</a><br /><br />
             <a class="btn btn-primary" href="{% url 'encode-queue-translation-softsub' asset.id %}">Create Video with SoftSubs</a><br />
+            <a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">Create Video with MultiSubs</a><br />
           {% endif %}
         <!-- {% endif %} -->
         <br />
