@@ -39,10 +39,10 @@ class EncodeQueueTranscriptionHardSubView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSCRIPTION
-		caption_type = Encode.CaptionType.HARDSUB
+		subtitle_type = Encode.SubtitleType.HARDSUB
 		multi = False
 		# Chain tasks: encode_caption_task returns encode.id, which is passed to calculate_checksum_task
-		chain(encode_caption_task.s(media.id, stt_type, caption_type, multi), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
@@ -51,9 +51,9 @@ class EncodeQueueTranscriptionSoftSubView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSCRIPTION
-		caption_type = Encode.CaptionType.SOFTSUB
+		subtitle_type = Encode.SubtitleType.SOFTSUB
 		multi = False
-		chain(encode_caption_task.s(media.id, stt_type, caption_type, multi), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
@@ -62,9 +62,9 @@ class EncodeQueueTranslationHardSubView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSLATION
-		caption_type = Encode.CaptionType.HARDSUB
+		subtitle_type = Encode.SubtitleType.HARDSUB
 		multi = False
-		chain(encode_caption_task.s(media.id, stt_type, caption_type, multi), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
@@ -73,9 +73,9 @@ class EncodeQueueTranslationSoftSubView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSLATION
-		caption_type = Encode.CaptionType.SOFTSUB
+		subtitle_type = Encode.SubtitleType.SOFTSUB
 		multi = False
-		chain(encode_caption_task.s(media.id, stt_type, caption_type, multi), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 
@@ -91,9 +91,9 @@ class EncodeQueueTranslationSoftSubMultiView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		stt_type = Encode.SttType.TRANSLATION
-		caption_type = Encode.CaptionType.SOFTSUB
+		subtitle_type = Encode.SubtitleType.SOFTSUB
 		multi = True
-		chain(encode_caption_task.s(media.id, stt_type, caption_type, multi), calculate_checksum_task.s()).apply_async()
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, multi), calculate_checksum_task.s()).apply_async()
 		return redirect('media-detail', pk=media.id)
 
 

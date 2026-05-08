@@ -113,7 +113,7 @@
             {% if e.status == "Complete" %}
               <ul>
                 {% if e.encode_file %}
-                  <li><a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.caption_type == "HardSub" %}HardSub{% elif e.caption_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})</li>
+                  <li><a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})</li>
                 {% endif %}
               </ul>
             {% endif %}

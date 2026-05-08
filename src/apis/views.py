@@ -267,7 +267,7 @@ class EncodeListAPI(generics.ListAPIView):
 	""" API for list of encodes. """
 	serializer_class = EncodeSerializerList
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['status', 'target_language', 'caption_type', 'stt_type']
+	filterset_fields = ['status', 'target_language', 'subtitle_type', 'stt_type']
 	ordering_fields = ['created']
 	ordering = ['-created']
 	

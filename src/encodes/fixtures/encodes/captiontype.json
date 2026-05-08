@@ -1,1 +1,1 @@
-[{"model": "encodes.captiontype", "pk": 1, "fields": {"name": "HardSub"}}, {"model": "encodes.captiontype", "pk": 2, "fields": {"name": "SoftSub"}}, {"model": "encodes.captiontype", "pk": 3, "fields": {"name": "MultiSub"}}]
+[{"model": "encodes.subtitletype", "pk": 1, "fields": {"name": "HardSub"}}, {"model": "encodes.subtitletype", "pk": 2, "fields": {"name": "SoftSub"}}, {"model": "encodes.subtitletype", "pk": 3, "fields": {"name": "MultiSub"}}]

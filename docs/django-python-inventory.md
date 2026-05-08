@@ -256,7 +256,7 @@ python scripts/generate_django_python_inventory.py
 ### admin.py
 - `class EncodeAdmin(admin.ModelAdmin):`
 - `class EncodeProfileAdmin(admin.ModelAdmin):`
-- `class CaptionTypeAdmin(admin.ModelAdmin):`
+- `class SubtitleTypeAdmin(admin.ModelAdmin):`
 - `class STTModeAdmin(admin.ModelAdmin):`
 
 ### apps.py
@@ -270,14 +270,14 @@ python scripts/generate_django_python_inventory.py
 - `class EncodeProfile(models.Model):`
 - `def encode_path(instance, filename):`
 - `class Encode(models.Model):`
-- `class CaptionType(models.Model):`
+- `class SubtitleType(models.Model):`
 - `class STTMode(models.Model):`
 
 ### tasks.py
 - `def create_srt_file(segments, file_path):`
 - `def cleanup_encode_file(path, media_id, user_id, context="cleanup"):`
 - `class BaseTaskWithRetry(Task):`
-- `def encode_caption_task(self, media_id, stt_type, caption_type, multi):`
+- `def encode_caption_task(self, media_id, stt_type, subtitle_type, multi):`
 - `def calculate_checksum_task(self, encode_id):`
 
 ### utils/ffmpeg.py

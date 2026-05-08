@@ -64,7 +64,7 @@ class BaseTaskWithRetry(Task):
 
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, stt_type, caption_type, multi):
+def encode_caption_task(self, media_id, stt_type, subtitle_type, multi):
 	""" Add captions by burning into the video stream. """
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -77,13 +77,13 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 	user_id = media.owner.id
 
 	# Ignore if already running an encode on this media
-	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, caption_type=caption_type).only('id', 'status').first()
+	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
 	if encode:
 		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
 			logger.warning(f"Encode already in progress, skipping request: status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
 			return None
 
-	logger.debug(f"Starting task encode_caption_task: caption_type={caption_type}, stt_type={stt_type}, media={media_id}, user={user_id}")
+	logger.debug(f"Starting task encode_caption_task: subtitle_type={subtitle_type}, stt_type={stt_type}, media={media_id}, user={user_id}")
 
 	if stt_type == Encode.SttType.TRANSCRIPTION:
 		try:
@@ -114,7 +114,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
 
-	cap_type = 'hs' if caption_type == Encode.CaptionType.HARDSUB else 'ss'
+	sub_type = 'hs' if subtitle_type == Encode.SubtitleType.HARDSUB else 'ss' if subtitle_type == Encode.SubtitleType.SOFTSUB else 'ms'
 	tr_type = 'tc' if stt_type == Encode.SttType.TRANSCRIPTION else 'tl'
 
 	# Get the file extension from the source media
@@ -123,10 +123,10 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 
 	# HardSub videos MUST be transcoded to MP4 format for caption burning
 	# SoftSub videos retain the original file extension
-	if caption_type == Encode.CaptionType.HARDSUB:
+	if subtitle_type == Encode.SubtitleType.HARDSUB:
 		src_media_ext = '.mp4'
 
-	encode_file = f"{media.id}_{language_code}_{cap_type}_{tr_type}{src_media_ext}"
+	encode_file = f"{media.id}_{language_code}_{sub_type}_{tr_type}{src_media_ext}"
 
 	encode_path = encode_dir / encode_file
 
@@ -140,7 +140,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 			owner=media.owner,
 			target_language=language,
 			stt_type=stt_type,
-			caption_type=caption_type
+			subtitle_type=subtitle_type
 		)
 		# Delete old video encode_file if it exists
 		if old_encode.encode_file:
@@ -161,7 +161,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 			create_srt_file(segments, temp_srt_path)
 			logger.debug(f"SRT data written to temporary file: path={temp_srt_path}, language={language_code}, media={media_id}, user={user_id}")
 			started_at = timezone.now()
-			if caption_type == Encode.CaptionType.HARDSUB:
+			if subtitle_type == Encode.SubtitleType.HARDSUB:
 				logger.debug(f"Burning captions into video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
 				encoded_abs_path = ffmpeg.burn_srt_into_video(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.font.font_name)
 			else:
@@ -186,7 +186,7 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 			media=media,
 			target_language=language,
 			stt_type=stt_type,
-			caption_type=caption_type,
+			subtitle_type=subtitle_type,
 			defaults={
 				'owner': media.owner,
 				'started_at': started_at,
@@ -195,9 +195,9 @@ def encode_caption_task(self, media_id, stt_type, caption_type, multi):
 			}
 		)
 		if created:
-			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, caption_type={caption_type}, user={user_id}")
+			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
 		else:
-			logger.debug(f"Updated existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, caption_type={caption_type}, user={user_id}")
+			logger.debug(f"Updated existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
 		encoded_filename = encode_path.name
 		with open(encoded_abs_path, 'rb') as f:
 			encode.encode_file.save(encoded_filename, File(f), save=False)

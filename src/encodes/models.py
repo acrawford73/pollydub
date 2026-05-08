@@ -70,9 +70,10 @@ class Encode(models.Model):
 		TRANSCRIPTION = 'Transcription'
 		TRANSLATION = 'Translation'
 
-	class CaptionType(models.TextChoices):
+	class SubtitleType(models.TextChoices):
 		HARDSUB = 'HardSub'
 		SOFTSUB = 'SoftSub'
+		MULTISUB = 'MultiSub'
 	
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
@@ -85,7 +86,7 @@ class Encode(models.Model):
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
 	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
-	caption_type = models.CharField(max_length=32, choices=CaptionType.choices, default=CaptionType.HARDSUB)
+	subtitle_type = models.CharField(max_length=32, choices=SubtitleType.choices, default=SubtitleType.HARDSUB)
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
 	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
@@ -107,7 +108,7 @@ class Encode(models.Model):
 	class Meta:
 		ordering = ['-created_at']
 		constraints = [
-			models.UniqueConstraint(fields=['media', 'target_language', 'stt_type', 'caption_type'], name='unique_media_target_language_encode')
+			models.UniqueConstraint(fields=['media', 'target_language', 'stt_type', 'subtitle_type'], name='unique_media_target_language_encode')
 		]
 		indexes = [
 			Index(fields=['media', 'encode_file']),
@@ -120,9 +121,14 @@ class Encode(models.Model):
 		return str(self.id)
 
 
-class CaptionType(models.Model):
-	""" Caption Type: HardSub or SoftSub. """
-	name = models.CharField(max_length=32, default='', null=False, blank=False)
+class SubtitleType(models.Model):
+	""" Subtitle Types: HardSub, SoftSub, or MultiSub. """
+	class SubtitleType(models.TextChoices):
+		HARDSUB = 'HardSub'
+		SOFTSUB = 'SoftSub'
+		MULTISUB = 'MultiSub'
+
+	name = models.CharField(max_length=32, choices=SubtitleType.choices, default=SubtitleType.HARDSUB)
 	class Meta:
 		ordering = ['name']
 	def __str__(self):
