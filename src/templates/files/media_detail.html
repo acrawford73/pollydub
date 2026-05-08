@@ -114,11 +114,9 @@
             <strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% else %}❌{% endif %}<br />
             <strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
             {% if e.status == "Complete" %}
-              <ul>
-                {% if e.encode_file %}
-                  <li><a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})</li>
-                {% endif %}
-              </ul>
+              {% if e.encode_file %}
+                <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br />
+              {% endif %}
             {% endif %}
           {% endfor %}
 
