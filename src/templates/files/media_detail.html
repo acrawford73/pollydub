@@ -35,8 +35,8 @@
         {% for c in asset.captions.all %}
           <strong>Language: </strong>{{ c.original_language }}<br />
           <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
-          <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
           {% if request.user.is_staff %}
+            <strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
             {% with percentage=c.runtime|div:asset.metadata.duration|mul:100 %}
             <strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
             {% endwith %}
@@ -63,15 +63,16 @@
       </div> 
 
       <!-- Translations -->
+      <!-- If media is transcribed, show the translation section -->
       {% if asset.captions.all.count > 0 %}
       <div class="col-md-4">
         <h5>Translation</h5>
-        
+
         {% for t in asset.translations.all %}
           <strong>Language: </strong>{{ t.target_language }}<br />
           <strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
-          <strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
           {% if request.user.is_staff %}
+            <strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
             {% with percentage=t.runtime|div:asset.metadata.duration|mul:100 %}
             <strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
             {% endwith %}
@@ -105,21 +106,27 @@
             <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a><br /><br /> -->
           {% endif %}
         {% endif %}
-      
+      {% else %}
+        <div class="col-md-4">&nbsp;</div>
       </div>
       {% endif %}
 
       <!-- Encodes -->
+      <!-- Only show the video encode section for transcribed media -->
+      <!-- Subtitling video options are shown whether media is transcribed or translated -->
       {% if asset.media_type == "video" and asset.captions.all.count > 0 %}
       <div class="col-md-4">
         <h5>Videos</h5>
           {% for e in asset.encodes.all %}
             <strong>Language: </strong>{{ e.target_language }}<br />
             <strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% else %}❌{% endif %}<br />
-            <strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
+            {% if request.user.is_staff %}
+              <strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
+            {% endif %}
             {% if e.status == "Complete" %}
               {% if e.encode_file %}
-                <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br />
+                <a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})<br /><br />
+                <!-- <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br /> -->
               {% endif %}
             {% endif %}
           {% endfor %}
