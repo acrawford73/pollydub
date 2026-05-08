@@ -191,7 +191,6 @@ class ArgosModel(models.Model):
 	'''
 	language_name = models.CharField(max_length=50, default="", blank=True)
 	model_name = models.CharField(max_length=50, null=True, blank=True)
-	model_file = models.FileField(upload_to='argos/', null=True, blank=True)
 	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='argoslanguagecodesfrom')
 	language_code_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='argoslanguagecodesto')
 
@@ -207,7 +206,6 @@ class MarianModel(models.Model):
 	'''
 	language_name = models.CharField(max_length=50, default="", blank=True)
 	model_name = models.CharField(max_length=50, null=True, blank=True)
-	model_file = models.FileField(upload_to='marian/', null=True, blank=True)
 	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='marianlanguagecodesfrom')
 	language_code_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='marianlanguagecodesto')
 

@@ -119,26 +119,3 @@ class Encode(models.Model):
 
 	def __str__(self):
 		return str(self.id)
-
-
-class SubtitleType(models.Model):
-	""" Subtitle Types: HardSub, SoftSub, or MultiSub. """
-	class SubtitleType(models.TextChoices):
-		HARDSUB = 'HardSub'
-		SOFTSUB = 'SoftSub'
-		MULTISUB = 'MultiSub'
-
-	name = models.CharField(max_length=32, choices=SubtitleType.choices, default=SubtitleType.HARDSUB)
-	class Meta:
-		ordering = ['name']
-	def __str__(self):
-		return self.name
-
-
-class STTMode(models.Model):
-	""" Speech to Text (STT) Mode: Transcription or Translation. """
-	name = models.CharField(max_length=32, default='', null=False, blank=False)
-	class Meta:
-		ordering = ['name']
-	def __str__(self):
-		return self.name
