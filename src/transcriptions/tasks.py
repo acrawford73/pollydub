@@ -73,6 +73,9 @@ class BaseTaskWithRetry(Task):
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def transcribe_captions_task(self, media_id, user_id):
+	"""
+	Transcribe media in its original language.
+	"""
 	media = None
 	transcription = None
 
@@ -106,7 +109,7 @@ def transcribe_captions_task(self, media_id, user_id):
 	if existing:
 		# Allow for re-transcribing
 		# if existing.status == Transcription.Status.COMPLETE:
-		# 	logger.info("Skipping transcription, already complete: media=%s, transcription=%s", media.id, existing.id)
+		# 	logger.info("Skipping transcription, already complete: task=transcribe_captions_task, media=%s, transcription=%s, user=%s", media.id, existing.id, user_id)
 		# 	return existing.id
 
 		if existing.status == Transcription.Status.TRANSCRIBING:

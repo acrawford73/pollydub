@@ -64,7 +64,6 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	Translates from the original language, Foreign to English.
 	NOTE: target_language is a foreign key
 	"""
-
 	media = None
 	translation = None
 
@@ -95,9 +94,10 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 	existing = Translation.objects.filter(media=media, target_language=target_language).only('id', 'status').first()
 	if existing:
-		if existing.status == Translation.Status.COMPLETE:
-			logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
-			return existing.id
+		# Allow for re-translating
+		# if existing.status == Translation.Status.COMPLETE:
+		# 	logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
+		# 	return existing.id
 
 		if existing.status == Translation.Status.TRANSLATING:
 			logger.warning("Skipping translation, already in progress: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
@@ -201,19 +201,25 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	Translate Captions Task for English to Foreign Languages only.
 	Can use alternative translation models.
 	"""
-	translation = None
 	media = None
-
+	translation = None
+	
+	# 1. Load media
 	try:
-		target_language = Language.objects.get(pk=target_language_id)
-	except Language.DoesNotExist:
-		logger.error(
-			"Target language not found: target_language_id=%s, task=translate_captions_task_foreign, media=%s, user=%s",
-			target_language_id,
-			media_id,
-			user_id,
-		)
+		media = Media.objects.select_related('owner', 'original_language').get(pk=media_id)
+		user_id = media.owner.id
+	except Media.DoesNotExist:
+		logger.error("Media not found: media=%s, task=translate_captions_task, user=%s", media_id, user_id)
 		return None
+	
+	logger.info("Starting translation task: task=translate_captions_task_foreign, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language.language_code.upper(), target_language_code.upper(), media_id, user_id)
+
+	if isinstance(target_language_id, (int, str)):
+		try:
+			target_language = Language.objects.get(pk=target_language_id)
+		except Language.DoesNotExist:
+			logger.error("Target language not found: target_language_id=%s, task=translate_captions_task_foreign, media=%s, user=%s", target_language_id, media_id, user_id)
+			return None
 
 	# Does this transcription already exist for this media and target language?
 	existing = Translation.objects.filter(media=media_id, target_language=target_language).only('id', 'status').first()
@@ -234,6 +240,10 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 		logger.error("Transcription not found: media=%s, task=translate_captions_task_foreign, user=%s", media_id, user_id)
 		return None
 
+	# Update Media state
+	media.status = Media.Status.TRANSLATING
+	media.save(update_fields=["status"])
+	
 	# Specify the translator model, hard code for now
 	translator = ArgosTranslator()
 
@@ -248,20 +258,9 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	started_at = timezone.now()
 
 	for group in sentence_groups:
-		translated_text = translator.translate(
-			media_id,
-			user_id,
-			group["text"],
-			transcription.original_language,
-			target_language,
-		)
+		translated_text = translator.translate(media_id, user_id, group["text"], transcription.original_language, target_language)
 		if translated_text is None:
-			logger.warning(
-				"Argos returned no translation for sentence group: media=%s, user=%s, target_lang=%s",
-				media_id,
-				user_id,
-				target_language_code,
-			)
+			logger.warning("Argos returned no translation for sentence group: media=%s, user=%s, target_lang=%s", media_id,	user_id, target_language_code)
 			translated_text = ""
 
 		split_texts = redistribute_text(translated_text, group["segments"])
