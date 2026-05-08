@@ -256,8 +256,6 @@ python scripts/generate_django_python_inventory.py
 ### admin.py
 - `class EncodeAdmin(admin.ModelAdmin):`
 - `class EncodeProfileAdmin(admin.ModelAdmin):`
-- `class SubtitleTypeAdmin(admin.ModelAdmin):`
-- `class STTModeAdmin(admin.ModelAdmin):`
 
 ### apps.py
 - `class EncodesConfig(AppConfig):`
@@ -270,8 +268,6 @@ python scripts/generate_django_python_inventory.py
 - `class EncodeProfile(models.Model):`
 - `def encode_path(instance, filename):`
 - `class Encode(models.Model):`
-- `class SubtitleType(models.Model):`
-- `class STTMode(models.Model):`
 
 ### tasks.py
 - `def create_srt_file(segments, file_path):`
