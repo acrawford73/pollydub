@@ -66,6 +66,17 @@
       {% if asset.captions.all.count > 0 %}
       <div class="col-md-4">
         <h5>Translation</h5>
+        
+        {% if asset.translations.all.count > 0 %}  
+          <!-- If the original language is English, prompt to translate to a foreign language -->
+          <!-- User can translate to more than one language -->
+          {% if asset.original_language.language_code == "en" %}
+            <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a><br /><br />
+          <!-- {% else %}
+            <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a><br /><br /> -->
+          {% endif %}
+        {% endif %}
+
         {% for t in asset.translations.all %}
           <strong>Language: </strong>{{ t.target_language }}<br />
           <strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
@@ -94,16 +105,7 @@
           {% endif %}
           <br />
         {% endfor %}
-        {% if asset.translations.all.count > 0 %}  
-          <!-- If the original language is English, prompt to translate to a foreign language -->
-          <!-- User can translate to more than one language -->
-          {% if asset.original_language.language_code == "en" %}
-            <a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a><br /><br />
-          <!-- {% else %}
-            <a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a><br /><br /> -->
-          {% endif %}
-        {% endif %}
-      </div>
+       </div>
       {% endif %}
 
       <!-- Encodes -->
