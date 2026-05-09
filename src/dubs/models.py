@@ -73,12 +73,19 @@ class Dub(models.Model):
 
 
 class Voice(models.Model):
-	""" Voice models for dubbing. """
+	""" 
+	Voice models for dubbing.
+	Kokoro-TTS is a TTS model that can be used to dub videos.
+	Voices Available: US, GB, JA, KO, CN, ES, FR, HI, IT, PB
+	https://huggingface.co/hexgrad/Kokoro-82M
+	https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+	"""
 	voice_name = models.CharField(max_length=50, default='', null=False, blank=False)
-	voice_model = models.CharField(max_length=50, default='', null=True, blank=True)
+	language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='voices')
+	grade = models.CharField(max_length=2, default="", null=True, blank=True)
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
 		ordering = ['voice_name']
 	def __str__(self):
-		return f"{self.voice_name} - {self.voice_model}"
+		return f"{self.voice_name} - {self.language.language_code.upper()} - {self.grade}"
