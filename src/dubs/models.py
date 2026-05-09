@@ -81,7 +81,7 @@ class Voice(models.Model):
 	https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 	"""
 	voice_name = models.CharField(max_length=50, default='', null=False, blank=False)
-	language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='voices')
+	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='voices')
 	grade = models.CharField(max_length=2, default="", null=True, blank=True)
 	enabled = models.BooleanField(default=True)
 
