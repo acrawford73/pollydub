@@ -54,7 +54,6 @@ class DubQueueView(OwnerFormView):
 	def form_valid(self, form):
 		lang = form.cleaned_data["language"]
 
-		# Begin Dub task
 		dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
 
 		logger.debug(f"DubQueueView, dubbing task queued: media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
@@ -78,63 +77,63 @@ class DubTriggerProcessView(LoginRequiredMixin, View):
 		return JsonResponse({"status": "Dubbing"}, status=202)
 
 
-class DubListView(OwnerListView):
-	model = Dub
-	template_name = 'dubs/dub_list.html'
-	context_object_name = 'assets'
-	ordering = ['-created_at']
+# class DubListView(OwnerListView):
+# 	model = Dub
+# 	template_name = 'dubs/dub_list.html'
+# 	context_object_name = 'assets'
+# 	ordering = ['-created_at']
 
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related('media', 'owner')
-		return qs
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related('media', 'owner')
+# 		return qs
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Captions'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Captions'
+# 		return context
 
 
-class DubDetailView(OwnerDetailView):
-	model = Dub
-	template_name = 'dub/dub_detail.html'
-	context_object_name = 'asset'
+# class DubDetailView(OwnerDetailView):
+# 	model = Dub
+# 	template_name = 'dub/dub_detail.html'
+# 	context_object_name = 'asset'
 
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related('media', 'owner', 'target_language')
-		return qs
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related('media', 'owner', 'target_language')
+# 		return qs
 	
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Dub Detail'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Dub Detail'
+# 		return context
 
 
-class DubUpdateView(OwnerUpdateView):
-	model = Dub
-	form_class = DubForm
-	template_name = 'dubs/dub_form.html'
-	context_object_name = 'asset'
+# class DubUpdateView(OwnerUpdateView):
+# 	model = Dub
+# 	form_class = DubForm
+# 	template_name = 'dubs/dub_form.html'
+# 	context_object_name = 'asset'
 	
-	def get_success_url(self):
-		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+# 	def get_success_url(self):
+# 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Dub Update'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Dub Update'
+# 		return context
 
 
-class DubDeleteView(OwnerDeleteView):
-	model = Dub
-	template_name = 'dubs/dub_delete.html'
-	context_object_name = 'asset'
+# class DubDeleteView(OwnerDeleteView):
+# 	model = Dub
+# 	template_name = 'dubs/dub_delete.html'
+# 	context_object_name = 'asset'
 
-	def get_success_url(self):
-		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+# 	def get_success_url(self):
+# 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Dub Delete'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Dub Delete'
+# 		return context
