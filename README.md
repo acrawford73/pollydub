@@ -10,14 +10,18 @@ Prototype for transcription, translation, and subtitling into video.
 - Transcribe audio to text (STT)
 - Translate audio to text (STT)
 - Translate Foreign to English
+- Translate English to Foreign
 - Download captions in SRT, TXT, CSV, DOCX formats
-- Export original video with hardsubs and/or dubs
-- Export original video with softsubs and/or dubs
+- Export original video with hardsub
+- Export original video with softsub
+- Export original video with multiple softsubs
 
 ## Future functions
 
-- Translate: English to Foreign
 - Voice dubbing (TTS)
+- Export original video with hardsub and dub
+- Export original video with softsub and dub
+- Export original video with multiple softsubs and dubs
 
 ## Documentation
 

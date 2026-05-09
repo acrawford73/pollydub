@@ -26,7 +26,7 @@ def run_cmd(cmd, env=None):
 	if proc.returncode != 0:
 		logger.error(f"Command failed: command='{cmd}'\nstdout: '{proc.stdout}'\nstderr: '{proc.stderr}'")
 		raise RuntimeError(f"Command failed: command='{cmd}'\nstdout: '{proc.stdout}'\nstderr: '{proc.stderr}'")
-	logger.debug(f"Command completed successfully: command='{cmd}'")
+	logger.info(f"Command completed successfully (run_cmd): command='{cmd}'")
 	return proc.stdout
 
 
@@ -47,7 +47,7 @@ def probe(path):
 
 	try:
 		probe_data = json.loads(out)
-		logger.debug(f"Successfully probed video: path={path}")
+		logger.info(f"Successfully probed video: path={path}")
 		return probe_data
 	except json.JSONDecodeError as e:
 		logger.error(f"Failed to parse ffprobe JSON output: path={path}, error='{e}'")
@@ -66,7 +66,7 @@ def ffprobe_duration(media_file: Path, media_id: str) -> float:
 	try:
 		out = run_cmd(cmd)
 		duration = round(float(out.strip()), 3)
-		logger.debug(f"Media duration={duration}, media={media_id}, path={media_file}")
+		logger.info(f"Media duration={duration}, media={media_id}, path={media_file}")
 		return duration
 	except RuntimeError as e:
 		logger.error(f"Failed to get duration: media={media_id}, path={media_file}, error='{e}'")
@@ -113,7 +113,7 @@ def find_audio_snr(src_path, media_id, user_id):
 
 	try:
 		out = run_cmd(cmd)
-		logger.debug(f"Audio SNR: {out}dB, path={src_path}, media={media_id}, user={user_id}")
+		logger.info(f"Found Audio SNR: {out}dB, path={src_path}, media={media_id}, user={user_id}")
 		if os.path.exists(out_path):
 			os.remove(out_path)
 		return out

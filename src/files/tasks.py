@@ -196,7 +196,7 @@ def calculate_checksum_task(self, media_id):
 		stdout = run_cmd(cmd)
 		if stdout:
 			checksum = stdout.split()[0]
-			logger.debug(f"Media checksum calculated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, path={file_path}, user={media.owner.id}")
+			logger.info(f"Media checksum calculated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, path={file_path}, user={media.owner.id}")
 			media.checksum_sha256 = checksum
 			media.save(update_fields=["checksum_sha256"])
 			logger.debug(f"Media checksum updated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, path={file_path}, user={media.owner.id}")

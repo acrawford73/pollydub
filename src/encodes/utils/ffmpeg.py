@@ -79,7 +79,7 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 
 	try:
 		run_cmd(cmd)
-		logger.debug(f"FFmpeg Hardsub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		logger.info(f"FFmpeg Hardsub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
 		logger.error(f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
@@ -140,7 +140,7 @@ def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 
 	try:
 		run_cmd(cmd)
-		logger.debug(f"FFmpeg SoftSub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		logger.info(f"FFmpeg SoftSub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
 		logger.error(f"FFmpeg SoftSub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
@@ -220,7 +220,7 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 	try:
 		run_cmd(cmd)
 		for _, language in subtitle_inputs:
-			logger.debug(f"FFmpeg MultiSub encoding successful: language={language.language_code.upper()}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
+			logger.info(f"FFmpeg MultiSub encoding successful: language={language.language_code.upper()}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
 		logger.error(f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'")

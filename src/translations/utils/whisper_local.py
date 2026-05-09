@@ -166,7 +166,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	from dataclasses import dataclass, asdict
 	logger.debug(f"Translation info: {asdict(info)}, media={media_id}, user={user_id}")
 
-	logger.info(f"Translating audio segments: media={media_id}, user={user_id}")
+	logger.debug(f"Translating audio segments: media={media_id}, user={user_id}")
 
 	# -----------------------------
 	# 2. WhisperX Alignment (precise timing)

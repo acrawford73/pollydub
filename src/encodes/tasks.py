@@ -49,7 +49,7 @@ def cleanup_encode_file(path, media_id, user_id, context="cleanup"):
 		p = Path(path)
 		if p.exists():
 			p.unlink(missing_ok=True)
-			logger.debug(f"Deleted encode file during {context}: path={p}, media={media_id}, user={user_id}")
+			logger.info(f"Deleted encode file during {context}: path={p}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.warning(f"Failed to delete encode file during {context}: path={path}, media={media_id}, user={user_id}, error='{e}'")
 
@@ -83,7 +83,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type):
 			logger.warning(f"Encode already in progress or complete, skipping request: status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
 			return None
 
-	logger.debug(f"Starting task encode_caption_task: subtitle_type={subtitle_type}, stt_type={stt_type}, media={media_id}, user={user_id}")
+	logger.info(f"Starting encode task: task=encode_caption_task, subtitle_type={subtitle_type}, stt_type={stt_type}, media={media_id}, user={user_id}")
 
 	if stt_type == Encode.SttType.TRANSCRIPTION:
 		try:
@@ -212,6 +212,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type):
 			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
 		else:
 			logger.debug(f"Updated existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
+		
 		encoded_filename = encode_path.name
 		with open(encoded_abs_path, 'rb') as f:
 			encode.encode_file.save(encoded_filename, File(f), save=False)
@@ -301,7 +302,7 @@ def calculate_checksum_task(self, encode_id):
 		stdout = run_cmd(cmd)
 		if stdout:
 			checksum = stdout.split()[0]
-			logger.debug(f"Encode checksum calculated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, user={encode.owner.id}")
+			logger.info(f"Encode checksum calculated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, user={encode.owner.id}")
 			encode.checksum_sha256 = checksum
 			encode.save(update_fields=["checksum_sha256"])
 			logger.debug(f"Encode checksum updated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, user={encode.owner.id}")

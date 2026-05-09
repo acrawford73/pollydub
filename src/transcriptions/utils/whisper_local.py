@@ -299,7 +299,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	from dataclasses import dataclass, asdict
 	logger.debug(f"Transcription info: {asdict(info)}, media={media_id}, user={user_id}")
 
-	logger.info(f"Transcribing audio segments: media={media_id}, user={user_id}")
+	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
 
 	# -----------------------------
 	# 2. WhisperX Alignment (precise timing)
@@ -341,7 +341,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# Creates accurate word timestamps aligned to voice
 	# -----------------------------
 
-	logger.info(f"WhisperX alignment started: media={media_id}, user={user_id}")
+	logger.debug(f"WhisperX alignment started: media={media_id}, user={user_id}")
 	try:
 		audio = whisperx.load_audio(audio_path)
 		logger.debug(f"WhisperX loaded audio: path={audio_path}, media={media_id}, user={user_id}")
