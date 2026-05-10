@@ -92,7 +92,12 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code):
 		logger.debug(f"Temporary dub audio file created: path={temp_dub_path}, media={media_id}, user={user_id}")
 
 		# Generate the dub audio file
+		started_at = timezone.now()
+		
 		generate_dub_audio(media.id, user_id, temp_dub_path, target_language_id, target_language_code)
+		
+		finished_at = timezone.now()
+		runtime = round((finished_at - started_at).total_seconds(), 3)
 
 		# Save the dub audio file to the media object
 		with open(temp_dub_path, 'rb') as f:
@@ -105,9 +110,8 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code):
 
 		# Update the dub record
 		dub.status = Dub.Status.COMPLETE
-		dub.finished_at = timezone.now()
-		dub.runtime = round((dubs.runtime = runtime
-		dub.save(update_fields=['status', 'finished_at', 'runtime'])
+		dub.runtime = runtime
+		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
 		logger.debug(f"Dub record updated: dub={dub.id}, media={media_id}, user={user_id}")
 		logger.info(f"Dub task completed: task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}")
 		return str(media_id)
