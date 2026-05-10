@@ -94,34 +94,35 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code):
 		# Generate the dub audio file
 		started_at = timezone.now()
 		
-		generate_dub_audio(media.id, user_id, temp_dub_path, target_language_id, target_language_code)
-		
-		finished_at = timezone.now()
-		runtime = round((finished_at - started_at).total_seconds(), 3)
+		try:
+			generate_dub_audio(media.id, user_id, temp_dub_path, target_language_id, target_language_code)
+			
+			finished_at = timezone.now()
+			runtime = round((finished_at - started_at).total_seconds(), 3)
 
-		# Save the dub audio file to the media object
-		with open(temp_dub_path, 'rb') as f:
-			media.dub_file.save(dub_file, ContentFile(f.read()), save=False)
-			media.save(update_fields=['dub_file'])
-		logger.debug(f"Dub audio file saved: path={dub_path}, media={media_id}, user={user_id}")
+			# Save the dub audio file to the media object
+			with open(temp_dub_path, 'rb') as f:
+				media.dub_file.save(dub_file, ContentFile(f.read()), save=False)
+				media.save(update_fields=['dub_file'])
+			logger.debug(f"Dub audio file saved: path={dub_path}, media={media_id}, user={user_id}")
 
-		# Clean up the temporary dub audio file
-		cleanup_dub_file(temp_dub_path, media_id, user_id, context="dub_task")
+			# Clean up the temporary dub audio file
+			cleanup_dub_file(temp_dub_path, media_id, user_id, context="dub_task")
 
-		# Update the dub record
-		dub.status = Dub.Status.COMPLETE
-		dub.started_at = started_at
-		dub.finished_at = finished_at
-		dub.runtime = runtime
-		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
-		logger.debug(f"Dub record updated: dub={dub.id}, media={media_id}, user={user_id}")
-		logger.info(f"Dub task completed: task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}")
+			# Update the dub record
+			dub.status = Dub.Status.COMPLETE
+			dub.started_at = started_at
+			dub.finished_at = finished_at
+			dub.runtime = runtime
+			dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
+			logger.debug(f"Dub record updated: dub={dub.id}, media={media_id}, user={user_id}")
+			logger.info(f"Dub task completed: task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}")
 
-		return str(media_id)
+			return str(media_id)
 	
-	except Exception as e:
-		logger.exception(f"Error generating dub audio: media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'")
-		raise RuntimeError(f"Error generating dub audio: media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'") from e
-	finally:
-		cleanup_dub_file(temp_dub_path, media_id, user_id, context="dub_task")
+		except Exception as e:
+			logger.exception(f"Error generating dub audio: media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'")
+			raise RuntimeError(f"Error generating dub audio: media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'") from e
+		finally:
+			cleanup_dub_file(temp_dub_path, media_id, user_id, context="dub_task")
 
