@@ -8,6 +8,8 @@ from files.utils.ffmpeg import run_cmd
 
 from dubs.models import Voice
 
+from kokoro_onnx import Kokoro
+
 logger = logging.getLogger('dubs')
 
 
