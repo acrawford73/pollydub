@@ -110,11 +110,15 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code):
 
 		# Update the dub record
 		dub.status = Dub.Status.COMPLETE
+		dub.started_at = started_at
+		dub.finished_at = finished_at
 		dub.runtime = runtime
 		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
 		logger.debug(f"Dub record updated: dub={dub.id}, media={media_id}, user={user_id}")
 		logger.info(f"Dub task completed: task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}")
+
 		return str(media_id)
+	
 	except Exception as e:
 		logger.exception(f"Error generating dub audio: media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'")
 		raise RuntimeError(f"Error generating dub audio: media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'") from e
