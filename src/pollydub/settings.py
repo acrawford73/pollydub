@@ -572,7 +572,7 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 }
 # Result backend options (if needed)
 # For Redis you can set result_expires (seconds) so backend doesn't grow forever
-CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=3600))  # 1 hour
+CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=7200))  # 2 hours
 
 # CELERY_TASK_QUEUES = (
 # 	Queue("whisper_en"),

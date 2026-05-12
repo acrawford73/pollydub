@@ -173,10 +173,11 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type):
 			
 			elif subtitle_type == Encode.SubtitleType.MULTISUB:
 				# need a tuple of selected language objects and srt paths from the form submission
-				subtitle_inputs = list(zip(srt_paths, selected_languages))
 				# Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
+				subtitle_inputs = list(zip(srt_paths, selected_languages))
 				logger.debug(f"Creating MultiSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
 				encoded_abs_path = ffmpeg.encode_multisub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
+
 			else:
 				logger.error(f"Invalid subtitle type: subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
 				raise RuntimeError(f"Invalid subtitle type: subtitle_type={subtitle_type}, media={media_id}, user={user_id}")

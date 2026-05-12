@@ -86,7 +86,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code):
 	dub_file = f"{media.id}_{target_language_code}_dub.mp3"
 	dub_path = dub_dir / dub_file
 
-	# Create a temporary audio file for the dub
+	# Create a temporary srt file for the dub
 	with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.mp3', dir=tempfile.gettempdir()) as temp_dub_file:
 		temp_dub_path = temp_dub_file.name
 		logger.debug(f"Temporary dub audio file created: path={temp_dub_path}, media={media_id}, user={user_id}")
@@ -115,8 +115,8 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code):
 			dub.finished_at = finished_at
 			dub.runtime = runtime
 			dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
-			logger.debug(f"Dub record updated: dub={dub.id}, media={media_id}, user={user_id}")
-			logger.info(f"Dub task completed: task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}")
+			logger.debug(f"Dub record updated: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+			logger.info(f"Dub task completed: task=dub_task, dub={dub.id}, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
 
 			return str(media_id)
 	

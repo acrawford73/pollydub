@@ -8,5 +8,6 @@ globs: **/*.py
 - Use Django's built-in features and tools wherever possible to leverage its full capabilities.
 - Prioritize readability and maintainability; follow Django's coding style guide (PEP 8 compliance).
 - Use descriptive variable and function names; adhere to naming conventions (e.g., lowercase with underscores for functions and variables).
+- Do not use underscore character at the beginning of a function name.
 - Structure your project in a modular way using Django apps to promote reusability and separation of concerns.
 - Follow Django's "Convention Over Configuration" principle for reducing boilerplate code.

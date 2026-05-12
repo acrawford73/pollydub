@@ -62,7 +62,7 @@ class MediaListView(OwnerListView):
 
 class MediaDetailView(OwnerDetailView):
 	model = Media
-	template_name = 'files/media_detail.html'
+	template_name = 'files/media_detail_tabs.html'
 	context_object_name = 'asset'
 	
 	def get_queryset(self):
@@ -70,7 +70,8 @@ class MediaDetailView(OwnerDetailView):
 		qs = qs.select_related('original_language')
 		qs = qs.prefetch_related(
 			'captions__transcription_segments', 
-			'translations__translation_segments', 
+			'translations__translation_segments',
+			'dubs',
 			'encodes'
 		)
 		return qs
