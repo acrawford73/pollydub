@@ -164,7 +164,7 @@ class DubSerializerList(serializers.ModelSerializer):
 	""" Encode list from a user's account."""
 	class Meta:
 		model = Dub
-		fields = ['id', 'media', 'dub_file', 'target_language', 'media_type', 
+		fields = ['id', 'media', 'dub_file', 'target_language', 
 			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
 
