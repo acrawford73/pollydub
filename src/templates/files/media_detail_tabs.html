@@ -91,8 +91,8 @@
 						Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a><br />
 						<br /><br />
 					{% empty %}
-						<!-- If the original language is a foreign language, just translate to English for now. -->
-						<!-- Otherwise, prompt to select the foreign target language -->
+						<!-- If the original language is a foreign language, only translate to English. -->
+						<!-- Otherwise, prompt to select the foreign target language. -->
 						<!-- Foreign to Foreign translations may be supported later on. -->
 						{% if asset.original_language.language_code == "en" %}
 						<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a>
@@ -101,12 +101,11 @@
 						{% endif %}
 						<br />
 					{% endfor %}
-
 					{% if asset.translations.all.count > 0 %}  
 						<!-- If the original language is English, prompt to translate to a foreign language -->
 						<!-- User can translate to more than one language -->
 						{% if asset.original_language.language_code == "en" %}
-						<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a><br /><br />
+							<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a><br /><br />
 						{% endif %}
 					{% else %}
 						<p>&nbsp;</p>
@@ -115,15 +114,15 @@
 				<!-- Dubs -->
 				<div class="tab-pane" id="nav-dubs" role="tabpanel" aria-labelledby="nav-dubs-tab" tabindex="0">
 					<p>&nbsp;</p>
-					{% if asset.captions.all.count > 0 or asset.translations.all.count > 0%}
+					{% if asset.captions.all.count > 0 %}
 						{% for d in asset.dubs.all %}
-						<strong>Language: </strong>{{ d.target_language }}<br />
-						<strong>Status: </strong>{{ d.status }} {% if d.status == "Complete" %}✅{% endif %}<br />
-						{% if request.user.is_staff %}
-						<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
-						{% endif %}
-						<br />
-						Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br />
+							<strong>Language: </strong>{{ d.target_language }}<br />
+							<strong>Status: </strong>{{ d.status }} {% if d.status == "Complete" %}✅{% endif %}<br />
+							{% if request.user.is_staff %}
+								<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
+							{% endif %}
+							<br />
+							Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br />
 						{% endfor %}
 					{% else %}
 						<p>&nbsp;</p>
@@ -139,13 +138,13 @@
 							<strong>Language: </strong>{{ e.target_language }}<br />
 							<strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% else %}❌{% endif %}<br />
 							{% if request.user.is_staff %}
-							<strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
+								<strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
 							{% endif %}
 							{% if e.status == "Complete" %}
-							{% if e.encode_file %}
-								<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})<br /><br />
-								<!-- <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br /> -->
-							{% endif %}
+								{% if e.encode_file %}
+									<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})<br /><br />
+									<!-- <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br /> -->
+								{% endif %}
 							{% endif %}
 						{% endfor %}
 
