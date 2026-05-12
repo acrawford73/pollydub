@@ -70,6 +70,7 @@
 					{% endfor %}
 					<br /><br />
 				</div>
+
 				<!-- Translations -->
 				<div class="tab-pane" id="nav-translations" role="tabpanel" aria-labelledby="nav-translations-tab" tabindex="0">
 					<p>&nbsp;</p>
@@ -111,6 +112,7 @@
 						<p>&nbsp;</p>
 					{% endif %}
 				</div>
+
 				<!-- Dubs -->
 				<div class="tab-pane" id="nav-dubs" role="tabpanel" aria-labelledby="nav-dubs-tab" tabindex="0">
 					<p>&nbsp;</p>
@@ -128,6 +130,7 @@
 						<p>&nbsp;</p>
 					{% endif %}
 				</div>
+
 				<!-- Encodes -->
 				<div class="tab-pane" id="nav-encodes" role="tabpanel" aria-labelledby="nav-encodes-tab" tabindex="0">
 					<p>&nbsp;</p>
@@ -168,128 +171,6 @@
 		</div>
 	<!-- end row -->
 	</div>
-
-	<!-- two rows temporary until tabs sorted out -->
-	<div class="row">
-		<!-- Transcriptions -->
-		<div class="col-md-4">
-		<h5>Transcription</h5>
-		{% for c in asset.captions.all %}
-		  <strong>Language: </strong>{{ c.original_language }}<br />
-		  <strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
-		  {% if request.user.is_staff %}
-			<strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
-			{% with percentage=c.runtime|div:asset.metadata.duration|mul:100 %}
-			<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
-			{% endwith %}
-			<strong>Confidence Score: </strong>{{ c.confidence_average|floatformat:0 }}%<br />
-			<a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br />
-		  {% endif %}
-		  <br />
-		  SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />
-		  Text: <a href="{% url 'transcription-detail-text' c.id %}">View</a> | <a href="{% url 'transcription-download-text' c.id %}">Download</a><br />
-		  CSV: <a href="{% url 'transcription-download-csv' c.id %}">Download</a><br />
-		  Word: <a href="{% url 'transcription-download-docx' c.id %}">Download</a>
-		  <br /><br />
-		  {% if asset.status == "Failed" or asset.status == "Ready" %}
-			<a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Re-Transcribe</a>
-		  {% endif %}
-		{% empty %}
-		  {% if asset.status == "Failed" or asset.status == "Ready" %}
-			<a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Transcribe</a>
-		  {% else %}
-			No captions are available.
-		  {% endif %}
-		{% endfor %}
-		<br /><br />
-		</div> 
-
-		<!-- Translations -->
-		<!-- If media is transcribed, show the translation section -->
-		{% if asset.captions.all.count > 0 %}
-		<div class="col-md-4">
-		<h5>Translation</h5>
-
-		{% for t in asset.translations.all %}
-		  <strong>Language: </strong>{{ t.target_language }}<br />
-		  <strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
-		  {% if request.user.is_staff %}
-			<strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
-			{% with percentage=t.runtime|div:asset.metadata.duration|mul:100 %}
-			<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
-			{% endwith %}
-			<strong>Confidence Score: </strong>{{ t.confidence_average|floatformat:0 }}%<br />
-			<a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a><br />
-		  {% endif %}
-		  <br />
-		  SRT: <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-download' t.id %}">Download</a><br />
-		  Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a><br />
-		  CSV: <a href="{% url 'translation-download-csv' t.id %}">Download</a><br />
-		  Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a><br />
-		  <br /><br />
-		{% empty %}
-		  <!-- If the original language is a foreign language, just translate to English for now. -->
-		  <!-- Otherwise, prompt to select the foreign target language -->
-		  <!-- Foreign to Foreign translations may be supported later on. -->
-		  {% if asset.original_language.language_code == "en" %}
-			<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a>
-		  {% else %}
-			<a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
-		  {% endif %}
-		  <br />
-		{% endfor %}
-
-		{% if asset.translations.all.count > 0 %}  
-		  <!-- If the original language is English, prompt to translate to a foreign language -->
-		  <!-- User can translate to more than one language -->
-		  {% if asset.original_language.language_code == "en" %}
-			<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a><br /><br />
-		  {% endif %}
-		{% endif %}
-		</div>
-		{% else %}
-		<div class="col-md-4">&nbsp;</div>
-		{% endif %}
-
-		<!-- Encodes -->
-		<!-- Only show the video encode section for transcribed media -->
-		<!-- Subtitling video options are shown whether media is transcribed or translated -->
-		{% if asset.media_type == "video" and asset.captions.all.count > 0 %}
-		<div class="col-md-4">
-		<h5>Videos</h5>
-		  {% for e in asset.encodes.all %}
-			<strong>Language: </strong>{{ e.target_language }}<br />
-			<strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% else %}❌{% endif %}<br />
-			{% if request.user.is_staff %}
-			  <strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
-			{% endif %}
-			{% if e.status == "Complete" %}
-			  {% if e.encode_file %}
-				<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})<br /><br />
-				<!-- <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br /> -->
-			  {% endif %}
-			{% endif %}
-		  {% endfor %}
-
-		  {% if asset.captions.all.count > 0 %}
-			<strong>From Transcription</strong><br />
-			<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a><br /><br />
-			<a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSubs</a><br /><br />
-		  {% endif %}
-		  
-		  {% if asset.translations.all.count > 0 %}
-			<strong>From Translation</strong><br />
-			<a class="btn btn-primary" href="{% url 'encode-queue-translation-hardsub' asset.id %}">HardSubs</a><br /><br />
-			<a class="btn btn-primary" href="{% url 'encode-queue-translation-softsub' asset.id %}">SoftSubs</a><br /><br />
-			<a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">MultiSubs</a><br /><br />
-		  {% endif %}
-		</div>
-		{% else %}
-		<div class="col-md-4">&nbsp;</div>
-		{% endif %}
-	<!-- end row -->
-	</div>
-
   </div>
 </main>
 

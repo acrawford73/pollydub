@@ -71,7 +71,7 @@ class Voice(models.Model):
 	""" 
 	Voice models for dubbing.
 	Kokoro-TTS is a TTS model that can be used to dub videos.
-	Voices available: US, GB, JA, KO, CN, ES, FR, HI, IT, PB
+	Voices available: EN-US, EN-GB, JA, KO, CN, ES, FR, HI, IT, PT-BR.
 	https://huggingface.co/hexgrad/Kokoro-82M
 	https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 	"""

@@ -423,8 +423,7 @@ REDIS_DEFAULT = REDIS_CELERY_BROKER = config('REDIS_DEFAULT')
 REDIS_CELERY_RESULT_BACKEND = config('REDIS_CELERY_RESULT_BACKEND')
 REDIS_CELERY = config('REDIS_CELERY', cast=Csv())
 REDIS_SESSION = config('REDIS_SESSION', cast=Csv())
-REDIS_UPLOADS = config('REDIS_UPLOADS', cast=Csv())
-REDIS_DOWNLOADS = config('REDIS_DOWNLOADS', cast=Csv())
+REDIS_MEDIA_FILES = config('REDIS_MEDIA_TRANSFERS', cast=Csv())
 
 ### CACHING
 CACHES = {
@@ -579,19 +578,18 @@ CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=7200))  # 2 
 # 	Queue("whisper_multi"),
 # )
 
-# Route specific tasks to queues
+# Route tasks to specific queues
 CELERY_TASK_ROUTES = {
 	'core.tasks': {'queue': 'sessions'},
 	'downloads.tasks': {'queue': 'downloads'},
-	'uploads.tasks': {'queue': 'uploads'},
+	'dubs.tasks': {'queue': 'celery_tasks'},
 	'encodes.tasks': {'queue': 'celery_tasks'},
 	'files.tasks': {'queue': 'celery_tasks'},
-
 	'transcriptions.tasks': {'queue': 'celery_tasks'},
 	# 'transcriptions.tasks.transcribe_english': {'queue': 'whisper_en'},
 	# 'transcriptions.tasks.transcribe_multi': {'queue': 'whisper_multi'},
-
 	'translations.tasks': {'queue': 'celery_tasks'},
+	'uploads.tasks': {'queue': 'uploads'},
 }
 
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
