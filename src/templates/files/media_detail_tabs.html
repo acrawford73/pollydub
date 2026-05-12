@@ -34,12 +34,13 @@
 					<button class="nav-link active" id="nav-transcriptions-tab" data-bs-toggle="tab" data-bs-target="#nav-transcriptions" type="button" role="tab" aria-controls="nav-transcriptions" aria-selected="true">Transcriptions</button>
 					<button class="nav-link" id="nav-translations-tab" data-bs-toggle="tab" data-bs-target="#nav-translations" type="button" role="tab" aria-controls="nav-translations" aria-selected="false">Translations</button>
 					<button class="nav-link" id="nav-dubs-tab" data-bs-toggle="tab" data-bs-target="#nav-dubs" type="button" role="tab" aria-controls="nav-dubs" aria-selected="false">Dubs</button>
-					<button class="nav-link" id="nav-encodes-tab" data-bs-toggle="tab" data-bs-target="#nav-encodes" type="button" role="tab" aria-controls="nav-encodes" aria-selected="false" disabled>Encodes</button>
+					<button class="nav-link" id="nav-encodes-tab" data-bs-toggle="tab" data-bs-target="#nav-encodes" type="button" role="tab" aria-controls="nav-encodes" aria-selected="false">Encodes</button>
 				</div>
 			</nav>
 			<div class="tab-content" id="nav-tabContent">
 				<!-- Transcriptions -->
 				<div class="tab-pane show active" id="nav-transcriptions" role="tabpanel" aria-labelledby="nav-transcriptions-tab" tabindex="0">
+					<p>&nbsp;</p>
 					{% for c in asset.captions.all %}
 						<strong>Language: </strong>{{ c.original_language }}<br />
 						<strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
@@ -71,6 +72,7 @@
 				</div>
 				<!-- Translations -->
 				<div class="tab-pane" id="nav-translations" role="tabpanel" aria-labelledby="nav-translations-tab" tabindex="0">
+					<p>&nbsp;</p>
 					{% for t in asset.translations.all %}
 						<strong>Language: </strong>{{ t.target_language }}<br />
 						<strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
@@ -112,6 +114,7 @@
 				</div>
 				<!-- Dubs -->
 				<div class="tab-pane" id="nav-dubs" role="tabpanel" aria-labelledby="nav-dubs-tab" tabindex="0">
+					<p>&nbsp;</p>
 					{% if asset.captions.all.count > 0 or asset.translations.all.count > 0%}
 						{% for d in asset.dubs.all %}
 						<strong>Language: </strong>{{ d.target_language }}<br />
@@ -128,6 +131,7 @@
 				</div>
 				<!-- Encodes -->
 				<div class="tab-pane" id="nav-encodes" role="tabpanel" aria-labelledby="nav-encodes-tab" tabindex="0">
+					<p>&nbsp;</p>
 					<!-- Only show the video encode section for transcribed media -->
 					<!-- Subtitling video options are shown whether media is transcribed or translated -->
 					{% if asset.media_type == "video" and asset.captions.all.count > 0 %}
