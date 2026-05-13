@@ -4,7 +4,7 @@
 <!-- Only show the video encode section for transcribed media -->
 <!-- Subtitling video options are shown whether media is transcribed or translated -->
 {% if asset.media_type == "video" and asset.transcriptions_count > 0 %}
-	{% for e in asset.encodes %}
+	{% for e in encodes %}
 		<strong>Language: </strong>{{ e.target_language }}<br />
 		<strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% else %}❌{% endif %}<br />
 		{% if request.user.is_staff %}

@@ -1,7 +1,7 @@
 {% load core_filters %}
 
 <p>&nbsp;</p>
-{% for t in asset.translations %}
+{% for t in translations %}
 	<strong>Language: </strong>{{ t.target_language }}<br />
 	<strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
 	{% if request.user.is_staff %}

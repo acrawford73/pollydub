@@ -2,7 +2,7 @@
 
 <p>&nbsp;</p>
 {% if asset.transcriptions_count > 0 %}
-	{% for d in asset.dubs %}
+	{% for d in dubs %}
 		<strong>Language: </strong>{{ d.target_language }}<br />
 		<strong>Status: </strong>{{ d.status }} {% if d.status == "Complete" %}✅{% endif %}<br />
 		{% if request.user.is_staff %}

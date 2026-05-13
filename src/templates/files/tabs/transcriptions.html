@@ -2,7 +2,7 @@
 
 <p>&nbsp;</p>
 <!-- only one transcription per media though -->
-{% for c in asset.captions %}
+{% for c in captions %}
 	<strong>Language: </strong>{{ c.original_language }}<br />
 	<strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
 	{% if request.user.is_staff %}
