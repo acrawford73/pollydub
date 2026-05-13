@@ -1,13 +1,10 @@
 {% load core_filters %}
 
-<p>&nbsp;</p>
-
-<!-- Only show the video encode section for transcribed media -->
 <!-- Subtitling video options are shown whether media is transcribed or translated -->
 
-<h5>Export Videos with Hard or Soft Subtitles</h5>
-<p>HardSub video is re-encoded to MP4 format and will take longer to export.</p>
-<p>SoftSub video retain the original file extension. Subtitles are enabled in the video player.</p>
+<h5>Export Videos with Subtitles</h5>
+<p>Videos with HardSubs are burned into the original media file. The video file is encoded to MP4 format and will take longer to export.</p>
+<p>Videos with SoftSubs have subtitle data inserted into the original media file. Subtitles are enabled in the video player.</p>
 <p>File formats: MP4, MOV, MKV.</p>
 
 {% if asset.media_type == "video" and asset.transcriptions_count > 0 %}
