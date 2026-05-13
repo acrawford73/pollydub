@@ -1,6 +1,10 @@
 {% load core_filters %}
 
 <p>&nbsp;</p>
+<h5>Dub Audio</h5>
+<p>Multiple Dubbed audio files may be prepared based on the target language.</p>
+<p>File formats: MP3.</p>
+
 {% if asset.transcriptions_count > 0 %}
 	{% for d in dubs %}
 		<strong>Language: </strong>{{ d.target_language }}<br />

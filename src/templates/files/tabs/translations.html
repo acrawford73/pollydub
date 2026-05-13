@@ -1,6 +1,11 @@
 {% load core_filters %}
 
 <p>&nbsp;</p>
+<h5>Translate Video or Audio</h5>
+<p>Many Translations may be prepared for a media file. You may translate from English to Foreign, or Foreign to English.</p>
+<p>For the list of supported languages, see the <a href="{% url 'language-list' %}">Languages</a> page.</p>
+<p>File formats: SRT, CSV, Text, Word.</p>
+
 {% for t in translations %}
 	<strong>Language: </strong>{{ t.target_language }}<br />
 	<strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
