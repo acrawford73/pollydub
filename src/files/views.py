@@ -71,16 +71,16 @@ class MediaDetailView(OwnerDetailView):
 		qs = qs.select_related('original_language')
 		#qs = qs.prefetch_related('captions', 'translations', 'dubs', 'encodes')
 		qs = qs.prefetch_related(
-			Prefetch('captions', queryset=Transcription.objects.select_related('original_language').order_by('-created'), to_attr='prefetched_transcriptions'),
-			Prefetch('translations', queryset=Translation.objects.select_related('target_language').order_by('-created'), to_attr='prefetched_translations'),
-			Prefetch('dubs', queryset=Dub.objects.select_related('target_language').order_by('-created'), to_attr='prefetched_dubs'),
-			Prefetch('encodes', queryset=Encode.objects.select_related('target_language').order_by('-created'), to_attr='prefetched_encodes')
+			Prefetch('captions', queryset=Transcription.objects.select_related('original_language').order_by('-created_at'), to_attr='prefetched_transcriptions'),
+			Prefetch('translations', queryset=Translation.objects.select_related('target_language').order_by('-created_at'), to_attr='prefetched_translations'),
+			Prefetch('dubs', queryset=Dub.objects.select_related('target_language').order_by('-created_at'), to_attr='prefetched_dubs'),
+			Prefetch('encodes', queryset=Encode.objects.select_related('target_language').order_by('-created_at'), to_attr='prefetched_encodes')
 		)
 		qs = qs.annotate(
-			transcriptions_count=Count('captions', distinct=True),
-			translations_count=Count('translations', distinct=True),
-			dubs_count=Count('dubs', distinct=True),
-			encodes_count=Count('encodes', distinct=True)
+			transcriptions_count=Count('prefetched_transcriptions', distinct=True),
+			translations_count=Count('prefetched_translations', distinct=True),
+			dubs_count=Count('prefetched_dubs', distinct=True),
+			encodes_count=Count('prefetched_encodes', distinct=True)
 		)
 		return qs
 	
