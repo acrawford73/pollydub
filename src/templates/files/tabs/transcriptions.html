@@ -16,15 +16,15 @@
 	<br />
 	SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />
 	Text: <a href="{% url 'transcription-detail-text' c.id %}">View</a> | <a href="{% url 'transcription-download-text' c.id %}">Download</a><br />
-	CSV: <a href="{% url 'transcription-download-csv' asset.id %}">Download</a><br />
+	CSV: <a href="{% url 'transcription-download-csv' c.id %}">Download</a><br />
 	Word: <a href="{% url 'transcription-download-docx' c.id %}">Download</a>
 	<br /><br />
 	{% if asset.status == "Failed" or asset.status == "Ready" %}
-		<a class="btn btn-primary" href="{% url 'transcription-queue' c.id %}">Re-Transcribe</a>
+		<a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Re-Transcribe</a>
 	{% endif %}
 {% empty %}
 	{% if asset.status == "Failed" or asset.status == "Ready" %}
-		<a class="btn btn-primary" href="{% url 'transcription-queue' c.id %}">Transcribe</a>
+		<a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Transcribe</a>
 	{% else %}
 		<p>&nbsp;</p>
 	{% endif %}

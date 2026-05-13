@@ -71,26 +71,26 @@ class MediaDetailView(OwnerDetailView):
 		qs = qs.select_related('original_language')
 		#qs = qs.prefetch_related('captions', 'translations', 'dubs', 'encodes')
 		qs = qs.prefetch_related(
-			Prefetch('captions', queryset=Transcription.objects.select_related('original_language').order_by('-created_at'), to_attr='prefetched_transcriptions'),
-			Prefetch('translations', queryset=Translation.objects.select_related('target_language').order_by('-created_at'), to_attr='prefetched_translations'),
-			Prefetch('dubs', queryset=Dub.objects.select_related('target_language').order_by('-created_at'), to_attr='prefetched_dubs'),
-			Prefetch('encodes', queryset=Encode.objects.select_related('target_language').order_by('-created_at'), to_attr='prefetched_encodes')
+			Prefetch('captions', queryset=Transcription.objects.select_related('original_language').order_by('-created_at')),
+			Prefetch('translations', queryset=Translation.objects.select_related('target_language').order_by('-created_at')),
+			Prefetch('dubs', queryset=Dub.objects.select_related('target_language').order_by('-created_at')),
+			Prefetch('encodes', queryset=Encode.objects.select_related('target_language').order_by('-created_at'))
 		)
 		qs = qs.annotate(
-			transcriptions_count=Count('prefetched_transcriptions', distinct=True),
-			translations_count=Count('prefetched_translations', distinct=True),
-			dubs_count=Count('prefetched_dubs', distinct=True),
-			encodes_count=Count('prefetched_encodes', distinct=True)
+			transcriptions_count=Count('captions', distinct=True),
+			translations_count=Count('translations', distinct=True),
+			dubs_count=Count('dubs', distinct=True),
+			encodes_count=Count('encodes', distinct=True)
 		)
 		return qs
 	
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Media Detail'
-		context['captions'] = self.object.prefetched_transcriptions
-		context['translations'] = self.object.prefetched_translations
-		context['dubs'] = self.object.prefetched_dubs
-		context['encodes'] = self.object.prefetched_encodes
+		context['captions'] = self.object.captions.all()
+		context['translations'] = self.object.translations.all()
+		context['dubs'] = self.object.dubs.all()
+		context['encodes'] = self.object.encodes.all()
 		return context
 
 
