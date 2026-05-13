@@ -16,6 +16,7 @@ from django.utils.decorators import method_decorator
 from django.conf import settings
 from django.utils import timezone
 from django.core.cache import caches
+from django.db.models import Count, Prefetch
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
@@ -67,12 +68,19 @@ class MediaDetailView(OwnerDetailView):
 	
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related('original_language')
+		qs = qs.select_related('metadata', 'original_language')
+		#qs = qs.prefetch_related('captions', 'translations', 'dubs', 'encodes')
 		qs = qs.prefetch_related(
-			'captions__transcription_segments', 
-			'translations__translation_segments',
-			'dubs',
-			'encodes'
+			Prefetch('captions', queryset=Transcription.objects.select_related('original_language')),
+			Prefetch('translations', queryset=Translation.objects.select_related('target_language')),
+			Prefetch('dubs', queryset=Dub.objects.select_related('target_language')),
+			Prefetch('encodes', queryset=Encode.objects.select_related('target_language'))
+		)
+		qs = qs.annotate(
+			transcriptions_count=Count('captions'),
+			translations_count=Count('translations'),
+			dubs_count=Count('dubs'),
+			encodes_count=Count('encodes')
 		)
 		return qs
 	

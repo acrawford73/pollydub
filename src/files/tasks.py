@@ -174,7 +174,8 @@ def calculate_checksum_task(self, media_id):
 
 	try:
 		media = Media.objects.get(pk=media_id)
-		logger.debug(f"Media record retrieved: media={media.id}, task=calculate_checksum_task, user={media.owner.id}")
+		user_id = media.owner.id
+		logger.debug(f"Media record retrieved: media={media.id}, task=calculate_checksum_task, user={user_id}")
 	except Media.DoesNotExist:
 		logger.error(f"Media record not found: media={media_id}, task=calculate_checksum_task")
 		raise
@@ -187,25 +188,25 @@ def calculate_checksum_task(self, media_id):
 		file_path = media.media_file.path
 	else:
 		logger.error(f"No media file found: media={media.id}, task=calculate_checksum_task, path={file_path}, media_file={media.media_file}")
-		raise ValueError(f"No media file found: media={media.id}, task=calculate_checksum_task, path={file_path}, user={media.owner.id}")
+		raise ValueError(f"No media file found: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}")
 
-	logger.debug(f"Calculating SHA256 checksum: media={media.id}, task=calculate_checksum_task, path={file_path}, user={media.owner.id}")
+	logger.debug(f"Calculating SHA256 checksum: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}")
 	try:
 		checksum = ""
 		cmd = ["sha256sum", file_path]
 		stdout = run_cmd(cmd)
 		if stdout:
 			checksum = stdout.split()[0]
-			logger.info(f"Media checksum calculated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, path={file_path}, user={media.owner.id}")
+			logger.info(f"Media checksum calculated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, path={file_path}, user={user_id}")
 			media.checksum_sha256 = checksum
 			media.save(update_fields=["checksum_sha256"])
-			logger.debug(f"Media checksum updated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, path={file_path}, user={media.owner.id}")
+			logger.debug(f"Media checksum updated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, path={file_path}, user={user_id}")
 			return checksum
 		else:
-			logger.error(f"No checksum calculated: media={media.id}, task=calculate_checksum_task, path={file_path}, user={media.owner.id}")
-			raise Exception(f"No checksum calculated: media={media.id}, task=calculate_checksum_task, path={file_path}, user={media.owner.id}")
+			logger.error(f"No checksum calculated: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}")
+			raise Exception(f"No checksum calculated: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}")
 	except Exception as e:
-		logger.exception(f"Error calculating checksum: media={media.id}, task=calculate_checksum_task, path={file_path}, error='{e}'")
+		logger.exception(f"Error calculating checksum: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}, error='{e}'")
 		media.last_error = str(e)
 		media.save(update_fields=["last_error"])
 		return None

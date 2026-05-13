@@ -277,8 +277,10 @@ def calculate_checksum_task(self, encode_id):
 	"""Calculate SHA256 checksum for encode file and update checksum_sha256 field"""
 	try:
 		encode = Encode.objects.select_related('owner', 'media').get(pk=encode_id)
-		logger.debug(f"Starting checksum calculation: encode={encode.id}")
-		logger.debug(f"Encode record retrieved: encode{encode.id}, task=calculate_checksum_task, user={encode.owner.id}")
+		user_id = encode.owner.id
+		media_id = encode.media.id
+		logger.debug(f"Starting checksum calculation: encode={encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+		logger.debug(f"Encode record retrieved: encode{encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
 	except Encode.DoesNotExist:
 		logger.error(f"Encode record not found: encode={encode_id}, task=calculate_checksum_task")
 		raise
@@ -290,29 +292,29 @@ def calculate_checksum_task(self, encode_id):
 		if os.path.exists(encode.encode_file.path):
 			encode_file = encode.encode_file.path
 		else:
-			logger.error(f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, user={encode.owner.id}")
-			raise ValueError(f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, user={encode.owner.id}")
+			logger.error(f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, media={media_id}, user={user_id}")
+			raise ValueError(f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, media={media_id}, user={user_id}")
 	else:
-		logger.error(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, user={encode.owner.id}")
-		raise ValueError(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, user={encode.owner.id}")
+		logger.error(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+		raise ValueError(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
 
-	logger.debug(f"Calculating SHA256 checksum: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, user={encode.owner.id}")
+	logger.debug(f"Calculating SHA256 checksum: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}")
 	try:
 		checksum = ""
 		cmd = ["sha256sum", encode_file]
 		stdout = run_cmd(cmd)
 		if stdout:
 			checksum = stdout.split()[0]
-			logger.info(f"Encode checksum calculated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, user={encode.owner.id}")
+			logger.info(f"Encode checksum calculated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, media={media_id}, user={user_id}")
 			encode.checksum_sha256 = checksum
 			encode.save(update_fields=["checksum_sha256"])
-			logger.debug(f"Encode checksum updated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, user={encode.owner.id}")
+			logger.debug(f"Encode checksum updated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, media={media_id}, user={user_id}")
 			return checksum
 		else:
-			logger.error(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, user={encode.owner.id}")
-			raise Exception(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, user={encode.owner.id}")
+			logger.error(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}")
+			raise Exception(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}")
 	except Exception as e:
-		logger.exception(f"Error calculating checksum: encode{encode.id}, task=calculate_checksum_task, path={encode_file}, error='{e}'")
+		logger.exception(f"Error calculating checksum: encode{encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}, error='{e}'")
 		encode.status = Encode.Status.FAILED
 		encode.last_error = str(e)
 		encode.save(update_fields=["last_error"])

@@ -1,0 +1,14 @@
+<p>&nbsp;</p>
+{% if asset.transcriptions_count > 0 %}
+	{% for d in asset.dubs %}
+		<strong>Language: </strong>{{ d.target_language }}<br />
+		<strong>Status: </strong>{{ d.status }} {% if d.status == "Complete" %}✅{% endif %}<br />
+		{% if request.user.is_staff %}
+			<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
+		{% endif %}
+		<br />
+		Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br />
+	{% endfor %}
+{% else %}
+	<p>&nbsp;</p>
+{% endif %}

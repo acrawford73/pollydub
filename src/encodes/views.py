@@ -25,8 +25,9 @@ from translations.models import Translation
 from dubs.models import Dub
 from languages.models import Language
 
-from .tasks import encode_caption_task, calculate_checksum_task
 from celery import chain
+from .tasks import encode_caption_task, calculate_checksum_task
+
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 

@@ -1,22 +1,32 @@
+import os
 import uuid
+import json
 import logging
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse_lazy
+from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib import messages
 from django.views import View
-from django.views.generic import CreateView, ListView, DetailView, UpdateView, DeleteView, FormView
+from django.views.generic import TemplateView, CreateView, ListView, DetailView, UpdateView, DeleteView, FormView
 from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, JsonResponse
-from django.contrib import messages
-from django.urls import reverse_lazy
+from django.conf import settings
+from django.utils import timezone
+from django.core.cache import caches
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
-from custom_auth.owner import OwnerTemplateView, OwnerFormView
+from custom_auth.owner import OwnerTemplateView, OwnerFormView, OwnerFormView
 
 from .models import Dub
-from languages.models import Language
 from files.models import Media
+from transcriptions.models import Transcription
+from translations.models import Translation
+from languages.models import Language
+
+from celery import chain
+from .tasks import dub_task, calculate_checksum_task
 
 from .forms import DubForm
 
@@ -53,10 +63,8 @@ class DubQueueView(OwnerFormView):
 
 	def form_valid(self, form):
 		lang = form.cleaned_data["language"]
-
-		dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
-
-		logger.debug(f"DubQueueView, dubbing task queued: media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
+		chain(dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code), calculate_checksum_task.s(self.dub.id)).apply_async()
+		logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
 		return redirect("media-detail", pk=self.media.id)
 
 	def get_context_data(self, **kwargs):
@@ -76,6 +84,9 @@ class DubTriggerProcessView(LoginRequiredMixin, View):
 		dub_task.delay(str(dub.media.id), request.user.id, dub.target_language, dub.target_language.language_code)
 		return JsonResponse({"status": "Dubbing"}, status=202)
 
+
+
+# --- TODO: on hold ---
 
 # class DubListView(OwnerListView):
 # 	model = Dub

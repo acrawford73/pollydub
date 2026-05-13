@@ -46,6 +46,7 @@ class Media(models.Model):
 		TRANSCRIBING = 'Transcribing'
 		TRANSLATING = 'Translating'
 		ENCODING = 'Encoding'
+		DUBBING = 'Dubbing'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
 

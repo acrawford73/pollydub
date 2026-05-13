@@ -1,0 +1,38 @@
+<p>&nbsp;</p>
+{% for t in asset.translations %}
+	<strong>Language: </strong>{{ t.target_language }}<br />
+	<strong>Status: </strong>{{ t.status }} {% if t.status == "Complete" %}✅{% endif %}<br />
+	{% if request.user.is_staff %}
+		<strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
+		{% with percentage=t.runtime|div:asset.metadata.duration|mul:100 %}
+		<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
+		{% endwith %}
+		<strong>Confidence Score: </strong>{{ t.confidence_average|floatformat:0 }}%<br />
+		<a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a><br />
+	{% endif %}
+	<br />
+	SRT: <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-download' t.id %}">Download</a><br />
+	Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a><br />
+	CSV: <a href="{% url 'translation-download-csv' t.id %}">Download</a><br />
+	Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a><br />
+	<br /><br />
+{% empty %}
+	<!-- If the original language is a foreign language, only translate to English. -->
+	<!-- Otherwise, prompt to select the foreign target language. -->
+	<!-- Foreign to Foreign translations may be supported later on. -->
+	{% if asset.original_language.language_code == "en" %}
+		<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a>
+	{% else %}
+		<a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
+	{% endif %}
+	<br />
+{% endfor %}
+{% if asset.translations_count > 0 %}  
+	<!-- If the original language is English, prompt to translate to a foreign language -->
+	<!-- User can translate to more than one language -->
+	{% if asset.original_language.language_code == "en" %}
+		<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a><br /><br />
+	{% endif %}
+{% else %}
+	<p>&nbsp;</p>
+{% endif %}

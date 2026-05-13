@@ -26,6 +26,7 @@ def dub_path(instance, filename):
 class Dub(models.Model):
 	""" Model for storing audio dubs of media content """
 	class Status(models.TextChoices):
+		PENDING = 'Pending'
 		DUBBING = 'Dubbing'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'

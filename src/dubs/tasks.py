@@ -121,8 +121,56 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code):
 			return str(media_id)
 	
 		except Exception as e:
-			logger.exception(f"Error generating dub audio: media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'")
-			raise RuntimeError(f"Error generating dub audio: media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'") from e
+			logger.exception(f"Error generating dub audio: dub={dub_id}, task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'")
+			raise RuntimeError(f"Error generating dub audio: dub={dub_id}, task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'") from e
 		finally:
 			cleanup_dub_file(temp_dub_path, media_id, user_id, context="dub_task")
 
+
+@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
+def calculate_checksum_task(self, dub_id):
+	"""Calculate SHA256 checksum for encode file and update checksum_sha256 field"""
+	try:
+		dub = Dub.objects.select_related('owner', 'media').get(pk=dub_id)
+		user_id = dub.owner.id
+		media_id = dub.media.id
+		logger.debug(f"Starting checksum calculation: dub={dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+		logger.debug(f"Dub record retrieved: dub{dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+	except Dub.DoesNotExist:
+		logger.error(f"Dub record not found: dub={dub_id}, task=calculate_checksum_task")
+		raise
+
+	# Get file path: check if encode_file field has a value and the file exists
+	dub_file = None
+	if dub.dub_file and dub.dub_file.name:
+		# Check if file exists on storage
+		if os.path.exists(dub.dub_file.path):
+			dub_file = dub.dub_file.path
+		else:
+			logger.error(f"Dub file not found on disk: dub={dub.id}, task=calculate_checksum_task, path={dub.dub_file.path}, media={media_id}, user={user_id}")
+			raise ValueError(f"Dub file not found on disk: dub={dub.id}, task=calculate_checksum_task, path={dub.dub_file.path}, media={media_id}, user={user_id}")
+	else:
+		logger.error(f"No dub file found: dub={dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+		raise ValueError(f"No dub file found: dub={dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+
+	logger.debug(f"Calculating SHA256 checksum: dub={dub.id}, task=calculate_checksum_task, path={dub_file}, media={media_id}, user={user_id}")
+	try:
+		checksum = ""
+		cmd = ["sha256sum", dub_file]
+		stdout = run_cmd(cmd)
+		if stdout:
+			checksum = stdout.split()[0]
+			logger.info(f"Dub checksum calculated: checksum={checksum}, task=calculate_checksum_task, dub={dub.id}, path={dub_file}, media={media_id}, user={user_id}")
+			dub.checksum_sha256 = checksum
+			dub.save(update_fields=["checksum_sha256"])
+			logger.debug(f"Dub checksum updated: checksum={checksum}, task=calculate_checksum_task, dub={dub.id}, path={dub_file}, media={media_id}, user={user_id}")
+			return checksum
+		else:
+			logger.error(f"No checksum calculated: dub={dub.id}, task=calculate_checksum_task, path={dub_file}, media={media_id}, user={user_id}")
+			raise Exception(f"No checksum calculated: dub={dub.id}, task=calculate_checksum_task, path={dub_file}, media={media_id}, user={user_id}")
+	except Exception as e:
+		logger.exception(f"Error calculating checksum: dub{dub.id}, task=calculate_checksum_task, path={dub_file}, media={media_id}, user={user_id}, error='{e}'")
+		dub.status = Dub.Status.FAILED
+		dub.last_error = str(e)
+		dub.save(update_fields=["last_error"])
+		return None

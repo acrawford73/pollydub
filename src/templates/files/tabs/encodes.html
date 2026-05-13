@@ -1,0 +1,33 @@
+<p>&nbsp;</p>
+<!-- Only show the video encode section for transcribed media -->
+<!-- Subtitling video options are shown whether media is transcribed or translated -->
+{% if asset.media_type == "video" and asset.transcriptions_count > 0 %}
+	{% for e in asset.encodes %}
+		<strong>Language: </strong>{{ e.target_language }}<br />
+		<strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% else %}❌{% endif %}<br />
+		{% if request.user.is_staff %}
+			<strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
+		{% endif %}
+		{% if e.status == "Complete" %}
+			{% if e.encode_file %}
+				<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})<br /><br />
+				<!-- <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br /> -->
+			{% endif %}
+		{% endif %}
+	{% endfor %}
+
+	{% if asset.transcriptions_count > 0 %}
+		<strong>From Transcription</strong><br />
+		<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a><br /><br />
+		<a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSubs</a><br /><br />
+	{% endif %}
+	
+	{% if asset.translations_count > 0 %}
+		<strong>From Translation</strong><br />
+		<a class="btn btn-primary" href="{% url 'encode-queue-translation-hardsub' asset.id %}">HardSubs</a><br /><br />
+		<a class="btn btn-primary" href="{% url 'encode-queue-translation-softsub' asset.id %}">SoftSubs</a><br /><br />
+		<a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">MultiSubs</a><br /><br />
+	{% endif %}
+{% else %}
+	<p>&nbsp;</p>
+{% endif %}

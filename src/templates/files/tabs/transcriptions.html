@@ -1,0 +1,30 @@
+<p>&nbsp;</p>
+<!-- only one transcription per media though -->
+{% for c in asset.captions %}
+	<strong>Language: </strong>{{ c.original_language }}<br />
+	<strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
+	{% if request.user.is_staff %}
+		<strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
+		{% with percentage=c.runtime|div:asset.metadata.duration|mul:100 %}
+		<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
+		{% endwith %}
+		<strong>Confidence Score: </strong>{{ c.confidence_average|floatformat:0 }}%<br />
+		<a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br />
+	{% endif %}
+	<br />
+	SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />
+	Text: <a href="{% url 'transcription-detail-text' c.id %}">View</a> | <a href="{% url 'transcription-download-text' c.id %}">Download</a><br />
+	CSV: <a href="{% url 'transcription-download-csv' asset.id %}">Download</a><br />
+	Word: <a href="{% url 'transcription-download-docx' c.id %}">Download</a>
+	<br /><br />
+	{% if asset.status == "Failed" or asset.status == "Ready" %}
+		<a class="btn btn-primary" href="{% url 'transcription-queue' c.id %}">Re-Transcribe</a>
+	{% endif %}
+{% empty %}
+	{% if asset.status == "Failed" or asset.status == "Ready" %}
+		<a class="btn btn-primary" href="{% url 'transcription-queue' c.id %}">Transcribe</a>
+	{% else %}
+		<p>&nbsp;</p>
+	{% endif %}
+{% endfor %}
+<br /><br />
