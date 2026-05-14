@@ -11,7 +11,19 @@
 {% if asset.media_type == "video" and asset.transcriptions_count > 0 %}
 	{% for e in encodes %}
 		<strong>Language: </strong>{{ e.target_language }}<br />
-		<strong>Status: </strong>{{ e.status }} {% if e.status == "Complete" %}✅{% else %}❌{% endif %}<br />
+		<strong>Status: </strong>
+		{% if e.status == "Queued" %}
+			Queued ⏳
+		{% elif e.status == "Processing" %}
+			Processing 🔄
+		{% elif e.status == "Encoding" %}
+			Encoding 🔄
+		{% elif e.status == "Complete" %}
+			Complete ✅
+		{% elif e.status == "Failed" %}
+			Failed ❌
+		{% endif %}
+		<br />
 		{% if request.user.is_staff %}
 			<strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
 		{% endif %}

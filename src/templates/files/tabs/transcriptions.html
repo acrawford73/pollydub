@@ -25,8 +25,8 @@
 		{% with percentage=c.runtime|div:asset.metadata.duration|mul:100 %}
 		<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
 		{% endwith %}
-		<strong>Confidence Score: </strong>{{ c.confidence_average|floatformat:0 }}%<br />
-		<a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br />
+		<!-- <strong>Confidence Score: </strong>{{ c.confidence_average|floatformat:0 }}%<br />
+		<a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br /> -->
 	{% endif %}
 	<br />
 	SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />

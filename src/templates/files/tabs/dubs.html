@@ -7,12 +7,23 @@
 {% if asset.transcriptions_count > 0 %}
 	{% for d in dubs %}
 		<strong>Language: </strong>{{ d.target_language }}<br />
-		<strong>Status: </strong>{{ d.status }} {% if d.status == "Complete" %}✅{% endif %}<br />
+		<strong>Status: </strong>
+		{% if d.status == "Queued" %}
+			Queued ⏳
+		{% elif d.status == "Processing" %}
+			Processing 🔄
+		{% elif d.status == "Dubbing" %}
+			Dubbing 🔄
+		{% elif d.status == "Complete" %}
+			Complete ✅
+		{% elif d.status == "Failed" %}
+			Failed ❌
+		{% endif %}
+		<br />
 		{% if request.user.is_staff %}
 			<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
 		{% endif %}
-		<br />
-		Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br />
+		Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br /><br />
 	{% empty %}
 		{% if asset.translations_count > 0 %}
 			<a class="btn btn-primary" href="{% url 'dub-queue' asset.id %}">Create Voiceover</a>
