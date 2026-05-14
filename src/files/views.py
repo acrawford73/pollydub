@@ -32,6 +32,8 @@ from transcriptions.tasks import transcribe_captions_task
 
 from .tasks import update_cache_status
 
+from .forms import MediaForm
+
 logger = logging.getLogger('files')
 
 
