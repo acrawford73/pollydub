@@ -10,8 +10,6 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 	<strong>Status: </strong>
 	{% if t.status == "Queued" %}
 		Queued ⏳
-	{% elif t.status == "Processing" %}
-		Processing 🔄
 	{% elif t.status == "Translating" %}
 		Translating 🔄
 	{% elif t.status == "Complete" %}

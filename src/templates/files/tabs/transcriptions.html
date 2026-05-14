@@ -12,8 +12,6 @@
 	<strong>Status: </strong>
 	{% if c.status == "Queued" %}
 		Queued ⏳
-	{% elif c.status == "Processing" %}
-		Processing 🔄
 	{% elif c.status == "Transcribing" %}
 		Transcribing 🔄
 	{% elif c.status == "Complete" %}
@@ -43,7 +41,6 @@
 	{% endif %}
 	</div>
 </div>
-{% endfor %}
 {% empty %}
 	{% if asset.status == "Failed" or asset.status == "Ready" %}
 		<a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Transcribe</a>

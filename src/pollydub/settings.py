@@ -149,7 +149,7 @@ INSTALLED_APPS = [
 	'files',
 	'home',
 	'languages',
-	'metrics',
+	# 'metrics',
 	'searches',
 	# 'subscriptions',
 	'system_status',
