@@ -136,7 +136,7 @@ class EncodeDeleteView(OwnerDeleteView):
 
 
 class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
-	""" Return encode status as JSON for polling. """
+	""" Return encode status as JSON. """
 	def get(self, request, pk):
 	# For a real app???, you can store progress events in Redis keyed by media id.
 	# Change this to use Redis cache instead of database queries

@@ -18,6 +18,6 @@ urlpatterns = [
 	path('encode/<uuid:pk>/queue/translation/softsub/', views.EncodeQueueTranslationSoftSubView.as_view(), name='encode-queue-translation-softsub'),
 	path('encode/<uuid:pk>/queue/translation/multisub/', views.EncodeQueueTranslationMultiSubView.as_view(), name='encode-queue-translation-multisub'),
 
-	path('encode/status.json', views.EncodeTaskStatusJSONView.as_view(), name='encode-status-json'),
+	path('encode/<uuid:pk>/status.json', views.EncodeTaskStatusJSONView.as_view(), name='encode-status-json'),
 	
 ]

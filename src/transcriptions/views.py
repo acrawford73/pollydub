@@ -233,7 +233,7 @@ class TranscriptionQueueView(LoginRequiredMixin, View):
 
 
 class TranscriptionTaskStatusJSONView(LoginRequiredMixin, View):
-	""" Return transcription status as JSON for polling. """
+	""" Return transcription status as JSON. """
 	def get(self, request, pk):
 		try:
 			transcription = Transcription.objects.get(pk=pk, owner=request.user)

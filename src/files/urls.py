@@ -16,6 +16,6 @@ urlpatterns = [
 	path('media/<uuid:pk>/trigger/', views.MediaTriggerProcessView.as_view(), name='media-trigger'),
 	# Status updates
 	path('media/status.json', views.MediaTaskStatusJSONView.as_view(), name='media-status-json'),
-	#path('media/status/<uuid:pk>/', views.MediaTaskStatusJSONView.as_view(), name='media-status-json'),
+	# path('media/<uuid:pk>/status.json', views.MediaTaskStatusJSONView.as_view(), name='media-status-json'),
 
 ]

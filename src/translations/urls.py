@@ -21,6 +21,8 @@ urlpatterns = [
 	path('translation/download/<uuid:pk>/csv/', views.TranslationDownloadCSV, name='translation-download-csv'),
 	path('translation/download/<uuid:pk>/docx/', views.TranslationDownloadWord, name='translation-download-docx'),
 
+	path('translation/<uuid:pk>/status.json', views.TranslationTaskStatusJSONView.as_view(), name='translation-status-json'),
+	
 	# path('translation/segment/', views.SegmentListView.as_view(), name='translation-segment-list'),
 	# path('translation/segment/<int:pk>/', views.SegmentDetailView.as_view(), name='translation-segment-detail'),
 	# path('translation/segment/edit/<int:pk>/', views.SegmentUpdateView.as_view(), name='translation-segment-update'),

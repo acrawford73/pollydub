@@ -7,7 +7,19 @@
 <!-- only one transcription per media though -->
 {% for c in captions %}
 	<strong>Language: </strong>{{ c.original_language }}<br />
-	<strong>Status: </strong>{{ c.status }} {% if c.status == "Complete" %}✅{% endif %}<br />
+	<strong>Status: </strong>
+	{% if c.status == "Queued" %}
+		Queued ⏳
+	{% elif c.status == "Processing" %}
+		Processing 🔄
+	{% elif c.status == "Transcribing" %}
+		Transcribing 🔄
+	{% elif c.status == "Complete" %}
+		Complete ✅
+	{% elif c.status == "Failed" %}
+		Failed ❌
+	{% endif %}
+	<br />
 	{% if request.user.is_staff %}
 		<strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
 		{% with percentage=c.runtime|div:asset.metadata.duration|mul:100 %}
