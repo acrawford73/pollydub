@@ -232,6 +232,22 @@ class TranscriptionQueueView(LoginRequiredMixin, View):
 		return redirect('media-detail', pk=media.id)
 
 
+class TranscriptionTaskStatusJSONView(LoginRequiredMixin, View):
+	""" Return transcription status as JSON for polling. """
+	def get(self, request, pk):
+		try:
+			transcription = Transcription.objects.get(pk=pk, owner=request.user)
+		except Transcription.DoesNotExist:
+			logger.warning(f"TranscriptionTaskStatusJSONView, transcription not found: transcription={pk}, user={request.user.id}")
+			return JsonResponse({"error": "not found"}, status=404)
+
+		data = {
+			'status': transcription.status,
+			'progress': transcription.progress,
+		}
+		return JsonResponse(data)
+
+
 class TranscriptionListView(OwnerListView):
 	model = Transcription
 	template_name = 'transcriptions/transcription_list.html'

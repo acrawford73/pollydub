@@ -136,32 +136,30 @@ class EncodeDeleteView(OwnerDeleteView):
 
 
 class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
-	def get(self, request, *args, **kwargs):
+	""" Return encode status as JSON for polling. """
+	def get(self, request, pk):
 	# For a real app???, you can store progress events in Redis keyed by media id.
 	# Change this to use Redis cache instead of database queries
-		encode_id = request.GET.get('encode')
 
-		if not encode_id:
-			logger.warning(f"EncodeTaskStatusJSONView, missing encode parameter: user={request.user.id}")
-			return JsonResponse({'error': 'missing video'}, status=400)
-
-		if not uuid.UUID(encode_id).hex:
-			logger.warning(f"EncodeTaskStatusJSONView, invalid parameter, not a valid UUID: user={request.user.id}")
-			return JsonResponse({"error": "Invalid parameter, not a valid UUID"}, status=400)
+		try:
+			encode = Encode.objects.get(pk=pk, owner=request.user)
+		except Encode.DoesNotExist:
+			logger.warning(f"EncodeTaskStatusJSONView, encode not found: encode={pk}, user={request.user.id}")
+			return JsonResponse({"error": "not found"}, status=404)
 
 		# First, read status and progress from redis cache if available
 		# Second, fallback to database if not available
-		encode_cache = caches['celery_tasks']
-		cache_key = f"encode_status:{encode_id}:{request.user.id}"
-		encode_status = encode_cache.get(cache_key)
-		if encode_status:
-			logger.debug(f"EncodeTaskStatusJSONView, status retrieved from cache: status={encode_status['status']}, media={encode_id}, user={request.user.id}")
-			return JsonResponse({'status': encode_status['status'], 'progress': encode_status['progress']})
+		# encode_cache = caches['celery_tasks']
+		# cache_key = f"encode_status:{encode_id}:{request.user.id}"
+		# encode_status = encode_cache.get(cache_key)
+		# if encode_status:
+		# 	logger.debug(f"EncodeTaskStatusJSONView, status retrieved from cache: status={encode_status['status']}, media={encode_id}, user={request.user.id}")
+		# 	return JsonResponse({'status': encode_status['status'], 'progress': encode_status['progress']})
 
 		# Return lean status
 		data = {
-			'status': encode_status['status'],
-			'progress': encode_status['progress'],
+			'status': encode.status,
+			'progress': encode.progress,
 		}
 		return JsonResponse(data)
 

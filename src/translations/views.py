@@ -253,17 +253,20 @@ class TranslationQueueEnglishView(LoginRequiredMixin, View):
 		return redirect('media-detail', pk=media.id)
 
 
-class TranslationTriggerView(LoginRequiredMixin, View):
-	"""
-	Manual trigger to re-run translations for a caption.
-	Example: POST /translation/<uuid:pk>/translate/
-	"""
-	def post(self, request, pk):
-		if not isinstance(pk, uuid.UUID):
-			return JsonResponse({"error": "Invalid UUID format"}, status=400)
-		transcription = get_object_or_404(Transcription, pk=pk)
-		translate_captions_task.delay(str(transcription.media.id), request.user.id, transcription.target_language, transcription.target_language.language_code)
-		return JsonResponse({"status": "Translating"}, status=202)
+class TranslationTaskStatusJSONView(LoginRequiredMixin, View):
+	""" Return translation status as JSON for polling. """
+	def get(self, request, pk):
+		try:
+			translation = Translation.objects.get(pk=pk, owner=request.user)
+		except Translation.DoesNotExist:
+			logger.warning(f"TranslationTaskStatusJSONView, translation not found: translation={pk}, user={request.user.id}")
+			return JsonResponse({"error": "not found"}, status=404)
+
+		data = {
+			'status': translation.status,
+			'progress': translation.progress,
+		}
+		return JsonResponse(data)
 
 
 class TranslationListView(OwnerListView):
