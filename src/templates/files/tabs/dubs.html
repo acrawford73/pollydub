@@ -1,8 +1,8 @@
 {% load core_filters %}
 
 <br />
-<h5>Dubbed Audio</h5>
-<p>Multiple Dubbed audio files may be prepared based on the selected language. File format: MP3.</p>
+<h5>Dub Audio Voices</h5>
+<p>Multiple Dubbed audio files may be prepared based on the selected language and selected voice. File format: MP3.</p>
 
 {% if asset.transcriptions_count > 0 %}
 	{% for d in dubs %}
@@ -13,6 +13,10 @@
 		{% endif %}
 		<br />
 		Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br />
+	{% empty %}
+		{% if asset.translations_count > 0 %}
+			<a class="btn btn-primary" href="{% url 'dub-queue' asset.id %}">Dub Audio by Language</a>
+		{% endif %}
 	{% endfor %}
 {% else %}
 	<p>&nbsp;</p>

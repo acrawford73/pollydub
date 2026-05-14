@@ -2,9 +2,10 @@
 
 <!-- Subtitling video options are shown whether media is transcribed or translated -->
 <br />
-<h5>Export Videos with Subtitles</h5>
-<p>Videos with HardSubs are burned into the original media file. The video file is encoded to MP4 format and will take longer to export.</p>
-<p>Videos with SoftSubs have subtitle data inserted into the original media file. Subtitles are enabled in the video player.</p>
+<h5>Add Subtitles to Video</h5>
+<p><strong>HardSubs</strong> videos are burned into the original media file. The video file is encoded to MP4 format and will take longer to export.</p>
+<p><strong>SoftSubs</strong> videos have subtitle data inserted into the original media file. These subtitles are enabled in the video player.</p>
+<p><strong>MultiSubs</strong> videos are SoftSubs with multiple languages. The subtitle language is selected in the video player.</p>
 <p>File formats: MP4, MOV, MKV.</p>
 
 {% if asset.media_type == "video" and asset.transcriptions_count > 0 %}
@@ -34,6 +35,7 @@
 		<a class="btn btn-primary" href="{% url 'encode-queue-translation-softsub' asset.id %}">SoftSubs</a><br /><br />
 		<a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">MultiSubs</a><br /><br />
 	{% endif %}
+
 {% else %}
 	<p>&nbsp;</p>
 {% endif %}

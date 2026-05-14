@@ -18,11 +18,11 @@
 	<p><strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}</p>
 	<p><strong>Status: </strong><span id="mstatus">{{ asset.status }}</span></p>
 	{% if asset.status == "Failed" %}
-	  <p><strong>Error: </strong>{{ asset.last_error }}</p>
+	  	<p><strong>Error: </strong>{{ asset.last_error }}</p>
 	{% endif %}
 
 	<div class="mb-3">
-	  <a class="btn btn-outline-primary" href="{% url 'media-update' asset.id %}">Edit</a>&nbsp;&nbsp;<a class="btn btn-outline-info" href="{{ asset.media_file.url }}" download>Download Original Media</a>
+		<a class="btn btn-outline-primary" href="{% url 'media-update' asset.id %}">Edit</a>&nbsp;&nbsp;<a class="btn btn-outline-info" href="{{ asset.media_file.url }}" download>Download Original Media</a>
 	</div>
 
 	<hr />

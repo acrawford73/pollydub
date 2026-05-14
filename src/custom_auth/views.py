@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
 from django.shortcuts import render, redirect
 from django.contrib.auth.hashers import make_password
 from django.utils import timezone
@@ -103,21 +104,20 @@ class CustomLoginView(LoginView):
 
 @login_required
 def profile(request):
-	video_count = Media.objects.filter(owner=request.user, media_type=Media.MediaType.VIDEO).count()
-	audio_count = Media.objects.filter(owner=request.user, media_type=Media.MediaType.AUDIO).count()
-	transcription_count = Transcription.objects.filter(owner=request.user).count()
-	translation_count = Translation.objects.filter(owner=request.user).count()
-	dub_count = Dub.objects.filter(owner=request.user).count()
-	encode_count = Encode.objects.filter(owner=request.user).count()
-	return render(request, 'custom_auth/profile.html', {
-		'page_title': 'Profile', 
-		'video_count': video_count, 
-		'audio_count': audio_count,
-		'transcription_count': transcription_count,
-		'translation_count': translation_count,
-		'dub_count': dub_count,
-		'encode_count': encode_count
-	})
+	media_counts = Media.objects.filter(owner=request.user).aggregate(
+			video_count=Count('id', filter=Q(media_type=Media.MediaType.VIDEO)),
+			audio_count=Count('id', filter=Q(media_type=Media.MediaType.AUDIO)),
+		)
+
+	stats = {
+		**media_counts,
+		'transcription_count': Transcription.objects.filter(owner=request.user).count(),
+		'translation_count': Translation.objects.filter(owner=request.user).count(),
+		'dub_count': Dub.objects.filter(owner=request.user).count(),
+		'encode_count': Encode.objects.filter(owner=request.user).count(),
+	}
+
+	return render(request, 'custom_auth/profile.html', {'page_title': 'Profile', **stats})
 
 
 @login_required
