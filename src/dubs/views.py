@@ -74,16 +74,33 @@ class DubQueueView(OwnerFormView):
 		return ctx
 
 
-class DubTriggerProcessView(LoginRequiredMixin, View):
-	"""
-	Manual trigger to re-run dubbing for a media.
-	Example: POST /dub/<uuid:pk>/trigger/
-	"""
-	def post(self, request, pk):
-		dub = get_object_or_404(Dub, pk=pk, owner=request.user)
-		dub_task.delay(str(dub.media.id), request.user.id, dub.target_language, dub.target_language.language_code)
-		return JsonResponse({"status": "Dubbing"}, status=202)
+class DubTaskStatusJSONView(LoginRequiredMixin, View):
+	def get(self, request, *args, **kwargs):
+		dub_id = request.GET.get('dub')
 
+		if not dub_id:
+			logger.warning(f"DubTaskStatusJSONView, missing dub parameter: user={request.user.id}")
+			return JsonResponse({'error': 'missing dub'}, status=400)
+
+		if not uuid.UUID(dub_id).hex:
+			logger.warning(f"DubTaskStatusJSONView, invalid parameter, not a valid UUID: user={request.user.id}")
+			return JsonResponse({"error": "Invalid parameter, not a valid UUID"}, status=400)
+
+		# First, read status and progress from redis cache if available
+		# Second, fallback to database if not available
+		dub_cache = caches['celery_tasks']
+		cache_key = f"dub_status:{dub_id}:{request.user.id}"
+		dub_status = dub_cache.get(cache_key)
+		if dub_status:
+			logger.debug(f"DubTaskStatusJSONView, status retrieved from cache: status={dub_status['status']}, media={dub_id}, user={request.user.id}")
+			return JsonResponse({'status': dub_status['status'], 'progress': dub_status['progress']})
+
+		# Return lean status
+		data = {
+			'status': dub_status['status'],
+			'progress': dub_status['progress'],
+		}
+		return JsonResponse(data)
 
 
 # --- TODO: on hold ---
