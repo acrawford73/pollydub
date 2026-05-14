@@ -18,6 +18,8 @@
 			Complete ✅
 		{% elif d.status == "Failed" %}
 			Failed ❌
+		{% else %}
+			Pending ⏳
 		{% endif %}
 		<br />
 		{% if request.user.is_staff %}

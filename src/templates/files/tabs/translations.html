@@ -18,12 +18,14 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 		Complete ✅
 	{% elif t.status == "Failed" %}
 		Failed ❌
+	{% else %}
+		Pending ⏳
 	{% endif %}<br />
 	{% if request.user.is_staff %}
 		<strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
-		{% with percentage=t.runtime|div:asset.metadata.duration|mul:100 %}
+		<!-- {% with percentage=t.runtime|div:asset.metadata.duration|mul:100 %}
 		<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
-		{% endwith %}
+		{% endwith %} -->
 		<!-- <strong>Confidence Score: </strong>{{ t.confidence_average|floatformat:0 }}%<br />
 		<a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a><br /> -->
 	{% endif %}

@@ -6,6 +6,8 @@
 
 <!-- only one transcription per media though -->
 {% for c in captions %}
+<div class="card mb-3">
+	<div class="card-body">
 	<strong>Language: </strong>{{ c.original_language }}<br />
 	<strong>Status: </strong>
 	{% if c.status == "Queued" %}
@@ -18,6 +20,8 @@
 		Complete ✅
 	{% elif c.status == "Failed" %}
 		Failed ❌
+	{% else %}
+		Pending ⏳
 	{% endif %}
 	<br />
 	{% if request.user.is_staff %}
@@ -37,6 +41,9 @@
 	{% if asset.status == "Failed" or asset.status == "Ready" %}
 		<a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Re-Transcribe</a>
 	{% endif %}
+	</div>
+</div>
+{% endfor %}
 {% empty %}
 	{% if asset.status == "Failed" or asset.status == "Ready" %}
 		<a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Transcribe</a>
