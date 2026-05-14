@@ -22,6 +22,7 @@ class Translation(models.Model):
 	""" Translation class for translations of media files. """
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
+		QUEUED = 'Queued'
 		TRANSLATING = 'Translating'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
@@ -37,10 +38,10 @@ class Translation(models.Model):
 	updated_at = models.DateTimeField(auto_now=True)
 	runtime = models.FloatField(null=True, blank=True)
 	
-	status = models.CharField(max_length=32, choices=Status.choices, default=Status.COMPLETE)
+	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)
 	last_error = models.TextField(null=True, blank=True)
 	rating = models.IntegerField(null=True, blank=True)
-
+	
 	def get_absolute_url(self):
 		return reverse('media-detail', args=[self.media.id])
 	

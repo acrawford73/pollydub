@@ -77,6 +77,7 @@ class Encode(models.Model):
 	
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
+		QUEUED = 'Queued'
 		ENCODING = 'Encoding'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'

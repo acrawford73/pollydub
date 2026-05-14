@@ -24,6 +24,7 @@ class Transcription(models.Model):
 	'''
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
+		QUEUED = 'Queued'
 		TRANSCRIBING = 'Transcribing'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
@@ -39,7 +40,7 @@ class Transcription(models.Model):
 	updated_at = models.DateTimeField(auto_now=True)
 	runtime = models.FloatField(null=True, blank=True)
 	
-	status = models.CharField(max_length=32, choices=Status.choices, default=Status.COMPLETE)
+	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)
 	last_error = models.TextField(null=True, blank=True)
 	rating = models.IntegerField(null=True, blank=True)
 

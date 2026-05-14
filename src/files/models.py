@@ -42,6 +42,7 @@ class Media(models.Model):
 	class Status(models.TextChoices):
 		READY = 'Ready'
 		PENDING = 'Pending'
+		QUEUED = 'Queued'
 		PROCESSING = 'Processing'
 		TRANSCRIBING = 'Transcribing'
 		TRANSLATING = 'Translating'
