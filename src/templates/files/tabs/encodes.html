@@ -3,9 +3,9 @@
 <!-- Subtitling video options are shown whether media is transcribed or translated -->
 <br />
 <h5>Add Subtitles to Video</h5>
-<p><strong>HardSubs</strong> videos are burned into the original media file. The video file is encoded to MP4 format and will take longer to export.</p>
-<p><strong>SoftSubs</strong> videos have subtitle data inserted into the original media file. These subtitles are enabled in the video player.</p>
-<p><strong>MultiSubs</strong> videos are SoftSubs with multiple languages. The subtitle language is selected in the video player.</p>
+<p><strong>HardSubs</strong> videos burn subtitles into the original video content. The video file is encoded to MP4 format and will take longer to export.<br />
+<strong>SoftSubs</strong> videos have subtitle data inserted into the original media file. These subtitles are enabled in the video player.<br />
+<strong>MultiSubs</strong> videos are SoftSubs with multiple languages. The subtitle language is selected in the video player.</p>
 <p>File formats: MP4, MOV, MKV.</p>
 
 {% if asset.media_type == "video" and asset.transcriptions_count > 0 %}
@@ -18,11 +18,10 @@
 		{% if e.status == "Complete" %}
 			{% if e.encode_file %}
 				<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})<br /><br />
-				<!-- <a href="{{ e.encode_file.url }}" download>Download</a> ({% if e.subtitle_type == "HardSub" %}HardSub{% elif e.subtitle_type == "SoftSub" %}SoftSub{% else %}MultiSub{% endif %})<br /><br /> -->
 			{% endif %}
 		{% endif %}
 	{% endfor %}
-
+	
 	{% if asset.transcriptions_count > 0 %}
 		<strong>From Transcription</strong><br />
 		<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a><br /><br />

@@ -2,8 +2,8 @@
 
 <br />
 <h5>Translate</h5>
-<p>Many Translations may be prepared for a media file. You may translate from English to Foreign, or Foreign to English.</p>
-<p>For the list of supported languages, see the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page. File formats: SRT, CSV, Text, Word.</p>
+<p>Many Translations can be generated for a media file. The translation can be from English to Foreign, or Foreign to English.<br />
+For the list of supported languages, see the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page. File formats: SRT, Text, Word.</p>
 
 {% for t in translations %}
 	<strong>Language: </strong>{{ t.target_language }}<br />
@@ -19,7 +19,7 @@
 	<br />
 	SRT: <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-download' t.id %}">Download</a><br />
 	Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a><br />
-	CSV: <a href="{% url 'translation-download-csv' t.id %}">Download</a><br />
+	<!-- CSV: <a href="{% url 'translation-download-csv' t.id %}">Download</a><br /> -->
 	Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a><br />
 	<br /><br />
 {% empty %}

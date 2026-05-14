@@ -119,8 +119,8 @@ class MediaDeleteView(OwnerDeleteView):
 
 class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 	def get(self, request, *args, **kwargs):
-	# Store progress events in Redis keyed by video id.
-	# Change this to use Redis cache instead of database queries
+		# Store progress events in Redis keyed by video id.
+		# Change this to use Redis cache instead of database queries
 		
 		# Check if media parameter was received
 		media = request.GET.get('media')
