@@ -16,7 +16,7 @@ from django.utils.decorators import method_decorator
 from django.conf import settings
 from django.utils import timezone
 from django.core.cache import caches
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Q
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
@@ -96,9 +96,9 @@ class MediaDetailView(OwnerDetailView):
 
 class MediaUpdateView(OwnerUpdateView):
 	model = Media
+	form_class = MediaForm
 	template_name = 'files/media_form.html'
 	context_object_name = 'asset'
-	fields = ['title', 'description', 'content_type', 'original_language']
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
