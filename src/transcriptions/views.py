@@ -314,72 +314,72 @@ class TranscriptionUpdateView(OwnerUpdateView):
 		return context
 
 
-class TranscriptionDeleteView(OwnerDeleteView):
-	model = Transcription
-	template_name = 'transcriptions/transcription_delete.html'
-	context_object_name = 'transcription'
+# class TranscriptionDeleteView(OwnerDeleteView):
+# 	model = Transcription
+# 	template_name = 'transcriptions/transcription_delete.html'
+# 	context_object_name = 'transcription'
 
-	def get_success_url(self):
-		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+# 	def get_success_url(self):
+# 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Captions Delete'
-		return context
-
-
-class SegmentListView(OwnerListView):
-	model = TranscriptionSegment
-	template_name = 'transcriptions/transcription_segment_list.html'
-	context_object_name = 'segments'
-	ordering = ['transcription__media__title', 'idx']
-
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related("transcription", "transcription__media", "transcription__owner")
-		return qs
-
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Segments List'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Captions Delete'
+# 		return context
 
 
-class SegmentDetailView(OwnerDetailView):
-	model = TranscriptionSegment
-	template_name = 'transcriptions/transcription_segment_detail.html'
-	context_object_name = 'segment'
+# class SegmentListView(OwnerListView):
+# 	model = TranscriptionSegment
+# 	template_name = 'transcriptions/transcription_segment_list.html'
+# 	context_object_name = 'segments'
+# 	ordering = ['transcription__media__title', 'idx']
 
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related("transcription", "transcription__media", "transcription__owner")
-		return qs
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related("transcription", "transcription__media", "transcription__owner")
+# 		return qs
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Segment Detail'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Segments List'
+# 		return context
 
 
-class SegmentUpdateView(OwnerUpdateView):
-	model = TranscriptionSegment
-	form_class = SegmentForm
-	template_name = 'transcriptions/transcription_segment_form.html'
-	context_object_name = 'segment'
+# class SegmentDetailView(OwnerDetailView):
+# 	model = TranscriptionSegment
+# 	template_name = 'transcriptions/transcription_segment_detail.html'
+# 	context_object_name = 'segment'
 
-	def get_success_url(self):
-		return reverse_lazy('transcription-detail', kwargs={'pk': self.object.transcription.pk})
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related("transcription", "transcription__media", "transcription__owner")
+# 		return qs
 
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related("transcription", "transcription__media", "transcription__owner")
-		return qs
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Segment Detail'
+# 		return context
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Segment Update'
-		context['transcription'] = self.object.transcription
-		return context
+
+# class SegmentUpdateView(OwnerUpdateView):
+# 	model = TranscriptionSegment
+# 	form_class = SegmentForm
+# 	template_name = 'transcriptions/transcription_segment_form.html'
+# 	context_object_name = 'segment'
+
+# 	def get_success_url(self):
+# 		return reverse_lazy('transcription-detail', kwargs={'pk': self.object.transcription.pk})
+
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related("transcription", "transcription__media", "transcription__owner")
+# 		return qs
+
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Segment Update'
+# 		context['transcription'] = self.object.transcription
+# 		return context
 
 
 # class SegmentDeleteView(OwnerDeleteView):

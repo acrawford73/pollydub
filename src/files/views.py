@@ -26,7 +26,7 @@ from transcriptions.models import Transcription
 from translations.models import Translation
 from dubs.models import Dub
 from encodes.models import Encode
-from languages.models import Language, Font
+from languages.models import Language
 
 from transcriptions.tasks import transcribe_captions_task
 
