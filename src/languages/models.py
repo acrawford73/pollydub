@@ -57,8 +57,8 @@ class Language(models.Model):
 	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True, help_text='The two or three digit language code as per ISO-639-1.')  # en, fr, etc.
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names', help_text='The font used for burned captions.')
 	rtl = models.BooleanField(default=False, help_text='Language written from right to left.')
-	trl_en_to_foreign = models.BooleanField(default=False, help_text='Translate English to this Foreign language.')
-	trl_foreign_to_en = models.BooleanField(default=False, help_text='Translate this Foreign language to English.')
+	en_to_foreign = models.BooleanField(default=False, help_text='Translate English to this Foreign language.')
+	foreign_to_en = models.BooleanField(default=False, help_text='Translate this Foreign language to English.')
 	enabled = models.BooleanField(default=True)
 
 	def get_absolute_url(self):
