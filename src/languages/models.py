@@ -59,6 +59,7 @@ class Language(models.Model):
 	rtl = models.BooleanField(default=False, help_text='Language written from right to left.')
 	en_to_foreign = models.BooleanField(default=False, help_text='Translate English to this Foreign language.')
 	foreign_to_en = models.BooleanField(default=False, help_text='Translate this Foreign language to English.')
+	foreign_to_foreign = models.BooleanField(default=False, help_text='Translate this Foreign language to another Foreign language.')
 	enabled = models.BooleanField(default=True)
 
 	def get_absolute_url(self):
