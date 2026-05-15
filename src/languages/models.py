@@ -3,7 +3,6 @@ from django.urls import reverse
 from django.contrib.contenttypes.fields import GenericForeignKey
 
 
-
 class FontStyle(models.Model):
 	""" 
 	Supported system Font styles.
