@@ -5,6 +5,7 @@ from django.dispatch import receiver
 
 from .models import Media
 from encodes.models import Encode
+from dubs.models import Dub
 
 
 @receiver(pre_delete, sender=Media)
@@ -24,6 +25,23 @@ def collect_encode_files(sender, instance, **kwargs):
 	instance._encode_files_to_delete = encode_files
 
 
+@receiver(pre_delete, sender=Media)
+def collect_dub_files(sender, instance, **kwargs):
+	"""
+	Collect dub files before Media deletion.
+	Since Dub records are deleted via CASCADE, we need to collect
+	the dub_file references before the Media instance is deleted.
+	"""
+	dub_files = []
+	dubs = Dub.objects.filter(media=instance)
+	for dub in dubs:
+		if dub.dub_file:
+			dub_files.append(dub.dub_file)
+	
+	# Store dub files on the instance so they're available in post_delete
+	instance._dub_files_to_delete = dub_files
+
+
 @receiver(post_delete, sender=Media)
 def delete_media_file(sender, instance, **kwargs):
 	files = [
@@ -35,6 +53,10 @@ def delete_media_file(sender, instance, **kwargs):
 	if hasattr(instance, '_encode_files_to_delete'):
 		files.extend(instance._encode_files_to_delete)
 
+	# Add dub files collected in pre_delete
+	if hasattr(instance, '_dub_files_to_delete'):
+		files.extend(instance._dub_files_to_delete)
+	
 	for f in files:
 		if not f:
 			continue

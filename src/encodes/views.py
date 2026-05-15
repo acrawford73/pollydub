@@ -94,6 +94,7 @@ class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
 
 
 class EncodeListView(OwnerListView):
+	""" List all encodes for a media. """
 	model = Encode
 	template_name = 'encodes/encode_list.html'
 	context_object_name = 'assets'
@@ -110,6 +111,7 @@ class EncodeListView(OwnerListView):
 
 
 class EncodeDetailView(OwnerDetailView):
+	""" Display encode details. """
 	model = Encode
 	template_name = 'encodes/encode_detail.html'
 	context_object_name = 'asset'
@@ -124,11 +126,14 @@ class EncodeDetailView(OwnerDetailView):
 
 
 class EncodeDeleteView(OwnerDeleteView):
+	""" Delete an encode and the associated encode file. """
 	model = Encode
 	template_name = 'encodes/encode_delete.html'
 	context_object_name = 'asset'
-	success_url = reverse_lazy('media-list')
-
+	
+	def get_success_url(self):
+		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+	
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Encode Delete'

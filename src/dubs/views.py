@@ -45,6 +45,10 @@ logger = logging.getLogger('dubs')
 
 
 class DubQueueView(OwnerFormView):
+	"""
+	Queue a dubbing task for a media. 
+	Form used to select the target language.
+	"""
 	model = Dub
 	form_class = DubForm
 	template_name = "dubs/dub_form.html"
@@ -75,6 +79,7 @@ class DubQueueView(OwnerFormView):
 
 
 class DubTaskStatusJSONView(LoginRequiredMixin, View):
+	""" Return dub status as JSON. """
 	def get(self, request, *args, **kwargs):
 		dub_id = request.GET.get('dub')
 
@@ -153,15 +158,16 @@ class DubTaskStatusJSONView(LoginRequiredMixin, View):
 # 		return context
 
 
-# class DubDeleteView(OwnerDeleteView):
-# 	model = Dub
-# 	template_name = 'dubs/dub_delete.html'
-# 	context_object_name = 'asset'
+class DubDeleteView(OwnerDeleteView):
+	""" Delete a dub and the associated dub file. """
+	model = Dub
+	template_name = 'dubs/dub_delete.html'
+	context_object_name = 'asset'
 
-# 	def get_success_url(self):
-# 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+	def get_success_url(self):
+		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
 
-# 	def get_context_data(self, **kwargs):
-# 		context = super().get_context_data(**kwargs)
-# 		context['page_title'] = 'Dub Delete'
-# 		return context
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Dub Delete'
+		return context

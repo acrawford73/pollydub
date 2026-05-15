@@ -40,6 +40,7 @@ logger = logging.getLogger('translations')
 
 
 def seconds_to_hhmmss(x, pos):
+	""" Convert seconds to hh:mm:ss format. """
 	hours = int(x // 3600)
 	minutes = int((x % 3600) // 60)
 	seconds = int(x % 60)
@@ -48,6 +49,7 @@ def seconds_to_hhmmss(x, pos):
 
 
 class TranslationConfidenceGraphView(LoginRequiredMixin, View):
+	""" Generate translation confidence graph image. """
 	def get(self, request, pk):
 		segments = (
 			TranslationSegment.objects
@@ -87,6 +89,7 @@ class TranslationConfidenceGraphView(LoginRequiredMixin, View):
 
 
 class TranslationConfidenceView(OwnerDetailView):
+	""" Display translation confidence graph. """
 	model = Translation
 	template_name = 'translations/translation_confidence.html'
 	context_object_name = 'translation'
@@ -270,6 +273,7 @@ class TranslationTaskStatusJSONView(LoginRequiredMixin, View):
 
 
 class TranslationListView(OwnerListView):
+	""" List all translations for a media. """
 	model = Translation
 	template_name = 'translations/translation_list.html'
 	context_object_name = 'translations'
@@ -335,82 +339,82 @@ class TranslationUpdateView(OwnerUpdateView):
 		return context
 
 
-class TranslationDeleteView(OwnerDeleteView):
-	model = Translation
-	template_name = 'translations/translation_delete.html'
-	context_object_name = 'translation'
+# class TranslationDeleteView(OwnerDeleteView):
+# 	model = Translation
+# 	template_name = 'translations/translation_delete.html'
+# 	context_object_name = 'translation'
 
-	def get_success_url(self):
-		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+# 	def get_success_url(self):
+# 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Translation Delete'
-		return context
-
-
-class SegmentListView(OwnerListView):
-	model = TranslationSegment
-	template_name = 'translations/segment_list.html'
-	context_object_name = 'segments'
-	ordering = ['translation__media__title', 'idx']
-
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related('translation', 'translation__media', 'translation__owner')
-		return qs
-
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Segments List'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Translation Delete'
+# 		return context
 
 
-class SegmentDetailView(OwnerDetailView):
-	model = TranslationSegment
-	template_name = 'translations/translation_segment_detail.html'
-	context_object_name = 'segment'
+# class SegmentListView(OwnerListView):
+# 	model = TranslationSegment
+# 	template_name = 'translations/segment_list.html'
+# 	context_object_name = 'segments'
+# 	ordering = ['translation__media__title', 'idx']
 
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related('translation', 'translation__media', 'translation__owner')
-		return qs
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related('translation', 'translation__media', 'translation__owner')
+# 		return qs
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Segment Detail'
-		return context
-
-
-class SegmentUpdateView(OwnerUpdateView):
-	model = TranslationSegment
-	form_class = SegmentForm
-	template_name = 'translations/segment_form.html'
-	context_object_name = 'segment'
-
-	def get_success_url(self):
-		return reverse_lazy('translation-detail', kwargs={'pk': self.object.translation.pk})
-
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related('translation', 'translation__media', 'translation__owner')
-		return qs
-
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Segment Update'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Segments List'
+# 		return context
 
 
-class SegmentDeleteView(OwnerDeleteView):
-	model = TranslationSegment
-	template_name = 'translations/segment_delete.html'
-	context_object_name = 'segment'
+# class SegmentDetailView(OwnerDetailView):
+# 	model = TranslationSegment
+# 	template_name = 'translations/translation_segment_detail.html'
+# 	context_object_name = 'segment'
 
-	def get_success_url(self):
-		return reverse_lazy('translation-detail', kwargs={'pk': self.object.translation.pk})
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related('translation', 'translation__media', 'translation__owner')
+# 		return qs
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Segment Delete'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Segment Detail'
+# 		return context
+
+
+# class SegmentUpdateView(OwnerUpdateView):
+# 	model = TranslationSegment
+# 	form_class = SegmentForm
+# 	template_name = 'translations/segment_form.html'
+# 	context_object_name = 'segment'
+
+# 	def get_success_url(self):
+# 		return reverse_lazy('translation-detail', kwargs={'pk': self.object.translation.pk})
+
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related('translation', 'translation__media', 'translation__owner')
+# 		return qs
+
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Segment Update'
+# 		return context
+
+
+# class SegmentDeleteView(OwnerDeleteView):
+# 	model = TranslationSegment
+# 	template_name = 'translations/segment_delete.html'
+# 	context_object_name = 'segment'
+
+# 	def get_success_url(self):
+# 		return reverse_lazy('translation-detail', kwargs={'pk': self.object.translation.pk})
+
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Segment Delete'
+# 		return context

@@ -40,6 +40,7 @@ logger = logging.getLogger('transcriptions')
 
 
 def seconds_to_hhmmss(x, pos):
+	""" Convert seconds to hh:mm:ss format. """
 	hours = int(x // 3600)
 	minutes = int((x % 3600) // 60)
 	seconds = int(x % 60)
@@ -72,6 +73,7 @@ def no_break_after_check(segments_text, language):
 
 
 class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):
+	""" Generate transcription confidence graph image. """
 	def get(self, request, pk):
 		segments = (
 			TranscriptionSegment.objects
@@ -111,6 +113,7 @@ class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):
 
 
 class TranscriptionConfidenceView(OwnerDetailView):
+	""" Display transcription confidence graph. """
 	model = Transcription
 	template_name = 'transcriptions/transcription_confidence.html'
 	context_object_name = 'transcription'
@@ -249,6 +252,7 @@ class TranscriptionTaskStatusJSONView(LoginRequiredMixin, View):
 
 
 class TranscriptionListView(OwnerListView):
+	""" List all transcriptions for a media. """
 	model = Transcription
 	template_name = 'transcriptions/transcription_list.html'
 	context_object_name = 'transcriptions'
@@ -266,6 +270,7 @@ class TranscriptionListView(OwnerListView):
 
 
 class TranscriptionDetailView(OwnerDetailView):
+	""" Display transcription by segmentsin SRT format. """
 	model = Transcription
 	template_name = 'transcriptions/transcription_detail.html'
 	context_object_name = 'transcription'
@@ -283,6 +288,7 @@ class TranscriptionDetailView(OwnerDetailView):
 
 
 class TranscriptionTextDetailView(OwnerDetailView):
+	""" Display transcription by segments in text format. """
 	model = Transcription
 	template_name = 'transcriptions/transcription_detail_text.html'
 	context_object_name = 'transcription'
@@ -300,6 +306,7 @@ class TranscriptionTextDetailView(OwnerDetailView):
 
 
 class TranscriptionUpdateView(OwnerUpdateView):
+	""" Update a transcription. """
 	model = Transcription
 	form_class = TranscriptionForm
 	template_name = 'transcriptions/transcription_form.html'
