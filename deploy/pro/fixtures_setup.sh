@@ -3,7 +3,7 @@
 ### ------------------------------------------------------------------------
 ### !!! WARNING !!! ONLY RUN THIS SCRIPT AT INITIAL INSTALLATION !!!
 ### ------------------------------------------------------------------------
-### It restores each database model to initial values.
+### It restores the database models to initial values.
 ### It will wipe out any additional values added after the project setup!
 ### ------------------------------------------------------------------------
 

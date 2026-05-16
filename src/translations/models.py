@@ -141,6 +141,9 @@ class TranslationMap(models.Model):
 	""" 
 	Language translation mappings to translation models.
 	Assumes some translation models will work better with some languages.
+	Argos Translate models are available for specific language pairs.
+	Whisper models are available to translate Foreign to English pairs that Argos Translate does not support.
+	Marian models are not supported yet.
 	"""
 	class TranslationModel(models.TextChoices):
 		WHISPER_MODEL = 'Whisper'
