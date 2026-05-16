@@ -61,7 +61,7 @@
   let pollInterval = null;
   
   async function poll() {
-	// Don't poll if status is already Ready
+	// Don't poll if status is Ready or Failed
 	const currentStatus = document.getElementById("mstatus").innerText.trim();
 	if (currentStatus === "Ready" || currentStatus === "Failed") {
 	  if (pollInterval) {

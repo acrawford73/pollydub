@@ -147,15 +147,14 @@ class TranslationMap(models.Model):
 		ARGOS_MODEL = 'Argos'
 		MARIAN_MODEL = 'Marian'
 	
-	translation_name = models.CharField(max_length=64, null=False, blank=False)
 	language_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesfrom')
 	language_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesto')
-	translation_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.WHISPER_MODEL)
+	translation_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL)
 
 	class Meta:
 		ordering = ['language_to']
 	def __str__(self):
-		return self.translation_name
+		return f"{self.language_from.language_name} ({self.language_from.language_code.upper()}) to {self.language_to.language_name} ({self.language_to.language_code.upper()})"
 
 
 class WhisperModel(models.Model):
