@@ -77,10 +77,14 @@ class Voice(models.Model):
 	https://huggingface.co/hexgrad/Kokoro-82M
 	https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 	"""
+	class Gender(models.TextChoices):
+		MALE = 'Male'
+		FEMALE = 'Female'
 	voice_name = models.CharField(max_length=50, default='', null=False, blank=False)
 	voice_name_kokoro = models.CharField(max_length=50, default='', null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='voices')
 	grade = models.CharField(max_length=2, default="", null=True, blank=True)
+	gender = models.CharField(max_length=6, choices=Gender.choices, default=Gender.MALE, null=True, blank=True)
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
