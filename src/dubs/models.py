@@ -71,8 +71,8 @@ class Dub(models.Model):
 
 class Voice(models.Model):
 	""" 
-	Voice models for dubbing.
-	Kokoro-TTS is a TTS model that can be used to dub videos.
+	Voice models for dubbing/voiceovers.
+	Kokoro-TTS has TTS models for creating voiceovers for video and audio files.
 	Voices available: EN-US, EN-GB, JA, KO, CN, ES, FR, HI, IT, PT-BR.
 	https://huggingface.co/hexgrad/Kokoro-82M
 	https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
@@ -90,4 +90,4 @@ class Voice(models.Model):
 	class Meta:
 		ordering = ['voice_name']
 	def __str__(self):
-		return f"{self.voice_name} - {self.language.language_code.upper()} - {self.grade}"
+		return f"{self.voice_name} - {self.language.language_code.upper()} - {self.gender} - {self.grade}"

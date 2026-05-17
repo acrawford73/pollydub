@@ -22,10 +22,11 @@ def media_path(instance, filename):
 
 
 class Download(models.Model):
-	""" Model for tracking downloads. """
+	""" Model for tracking downloads from media platforms. """
 
 	class Status(models.TextChoices):
-		INITIATED = 'Initiated'
+		PENDING = 'Pending'
+		QUEUED = 'Queued'
 		DOWNLOADING = 'Downloading'
 		COMPLETED = 'Completed'
 		CANCELLED = 'Cancelled'
@@ -48,7 +49,7 @@ class Download(models.Model):
 	bytes_downloaded = models.BigIntegerField(default=0)
 	file_size = models.BigIntegerField(default=0)
 
-	status = models.CharField(max_length=32, choices=Status.choices, default=Status.INITIATED)
+	status = models.CharField(max_length=32, choices=Status.choices, default=Status.QUEUED)
 	last_error = models.TextField(blank=True, null=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
