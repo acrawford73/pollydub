@@ -160,7 +160,7 @@ def TranscriptionDownloadText(request, pk):
 		segments_text = segments_text.replace("? ", "?\r\n")
 		segments_text = no_break_after_check(segments_text, transcription.original_language)
 
-	# make the first letter of a sentence is capitalized
+	# Capitalize the first letter of each sentence
 	capitalized_lines = []
 	for sentence in segments_text.split("\r\n"):
 		sentence = sentence.strip()

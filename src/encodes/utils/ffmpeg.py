@@ -7,7 +7,9 @@ from pathlib import Path
 
 from django.conf import settings
 
-from files.utils.ffmpeg import run_cmd
+from files.utils.ffmpeg import run_cmd, probe
+from encodes.utils.ffmpeg import get_video_metadata
+
 
 logger = logging.getLogger('encodes')
 
@@ -225,3 +227,80 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 	except RuntimeError as e:
 		logger.error(f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+
+def get_video_metadata(file_path):
+	""" 
+	Extract metadata from a encoded video file using FFprobe.
+	This metadata is saved to the Encode model.
+	Returns tuple: (is_valid, error_message, metadata) 
+	"""
+	logger.debug(f"Extracting video metadata from encoded file: path={file_path}")
+
+	file_path = Path(file_path)
+
+	try:
+		# Check file exists and is readable
+		if not file_path.exists():
+			logger.error(f"File does not exist: path={file_path}")
+			return False, "File does not exist", None
+
+		if not os.access(str(file_path), os.R_OK):
+			logger.error(f"File is not readable: path={file_path}")
+			return False, "File is not readable", None
+
+		# Use FFprobe to extract metadata
+		try:
+			probe_data = probe(str(file_path))
+		except RuntimeError as e:
+			logger.error(f"FFprobe extraction failed: path={file_path}, error='{e}'")
+			return False, f"FFprobe extraction failed: {str(e)}", None
+		except json.JSONDecodeError as e:
+			logger.error(f"FFprobe returned invalid JSON: path={file_path}, error='{e}'")
+			return False, "FFprobe returned invalid JSON. File may be corrupted.", None
+		
+		# Check if file has format information
+		if 'format' not in probe_data:
+			logger.error(f"Invalid video file, no format information: path={file_path}")
+			return False, "Invalid video file, no format information.", None
+		
+		format_info = probe_data.get('format', {})
+		format_name = format_info.get('format_name', '').lower()
+		
+		# Check if file has video streams
+		streams = probe_data.get('streams', [])
+		video_streams = [s for s in streams if s.get('codec_type') == 'video']
+		
+		if not video_streams:
+			logger.error(f"File does not contain any video streams: path={file_path}")
+			return False, "File does not contain any video streams", None
+		
+		# Get video codec information
+		video_stream = video_streams[0]
+		codec_name = video_stream.get('codec_name', '')
+		codec_type = video_stream.get('codec_type', '')
+
+		if codec_type != 'video':
+			logger.error(f"Primary elementary stream does not contain video: path={file_path}")
+			return False, "Primary elementary stream does not contain video", None
+
+		# Extract metadata
+		metadata = {
+			'format_name': format_info.get('format_name', ''),
+			'format_long_name': format_info.get('format_long_name', ''),
+			'duration': float(format_info.get('duration', 0)),
+			'size': int(format_info.get('size', 0)),
+			'bit_rate': int(format_info.get('bit_rate', 0)),
+			'video_codec': codec_name,
+			'video_codec_long_name': video_stream.get('codec_long_name', ''),
+			'width': int(video_stream.get('width', 0)),
+			'height': int(video_stream.get('height', 0)),
+			'has_audio': any(s.get('codec_type') == 'audio' for s in streams),
+		}
+
+		logger.info(f"Video file metadata extracted successfully: path={file_path}, format='{metadata['format_name']}', codec={metadata['video_codec']}, duration={metadata['duration']}s)")
+		return True, None, metadata		
+	
+	except Exception as e:
+		logger.exception(f"Video file metadata extraction error: path={file_path}, error='{e}'")
+		return False, f"Video file metadata extraction error: {str(e)}", None

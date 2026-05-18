@@ -21,7 +21,8 @@ from translations.models import Translation, TranslationSegment
 
 from transcriptions.utils.srt_tools import format_ts
 from encodes.utils import ffmpeg
-from files.utils.ffmpeg import run_cmd, get_video_metadata
+from files.utils.ffmpeg import run_cmd
+
 
 logger = logging.getLogger('encodes')
 
@@ -220,7 +221,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type):
 			encode.save(update_fields=['encode_file'])
 
 		try:
-			is_valid, error_message, metadata = get_video_metadata(encoded_abs_path)
+			is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
 			if is_valid:
 				encode.status = Encode.Status.COMPLETE
 				encode.metadata = metadata or {}

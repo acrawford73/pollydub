@@ -20,7 +20,10 @@ from translations.models import Translation, TranslationSegment
 from dubs.models import Dub, Voice
 
 from encodes.utils import ffmpeg
-from files.utils.ffmpeg import run_cmd, get_video_metadata
+from files.utils.ffmpeg import run_cmd
+from encodes.utils.ffmpeg import get_video_metadata
+from encodes.utils.kokoro import generate_dub
+
 
 logger = logging.getLogger('dubs')
 
@@ -28,24 +31,15 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 
-def cleanup_dub_file(path, media_id, user_id, context="cleanup"):
+def cleanup_dub_temp_files(path, media_id, user_id, context="cleanup"):
 	"""Try to delete an dub file on disk; log warning on failure."""
 	try:
 		p = Path(path)
 		if p.exists():
 			p.unlink(missing_ok=True)
-			logger.info(f"Deleted dub file during {context}: path={p}, media={media_id}, user={user_id}")
+			logger.info(f"Deleted dub temp files during {context}: path={p}, media={media_id}, user={user_id}")
 	except Exception as e:
-		logger.warning(f"Failed to delete dub file during {context}: path={path}, media={media_id}, user={user_id}, error='{e}'")
-
-
-def generate_dub_audio(media_id, user_id, temp_dub_path, target_language_id, target_language_code):
-	""" Generate the dub audio file. """
-	# Get the voice
-	voice = Voice.objects.get(language=target_language_id, enabled=True)
-	# Generate the dub audio file
-	generate_dub_audio_file(media_id, user_id, temp_dub_path, target_language_id, target_language_code)
-	return temp_dub_path
+		logger.warning(f"Failed to delete dub temp files during {context}: path={path}, media={media_id}, user={user_id}, error='{e}'")
 
 
 # All tasks use these retry parameters
@@ -57,8 +51,9 @@ class BaseTaskWithRetry(Task):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def dub_task(self, media_id, user_id, target_language_id, target_language_code):
-	""" Dub the media. """
+def dub_task(self, media_id, user_id, target_language_id, target_language_code, stt_type, voice_name_kokoro):
+	""" Dub the media based on the selected target language. """
+
 	# Check that the media exists first
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -73,58 +68,45 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code):
 	dub = Dub.objects.filter(media=media.id, target_language=target_language_id).only('id', 'status').first()
 	if dub:
 		if dub.status != Dub.Status.COMPLETE and media.status == Media.Status.DUBBING:
-			logger.warning(f"Dub already in progress or complete, skipping request: status={dub.status}, dub={dub.id}, media={media_id}, user={user_id}")
-			return None
+			logger.warning(f"Dub already in progress or complete, skipping request: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+			raise RuntimeError(f"Dub already in progress or complete, skipping request: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 
-	logger.info(f"Starting dub task: task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}")
+	logger.info(f"Starting dub task: task=dub_task, target_language={target_language_code}, media={media.id}, user={user_id}")
 
-	# Save temporary dub audio file in user's video folder
-	dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
-	dub_dir.mkdir(parents=True, exist_ok=True)
-
-	# Dub file name
-	dub_file = f"{media.id}_{target_language_code}_dub.mp3"
-	dub_path = dub_dir / dub_file
-
-	# Create a temporary srt file for the dub
-	with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.mp3', dir=tempfile.gettempdir()) as temp_dub_file:
-		temp_dub_path = temp_dub_file.name
-		logger.debug(f"Temporary dub audio file created: path={temp_dub_path}, media={media_id}, user={user_id}")
-
-		# Generate the dub audio file
+	# Generate the dub audio file
+	try:
 		started_at = timezone.now()
+
+		dub_path = generate_dub_audio(media.id, user_id, temp_dub_path, target_language_id, target_language_code)
 		
-		try:
-			generate_dub_audio(media.id, user_id, temp_dub_path, target_language_id, target_language_code)
-			
-			finished_at = timezone.now()
-			runtime = round((finished_at - started_at).total_seconds(), 3)
+		finished_at = timezone.now()
+		runtime = round((finished_at - started_at).total_seconds(), 3)
+		logger.info(f"Successfully generated dub audio: runtime={runtime}s, task=dub_task, target_language={target_language_code}, media={media.id}, user={user_id}")
+	except Exception as e:
+		logger.exception(f"Error generating dub audio: dub={dub_id}, task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'")
+		raise RuntimeError(f"Error generating dub audio: dub={dub_id}, task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'") from e
 
-			# Save the dub audio file to the media object
-			with open(temp_dub_path, 'rb') as f:
-				media.dub_file.save(dub_file, ContentFile(f.read()), save=False)
-				media.save(update_fields=['dub_file'])
-			logger.debug(f"Dub audio file saved: path={dub_path}, media={media_id}, user={user_id}")
+	# Save the dub audio file to database
+	# Gets a new filename: *_aaaaaaa.mp3
+	try:
+		with open(dub_path, 'rb') as f:
+			media.dub_file.save(dub_file, ContentFile(f.read()), save=False)
+			media.save(update_fields=['dub_file'])
+		logger.debug(f"Dub audio file saved to database: path={dub_path}, language={target_language_code}, media={media_id}, user={user_id}")
+	except Exception as e:
+		logger.exception(f"Error saving dub audio file to database: dub={dub_id}, task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'")
+		raise RuntimeError(f"Error saving dub audio file to database: dub={dub_id}, task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'") from e
 
-			# Clean up the temporary dub audio file
-			cleanup_dub_file(temp_dub_path, media_id, user_id, context="dub_task")
+	# Update the completed dub record
+	dub.status = Dub.Status.COMPLETE
+	dub.started_at = started_at
+	dub.finished_at = finished_at
+	dub.runtime = runtime
+	dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
+	logger.debug(f"Dub record updated: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+	logger.info(f"Dub task completed: task=dub_task, dub={dub.id}, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
 
-			# Update the dub record
-			dub.status = Dub.Status.COMPLETE
-			dub.started_at = started_at
-			dub.finished_at = finished_at
-			dub.runtime = runtime
-			dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
-			logger.debug(f"Dub record updated: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-			logger.info(f"Dub task completed: task=dub_task, dub={dub.id}, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
-
-			return str(media_id)
-	
-		except Exception as e:
-			logger.exception(f"Error generating dub audio: dub={dub_id}, task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'")
-			raise RuntimeError(f"Error generating dub audio: dub={dub_id}, task=dub_task, media={media_id}, user={user_id}, target_language={target_language_code}, error='{e}'") from e
-		finally:
-			cleanup_dub_file(temp_dub_path, media_id, user_id, context="dub_task")
+	return str(media_id)
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
