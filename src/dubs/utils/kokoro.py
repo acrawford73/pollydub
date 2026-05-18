@@ -60,7 +60,7 @@ def cleanup_dub_temp_folder(dub_dir_temp, media_id, user_id):
 		raise RuntimeError(f"Failed to delete temporary dub folder: path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'") from e
 
 
-def create_dub(media_id, user_id, target_language_id, target_language_code, voice_name_kokoro):
+def create_dub(media_id, user_id, target_language_id, target_language_code, voice_name_kokoro, stt_type):
 	""" 
 	Generate the dub audio files using Kokoro TTS. 
 	Creates wav files in the temporary folder.
@@ -103,9 +103,9 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	pipeline = KPipeline(lang_code=lang_code)
 
 	# get segments based on stt_type and combine into separate sentences.
-	if stt_type = 'tc':
+	if stt_type == 'tc':
 		sentences = TranscriptionSegment.objects.filter(media=media.id).order_by('idx')
-	elif stt_type = 'tl':
+	elif stt_type == 'tl':
 		sentences = TranslationSegment.objects.filter(media=media.id).order_by('idx')
 	dub_text = "\n".join([segment.text or "" for segment in segments])
 	dub_text = segments_text.replace("\n", " ")

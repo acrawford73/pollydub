@@ -30,18 +30,22 @@ from .tasks import dub_task, calculate_checksum_task
 
 from .forms import DubForm
 
+
 logger = logging.getLogger('dubs')
 
 
 # @login_required
 # def DubDownload(request, pk):
 # 	""" Download Captions (SRT) """
-# 	transcription = get_object_or_404(Dub, pk=pk)
+# 	transcription = get_object_or_404(Dub, pk=pk)47
 # 	segments = DubSegment.objects.filter(translation=pk).order_by('idx')
 # 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 # 	response = HttpResponse(captions, content_type='text/plain')
 # 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language}.srt"'
 # 	return response
+
+
+# Dub queue views need to be separated by transcription and translation.
 
 
 class DubQueueView(OwnerFormView):
@@ -54,6 +58,7 @@ class DubQueueView(OwnerFormView):
 	template_name = "dubs/dub_form.html"
 
 	# must check if transcription is already completed for media
+	stt_type = Encode.SttType.TRANSCRIPTION
 
 	def dispatch(self, request, *args, **kwargs):
 		self.dub = get_object_or_404(Dub, pk=kwargs["pk"], owner=request.user)
@@ -67,7 +72,7 @@ class DubQueueView(OwnerFormView):
 
 	def form_valid(self, form):
 		lang = form.cleaned_data["language"]
-		chain(dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code, voice_name_kokoro), calculate_checksum_task.s(self.dub.id)).apply_async()
+		chain(dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code, voice_name_kokoro, stt_type), calculate_checksum_task.s(self.dub.id)).apply_async()
 		logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
 		return redirect("media-detail", pk=self.media.id)
 

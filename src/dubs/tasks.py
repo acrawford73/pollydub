@@ -49,7 +49,7 @@ class BaseTaskWithRetry(Task):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def dub_task(self, media_id, user_id, target_language_id, target_language_code, stt_type, voice_name_kokoro):
+def dub_task(self, media_id, user_id, target_language_id, target_language_code, voice_name_kokoro, stt_type):
 	""" Dub the media based on the selected target language. """
 
 	# Check that the media exists first
@@ -75,7 +75,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	try:
 		started_at = timezone.now()
 
-		dub_path = create_dub(media.id, user_id, target_language_id, target_language_code, voice_name_kokoro)
+		dub_path = create_dub(media.id, user_id, target_language_id, target_language_code, voice_name_kokoro, stt_type)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
