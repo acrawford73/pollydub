@@ -8,7 +8,6 @@ from pathlib import Path
 from django.conf import settings
 
 from files.utils.ffmpeg import run_cmd, probe
-from encodes.utils.ffmpeg import get_video_metadata
 
 
 logger = logging.getLogger('encodes')
