@@ -58,7 +58,7 @@ class DubQueueView(OwnerFormView):
 	template_name = "dubs/dub_form.html"
 
 	# must check if transcription is already completed for media
-	stt_type = Encode.SttType.TRANSCRIPTION
+	stt_type = 'tc'
 
 	def dispatch(self, request, *args, **kwargs):
 		self.dub = get_object_or_404(Dub, pk=kwargs["pk"], owner=request.user)
