@@ -19,10 +19,8 @@ from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 from dubs.models import Dub, Voice
 
-from encodes.utils import ffmpeg
 from files.utils.ffmpeg import run_cmd
-from encodes.utils.ffmpeg import get_video_metadata
-from encodes.utils.kokoro import generate_dub
+from dubs.utils.kokoro import create_dub
 
 
 logger = logging.getLogger('dubs')
@@ -64,7 +62,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		logger.error(f"Media not found: media={media_id}, task=dub_task")
 		raise RuntimeError(f"Media not found: media={media_id}, task=dub_task")
 
-	# Ignore if already running a dub on this media
+	# Ignore if already running a dub task on this media
 	dub = Dub.objects.filter(media=media.id, target_language=target_language_id).only('id', 'status').first()
 	if dub:
 		if dub.status != Dub.Status.COMPLETE and media.status == Media.Status.DUBBING:
@@ -77,7 +75,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	try:
 		started_at = timezone.now()
 
-		dub_path = generate_dub_audio(media.id, user_id, temp_dub_path, target_language_id, target_language_code)
+		dub_path = create_dub(media.id, user_id, target_language_id, target_language_code, voice_name_kokoro)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)

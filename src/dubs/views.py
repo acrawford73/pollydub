@@ -17,7 +17,7 @@ from django.utils import timezone
 from django.core.cache import caches
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
-from custom_auth.owner import OwnerTemplateView, OwnerFormView, OwnerFormView
+from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
 from .models import Dub
 from files.models import Media
@@ -67,7 +67,7 @@ class DubQueueView(OwnerFormView):
 
 	def form_valid(self, form):
 		lang = form.cleaned_data["language"]
-		chain(dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code), calculate_checksum_task.s(self.dub.id)).apply_async()
+		chain(dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code, voice_name_kokoro), calculate_checksum_task.s(self.dub.id)).apply_async()
 		logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
 		return redirect("media-detail", pk=self.media.id)
 
