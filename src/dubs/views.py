@@ -19,7 +19,7 @@ from django.core.cache import caches
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
-from .models import Dub
+from .models import Dub, Voice
 from files.models import Media
 from transcriptions.models import Transcription
 from translations.models import Translation

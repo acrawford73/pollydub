@@ -48,8 +48,11 @@ class BaseTaskWithRetry(Task):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def dub_task(self, media_id, user_id, target_language_id, target_language_code, voice_name_kokoro, stt_type):
-	""" Dub the media based on the selected target language. """
+def dub_task(self, media_id, user_id, target_language_id, target_language_code, voice_name_kokoro):
+	"""
+	Dub the media based on the selected target language.
+	Returns the new Dub record id.
+	"""
 
 	# Check that the media exists first
 	try:
@@ -145,7 +148,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			raise RuntimeError(f"Error cleaning up dub temp folder: path={dub_temp_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'") from e
 		
 		logger.info(f"Dub task completed: task=dub_task, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
-		return str(media_id)
+		return str(dub.id)
 		
 	except Exception as e:
 		logger.exception(f"Error processing dub task: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
