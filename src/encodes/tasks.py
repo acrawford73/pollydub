@@ -333,7 +333,7 @@ def cleanup_encode_temp_files_task(self, user_id):
 	logger.debug(f"Starting cleanup of encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}")
 
 	now = timezone.now()
-	cleanup_hours_ago = now - timedelta(hours=settings.ENCODE_TEMP_CLEANUP_HOURS)
+	cleanup_hours_ago = now - timedelta(hours=settings.TEMP_CLEANUP_HOURS)
 
 	try:
 		# Delete all files inside the encode temp directory, older than the configured hours

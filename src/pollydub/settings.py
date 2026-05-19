@@ -623,13 +623,11 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 # Cleanup temp files daily
-DUB_TEMP_CLEANUP_HOURS = int(config('DUB_TEMP_CLEANUP_HOURS', default=24))
-ENCODE_TEMP_CLEANUP_HOURS = int(config('ENCODE_TEMP_CLEANUP_HOURS', default=24))
-
 UPLOADS_TEMP_PATH = config('UPLOADS_TEMP_PATH', default='/var/tmp/uploads/')
 DOWNLOADS_TEMP_PATH = config('DOWNLOADS_TEMP_PATH', default='/var/tmp/downloads/')
 DUBS_TEMP_PATH = config('DUBS_TEMP_PATH', default='/var/tmp/dubs/')
 ENCODES_TEMP_PATH = config('ENCODES_TEMP_PATH', default='/var/tmp/encodes/')
+TEMP_CLEANUP_HOURS = int(config('TEMP_CLEANUP_HOURS', default=24))
 
 
 ### DJANGO REST FRAMEWORK

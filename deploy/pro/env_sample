@@ -123,6 +123,7 @@ UPLOADS_TEMP_PATH=/var/tmp/uploads/
 DOWNLOADS_TEMP_PATH=/var/tmp/downloads/
 DUBS_TEMP_PATH=/var/tmp/dubs/
 ENCODES_TEMP_PATH=/var/temp/encodes/
+TEMP_CLEANUP_HOURS=24
 
 # Debug
 DEBUG_SECRET_KEY=
