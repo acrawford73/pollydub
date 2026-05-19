@@ -9,19 +9,25 @@ from translations.models import Translation
 
 
 class EncodeSelectTranscriptionForm(forms.Form):
-	""" 
-	Form for encoding a transcription to video.
-	The original_language of the transcription is used.
-	Query the Media's Transcription for the original_language.
 	"""
-	model = Media	
+	Form for encoding a transcription to video.
+	Uses the media's original_language (same as the transcription language).
+	"""
 	language = forms.ModelChoiceField(
-		queryset=Media.objects.get(id=media.id).select_related('original_language'),
+		queryset=Language.objects.none(),
 		required=True,
 		label='Transcription Encode',
 	)
-	def __init__(self, *args, **kwargs):
+
+	def __init__(self, media=None, *args, **kwargs):
 		super().__init__(*args, **kwargs)
+		if media is not None and media.original_language_id:
+			lang = media.original_language
+			self.fields['language'].queryset = Language.objects.filter(
+				pk=lang.pk,
+				enabled=True,
+			)
+			self.fields['language'].initial = lang
 		self.helper = FormHelper()
 		self.helper.form_method = 'post'
 		self.helper.add_input(Submit('submit', 'Create Video'))
@@ -29,40 +35,66 @@ class EncodeSelectTranscriptionForm(forms.Form):
 
 class EncodeSelectTranslationForm(forms.Form):
 	"""
-	Form for selecting a single language.
-	Grab the languages that were translated for the media.
-	Display a checklist of translated languages to select.
+	Form for selecting a target language to encode from completed translations.
+	Rendered as radio buttons in the Encodes tab.
 	"""
 	language = forms.ModelChoiceField(
-		queryset=Language.objects.filter(enabled=True).order_by('language_name'),
+		queryset=Language.objects.none(),
 		required=True,
-		label='Translation Encode',
+		label='Translation language',
+		widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
 	)
-	def __init__(self, *args, **kwargs):
+
+	def __init__(self, media=None, *args, **kwargs):
 		super().__init__(*args, **kwargs)
+		if media is not None:
+			language_ids = (
+				media.translations
+				.filter(status=Translation.Status.COMPLETE)
+				.values_list('target_language_id', flat=True)
+				.distinct()
+			)
+			self.fields['language'].queryset = Language.objects.filter(
+				id__in=language_ids,
+				enabled=True,
+			).order_by('language_name')
 		self.helper = FormHelper()
 		self.helper.form_method = 'post'
 		self.helper.add_input(Submit('submit', 'Create Video'))
 
+	@property
+	def has_language_choices(self):
+		return self.fields['language'].queryset.exists()
 
-# class EncodeSelectTranslationMultiSubForm(forms.Form):
-# 	""" 
-# 	Form for selecting specific languages for multiple SoftSub subtitles (MultiSubs).
-# 	Uses a checkbox list of languages.
-# 	If English is selected, the subtitles will have to come from the transcription.
-# 	The list of selectable languages must come from the media's translations' target languages. English is included.
-# 	"""
-# 	languages = forms.InlineCheckboxes()
-# 	def __init__(self, media: Media, *args, **kwargs):
-# 		super().__init__(*args, **kwargs)
-# 		self.helper = FormHelper()
-# 		self.helper.form_method = 'post'
-# 		self.helper.add_input(Submit('submit', 'Create Video'))
 
-# 		# add english at the top first, then the rest of the available translated languages
-# 		languages = [Language.objects.get(language_code='en')] + list(Language.objects.filter(id__in=media.translations.filter(status=Translation.Status.COMPLETE).values_list('target_language', flat=True)).order_by('language_name'))
-# 		self.fields['languages'] = forms.InlineCheckboxes(
-# 			queryset=languages,
-# 			required=True,
-# 			label='Languages for MultiSubs',
-# 		)
+class EncodeSelectTranslationMultiSubForm(forms.Form):
+	"""
+	Form for selecting multiple translation languages to encode as multi-subtitles.
+	"""
+	language = forms.ModelMultipleChoiceField(
+		queryset=Language.objects.none(),
+		required=True,
+		label='Translation languages',
+		widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
+	)
+
+	def __init__(self, media=None, *args, **kwargs):
+		super().__init__(*args, **kwargs)
+		if media is not None:
+			language_ids = (
+				media.translations
+				.filter(status=Translation.Status.COMPLETE)
+				.values_list('target_language_id', flat=True)
+				.distinct()
+			)
+			self.fields['language'].queryset = Language.objects.filter(
+				id__in=language_ids,
+				enabled=True,
+			).order_by('language_name')
+		self.helper = FormHelper()
+		self.helper.form_method = 'post'
+		self.helper.add_input(Submit('submit', 'Create Video'))
+
+	@property
+	def has_language_choices(self):
+		return self.fields['language'].queryset.exists()

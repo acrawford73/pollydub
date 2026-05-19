@@ -34,6 +34,7 @@ from .tasks import update_cache_status
 
 from .forms import MediaForm
 from dubs.forms import DubSelectTranslationForm
+from encodes.forms import EncodeSelectTranslationForm
 
 logger = logging.getLogger('files')
 
@@ -95,6 +96,7 @@ class MediaDetailView(OwnerDetailView):
 		context['dubs'] = self.object.dubs.all()
 		context['encodes'] = self.object.encodes.all()
 		context['dub_form'] = DubSelectTranslationForm(media=self.object)
+		context['encode_translation_form'] = EncodeSelectTranslationForm(media=self.object)
 		return context
 
 

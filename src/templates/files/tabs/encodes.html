@@ -42,9 +42,29 @@
 	
 	{% if asset.translations_count > 0 %}
 		<strong>From Translation</strong><br />
-		<a class="btn btn-primary" href="{% url 'encode-queue-translation-hardsub' asset.id %}">HardSubs</a><br /><br />
-		<a class="btn btn-primary" href="{% url 'encode-queue-translation-softsub' asset.id %}">SoftSubs</a><br /><br />
-		<a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">MultiSubs</a><br /><br />
+		{% if encode_translation_form.has_language_choices %}
+			<form method="post" action="{% url 'encode-queue-translation-hardsub' asset.id %}">
+				{% csrf_token %}
+				<fieldset class="mb-3">
+					<legend class="form-label fs-6">Select translation language</legend>
+					{% for option in encode_translation_form.language %}
+						<div class="form-check">
+							{{ option.tag }}
+							<label class="form-check-label" for="{{ option.id_for_label }}">
+								{{ option.choice_label }}
+							</label>
+						</div>
+					{% endfor %}
+					{% if encode_translation_form.language.errors %}
+						<div class="text-danger small">{{ encode_translation_form.language.errors|join:", " }}</div>
+					{% endif %}
+				</fieldset>
+				<button type="submit" formaction="{% url 'encode-queue-translation-hardsub' asset.id %}" class="btn btn-primary">HardSubs</button>
+				<button type="submit" formaction="{% url 'encode-queue-translation-softsub' asset.id %}" class="btn btn-primary">SoftSubs</button>
+			</form>
+			<br />
+			<a class="btn btn-primary" href="{% url 'encode-queue-translation-multisub' asset.id %}">MultiSubs</a><br /><br />
+		{% endif %}
 	{% endif %}
 
 {% else %}

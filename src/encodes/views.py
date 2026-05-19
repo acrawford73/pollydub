@@ -4,7 +4,7 @@ import json
 import logging
 
 from django.shortcuts import render, redirect, get_object_or_404
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
@@ -32,6 +32,30 @@ from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 logger = logging.getLogger('encodes')
 
 
+def queue_translation_encode(request, pk, subtitle_type):
+	"""Validate language selection and queue a translation encode task."""
+	media = get_object_or_404(Media, pk=pk, owner=request.user)
+	form = EncodeSelectTranslationForm(request.POST, media=media)
+	if not form.is_valid():
+		for error in form.non_field_errors():
+			messages.error(request, error)
+		for errors in form.errors.values():
+			for error in errors:
+				messages.error(request, error)
+		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
+	lang = form.cleaned_data['language']
+	stt_type = Encode.SttType.TRANSLATION
+
+	chain(encode_caption_task.s(media.id, stt_type, subtitle_type, lang.id), calculate_checksum_task.s(),).apply_async()
+	
+	logger.debug(
+		f"EncodeQueueTranslationView, encode task queued: subtitle_type={subtitle_type}, "
+		f"target_language={lang.language_code.upper()}, media={media.id}, user={request.user.id}"
+	)
+	messages.success(request, f'Queued {subtitle_type} encode for {lang}.')
+	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
 
 class EncodeQueueTranscriptionHardSubView(LoginRequiredMixin, View):
 	""" Encode video with captions from the selected Transcription. """
@@ -56,22 +80,24 @@ class EncodeQueueTranscriptionSoftSubView(LoginRequiredMixin, View):
 
 class EncodeQueueTranslationHardSubView(LoginRequiredMixin, View):
 	""" Encode video with captions from the selected Translation. """
+	subtitle_type = Encode.SubtitleType.HARDSUB
+
 	def get(self, request, pk):
-		media = get_object_or_404(Media, pk=pk, owner=request.user)
-		stt_type = Encode.SttType.TRANSLATION
-		subtitle_type = Encode.SubtitleType.HARDSUB
-		chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
-		return redirect('media-detail', pk=media.id)
+		return redirect('media-detail', pk=pk)
+
+	def post(self, request, pk):
+		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
 class EncodeQueueTranslationSoftSubView(LoginRequiredMixin, View):
 	""" Encode video with subtitles from the selected Translation. """
+	subtitle_type = Encode.SubtitleType.SOFTSUB
+
 	def get(self, request, pk):
-		media = get_object_or_404(Media, pk=pk, owner=request.user)
-		stt_type = Encode.SttType.TRANSLATION
-		subtitle_type = Encode.SubtitleType.SOFTSUB
-		chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
-		return redirect('media-detail', pk=media.id)
+		return redirect('media-detail', pk=pk)
+
+	def post(self, request, pk):
+		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
 class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):

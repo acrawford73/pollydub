@@ -65,7 +65,7 @@ class BaseTaskWithRetry(Task):
 
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, stt_type, subtitle_type):
+def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_id=None):
 	""" Add captions by burning into the video stream. """
 	# Check that the media exists first
 	try:
@@ -98,13 +98,21 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type):
 			raise RuntimeError("Transcription not found for requested language.")
 	else:
 		try:
-			translation = Translation.objects.select_related('owner', 'target_language__font').get(media=media)
+			translation_filter = {
+				'media': media,
+				'status': Translation.Status.COMPLETE,
+			}
+			if target_language_id:
+				translation_filter['target_language_id'] = target_language_id
+			translation = Translation.objects.select_related(
+				'owner', 'target_language__font',
+			).get(**translation_filter)
 			segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 			language = translation.target_language
 			language_code = language.language_code
 			logger.debug(f"Translation found: translation={translation.id}, media={media_id}, language={language_code}, user={user_id}")
 		except Translation.DoesNotExist:
-			logger.error(f"Translation not found: media={media_id}, user={user_id}")
+			logger.error(f"Translation not found: media={media_id}, target_language={target_language_id}, user={user_id}")
 			raise RuntimeError("Translation not found for requested language.")
 
 	media.status = Media.Status.ENCODING
