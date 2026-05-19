@@ -36,6 +36,7 @@ torch.set_grad_enabled(False)
 
 logger = logging.getLogger('dubs')
 
+KOKORO_MODELS_PATH = Path(settings.KOKORO_MODELS_PATH)
 
 
 def cleanup_dub_temp_folder(dub_dir_temp, media_id, user_id):
@@ -64,7 +65,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	Generate the dub audio files using Kokoro TTS. 
 	Creates wav files in the temporary folder.
 	Combines them into a single mp3 file.
-	Returns the path to the dub audio file.
+	Returns the path to the finished dub audio MP3 file.
 	"""
 	
 	# Get the Voice model language
@@ -73,9 +74,9 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	if voice.language.language_code == target_language_code:
 		voice_language_code = target_language_code
 	else:
-		logger.error(f"Unsupported dubbing language: language={target_language_code}, task=dub_task, media={media_id}, user={user_id}")
+		logger.error(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
 		logger.warning("Acceptable languages for dubbing: en, es, fr, hi, it, ja, pb, zh")
-		raise RuntimeError(f"Unsupported dubbing language: language={target_language_code}, task=dub_task, media={media_id}, user={user_id}")
+		raise RuntimeError(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
 	
 	if voice_language_code == 'en':
 		lang_code = 'a'
@@ -96,8 +97,8 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	elif voice_language_code == 'zh':
 		lang_code = 'z'
 	else:
-		logger.error(f"Unsupported dubbing language: language={target_language_code}, task=dub_task, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Unsupported dubbing language: language={target_language_code}, task=dub_task, media={media_id}, user={user_id}")
+		logger.error(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
+		raise RuntimeError(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
 
 	pipeline = KPipeline(lang_code=lang_code)
 
@@ -112,7 +113,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	dub_text = segments_text.replace("\n", " ")
 
 	# Temporary directory for the wav files
-	dub_dir_temp = '/var/tmp' / 'dubs' / str(user_id) / str(media_id) / voice_language_code
+	dub_dir_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / voice_language_code
 
 	# Save the wav files in the temporary directory
 	kokoro_sample_rate = 24000
@@ -120,16 +121,30 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		# does the voice model load from the website or locally?
 		# voice_tensor = torch.load(voice_model_path, weights_only=True)
 		# generator = pipeline(dub_text, voice=voice_tensor, speed=1, split_pattern=r'\n+')
-		generator = pipeline(dub_text, voice=voice_name_kokoro, speed=1, split_pattern=r'\n+')
-		for i, (gs, ps, audio) in enumerate(generator):
-			logger.debug(f"Kokoro: {i}, gs={gs}, ps={ps}")
-			sf.write(str(dub_dir_temp / f'{i}.wav'), audio, kokoro_sample_rate)
+		if KOKORO_MODELS_PATH.exists():
+			voice_path = KOKORO_MODELS_PATH / 'voices' / f'{voice_name_kokoro}.pt'
+			if voice_path.exists():
+				logger.debug(f"Kokoro voice model found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
+				generator = pipeline(dub_text, voice=voice_path, speed=1, split_pattern=r'\n+')
+			else:
+				logger.warning(f"Kokoro local voice model not found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
+				logger.warning(f"Using voice from website: {voice_name_kokoro}, media={media_id}, user={user_id}")
+				generator = pipeline(dub_text, voice=voice_name_kokoro, speed=1, split_pattern=r'\n+')
+
+			for i, (gs, ps, audio) in enumerate(generator):
+				logger.debug(f"Kokoro: {i}, gs={gs}, ps={ps}, media={media_id}, user={user_id}")
+				sf.write(str(dub_dir_temp / f'{i}.wav'), audio, kokoro_sample_rate)
+		else:
+			logger.error(f"Kokoro model folder not found: path={KOKORO_MODELS_PATH}, task=create_dub, media={media_id}, user={user_id}")
+			raise RuntimeError(f"Kokoro model folder not found: path={KOKORO_MODELS_PATH}, task=create_dub, media={media_id}, user={user_id}")
 
 	# Create the final dub audio from the temporary wav files
 	try:
 		dub_temp_path = create_dub_audio_file(media_id, user_id, media.media_file.path, dub_dir_temp)
+		
 		logger.info(f"Successfully created dub audio file: path={dub_temp_path}, media={media_id}, user={user_id}")
 		return dub_temp_path
+	
 	except Exception as e:
 		logger.error(f"Failed to create dub audio file: path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"Failed to create dub audio file: path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'") from e

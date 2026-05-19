@@ -214,13 +214,15 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type):
 			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
 		else:
 			logger.debug(f"Updated existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
-		
+
+		# Save this encoded video file from /var/temp/encodes/user_id/*.mp4
 		encoded_filename = encode_path.name
 		with open(encoded_abs_path, 'rb') as f:
 			encode.encode_file.save(encoded_filename, File(f), save=False)
 			encode.save(update_fields=['encode_file'])
 
 		try:
+			# Validate the encoded video file
 			is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
 			if is_valid:
 				encode.status = Encode.Status.COMPLETE
@@ -327,6 +329,7 @@ def cleanup_encode_temp_files_task(self, user_id):
 	"""
 	Cleanup encode temp files.
 	Deletes files inside the encodes temp folder older than the configured hours.
+	Path: /var/temp/encodes/user_id/*.mp4
 	"""
 	# change this to config values
 	encode_temp_path = Path(settings.ENCODES_TEMP_PATH) / f'{user_id}'

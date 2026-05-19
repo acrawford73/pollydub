@@ -114,9 +114,8 @@ WHISPERX_ALIGN_MODELS_PATH=/home/ubuntu/models/whisperx
 ARGOS_MODELS_PATH=/home/django/models/argos
 MARIAN_MODELS_PATH=/home/django/models/marian
 
-# Stripe
-STRIPE_PUBLISHABLE_KEY='pk_test_your_publishable_key'
-STRIPE_SECRET_KEY='sk_test_your_secret_key'
+# Kokoro
+KOKORO_MODELS_PATH=/home/django/models/kokoro
 
 # Temp
 UPLOADS_TEMP_PATH=/var/tmp/uploads/
@@ -124,6 +123,10 @@ DOWNLOADS_TEMP_PATH=/var/tmp/downloads/
 DUBS_TEMP_PATH=/var/tmp/dubs/
 ENCODES_TEMP_PATH=/var/temp/encodes/
 TEMP_CLEANUP_HOURS=24
+
+# Stripe
+STRIPE_PUBLISHABLE_KEY='pk_test_your_publishable_key'
+STRIPE_SECRET_KEY='sk_test_your_secret_key'
 
 # Debug
 DEBUG_SECRET_KEY=
