@@ -45,40 +45,31 @@ logger = logging.getLogger('dubs')
 # 	return response
 
 
-# Dub queue views need to be separated by transcription and translation.
-
-
 class DubQueueView(OwnerFormView):
 	"""
-	Queue a dubbing task for a media. 
+	Queue a dubbing task for a media.
 	Form used to select the target language.
 	"""
 	model = Dub
 	form_class = DubForm
 	template_name = "dubs/dub_form.html"
 
-	# must check if transcription is already completed for media
-	stt_type = 'tc'
-
 	def dispatch(self, request, *args, **kwargs):
 		self.dub = get_object_or_404(Dub, pk=kwargs["pk"], owner=request.user)
-		# Get dub for the media's original language ???
-		dub = self.media.dubs.filter(original_language=self.media.original_language.id).first()
-		if not dub or dub.status != Dub.Status.COMPLETE:
-			# if transcription is not complete, show error message
-			messages.error(request, "Dub hasn't been completed yet.")
-			return redirect("media-detail", pk=self.media.id)
 		return super().dispatch(request, *args, **kwargs)
 
 	def form_valid(self, form):
 		lang = form.cleaned_data["language"]
-		chain(dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code, voice_name_kokoro, stt_type), calculate_checksum_task.s(self.dub.id)).apply_async()
-		logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
+		voice = form.cleaned_data["voice"]
+
+		chain(dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.voice_name_kokoro), calculate_checksum_task.s(self.dub.id)).apply_async()
+
+		logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code.upper()}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
 		return redirect("media-detail", pk=self.media.id)
 
 	def get_context_data(self, **kwargs):
 		ctx = super().get_context_data(**kwargs)
-		ctx['page_title'] = 'Dub - Select Language'
+		ctx['page_title'] = 'Dub - Select Language and Voice'
 		ctx['media'] = self.media
 		return ctx
 

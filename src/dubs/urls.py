@@ -11,7 +11,7 @@ urlpatterns = [
 	path('dubs/delete/<uuid:pk>/', views.DubDeleteView.as_view(), name='dub-delete'),
 
 	path('dubs/<uuid:pk>/queue/', views.DubQueueView.as_view(), name='dub-queue'),
-
+	
 	path('dub/<uuid:pk>/status.json', views.DubTaskStatusJSONView.as_view(), name='dub-status-json'),
 
 ]

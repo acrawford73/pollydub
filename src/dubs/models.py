@@ -37,6 +37,7 @@ class Dub(models.Model):
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')  # delete dubs if video is deleted
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
 	dub_file = models.FileField(upload_to=dub_path, null=True, blank=True)
+	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
 
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)

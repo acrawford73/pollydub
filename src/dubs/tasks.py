@@ -70,32 +70,23 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 	logger.info(f"Starting dub task: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}")
 
-	# Determine if this is a transcription or translation
-	if stt_type == Dub.SttType.TRANSCRIPTION:
-		try:
-			transcription = Transcription.objects.get(media=media)
-			segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'text')
-			language_code = transcription.original_language.language_code
-			logger.debug(f"Transcription found: transcription={transcription.id}, language={language_code}, media={media_id}, user={user_id}")
-		except Transcription.DoesNotExist:
-			logger.error(f"Transcription not found: media={media_id}, user={user_id}")
-			raise RuntimeError("Transcription not found for requested language.")
-	else:
-		try:
-			translation = Translation.objects.get(media=media)
-			segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'text')
-			language_code = translation.target_language.language_code
-			logger.debug(f"Translation found: translation={translation.id}, language={language_code}, media={media_id}, user={user_id}")
-		except Translation.DoesNotExist:
-			logger.error(f"Translation not found: media={media_id}, user={user_id}")
-			raise RuntimeError("Translation not found for requested language.")
+	### Dubs are for translations only.
+
+	try:
+		translation = Translation.objects.get(media=media)
+		segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'text')
+		language_code = translation.target_language.language_code
+		logger.debug(f"Translation found: translation={translation.id}, language={language_code}, media={media_id}, user={user_id}")
+	except Translation.DoesNotExist:
+		logger.error(f"Translation not found: media={media_id}, user={user_id}")
+		raise RuntimeError("Translation not found for requested language.")
 
 	# Generate the dub audio file
 	# dub_path is the location of the dub audio file compiled from the temporary wav files
 	try:
 		started_at = timezone.now()
 
-		dub_temp_path = create_dub(media.id, user_id, target_language_id, target_language_code, voice_name_kokoro, stt_type)
+		dub_temp_path = create_dub(media.id, user_id, target_language_id, target_language_code, voice_name_kokoro)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
