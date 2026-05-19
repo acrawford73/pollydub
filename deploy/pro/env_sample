@@ -118,6 +118,12 @@ MARIAN_MODELS_PATH=/home/django/models/marian
 STRIPE_PUBLISHABLE_KEY='pk_test_your_publishable_key'
 STRIPE_SECRET_KEY='sk_test_your_secret_key'
 
+# Temp
+UPLOADS_TEMP_PATH=/var/tmp/uploads/
+DOWNLOADS_TEMP_PATH=/var/tmp/downloads/
+DUBS_TEMP_PATH=/var/tmp/dubs/
+ENCODES_TEMP_PATH=/var/temp/encodes/
+
 # Debug
 DEBUG_SECRET_KEY=
 DEBUG_ALLOWED_HOSTS='localhost,127.0.0.1'

@@ -597,7 +597,7 @@ CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 CELERY_BEAT_SCHEDULE = {
 	# Clear expired login sessions, every Sunday 1:01am
-	# By default Django sessions have 2 week expiry date
+	# By default Django sessions have 2 week expiry date.
 	'clear_sessions': {
 		'task': 'core.tasks.clear_sessions',
 		'schedule': crontab(hour=1, minute=1, day_of_week=6),
@@ -612,7 +612,24 @@ CELERY_BEAT_SCHEDULE = {
 	# 	'task': 'uploads.tasks.cleanup_incomplete_uploads_task',
 	# 	'schedule': 43200,  # every 12 hours
 	# },
+	'cleanup_dub_temp_files': {
+		'task': 'dubs.tasks.cleanup_dub_temp_files_task',
+		'schedule': crontab(hour=3, minute=1, day_of_week=0),  # every 24 hours at 3:01am
+	},
+	'cleanup_encode_temp_files': {
+		'task': 'encodes.tasks.cleanup_encode_temp_files_task',
+		'schedule': crontab(hour=4, minute=1, day_of_week=0),  # every 24 hours at 4:01am
+	},
 }
+
+# Cleanup temp files daily
+DUB_TEMP_CLEANUP_HOURS = int(config('DUB_TEMP_CLEANUP_HOURS', default=24))
+ENCODE_TEMP_CLEANUP_HOURS = int(config('ENCODE_TEMP_CLEANUP_HOURS', default=24))
+
+UPLOADS_TEMP_PATH = config('UPLOADS_TEMP_PATH', default='/var/tmp/uploads/')
+DOWNLOADS_TEMP_PATH = config('DOWNLOADS_TEMP_PATH', default='/var/tmp/downloads/')
+DUBS_TEMP_PATH = config('DUBS_TEMP_PATH', default='/var/tmp/dubs/')
+ENCODES_TEMP_PATH = config('ENCODES_TEMP_PATH', default='/var/tmp/encodes/')
 
 
 ### DJANGO REST FRAMEWORK

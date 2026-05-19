@@ -36,7 +36,6 @@ torch.set_grad_enabled(False)
 
 logger = logging.getLogger('dubs')
 
-BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 def cleanup_dub_temp_folder(dub_dir_temp, media_id, user_id):
@@ -102,26 +101,25 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 	pipeline = KPipeline(lang_code=lang_code)
 
-	# get segments based on stt_type and combine into separate sentences.
-	if stt_type == 'tc':
-		sentences = TranscriptionSegment.objects.filter(media=media.id).order_by('idx')
-	elif stt_type == 'tl':
-		sentences = TranslationSegment.objects.filter(media=media.id).order_by('idx')
+	# get segments based on stt_type: tc or tl
+	# if stt_type == 'tc':
+	# 	segments = TranscriptionSegment.objects.filter(media=media.id).order_by('idx')
+	# else:
+	# 	segments = TranslationSegment.objects.filter(media=media.id).order_by('idx')
+
+	# Combine segments into separate sentences
 	dub_text = "\n".join([segment.text or "" for segment in segments])
 	dub_text = segments_text.replace("\n", " ")
 
 	# Temporary directory for the wav files
-	dub_dir_temp = '/var/tmp' / str(user_id) / 'dubs' / str(media_id)
-	
-	# File that will be saved to the database
-	dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
-	dub_dir.mkdir(parents=True, exist_ok=True)
-	dub_file = f"{media.id}.mp3"
-	dub_path = dub_dir / f"{dub_file}"
+	dub_dir_temp = '/var/tmp' / 'dubs' / str(user_id) / str(media_id) / voice_language_code
 
 	# Save the wav files in the temporary directory
 	kokoro_sample_rate = 24000
 	with tempfile.TemporaryDirectory(delete=True, prefix=dub_file):
+		# does the voice model load from the website or locally?
+		# voice_tensor = torch.load(voice_model_path, weights_only=True)
+		# generator = pipeline(dub_text, voice=voice_tensor, speed=1, split_pattern=r'\n+')
 		generator = pipeline(dub_text, voice=voice_name_kokoro, speed=1, split_pattern=r'\n+')
 		for i, (gs, ps, audio) in enumerate(generator):
 			logger.debug(f"Kokoro: {i}, gs={gs}, ps={ps}")
@@ -129,19 +127,9 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 	# Create the final dub audio from the temporary wav files
 	try:
-		dub_path = create_dub_audio_file(media_id, user_id, media.media_file.path, dub_dir_temp)
-		logger.info(f"Successfully created dub audio file: path={dub_path}, media={media_id}, user={user_id}")
+		dub_temp_path = create_dub_audio_file(media_id, user_id, media.media_file.path, dub_dir_temp)
+		logger.info(f"Successfully created dub audio file: path={dub_temp_path}, media={media_id}, user={user_id}")
+		return dub_temp_path
 	except Exception as e:
 		logger.error(f"Failed to create dub audio file: path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"Failed to create dub audio file: path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'") from e
-
-	# save the dub audio file to the media object
-	with open(dub_dir_temp, 'rb') as f:
-		media.dub_file.save(dub_file, ContentFile(f.read()), save=False)
-		media.save(update_fields=['dub_file'])
-	logger.info(f"Dub audio file saved: path={dub_path}, language={target_language_code}, media={media_id}, user={user_id}")
-
-	# Delete the temporary folder of wav files
-	cleanup_dub_temp_folder(dub_dir_temp, media_id, user_id)
-
-	return dub_path
