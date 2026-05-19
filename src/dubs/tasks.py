@@ -98,8 +98,8 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 		logger.info(f"Successfully generated dub audio: runtime={runtime}s, path={dub_temp_path}, task=dub_task, target_language={target_language_code}, media={media.id}, user={user_id}")
 	except Exception as e:
-		logger.exception(f"Error generating dub audio: dub={dub_id}, task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Error generating dub audio: dub={dub_id}, task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
+		logger.exception(f"Error generating dub audio: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Error generating dub audio: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
 
 	# Database: Persist results (update_or_create, save file, metadata, statuses)
 	dub = None
