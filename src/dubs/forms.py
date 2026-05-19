@@ -14,7 +14,7 @@ class DubSelectTranslationForm(forms.Form):
 	"""
 	model = Dub
 
-	def __init__(self, media=None, *args, **kwargs):
+	def __init__(self, *args, media=None, **kwargs):
 		self._rows = []
 		super().__init__(*args, **kwargs)
 		if media is None:

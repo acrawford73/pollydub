@@ -19,7 +19,7 @@ class EncodeSelectTranscriptionForm(forms.Form):
 		label='Transcription Encode',
 	)
 
-	def __init__(self, media=None, *args, **kwargs):
+	def __init__(self, *args, media=None, **kwargs):
 		super().__init__(*args, **kwargs)
 		if media is not None and media.original_language_id:
 			lang = media.original_language
@@ -45,7 +45,7 @@ class EncodeSelectTranslationForm(forms.Form):
 		widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
 	)
 
-	def __init__(self, media=None, *args, **kwargs):
+	def __init__(self, *args, media=None, **kwargs):
 		super().__init__(*args, **kwargs)
 		if media is not None:
 			language_ids = (
@@ -78,7 +78,7 @@ class EncodeSelectTranslationMultiSubForm(forms.Form):
 		widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
 	)
 
-	def __init__(self, media=None, *args, **kwargs):
+	def __init__(self, *args, media=None, **kwargs):
 		super().__init__(*args, **kwargs)
 		if media is not None:
 			language_ids = (
