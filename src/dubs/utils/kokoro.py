@@ -15,8 +15,9 @@ import soundfile as sf
 import torch
 
 # make sure torch is cpu only and 2 cores only
-torch.set_num_threads(2)
-torch.set_num_interop_threads(2)
+# 4 cores for testing
+torch.set_num_threads(4)
+torch.set_num_interop_threads(4)
 torch.set_grad_enabled(False)
 
 # Kokoro model codes:
@@ -26,7 +27,7 @@ torch.set_grad_enabled(False)
 # FR 'f' => French fr-fr
 # IN 'h' => Hindi hi
 # IT 'i' => Italian it
-# JP 'j' => Japanese: pip install misaki[ja]
+# JA 'j' => Japanese: pip install misaki[ja]
 # BR 'p' => Brazilian Portuguese pt-br
 # CN 'z' => Mandarin Chinese: pip install misaki[zh]
 
@@ -49,19 +50,17 @@ KOKORO_LANG_CODES = {
 def cleanup_dub_temp_folder(dub_dir_temp, media_id, user_id):
 	"""
 	Delete the temporary folder of wav files.
-	Path: /var/tmp/<user_id>/dubs/<media_id>
-	Only the leaf directory named <media_id> is removed; parent paths (user, dubs) are kept.
+	Path: /var/tmp/dubs/<user_id>/<media_id>/...
+	Only the directory named <media_id> is removed; parent paths (user, dubs) are kept.
 	"""
 	try:
 		p = Path(dub_dir_temp).resolve()
-		if p.is_file():
-			p = p.parent
 		mid = str(media_id)
-		# Delete only .../dubs/<media_id>, never a parent like .../dubs.
-		target = p if p.name == mid else p / mid
-		if target.is_dir():
-			shutil.rmtree(target, ignore_errors=True)
-			logger.debug(f"Deleted temporary dub folder: path={target}, media={media_id}, user={user_id}")
+		while p != p.parent and p.name != mid:
+			p = p.parent
+		if p.name == mid and p.is_dir():
+			shutil.rmtree(p, ignore_errors=True)
+			logger.debug(f"Deleted temporary dub folder: path={p}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.warning(f"Failed to delete temporary dub folder: path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"Failed to delete temporary dub folder: path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'") from e
@@ -73,6 +72,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	Creates wav files in the temporary folder.
 	Combines them into a single mp3 file.
 	Returns the path to the finished dub audio MP3 file.
+	https://github.com/hexgrad/kokoro
 	"""
 	media = Media.objects.get(pk=media_id)
 
@@ -127,7 +127,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 	# Create the final dub audio from the temporary wav files
 	try:
-		dub_temp_path = create_dub_audio_file(media_id, user_id, media.media_file.path, dub_dir_temp)
+		dub_temp_path = create_dub_audio_file(media_id, user_id, media.audio_file.path, dub_dir_temp)
 		logger.info(f"Successfully created dub audio file: path={dub_temp_path}, media={media_id}, user={user_id}")
 		return dub_temp_path
 	except Exception as e:
