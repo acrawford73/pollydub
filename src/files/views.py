@@ -33,6 +33,7 @@ from transcriptions.tasks import transcribe_captions_task
 from .tasks import update_cache_status
 
 from .forms import MediaForm
+from dubs.forms import DubSelectTranslationForm
 
 logger = logging.getLogger('files')
 
@@ -93,6 +94,7 @@ class MediaDetailView(OwnerDetailView):
 		context['translations'] = self.object.translations.all()
 		context['dubs'] = self.object.dubs.all()
 		context['encodes'] = self.object.encodes.all()
+		context['dub_form'] = DubSelectTranslationForm(media=self.object)
 		return context
 
 

@@ -4,7 +4,31 @@
 <h5>Audio Voiceover</h5>
 <p>One or more dubbed audio tracks can be prepared based on the selected language and voice. File format: MP3.</p>
 
-{% if asset.transcriptions_count > 0 %}
+{% if asset.translations_count > 0 %}
+
+	{% if dub_form.has_rows %}
+		<form method="post" action="{% url 'dub-queue' asset.id %}">
+			{% csrf_token %}
+			{% for row in dub_form.translation_rows %}
+				<div class="mb-3">
+					<div class="form-check">
+						{{ row.lang_field }}
+						<label class="form-check-label" for="{{ row.lang_field.id_for_label }}">
+							{{ row.lang_field.label }}
+						</label>
+					</div>
+					<label class="form-label visually-hidden" for="{{ row.voice_field.id_for_label }}">Voice for {{ row.lang_field.label }}</label>
+					{{ row.voice_field }}
+					{% if row.voice_field.errors %}
+						<div class="text-danger small">{{ row.voice_field.errors|join:", " }}</div>
+					{% endif %}
+				</div>
+			{% endfor %}
+			<button type="submit" class="btn btn-primary">Create Voiceover</button>
+		</form>
+		<br />
+	{% endif %}
+
 	{% for d in dubs %}
 		<strong>Language: </strong>{{ d.target_language }}<br />
 		<strong>Status: </strong>
@@ -23,10 +47,8 @@
 		{% if request.user.is_staff %}
 			<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
 		{% endif %}
-		Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br /><br />
-	{% empty %}
-		{% if asset.translations_count > 0 %}
-			<a class="btn btn-primary" href="{% url 'dub-queue' asset.id %}">Create Voiceover</a>
+		{% if d.dub_file %}
+			Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br /><br />
 		{% endif %}
 	{% endfor %}
 {% else %}

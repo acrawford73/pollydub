@@ -76,12 +76,15 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	### Dubs are for translations only.
 
 	try:
-		translation = Translation.objects.get(media=media)
-		segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'text')
+		translation = Translation.objects.get(
+			media=media,
+			target_language_id=target_language_id,
+			status=Translation.Status.COMPLETE,
+		)
 		language_code = translation.target_language.language_code
 		logger.debug(f"Translation found: translation={translation.id}, language={language_code}, media={media_id}, user={user_id}")
 	except Translation.DoesNotExist:
-		logger.error(f"Translation not found: media={media_id}, user={user_id}")
+		logger.error(f"Translation not found for language: target_language={target_language_id}, media={media_id}, user={user_id}")
 		raise RuntimeError("Translation not found for requested language.")
 
 	# Generate the dub audio file

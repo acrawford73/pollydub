@@ -4,15 +4,21 @@ from crispy_forms.layout import Submit
 
 from files.models import Media
 from languages.models import Language
+from transcriptions.models import Transcription
 from translations.models import Translation
 
 
 class EncodeSelectTranscriptionForm(forms.Form):
-	""" Form for selecting a single language. """
+	""" 
+	Form for encoding a transcription to video.
+	The original_language of the transcription is used.
+	Query the Media's Transcription for the original_language.
+	"""
+	model = Media	
 	language = forms.ModelChoiceField(
-		queryset=Language.objects.filter(enabled=True).order_by('language_name'),
+		queryset=Media.objects.get(id=media.id).select_related('original_language'),
 		required=True,
-		label='Transcribed captions to burn-in',
+		label='Transcription Encode',
 	)
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
@@ -22,11 +28,15 @@ class EncodeSelectTranscriptionForm(forms.Form):
 
 
 class EncodeSelectTranslationForm(forms.Form):
-	""" Form for selecting a single language. """
+	"""
+	Form for selecting a single language.
+	Grab the languages that were translated for the media.
+	Display a checklist of translated languages to select.
+	"""
 	language = forms.ModelChoiceField(
 		queryset=Language.objects.filter(enabled=True).order_by('language_name'),
 		required=True,
-		label='Translated captions to burn-in',
+		label='Translation Encode',
 	)
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)

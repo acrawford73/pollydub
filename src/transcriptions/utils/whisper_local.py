@@ -341,6 +341,12 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# Creates accurate word timestamps aligned to voice
 	# -----------------------------
 
+	# make sure torch is cpu only and 2 cores only
+	# import torch
+	# torch.set_num_threads(2)
+	# torch.set_num_interop_threads(2)
+	# torch.set_grad_enabled(False)
+
 	logger.debug(f"WhisperX alignment started: media={media_id}, user={user_id}")
 	try:
 		audio = whisperx.load_audio(audio_path)
@@ -388,13 +394,13 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# -----------------------------
 
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(
-			aligned_word_segments, 
-			settings.WHISPER_SEGMENT_MAX_CHARS, 
-			settings.WHISPER_SEGMENT_MAX_DURATION,
-			settings.WHISPER_SEGMENT_MIN_DURATION,
-			language_code,
-			user_id,
-		)
+		aligned_word_segments, 
+		settings.WHISPER_SEGMENT_MAX_CHARS, 
+		settings.WHISPER_SEGMENT_MAX_DURATION,
+		settings.WHISPER_SEGMENT_MIN_DURATION,
+		language_code,
+		user_id,
+	)
 
 	# -----------------------------
 	# 5. Build transcription segment & word data (list of dictionaries) for database

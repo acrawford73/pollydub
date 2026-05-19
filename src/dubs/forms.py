@@ -1,28 +1,87 @@
 from django import forms
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Submit
+from django.core.exceptions import ValidationError
 
-from .models import Dub
-from languages.models import Language
+from files.models import Media
+from translations.models import Translation
 
-# Dub form must:
-# - Offer transcription with original language
-# - Offer any available translations by language
-# - Offer voice selection for each language
+from .models import Dub, Voice
 
 
-class DubForm(forms.Form):
-	""" 
-	Form for selecting a language(s) for dubbing. 
+class DubSelectTranslationForm(forms.Form):
+	"""
+	Form for selecting one or more translation languages and a voice per language for dubbing.
+	Fields are built dynamically from the media's complete translations.
 	"""
 	model = Dub
-	language = forms.ModelChoiceField(
-		queryset=Language.objects.filter(enabled=True).exclude(language_code="en").order_by('language_name'),
-		required=True,
-		label='Dub Audio',
-	)
-	def __init__(self, *args, **kwargs):
+
+	def __init__(self, media=None, *args, **kwargs):
+		self.media = media
+		self._rows = []
 		super().__init__(*args, **kwargs)
-		self.helper = FormHelper()
-		self.helper.form_method = 'post'
-		self.helper.add_input(Submit('submit', 'Create Voiceover'))
+		if media is None:
+			return
+
+		translations = (
+			media.translations
+			.filter(status=Translation.Status.COMPLETE)
+			.select_related('target_language')
+			.order_by('target_language__language_name')
+		)
+		for translation in translations:
+			lang = translation.target_language
+			voices = Voice.objects.filter(language=lang, enabled=True)
+			if not voices.exists():
+				continue
+
+			lang_field_name = f'lang_{lang.id}'
+			voice_field_name = f'voice_{lang.id}'
+
+			self.fields[lang_field_name] = forms.BooleanField(
+				required=False,
+				label=str(lang),
+				widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+			)
+			self.fields[voice_field_name] = forms.ModelChoiceField(
+				queryset=voices,
+				required=False,
+				label='Voice',
+				widget=forms.Select(attrs={'class': 'form-select form-select-sm'}),
+			)
+			self._rows.append({
+				'language': lang,
+				'lang_field': self[lang_field_name],
+				'voice_field': self[voice_field_name],
+			})
+
+	@property
+	def translation_rows(self):
+		return self._rows
+
+	@property
+	def has_rows(self):
+		return bool(self._rows)
+
+	def clean(self):
+		cleaned_data = super().clean()
+		selections = []
+
+		for row in self._rows:
+			lang = row['language']
+			lang_field_name = f'lang_{lang.id}'
+			voice_field_name = f'voice_{lang.id}'
+
+			if not cleaned_data.get(lang_field_name):
+				continue
+
+			voice = cleaned_data.get(voice_field_name)
+			if not voice:
+				self.add_error(voice_field_name, 'Select a voice for this language.')
+				continue
+
+			selections.append((lang, voice))
+
+		if not selections and not self.errors:
+			raise ValidationError('Select at least one language for voiceover.')
+
+		cleaned_data['selections'] = selections
+		return cleaned_data

@@ -22,12 +22,10 @@ from .models import Encode
 from files.models import Media
 from transcriptions.models import Transcription
 from translations.models import Translation
-from dubs.models import Dub
 from languages.models import Language
 
 from celery import chain
 from .tasks import encode_caption_task, calculate_checksum_task
-
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 

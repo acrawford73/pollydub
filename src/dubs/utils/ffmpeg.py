@@ -45,7 +45,7 @@ def create_dub_audio_file(media_id, user_id, media_path, dub_dir_temp):
 	try:
 		run_cmd(cmd)
 		logger.info(f"Successfully created dub audio file: from path={media_path}, to path={dub_dir_temp}, media={media_id}, user={user_id}")
-		return temp_dub_path
+		return dub_dir_temp
 	except RuntimeError as e:
 		logger.error(f"Failed to create dub audio file: from path={media_path}, to path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"Failed to create dub audio file: from path={media_path}, to path={dub_dir_temp}, media={media_id}, user={user_id}, error='{str(e)}'") from e
