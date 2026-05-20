@@ -11,7 +11,7 @@ logger = logging.getLogger('dubs')
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
-def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp, metadata):
+def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp, metadata, voice_name_kokoro):
 	"""
 	Generates the dub audio file used for inserting into the original video.
 	Matches the original audio bitrate from the media file metadata.
@@ -29,10 +29,10 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 		logger.error(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
 		raise RuntimeError(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
 
-	# Location of the generated dub audio mp3 file
+	# Location of the generated dub audio mp3 file in media_files/media
 	dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
 	dub_dir.mkdir(parents=True, exist_ok=True)
-	dub_file = f"{media_id}_{target_language_code}.mp3"
+	dub_file = f"{media_id}_{target_language_code}_{voice_name_kokoro}.mp3"
 	dub_path = dub_dir / f"{dub_file}"
 	
 	concat_list_path = None

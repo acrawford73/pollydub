@@ -81,7 +81,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 	if voice.language.language_code != target_language_code:
 		logger.error(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
-		logger.warning("Acceptable languages for dubbing: en, es, fr, hi, it, ja, pb, zh")
+		logger.warning("Acceptable Kokoro languages for dubbing: EN, ES, FR, HI, IT, JA, PB, ZH")
 		raise RuntimeError(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
 
 	voice_language_code = target_language_code
@@ -102,7 +102,8 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		raise RuntimeError(f"No translation text for dubbing: media={media_id}, task=create_dub, target_language={target_language_code}, segments={segment_count}, user={user_id}")
 
 	# Temporary directory for the wav files
-	dub_dir_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / voice_language_code
+	# multiple voices can be used for the same language
+	dub_dir_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / voice_language_code / voice.voice_name_kokoro
 	dub_dir_temp.mkdir(parents=True, exist_ok=True)
 
 	# Generate the dubbed wav audio files in the temporary folder
@@ -129,7 +130,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 	# Create the final dub audio from the temporary wav files
 	try:
-		dub_media_path = create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp, metadata)
+		dub_media_path = create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp, metadata, voice_name_kokoro)
 		logger.info(f"Successfully created dub audio file: path={dub_media_path}, task=create_dub, media={media_id}, user={user_id}")
 		return dub_media_path
 	except Exception as e:
