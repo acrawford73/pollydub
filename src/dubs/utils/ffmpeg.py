@@ -26,6 +26,7 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 		logger.error(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
 		raise RuntimeError(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
 
+	# Location of the generated dub audio mp3 file
 	dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
 	dub_dir.mkdir(parents=True, exist_ok=True)
 	dub_file = f"{media_id}_{target_language_code}.mp3"
