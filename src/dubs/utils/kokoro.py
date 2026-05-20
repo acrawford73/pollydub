@@ -28,8 +28,8 @@ torch.set_grad_enabled(False)
 # IN 'h' => Hindi hi
 # IT 'i' => Italian it
 # JA 'j' => Japanese: pip install misaki[ja]
-# BR 'p' => Brazilian Portuguese pt-br
-# CN 'z' => Mandarin Chinese: pip install misaki[zh]
+# PB 'p' => Brazilian Portuguese pt-br
+# ZH 'z' => Mandarin Chinese: pip install misaki[zh]
 
 logger = logging.getLogger('dubs')
 
@@ -41,7 +41,7 @@ KOKORO_LANG_CODES = {
 	'fr': 'f',
 	'hi': 'h',
 	'it': 'i',
-	'ja': 'j',
+	'ja': 'j', # not supported yet due to pyopenjtalk installation issues
 	'pb': 'p',
 	'zh': 'z',
 }
