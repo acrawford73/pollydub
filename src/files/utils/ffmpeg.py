@@ -238,6 +238,7 @@ def validate_video_file(file_path):
 			return False, "Primary stream is not a video stream", None
 
 		# Extract metadata
+		# Must get video and audio bitrates separately
 		metadata = {
 			'format_name': format_info.get('format_name', ''),
 			'format_long_name': format_info.get('format_long_name', ''),

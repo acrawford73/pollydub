@@ -13,14 +13,15 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp, metadata):
 	"""
-	Generates the dub audio file.
+	Generates the dub audio file used for inserting into the original video.
 	Matches the original audio bitrate from the media file metadata.
 	"""
 
 	# Get the original bit rate from the media file metadata
-	audio_bitrate = int(metadata.get('bit_rate', 0))
-	if audio_bitrate < 64000:
-		logger.warning(f"Audio bitrate is too low for dubbing: bitrate={audio_bitrate}, media={media_id}, user={user_id}")
+	# Media metadata needs to be updated to include video and audio bitrates separately
+	# audio_bitrate = int(metadata.get('bit_rate', 0))
+	# if audio_bitrate < 64000:
+	# 	logger.warning(f"Audio bitrate is too low for dubbing: bitrate={audio_bitrate}, media={media_id}, user={user_id}")
 
 	dub_dir_temp = Path(dub_dir_temp)
 	wav_files = sorted(dub_dir_temp.glob("*.wav"), key=lambda p: int(p.stem))
@@ -53,7 +54,8 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 			"-f", "concat", "-safe", "0",
 			"-i", str(concat_list_path),
 			"-c:a", "libmp3lame",
-			"-b:a", f"{audio_bitrate // 1000}k",
+			"-b:a", "128k",
+			# "-b:a", f"{audio_bitrate // 1000}k",
 			str(dub_path),
 		]
 		run_cmd(cmd)

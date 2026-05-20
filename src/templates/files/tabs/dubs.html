@@ -31,6 +31,7 @@
 
 	{% for d in dubs %}
 		<strong>Language: </strong>{{ d.target_language }}<br />
+		<strong>Voice: </strong>{{ d.voice }}<br />
 		<strong>Status: </strong>
 		{% if d.status == "Queued" %}
 			Queued ⏳

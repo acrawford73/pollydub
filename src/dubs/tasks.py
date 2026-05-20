@@ -27,7 +27,6 @@ logger = logging.getLogger('dubs')
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
-
 def cleanup_dub_temp_files(path, media_id, user_id, context="cleanup"):
 	"""Try to delete an dub file on disk; log warning on failure."""
 	try:
@@ -48,7 +47,7 @@ class BaseTaskWithRetry(Task):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def dub_task(self, media_id, user_id, target_language_id, target_language_code, voice_name_kokoro):
+def dub_task(self, media_id, user_id, target_language_id, target_language_code, voice_id):
 	"""
 	Dub the media based on the selected target language.
 	Returns the new Dub record id.
@@ -64,14 +63,20 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		logger.error(f"Media not found: media={media_id}, task=dub_task")
 		raise RuntimeError(f"Media not found: media={media_id}, task=dub_task")
 
-	# Ignore if already running a dub task on this media
-	dub = Dub.objects.filter(media=media.id, target_language=target_language_id).only('id', 'status').first()
+	try:
+		voice = Voice.objects.get(pk=voice_id, enabled=True)
+	except Voice.DoesNotExist:
+		logger.error(f"Voice not found or disabled: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}")
+		raise RuntimeError(f"Voice not found or disabled: voice={voice_id}, task=dub_task")
+
+	# Ignore if already running a dub task for this media, language, and voice
+	dub = Dub.objects.filter(media=media.id, target_language=target_language_id, voice=voice).only('id', 'status').first()
 	if dub:
 		if dub.status != Dub.Status.COMPLETE and media.status == Media.Status.DUBBING:
 			logger.warning(f"Dub already in progress or complete, skipping request: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 			raise None
 
-	logger.info(f"Starting dub task: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}")
+	logger.info(f"Starting dub task: task=dub_task, target_language={target_language_code}, voice={voice.voice_name_kokoro}, media={media_id}, user={user_id}")
 
 	### Dubs are for translations only.
 
@@ -92,7 +97,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	try:
 		started_at = timezone.now()
 
-		dub_media_path = create_dub(media.id, user_id, target_language_id, target_language_code, voice_name_kokoro)
+		dub_media_path = create_dub(
+			media.id, user_id, target_language_id, target_language_code, voice.voice_name_kokoro
+		)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
@@ -108,6 +115,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub, created = Dub.objects.update_or_create(
 			media=media,
 			target_language=translation.target_language,
+			voice=voice,
 			defaults={
 				'owner': media.owner,
 				'started_at': started_at,
@@ -123,7 +131,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# File that will be saved to the database
 		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
 		dub_dir.mkdir(parents=True, exist_ok=True)
-		dub_file = f"{media_id}_{target_language_code}.mp3"
+		dub_file = f"{media_id}_{target_language_code}_{voice.voice_name_kokoro}.mp3"
 		dub_path = dub_dir / dub_file
 
 		# Save the dub audio file to database

@@ -76,7 +76,7 @@ class MediaDetailView(OwnerDetailView):
 		qs = qs.prefetch_related(
 			Prefetch('captions', queryset=Transcription.objects.select_related('original_language').order_by('-created_at')),
 			Prefetch('translations', queryset=Translation.objects.select_related('target_language').order_by('-created_at')),
-			Prefetch('dubs', queryset=Dub.objects.select_related('target_language').order_by('-created_at')),
+			Prefetch('dubs', queryset=Dub.objects.select_related('target_language', 'voice').order_by('-created_at')),
 			Prefetch('encodes', queryset=Encode.objects.select_related('target_language').order_by('-created_at'))
 		)
 		qs = qs.annotate(

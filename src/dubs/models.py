@@ -23,52 +23,6 @@ def dub_path(instance, filename):
 	return f"{user_id}/dubs/{filename}"
 
 
-class Dub(models.Model):
-	""" Model for storing audio dubs of media content """
-	class Status(models.TextChoices):
-		PENDING = 'Pending'
-		QUEUED = 'Queued'
-		DUBBING = 'Dubbing'
-		COMPLETE = 'Complete'
-		FAILED = 'Failed'
-
-	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
-	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')  # delete dubs if video is deleted
-	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
-	dub_file = models.FileField(upload_to=dub_path, null=True, blank=True)
-
-	metadata = models.JSONField(default=dict, blank=True)
-	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
-
-	started_at = models.DateTimeField(null=True, blank=True)
-	finished_at = models.DateTimeField(null=True, blank=True)
-	created_at = models.DateTimeField(auto_now_add=True)
-	updated_at = models.DateTimeField(auto_now=True)
-	runtime = models.FloatField(null=True, blank=True)
-
-	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)
-	last_error = models.TextField(null=True, blank=True)
-
-	def get_absolute_url(self):
-		return reverse('media-detail', args=[self.media.id])
-
-	class Meta:
-		ordering = ['-created_at']
-		constraints = [
-			models.UniqueConstraint(fields=['media', 'target_language'], name='unique_media_target_language_dub')
-		]
-		indexes = [
-			Index(fields=['media', 'dub_file']),
-			Index(fields=['status']),
-			Index(fields=['-created_at']),
-			GinIndex(fields=['metadata']),
-		]
-
-	def __str__(self):
-		return self.media.title
-
-
 class Voice(models.Model):
 	""" 
 	Voice models for dubbing/voiceovers.
@@ -92,3 +46,50 @@ class Voice(models.Model):
 	def __str__(self):
 		return f"{self.voice_name}, {self.gender}, {self.grade}"
 		#return f"{self.voice_name}, {self.language.language_code.upper()}, {self.gender}, {self.grade}"
+
+
+class Dub(models.Model):
+	""" Model for storing audio dubs of media content """
+	class Status(models.TextChoices):
+		PENDING = 'Pending'
+		QUEUED = 'Queued'
+		DUBBING = 'Dubbing'
+		COMPLETE = 'Complete'
+		FAILED = 'Failed'
+
+	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
+	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')  # delete dubs if video is deleted
+	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
+	dub_file = models.FileField(upload_to=dub_path, null=True, blank=True)
+	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, related_name='dub_voices')
+
+	metadata = models.JSONField(default=dict, blank=True)
+	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
+
+	started_at = models.DateTimeField(null=True, blank=True)
+	finished_at = models.DateTimeField(null=True, blank=True)
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+	runtime = models.FloatField(null=True, blank=True)
+
+	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)
+	last_error = models.TextField(null=True, blank=True)
+
+	def get_absolute_url(self):
+		return reverse('media-detail', args=[self.media.id])
+
+	class Meta:
+		ordering = ['-created_at']
+		constraints = [
+			models.UniqueConstraint(fields=['media', 'target_language', 'voice'], name='unique_media_target_language_voice_dub')
+		]
+		indexes = [
+			Index(fields=['media', 'dub_file']),
+			Index(fields=['status']),
+			Index(fields=['-created_at']),
+			GinIndex(fields=['metadata']),
+		]
+
+	def __str__(self):
+		return self.media.title

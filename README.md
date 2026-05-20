@@ -27,6 +27,17 @@ Prototype for transcription, translation, and subtitling into video.
 
 Located in the `docs` folder.
 
+## Terms
+
+- STT: Speech-To-Text, Transcription
+- TTS: Text-To-Speech
+- Dub: Fully replaced dialogue
+- Voice-over: Original speech still faintly audible
+- M&E: Track Music and effects without dialogue
+- ADR: Re-recorded dialogue
+- Ducking: Lowering one audio source while another plays
+- Stem:	Isolated audio component
+
 ## Configuration Defaults
 
 Located in the `deploy` folder.
