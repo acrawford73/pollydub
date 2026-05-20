@@ -20,6 +20,16 @@ Inside the Django environment, install Kokoro with Pip.
 pip install kokoro
 ```
 
+Install `pyopenjtalk` for Japanese dubs.
+```bash
+pip install pyopenjtalk
+```
+
+Install these packages for Chinese (ZH) dubs.
+```bash
+pip install ordered_set pypinyin cn2an jieba
+```
+
 Kokoro installs these packages:
 
 ```ini

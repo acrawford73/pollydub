@@ -84,7 +84,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		logger.warning("Acceptable Kokoro languages for dubbing: EN, ES, FR, HI, IT, JA, PB, ZH")
 		raise RuntimeError(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
 
-	voice_language_code = target_language_code
+	voice_language_code = target_language_code.lower()
 	lang_code = KOKORO_LANG_CODES.get(voice_language_code)
 	if not lang_code:
 		logger.error(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
