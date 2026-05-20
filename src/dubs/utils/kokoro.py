@@ -96,9 +96,10 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		status=Translation.Status.COMPLETE,
 	)
 	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
-	dub_text = " ".join(segment.text or "" for segment in segments)
-	if not dub_text.strip():
-		raise RuntimeError(f"No translation text for dubbing: media={media_id}, task=create_dub, target_language={target_language_code}, user={user_id}")
+	dub_text = " ".join(segment.text or "" for segment in segments).strip()
+	if not dub_text:
+		segment_count = segments.count()
+		raise RuntimeError(f"No translation text for dubbing: media={media_id}, task=create_dub, target_language={target_language_code}, segments={segment_count}, user={user_id}")
 
 	# Temporary directory for the wav files
 	dub_dir_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / voice_language_code

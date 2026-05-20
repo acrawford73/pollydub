@@ -92,6 +92,13 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		logger.error(f"Translation not found for language: target_language={target_language_id}, media={media_id}, user={user_id}")
 		raise RuntimeError("Translation not found for requested language.")
 
+	segment_texts = TranslationSegment.objects.filter(translation=translation).order_by('idx').values_list('text', flat=True)
+	segment_count = len(segment_texts)
+	dub_text = " ".join(text or "" for text in segment_texts).strip()
+	if not dub_text:
+		logger.error(f"Translation has no text for dubbing: translation={translation.id}, segments={segment_count}, target_language={target_language_code}, media={media_id}, user={user_id}")
+		raise RuntimeError(f"Translation has no text for dubbing. Re-run translation for {target_language_code} before creating a voiceover.")
+
 	# Generate the dub audio file
 	# dub_temp_path is the location of the dub audio file compiled from the temporary wav files
 	try:

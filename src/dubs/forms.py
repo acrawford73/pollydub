@@ -1,8 +1,9 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db.models import Exists, OuterRef
 
 from files.models import Media
-from translations.models import Translation
+from translations.models import Translation, TranslationSegment
 
 from .models import Dub, Voice
 
@@ -23,6 +24,13 @@ class DubSelectTranslationForm(forms.Form):
 		translations = (
 			media.translations
 			.filter(status=Translation.Status.COMPLETE)
+			.filter(
+				Exists(
+					TranslationSegment.objects.filter(
+						translation=OuterRef('pk'),
+					).exclude(text='')
+				)
+			)
 			.select_related('target_language')
 			.order_by('target_language__language_name')
 		)

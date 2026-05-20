@@ -113,6 +113,9 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 		segment_data = whisper_local.translate_to_srt(media.id, user_id, media.audio_file.path, target_language_code)
 
+		if not segment_data or not any((seg.get("text") or "").strip() for seg in segment_data):
+			raise ValueError(f"Translation produced no text content: target_language={target_language_code}, media={media_id}, user={user_id}")
+
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
@@ -225,8 +228,11 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	existing = Translation.objects.filter(media=media_id, target_language=target_language).only('id', 'status').first()
 	if existing:
 		if existing.status == Translation.Status.COMPLETE:
-			logger.info("Skipping translation, already complete: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
-			return existing.id
+			has_text = TranslationSegment.objects.filter(translation=existing).exclude(text='').exists()
+			if has_text:
+				logger.info("Skipping translation, already complete: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
+				return existing.id
+			logger.warning("Re-translating empty translation: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
 		if existing.status == Translation.Status.TRANSLATING:
 			logger.warning("Skipping translation, already in progress: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
 			return None
@@ -277,6 +283,9 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 
 	finished_at = timezone.now()
 	runtime = round((finished_at - started_at).total_seconds(), 3)
+
+	if not translated_rows or not any((row.get("text") or "").strip() for row in translated_rows):
+		raise ValueError("Translation produced no text content")
 
 	try:
 		with transaction.atomic():
