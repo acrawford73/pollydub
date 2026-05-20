@@ -76,9 +76,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	### Dubs are for translations only.
 
 	try:
-		translation = Translation.objects.get(
+		translation = Translation.objects.select_related('target_language').get(
 			media=media,
-			target_language_id=target_language_id,
+			target_language=target_language_id,
 			status=Translation.Status.COMPLETE,
 		)
 		language_code = translation.target_language.language_code
@@ -103,10 +103,11 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 	# Database: Persist results (update_or_create, save file, metadata, statuses)
 	dub = None
+	
 	try:
 		dub, created = Dub.objects.update_or_create(
 			media=media,
-			target_language=target_language_id,
+			target_language=translation.target_language,
 			defaults={
 				'owner': media.owner,
 				'started_at': started_at,
@@ -144,11 +145,11 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
 		logger.debug(f"Dub record updated: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 
-		try:
-			cleanup_dub_temp_folder(dub_temp_path, media_id, user_id)
-		except Exception as e:
-			logger.exception(f"Error cleaning up dub temp folder: path={dub_temp_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error cleaning up dub temp folder: path={dub_temp_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'") from e
+		# try:
+		# 	cleanup_dub_temp_folder(dub_temp_path, media_id, user_id)
+		# except Exception as e:
+		# 	logger.exception(f"Error cleaning up dub temp folder: path={dub_temp_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'")
+		# 	raise RuntimeError(f"Error cleaning up dub temp folder: path={dub_temp_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'") from e
 		
 		logger.info(f"Dub task completed: task=dub_task, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
 		return str(dub.id)
@@ -161,11 +162,11 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			dub.save(update_fields=['status', 'last_error'])
 			logger.debug(f"Dub status updated: task=dub_task, status={dub.status}, media={media_id}, user={user_id}")
 
-		try:
-			cleanup_dub_temp_files(dub_path, media_id, user_id)
-		except Exception as e:
-			logger.exception(f"Error cleaning up dub temp files: path={dub_path}, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error cleaning up dub temp files: path={dub_path}, media={media_id}, user={user_id}, error='{e}'") from e
+		# try:
+		# 	cleanup_dub_temp_files(dub_path, media_id, user_id)
+		# except Exception as e:
+		# 	logger.exception(f"Error cleaning up dub temp files: path={dub_path}, media={media_id}, user={user_id}, error='{e}'")
+		# 	raise RuntimeError(f"Error cleaning up dub temp files: path={dub_path}, media={media_id}, user={user_id}, error='{e}'") from e
 		
 		raise RuntimeError(f"Error processing dub task results: target_language={target_language_code}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 

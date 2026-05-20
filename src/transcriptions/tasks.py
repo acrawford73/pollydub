@@ -113,25 +113,29 @@ def transcribe_captions_task(self, media_id, user_id):
 		# 	return existing.id
 
 		if existing.status == Transcription.Status.TRANSCRIBING:
-			logger.warning("Transcription already in progress, skipping: media=%s, transcription=%s", media.id, existing.id)
+			logger.warning("Transcription already in progress, skipping: transcription=%s, media=%s, user=%s", existing.id, media.id, user_id)
 			return None
 
-	try:
-		# 2. Update Media state
-		media.status = Media.Status.TRANSCRIBING
-		media.save(update_fields=['status'])
+	# 2. Update Media state
+	media.status = Media.Status.TRANSCRIBING
+	media.save(update_fields=['status'])
 
-		# 3. Transcribe audio with performance timing
+	# 3. Transcribe audio with performance timing
+	try:
 		started_at = timezone.now()
 
 		segment_data = whisper_local.transcribe_to_srt(media.id, user_id, media.audio_file.path, media.original_language.language_code)
-
+		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
+	except Exception as e:
+		logger.exception(f"Error transcribing: task=transcribe_captions_task, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Error transcribing: task=transcribe_captions_task, media={media_id}, user={user_id}, error='{e}'") from e
 
+	# 4. Create or update transcription record
+	try:
 		with transaction.atomic():
-
-			# 4. Create or update transcription record
+			
 			transcription, _ = Transcription.objects.select_for_update().update_or_create(
 				media=media,
 				original_language=media.original_language,
