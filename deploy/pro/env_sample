@@ -116,6 +116,7 @@ MARIAN_MODELS_PATH=/home/django/models/marian
 
 # Kokoro
 KOKORO_MODELS_PATH=/home/django/models/kokoro
+KOKORO_SPEED=0.8
 
 # Temp
 UPLOADS_TEMP_PATH=/var/tmp/uploads/

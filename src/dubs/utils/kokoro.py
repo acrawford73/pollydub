@@ -34,7 +34,7 @@ torch.set_grad_enabled(False)
 logger = logging.getLogger('dubs')
 
 KOKORO_MODELS_PATH = Path(settings.KOKORO_MODELS_PATH)
-
+KOKORO_SPEED = settings.KOKORO_SPEED
 KOKORO_LANG_CODES = {
 	'en': 'a',
 	'es': 'e',
@@ -116,11 +116,11 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	if voice_path.exists():
 		logger.debug(f"Kokoro local voice model found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 		voice_tensor = torch.load(voice_path, weights_only=True)
-		generator = pipeline(dub_text, voice=voice_tensor, speed=1, split_pattern=r'\n+')
+		generator = pipeline(dub_text, voice=voice_tensor, speed=KOKORO_SPEED, split_pattern=r'\n+')
 	else:
 		logger.warning(f"Kokoro local voice model not found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 		logger.warning(f"Using voice from website instead: {voice_name_kokoro}, task=create_dub, media={media_id}, user={user_id}")
-		generator = pipeline(dub_text, voice=voice_name_kokoro, speed=1, split_pattern=r'\n+')
+		generator = pipeline(dub_text, voice=voice_name_kokoro, speed=KOKORO_SPEED, split_pattern=r'\n+')
 
 	for i, (gs, ps, audio) in enumerate(generator):
 		logger.debug(f"Kokoro: {i}, gs={gs}, ps={ps}, media={media_id}, user={user_id}")
