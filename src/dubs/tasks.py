@@ -94,7 +94,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 		dub_temp_path = create_dub(media.id, user_id, target_language_id, target_language_code, voice_name_kokoro)
 		
-		finished_at = timezone.now()
+		finished_at = timezone.norw()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 		logger.info(f"Successfully generated dub audio: runtime={runtime}s, path={dub_temp_path}, task=dub_task, target_language={target_language_code}, media={media.id}, user={user_id}")
 	except Exception as e:
@@ -118,56 +118,59 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.debug(f"Created new Dub record: dub={dub.id}, language={target_language_code}, media={media_id}, user={user_id}")
 		else:
 			logger.debug(f"Updated existing Dub record: dub={dub.id}, language={target_language_code}, media={media_id}, user={user_id}")
-		
-		# File that will be saved to the database
-		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
-		dub_dir.mkdir(parents=True, exist_ok=True)
-		dub_file = f"{media.id}.mp3"
-		dub_path = dub_dir / f"{dub_file}"
-
-		# Save the dub audio file to database
-		# Gets a new filename: *_aaaaaaa.mp3
-		try:
-			with open(dub_temp_path, 'rb') as f:
-				dub.dub_file.save(dub_file, File(f), save=False)  # Copies file, SQL Update not done yet
-				dub.save(update_fields=['dub_file'])  # SQL Update with new file path
-			logger.debug(f"Dub audio file saved to database: dub={dub.id}, task=dub_task, path={dub_path}, target_language={target_language_code}, media={media_id}, user={user_id}")
-		except Exception as e:
-			logger.exception(f"Error saving dub audio file to database: dub={dub.id}, task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error saving dub audio file to database: dub={dub.id}, task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
-
-		# Update the completed dub record
-		dub.status = Dub.Status.COMPLETE
-		dub.started_at = started_at
-		dub.finished_at = finished_at
-		dub.runtime = runtime
-		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
-		logger.debug(f"Dub record updated: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-
-		try:
-			cleanup_dub_temp_folder(dub_temp_path, media_id, user_id)
-		except Exception as e:
-			logger.exception(f"Error cleaning up dub temp folder: path={dub_temp_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error cleaning up dub temp folder: path={dub_temp_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'") from e
-		
-		logger.info(f"Dub task completed: task=dub_task, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
-		return str(dub.id)
-		
 	except Exception as e:
-		logger.exception(f"Error processing dub task: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
-		if dub is not None:
-			dub.status = Dub.Status.FAILED
-			dub.last_error = str(e)
-			dub.save(update_fields=['status', 'last_error'])
-			logger.debug(f"Dub status updated: task=dub_task, status={dub.status}, media={media_id}, user={user_id}")
+		logger.exception(f"Error persisting dub record in database: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Error persisting dub record in database: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
+
+	# File that will be saved to the database
+	dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
+	dub_dir.mkdir(parents=True, exist_ok=True)
+	dub_file = f"{media.id}.mp3"
+	dub_path = dub_dir / f"{dub_file}"
+
+	# Save the dub audio file to database
+	# Gets a new filename: *_aaaaaaa.mp3
+	try:
+		with open(dub_temp_path, 'rb') as f:
+			dub.dub_file.save(dub_path, File(f), save=False)  # Copies file, SQL Update not done yet
+			dub.save(update_fields=['dub_file'])  # SQL Update with new file path
+		logger.debug(f"Dub audio file saved to database: dub={dub.id}, task=dub_task, path={dub_path}, target_language={target_language_code}, media={media_id}, user={user_id}")
+	except Exception as e:
+		logger.exception(f"Error saving dub audio file to database: dub={dub.id}, task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Error saving dub audio file to database: dub={dub.id}, task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
+
+	# Update the completed dub record
+	dub.status = Dub.Status.COMPLETE
+	dub.started_at = started_at
+	dub.finished_at = finished_at
+	dub.runtime = runtime
+	dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
+	logger.debug(f"Dub record updated: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+
+	try:
+		cleanup_dub_temp_folder(dub_temp_path, media_id, user_id)
+	except Exception as e:
+		logger.exception(f"Error cleaning up dub temp folder: path={dub_temp_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Error cleaning up dub temp folder: path={dub_temp_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'") from e
 	
-		try:
-			cleanup_dub_temp_files(dub_path, media_id, user_id)
-		except Exception as e:
-			logger.exception(f"Error cleaning up dub temp files: path={dub_path}, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error cleaning up dub temp files: path={dub_path}, media={media_id}, user={user_id}, error='{e}'") from e
-		
-		raise RuntimeError(f"Error processing dub task results: target_language={target_language_code}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+	logger.info(f"Dub task completed: task=dub_task, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
+	return str(dub.id)
+	
+except Exception as e:
+	logger.exception(f"Error processing dub task: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
+	if dub is not None:
+		dub.status = Dub.Status.FAILED
+		dub.last_error = str(e)
+		dub.save(update_fields=['status', 'last_error'])
+		logger.debug(f"Dub status updated: task=dub_task, status={dub.status}, media={media_id}, user={user_id}")
+
+	try:
+		cleanup_dub_temp_files(dub_path, media_id, user_id)
+	except Exception as e:
+		logger.exception(f"Error cleaning up dub temp files: path={dub_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Error cleaning up dub temp files: path={dub_path}, media={media_id}, user={user_id}, error='{e}'") from e
+	
+	raise RuntimeError(f"Error processing dub task results: target_language={target_language_code}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
