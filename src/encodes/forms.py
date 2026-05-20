@@ -48,15 +48,13 @@ class EncodeSelectTranslationForm(forms.Form):
 	def __init__(self, *args, media=None, **kwargs):
 		super().__init__(*args, **kwargs)
 		if media is not None:
-			language_ids = (
-				media.translations
-				.filter(status=Translation.Status.COMPLETE)
-				.values_list('target_language_id', flat=True)
-				.distinct()
-			)
+			language_ids = {
+				translation.target_language_id
+				for translation in media.translations.all()
+				if translation.status == Translation.Status.COMPLETE
+			}
 			self.fields['language'].queryset = Language.objects.filter(
 				id__in=language_ids,
-				enabled=True,
 			).order_by('language_name')
 		self.helper = FormHelper()
 		self.helper.form_method = 'post'
@@ -81,15 +79,13 @@ class EncodeSelectTranslationMultiSubForm(forms.Form):
 	def __init__(self, *args, media=None, **kwargs):
 		super().__init__(*args, **kwargs)
 		if media is not None:
-			language_ids = (
-				media.translations
-				.filter(status=Translation.Status.COMPLETE)
-				.values_list('target_language_id', flat=True)
-				.distinct()
-			)
+			language_ids = {
+				translation.target_language_id
+				for translation in media.translations.all()
+				if translation.status == Translation.Status.COMPLETE
+			}
 			self.fields['language'].queryset = Language.objects.filter(
 				id__in=language_ids,
-				enabled=True,
 			).order_by('language_name')
 		self.helper = FormHelper()
 		self.helper.form_method = 'post'
