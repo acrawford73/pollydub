@@ -9,22 +9,14 @@ from files.utils.ffmpeg import run_cmd, validate_audio_file
 logger = logging.getLogger('dubs')
 
 
-def create_dub_audio_file(media_id, user_id, audio_file_path, dub_dir_temp):
+def create_dub_audio_file(media_id, user_id, dub_dir_temp, metadata):
 	"""
 	Generates the dub audio file.
-	Validates the original audio file, checks the audio bitrate.
-	Matches the original audio bitrate for the dub audio file.
+	Matches the original audio bitrate from the media file metadata.
 	"""
-	try:
-		is_valid, error_message, metadata = validate_audio_file(audio_file_path)
-		if not is_valid:
-			logger.error(f"Invalid audio file source: path={audio_file_path}, media={media_id}, user={user_id}, error='{error_message}'")
-			raise RuntimeError(f"Invalid audio file source: path={audio_file_path}, media={media_id}, user={user_id}, error='{error_message}'")
-	except Exception as e:
-		logger.error(f"Failed to get metadata from media file: path={audio_file_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Failed to get metadata from media file: path={audio_file_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
-	audio_bitrate = metadata['bit_rate']
+	# Get the original bit rate from the media file metadata
+	audio_bitrate = int(metadata.get('bit_rate', 0))
 	if audio_bitrate < 64000:
 		logger.warning(f"Audio bitrate is too low for dubbing: bitrate={audio_bitrate}, media={media_id}, user={user_id}")
 
@@ -58,11 +50,11 @@ def create_dub_audio_file(media_id, user_id, audio_file_path, dub_dir_temp):
 			str(output_mp3),
 		]
 		run_cmd(cmd)
-		logger.info(f"Successfully created dub audio file: from path={audio_file_path}, to path={output_mp3}, media={media_id}, user={user_id}")
+		logger.info(f"Successfully created dub audio file: path={output_mp3}, media={media_id}, user={user_id}")
 		return str(output_mp3)
 	except RuntimeError as e:
-		logger.error(f"Failed to create dub audio file: from path={audio_file_path}, to path={output_mp3}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Failed to create dub audio file: from path={audio_file_path}, to path={output_mp3}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"Failed to create dub audio file: path={output_mp3}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Failed to create dub audio file: path={output_mp3}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 	finally:
 		if concat_list_path is not None and concat_list_path.exists():
 			concat_list_path.unlink(missing_ok=True)

@@ -88,15 +88,15 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		raise RuntimeError("Translation not found for requested language.")
 
 	# Generate the dub audio file
-	# dub_path is the location of the dub audio file compiled from the temporary wav files
+	# dub_temp_path is the location of the dub audio file compiled from the temporary wav files
 	try:
 		started_at = timezone.now()
 
-		dub_temp_path = create_dub(media.id, user_id, target_language_id, target_language_code, voice_name_kokoro)
+		output_mp3 = create_dub(media.id, user_id, target_language_id, target_language_code, voice_name_kokoro)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
-		logger.info(f"Successfully generated dub audio: runtime={runtime}s, path={dub_temp_path}, task=dub_task, target_language={target_language_code}, media={media.id}, user={user_id}")
+		logger.info(f"Successfully generated dub audio: runtime={runtime}s, path={output_mp3}, task=dub_task, target_language={target_language_code}, media={media.id}, user={user_id}")
 	except Exception as e:
 		logger.exception(f"Error generating dub audio: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"Error generating dub audio: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
@@ -123,13 +123,13 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# File that will be saved to the database
 		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
 		dub_dir.mkdir(parents=True, exist_ok=True)
-		dub_file = f"{media.id}.mp3"
+		dub_file = f"{media_id}.mp3"
 		dub_path = dub_dir / f"{dub_file}"
 
 		# Save the dub audio file to database
 		# Gets a new filename: *_aaaaaaa.mp3
 		try:
-			with open(dub_temp_path, 'rb') as f:
+			with open(output_mp3, 'rb') as f:
 				dub.dub_file.save(dub_path, File(f), save=False)  # Copies file, SQL Update not done yet
 				dub.save(update_fields=['dub_file'])  # SQL Update with new file path
 			logger.debug(f"Dub audio file saved to database: dub={dub.id}, task=dub_task, path={dub_path}, target_language={target_language_code}, media={media_id}, user={user_id}")

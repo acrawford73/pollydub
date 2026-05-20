@@ -75,6 +75,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	https://github.com/hexgrad/kokoro
 	"""
 	media = Media.objects.get(pk=media_id)
+	metadata = media.metadata
 
 	voice = Voice.objects.get(voice_name_kokoro=voice_name_kokoro, enabled=True)
 
@@ -97,7 +98,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
 	dub_text = " ".join(segment.text or "" for segment in segments)
 	if not dub_text.strip():
-		raise RuntimeError(f"No translation text for dubbing: media={media_id}, target_language={target_language_code}, user={user_id}")
+		raise RuntimeError(f"No translation text for dubbing: media={media_id}, task=create_dub, target_language={target_language_code}, user={user_id}")
 
 	# Temporary directory for the wav files
 	dub_dir_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / voice_language_code
@@ -127,9 +128,9 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 	# Create the final dub audio from the temporary wav files
 	try:
-		dub_temp_path = create_dub_audio_file(media_id, user_id, media.audio_file.path, dub_dir_temp)
-		logger.info(f"Successfully created dub audio file: path={dub_temp_path}, media={media_id}, user={user_id}")
-		return dub_temp_path
+		output_mp3 = create_dub_audio_file(media_id, user_id, dub_dir_temp, metadata)
+		logger.info(f"Successfully created dub audio file: path={output_mp3}, task=create_dub, media={media_id}, user={user_id}")
+		return output_mp3
 	except Exception as e:
-		logger.error(f"Failed to create dub audio file: path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Failed to create dub audio file: path={dub_dir_temp}, media={media_id}, user={user_id}, error='{e}'") from e
+		logger.error(f"Failed to create dub audio file: path={output_mp3}, task=create_dub, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Failed to create dub audio file: path={output_mp3}, task=create_dub, media={media_id}, user={user_id}, error='{e}'") from e
