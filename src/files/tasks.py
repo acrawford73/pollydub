@@ -78,8 +78,8 @@ def extract_audio_task(self, media_id, user_id):
 		elif media.media_file and os.path.exists(media.media_file.path):
 			src_path = media.media_file.path
 		else:
-			logger.error(f"No audio file found: media={media_id}, task=extract_audio_task, user={user_id}")
-			raise ValueError(f"No audio file found: media={media_id}, task=extract_audio_task, user={user_id}")
+			logger.error(f"No audio file found: task=extract_audio_task, media={media_id}, user={user_id}")
+			raise ValueError(f"No audio file found: task=extract_audio_task, media={media_id}, user={user_id}")
 		
 		# Setup destination path for extracted audio file
 		audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / 'audio'
@@ -92,23 +92,33 @@ def extract_audio_task(self, media_id, user_id):
 		try:
 			extract_audio_to_wav(src_path, str(audio_path), media_id, media.owner.id)
 			if not audio_path.exists():
-				raise FileNotFoundError(f"FFmpeg did not extract audio file: from path={src_path}, to path={audio_path}, video={media_id}, user={user_id}")
-			# Save the audio file to the media object '_xxxxxxx.wav'
+				raise FileNotFoundError(f"FFmpeg did not extract audio file: from path={src_path}, to path={audio_path}, task=extract_audio_task,media={media_id}, user={user_id}")
+			# Saves the extracted audio file to the media object '_xxxxxxx.wav'
 			with audio_path.open("rb") as f:
 				media.audio_file.save(audio_path.name, File(f), save=False)
-			# Update the audio_file field in the DB
+			# Updates the audio_file field in the DB
 			media.save(update_fields=['audio_file'])
-			logger.debug(f"Audio file saved: from path={src_path}, to path={audio_path}, media={media_id}, user={user_id}")
+			logger.debug(f"Audio file saved: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 		except Exception:
-			logger.exception(f"Failed to extract or save audio: from path={src_path}, to path={audio_path}, video={media_id}, user={user_id}")
+			logger.exception(f"Failed to extract or save audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 			raise
 
+		# Remove the temporary extracted audio file
+		try:
+			if Path(audio_path).exists():
+				Path(audio_path).unlink(missing_ok=True)
+				logger.debug(f"Temporary extracted audio file deleted: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+			else:
+				logger.debug(f"Temporary extracted audio file not found: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+		except Exception as e:
+			logger.exception(f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}, error='{e}'")
+			raise RuntimeError(f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
+		# TODO: Implement SNR detection and Denoising
 		# SNR detection and Denoising
 		# snr_level = find_audio_snr(audio_path, media_id, media.owner.id)
 		# if snr_level < 18:
 		# 	denoise_audio(audio_path, media_id, media.owner.id)
-
 
 		# Detect the native language
 		logger.debug(f"Starting language detection: media={media.id}, task=extract_audio_task, user={user_id}")

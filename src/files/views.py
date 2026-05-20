@@ -90,11 +90,14 @@ class MediaDetailView(OwnerDetailView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Media Detail'
+		
 		# pulled from the prefetch data above, for all tabs
 		context['captions'] = self.object.captions.all()
 		context['translations'] = self.object.translations.all()
 		context['dubs'] = self.object.dubs.all()
 		context['encodes'] = self.object.encodes.all()
+
+		# Language selection forms
 		context['dub_form'] = DubSelectTranslationForm(media=self.object)
 		context['encode_translation_form'] = EncodeSelectTranslationForm(media=self.object)
 		return context
