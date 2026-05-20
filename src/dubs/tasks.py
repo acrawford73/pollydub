@@ -232,18 +232,18 @@ def cleanup_dub_temp_files_task(self, user_id):
 	now = timezone.now()
 	cleanup_hours_ago = now - timedelta(hours=settings.TEMP_CLEANUP_HOURS)
 
-	# Get list of media_id folders inside the dub temp directory
-	try:
-		media_ids = [f.name for f in dub_temp_path.iterdir() if f.is_dir()]
+	# First get a list of user_id folders inside the dub temp directory
+	user_ids = [f.name for f in dub_temp_path.iterdir() if f.is_dir()]
+	for user_id in user_ids:
+		# Get list of media_id folders inside the dub temp directory
+		media_ids = [f.name for f in (dub_temp_path / user_id).iterdir() if f.is_dir()]
 		for media_id in media_ids:
-			dub_temp = dub_temp_path / media_id
+			dub_temp = (dub_temp_path / user_id) / media_id
 			if dub_temp.exists() and dub_temp.stat().st_mtime < cleanup_hours_ago.timestamp():
 				shutil.rmtree(dub_temp, ignore_errors=True)
-				logger.debug(f"Deleted temporary dub folder: task=cleanup_dub_temp_files_task, path={dub_temp}, user={user_id}")
+				logger.debug(f"Deleted temporary dub folder: task=cleanup_dub_temp_files_task, path={dub_temp}, media={media_id}, user={user_id}")
 			else:
-				logger.error(f"Temporary dub folder not found: task=cleanup_dub_temp_files_task, path={dub_temp}, user={user_id}")
-	except Exception as e:
-		logger.exception(f"Error deleting temporary dub files: task=cleanup_dub_temp_files_task, path={dub_temp_path}, user={user_id}, error='{e}'")
+				logger.error(f"Temporary dub folder not found: task=cleanup_dub_temp_files_task, path={dub_temp}, media={media_id}, user={user_id}")
 
 	logger.info(f"Cleanup of dub temp files completed: task=cleanup_dub_temp_files_task, user={user_id}")
 	return None
