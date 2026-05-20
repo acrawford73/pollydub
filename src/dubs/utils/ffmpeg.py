@@ -9,7 +9,7 @@ from files.utils.ffmpeg import run_cmd, validate_audio_file
 logger = logging.getLogger('dubs')
 
 
-def create_dub_audio_file(media_id, user_id, dub_dir_temp, metadata):
+def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp, metadata):
 	"""
 	Generates the dub audio file.
 	Matches the original audio bitrate from the media file metadata.
@@ -26,7 +26,11 @@ def create_dub_audio_file(media_id, user_id, dub_dir_temp, metadata):
 		logger.error(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
 		raise RuntimeError(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
 
-	output_mp3 = dub_dir_temp / f"{media_id}.mp3"
+	dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
+	dub_dir.mkdir(parents=True, exist_ok=True)
+	dub_file = f"{media_id}_{target_language_code}.mp3"
+	dub_path = dub_dir / f"{dub_file}"
+	
 	concat_list_path = None
 
 	try:
@@ -47,14 +51,13 @@ def create_dub_audio_file(media_id, user_id, dub_dir_temp, metadata):
 			"-i", str(concat_list_path),
 			"-c:a", "libmp3lame",
 			"-b:a", f"{audio_bitrate // 1000}k",
-			str(output_mp3),
+			str(dub_path),
 		]
 		run_cmd(cmd)
-		logger.info(f"Successfully created dub audio file: path={output_mp3}, media={media_id}, user={user_id}")
-		return str(output_mp3)
+		return str(dub_path)
 	except RuntimeError as e:
-		logger.error(f"Failed to create dub audio file: path={output_mp3}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Failed to create dub audio file: path={output_mp3}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"Failed to create dub audio file: path={dub_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Failed to create dub audio file: path={dub_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 	finally:
 		if concat_list_path is not None and concat_list_path.exists():
 			concat_list_path.unlink(missing_ok=True)

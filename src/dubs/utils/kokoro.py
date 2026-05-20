@@ -128,9 +128,9 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 	# Create the final dub audio from the temporary wav files
 	try:
-		output_mp3 = create_dub_audio_file(media_id, user_id, dub_dir_temp, metadata)
-		logger.info(f"Successfully created dub audio file: path={output_mp3}, task=create_dub, media={media_id}, user={user_id}")
-		return output_mp3
+		dub_path = create_dub_audio_file(media_id, user_id, dub_dir_temp, metadata)
+		logger.info(f"Successfully created dub audio file: path={dub_path}, task=create_dub, media={media_id}, user={user_id}")
+		return dub_path
 	except Exception as e:
-		logger.error(f"Failed to create dub audio file: path={output_mp3}, task=create_dub, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Failed to create dub audio file: path={output_mp3}, task=create_dub, media={media_id}, user={user_id}, error='{e}'") from e
+		logger.error(f"Failed to create dub audio file: path={dub_path}, task=create_dub, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Failed to create dub audio file: path={dub_path}, task=create_dub, media={media_id}, user={user_id}, error='{e}'") from e
