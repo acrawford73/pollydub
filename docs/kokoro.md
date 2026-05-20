@@ -20,11 +20,30 @@ Inside the Django environment, install Kokoro with Pip.
 pip install kokoro
 ```
 
-Install this package for Japanese dubs.
+Install these packages for Japanese dubs.
 ```bash
+sudo apt install build-essential cmake python3-dev python3.11-dev
 pip install --upgrade pip setuptools wheel cython
 pip install misaki[ja]
 ```
+
+For development, download UniDic-Lite dictionary for Fugashi.
+
+```bash
+pip install fugashi[unidic-lite]
+python -m unidic download
+```
+
+For production, download UniDic dictionary for Fugashi.
+
+```bash
+pip install fugashi[unidic]
+python -m unidic download
+```
+
+[Fugashi on Github](https://github.com/polm/fugashi)
+
+[An Overview of Japanese Tokenizer Dictionaries](https://www.dampfkraft.com/nlp/japanese-tokenizer-dictionaries.html)
 
 Install this package for Chinese (ZH) dubs.
 ```bash

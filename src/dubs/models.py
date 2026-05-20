@@ -39,6 +39,7 @@ class Voice(models.Model):
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='voices')
 	grade = models.CharField(max_length=2, default="", null=True, blank=True)
 	gender = models.CharField(max_length=6, choices=Gender.choices, default=Gender.MALE, null=True, blank=True)
+	default = models.BooleanField(default=False)
 	enabled = models.BooleanField(default=True)
 
 	class Meta:

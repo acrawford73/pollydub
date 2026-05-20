@@ -58,7 +58,7 @@ class DubQueueView(LoginRequiredMixin, FormView):
 				calculate_checksum_task.s(),
 			).apply_async()
 			queued += 1
-			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code.upper()}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
+			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
 
 		messages.success(self.request, f'Queued voiceover for {queued} language(s).')
 		return redirect(reverse('media-detail', kwargs={'pk': self.media.pk}) + '#nav-dubs')
