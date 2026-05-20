@@ -8,6 +8,8 @@ from files.utils.ffmpeg import run_cmd, validate_audio_file
 
 logger = logging.getLogger('dubs')
 
+BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
+
 
 def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp, metadata):
 	"""
