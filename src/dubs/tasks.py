@@ -130,7 +130,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# Gets a new filename: *_aaaaaaa.mp3
 		try:
 			with open(dub_media_path, 'rb') as f:
-				dub.dub_file.save(dub_media_path.name, File(f), save=False)  # Copies file, SQL Update not done yet
+				dub.dub_file.save(dub_file, File(f), save=False)  # Copies file, SQL Update not done yet
 				dub.save(update_fields=['dub_file'])  # SQL Update with new file path
 			logger.debug(f"Dub audio file saved to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}")
 		except Exception as e:
