@@ -11,3 +11,4 @@ globs: **/*.py
 - Do not use underscore character at the beginning of a function name.
 - Structure your project in a modular way using Django apps to promote reusability and separation of concerns.
 - Follow Django's "Convention Over Configuration" principle for reducing boilerplate code.
+- Keep logger commands on the same line. Do not split logger commands into multiple lines.
