@@ -4,6 +4,8 @@ from pathlib import Path
 
 from django.conf import settings
 
+logger = logging.getLogger('dubs')
+
 from files.models import Media
 from translations.models import Translation, TranslationSegment
 from dubs.models import Voice
@@ -13,14 +15,13 @@ from dubs.utils.ffmpeg import create_dub_audio_file
 from kokoro import KPipeline
 import soundfile as sf
 import torch
-
 # make sure torch is cpu only and 2 cores only
 # 4 cores for testing
-torch.set_num_threads(4)
-torch.set_num_interop_threads(4)
+torch.set_num_threads(settings.TORCH_NUM_THREADS)
+torch.set_num_interop_threads(settings.TORCH_NUM_INTEROP_THREADS)
 torch.set_grad_enabled(False)
 
-# Kokoro model codes:
+## Kokoro model codes:
 # US 'a' => American English
 # GB 'b' => British English
 # ES 'e' => Spanish es
@@ -31,7 +32,11 @@ torch.set_grad_enabled(False)
 # PB 'p' => Brazilian Portuguese pt-br
 # ZH 'z' => Mandarin Chinese: pip install misaki[zh]
 
-logger = logging.getLogger('dubs')
+## Kokoro voice grades:
+# Grade A: Premium quality, suitable for long-form narration and content creation
+# Grade B: Good quality, suitable for most use cases
+# Grade C: Acceptable quality, functional for short-form content
+# Grade D: Basic quality, suitable for notifications and short prompts
 
 KOKORO_MODELS_PATH = Path(settings.KOKORO_MODELS_PATH)
 KOKORO_SPEED = settings.KOKORO_SPEED
@@ -41,7 +46,7 @@ KOKORO_LANG_CODES = {
 	'fr': 'f',
 	'hi': 'h',
 	'it': 'i',
-	'ja': 'j', # not supported yet due to pyopenjtalk installation issues
+	'ja': 'j',
 	'pb': 'p',
 	'zh': 'z',
 }
@@ -73,6 +78,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	Combines them into a single mp3 file.
 	Returns the path to the finished dub audio MP3 file.
 	https://github.com/hexgrad/kokoro
+	https://deepwiki.com/hexgrad/kokoro/1-overview
 	"""
 	media = Media.objects.get(pk=media_id)
 	metadata = media.metadata

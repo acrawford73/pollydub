@@ -37,16 +37,16 @@ class Voice(models.Model):
 	voice_name = models.CharField(max_length=50, default='', null=False, blank=False)
 	voice_name_kokoro = models.CharField(max_length=50, default='', null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='voices')
-	grade = models.CharField(max_length=2, default="", null=True, blank=True)
+	grade = models.CharField(max_length=2, default='', null=True, blank=True)
 	gender = models.CharField(max_length=6, choices=Gender.choices, default=Gender.MALE, null=True, blank=True)
+	style = models.CharField(max_length=50, default='', null=True, blank=True)
 	default = models.BooleanField(default=False)
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
-		ordering = ['voice_name']
+		ordering = ['language', 'grade', 'voice_name']
 	def __str__(self):
-		return f"{self.voice_name}, {self.gender}, {self.grade}"
-		#return f"{self.voice_name}, {self.language.language_code.upper()}, {self.gender}, {self.grade}"
+		return f"{self.language.language_code.upper()}, {self.voice_name}, {self.gender}, {self.grade}, {self.style}"
 
 
 class Dub(models.Model):

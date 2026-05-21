@@ -17,7 +17,7 @@ class DubAdmin(admin.ModelAdmin):
 @admin.register(Voice)
 class VoiceAdmin(admin.ModelAdmin):
 	list_display = ['voice_name', 'voice_name_kokoro', 'language', 'gender', 'grade', 'default', 'enabled']
-	search_fields = ['voice_name']
+	search_fields = ['voice_name', 'voice_name_kokoro', 'style']
 	list_filter = ['language', 'gender', 'default', 'enabled']
 	class Meta:
 		model = Voice

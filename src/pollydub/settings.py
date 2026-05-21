@@ -367,6 +367,9 @@ FFMPEG_THREADS = config('FFMPEG_THREADS')
 # The maximum duration of audio to extract for language detection
 EXTRACT_AUDIO_LIMIT = int(config('EXTRACT_AUDIO_LIMIT', default=300))
 
+# TORCH
+TORCH_NUM_THREADS = int(config('TORCH_NUM_THREADS', default=4))
+TORCH_NUM_INTEROP_THREADS = int(config('TORCH_NUM_INTEROP_THREADS', default=4))
 
 # WHISPER
 # Local options: tiny, base, small

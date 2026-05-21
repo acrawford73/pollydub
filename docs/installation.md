@@ -318,7 +318,7 @@ python manage.py migrate
 python manage.py collectstatic
 ```
 
-3. Create the first admin user for Django.
+3. Create the first hard-to-guess admin user for Django.
 
 ```bash
 python manage.py createsuperuser
@@ -342,10 +342,10 @@ chmod +x fixtures_setup.sh
 The fixtures setup script can be removed after successfully loaded.
 
 ```bash
-rm fixtures_setup.sh
+rm ~/home/django/pollydub/src/fixtures_setup.sh
 ```
 
-## Setup Celery and Gunicorn Systemd Services
+## Setup Celery, Celery Beat, Flower, and Gunicorn Systemd Services
 
 Instructions are in the files `docs/celery.md` and `docs/gunicorn.md` respectively.
 
@@ -382,6 +382,22 @@ drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Roboto_Mono
 drwxr-xr-x 2 ubuntu ubuntu 4.0K Apr  8 06:17 source-sans-pro
 drwxr-xr-x 3 ubuntu ubuntu 4.0K Apr  8 06:17 Vazirmatn
 ```
+
+## Setup Faster-Whisper
+
+Follow the instructions in `docs/whisper.md`.
+
+## Setup Argos Translate
+
+Follow the instructions in `docs/argos_translate.md`.
+
+## Setup Kokoro TTS
+
+Follow the instructions in `docs/kokoro.md`.
+
+## Setup Security
+
+Follow the instructions in `docs/security.md`.
 
 ## Server Configuration Guide
 
