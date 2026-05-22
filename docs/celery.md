@@ -2,7 +2,9 @@
 
 ## Installation
 
-Celery is installed as a Pip packages, included in the `requirements.txt` file.
+Celery is installed with Pip packages, included in the `requirements.txt` file.
+
+To install directly:
 
 ```bash
 pip install celery django-celery-beat django_celery_results flower
@@ -10,7 +12,7 @@ pip install celery django-celery-beat django_celery_results flower
 
 ## Configuration
 
-Create the log folder for Celery, and set ownership the same `django` user.
+Create the log folder for Celery, and set ownership as the same `django` user.
 
 ```bash
 sudo mkdir -p /var/log/celery

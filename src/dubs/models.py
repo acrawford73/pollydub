@@ -18,11 +18,6 @@ from languages.models import Language
 
 
 
-def dub_path(instance, filename):
-	user_id = instance.owner.id
-	return f"{user_id}/dubs/{filename}"
-
-
 class Voice(models.Model):
 	""" 
 	Voice models for dubbing/voiceovers.
@@ -51,6 +46,12 @@ class Voice(models.Model):
 		else:
 			return f"{self.language.language_code.upper()}, {self.voice_name}, {self.gender}, {self.grade}, {self.style}"
 
+
+def dub_path(instance, filename):
+	user_id = instance.owner.id
+	return f"{user_id}/dubs/{filename}"
+
+
 class Dub(models.Model):
 	""" Model for storing audio dubs of media content """
 	class Status(models.TextChoices):
@@ -62,7 +63,7 @@ class Dub(models.Model):
 
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
-	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')  # delete dubs if video is deleted
+	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
 	dub_file = models.FileField(upload_to=dub_path, null=True, blank=True)
 	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, related_name='dub_voices')

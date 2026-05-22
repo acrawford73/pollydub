@@ -32,28 +32,61 @@ from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 logger = logging.getLogger('encodes')
 
 
+
+def redirect_encode_form_errors(request, media, form):
+	for error in form.non_field_errors():
+		messages.error(request, error)
+	for errors in form.errors.values():
+		for error in errors:
+			messages.error(request, error)
+	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
+
 def queue_translation_encode(request, pk, subtitle_type):
 	"""Validate language selection and queue a translation encode task."""
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
 	form = EncodeSelectTranslationForm(request.POST, media=media)
 	if not form.is_valid():
-		for error in form.non_field_errors():
-			messages.error(request, error)
-		for errors in form.errors.values():
-			for error in errors:
-				messages.error(request, error)
+		return redirect_encode_form_errors(request, media, form)
+
+	languages = form.cleaned_data['language']
+	if len(languages) != 1:
+		messages.error(request, 'Select only one language for Hard or Soft Subs.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
-	lang = form.cleaned_data['language']
+	lang = languages[0]
 	stt_type = Encode.SttType.TRANSLATION
 
-	chain(encode_caption_task.s(media.id, stt_type, subtitle_type, lang.id), calculate_checksum_task.s(),).apply_async()
+	chain(encode_caption_task.s(media.id, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
 	
 	logger.debug(
 		f"EncodeQueueTranslationView, encode task queued: subtitle_type={subtitle_type}, "
 		f"target_language={lang.language_code.upper()}, media={media.id}, user={request.user.id}"
 	)
-	messages.success(request, f'Queued {subtitle_type} encode for {lang}.')
+	# messages.success(request, f'Queued {subtitle_type} encode for {lang}.')
+	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
+
+def queue_translation_multisub_encode(request, pk):
+	"""Validate language selection and queue a multi-subtitle translation encode task."""
+	media = get_object_or_404(Media, pk=pk, owner=request.user)
+	form = EncodeSelectTranslationForm(request.POST, media=media)
+	if not form.is_valid():
+		return redirect_encode_form_errors(request, media, form)
+
+	languages = form.cleaned_data['language']
+	language_ids = [lang.id for lang in languages]
+	stt_type = Encode.SttType.TRANSLATION
+	subtitle_type = Encode.SubtitleType.MULTISUB
+
+	chain(
+		encode_caption_task.s(media.id, stt_type, subtitle_type, language_ids),
+		calculate_checksum_task.s(),
+	).apply_async()
+
+	language_names = ', '.join(str(lang) for lang in languages)
+	logger.debug(f"EncodeQueueTranslationMultiSubView, encode task queued: subtitle_type={subtitle_type}, target_languages={language_names}, media={media.id}, user={request.user.id}")
+	# messages.success(request, f'Queued {subtitle_type} encode for {language_names}.')
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 
@@ -110,11 +143,10 @@ class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
 	Uses ffmpeg.py: encode_multisub()
 	"""
 	def get(self, request, pk):
-		media = get_object_or_404(Media, pk=pk, owner=request.user)
-		stt_type = Encode.SttType.TRANSLATION
-		subtitle_type = Encode.SubtitleType.MULTISUB
-		chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
-		return redirect('media-detail', pk=media.id)
+		return redirect('media-detail', pk=pk)
+
+	def post(self, request, pk):
+		return queue_translation_multisub_encode(request, pk)
 
 
 class EncodeListView(OwnerListView):

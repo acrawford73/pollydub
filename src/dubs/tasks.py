@@ -3,11 +3,10 @@ import uuid
 import datetime
 import logging
 import tempfile
+from pathlib import Path
 
 from celery import shared_task, chain, group, Task
 from django.conf import settings
-from pathlib import Path
-
 from django.utils import timezone
 from django.core.files import File
 from django.db import transaction

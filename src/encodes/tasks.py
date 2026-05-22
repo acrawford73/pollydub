@@ -66,7 +66,7 @@ class BaseTaskWithRetry(Task):
 
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_id=None):
+def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_ids=None):
 	"""
 	Add Transcribed or Translated Subtitles into the video stream.
 	Returns the new Encode record id.
@@ -90,6 +90,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 	logger.info(f"Starting encode task: task=encode_caption_task, subtitle_type={subtitle_type}, stt_type={stt_type}, media={media_id}, user={user_id}")
 
+	translations = None
 	if stt_type == Encode.SttType.TRANSCRIPTION:
 		try:
 			transcription = Transcription.objects.select_related('owner', 'original_language__font').get(media=media)
@@ -101,23 +102,36 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.error(f"Transcription not found: media={media_id}, user={user_id}")
 			raise RuntimeError("Transcription not found for requested language.")
 	else:
-		try:
-			translation_filter = {
-				'media': media,
-				'status': Translation.Status.COMPLETE,
-			}
-			if target_language_id:
-				translation_filter['target_language_id'] = target_language_id
-			translation = Translation.objects.select_related(
-				'owner', 'target_language__font',
-			).get(**translation_filter)
+		if not target_language_ids:
+			logger.error(f"Target language IDs required for translation encode: media={media_id}, user={user_id}")
+			raise RuntimeError("Target language IDs required for translation encodes.")
+
+		if subtitle_type in (Encode.SubtitleType.HARDSUB, Encode.SubtitleType.SOFTSUB) and len(target_language_ids) != 1:
+			logger.error(f"HardSub and SoftSub require exactly one target language: media={media_id}, target_language_ids={target_language_ids}, user={user_id}")
+			raise RuntimeError("HardSub and SoftSub require exactly one target language.")
+
+		translation_records = list(
+			Translation.objects.select_related('owner', 'target_language__font').filter(
+				media=media,
+				status=Translation.Status.COMPLETE,
+				target_language_id__in=target_language_ids,
+			).order_by('target_language__language_name')
+		)
+		if len(translation_records) != len(target_language_ids):
+			logger.error(f"Translation not found for one or more languages: media={media_id}, target_language_ids={target_language_ids}, user={user_id}")
+			raise RuntimeError("Translation not found for one or more requested languages.")
+
+		if subtitle_type == Encode.SubtitleType.MULTISUB or len(translation_records) > 1:
+			translations = translation_records
+			language = translations[0].target_language
+			language_code = '_'.join(translation.target_language.language_code for translation in translations)
+			logger.debug(f"Translations found for MultiSub: media={media_id}, languages={language_code}, user={user_id}")
+		else:
+			translation = translation_records[0]
 			segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 			language = translation.target_language
 			language_code = language.language_code
 			logger.debug(f"Translation found: translation={translation.id}, media={media_id}, language={language_code}, user={user_id}")
-		except Translation.DoesNotExist:
-			logger.error(f"Translation not found: media={media_id}, target_language={target_language_id}, user={user_id}")
-			raise RuntimeError("Translation not found for requested language.")
 
 	media.status = Media.Status.ENCODING
 	media.save(update_fields=['status'])
@@ -163,32 +177,46 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 	# Phase 3: SRT + FFmpeg (temp file auto-deletes when context exits)
 	try:
-		with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
-			temp_srt_path = temp_srt_file.name
-			create_srt_file(segments, temp_srt_path)
-			logger.debug(f"SRT data written to temporary file: path={temp_srt_path}, language={language_code}, media={media_id}, user={user_id}")
-			
-			started_at = timezone.now()
+		started_at = timezone.now()
 
-			if subtitle_type == Encode.SubtitleType.HARDSUB:
-				logger.debug(f"Creating HardSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
-				encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.font.font_name)
-			
-			elif subtitle_type == Encode.SubtitleType.SOFTSUB:
-				logger.debug(f"Creating SoftSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
-				encoded_abs_path = ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
-			
-			elif subtitle_type == Encode.SubtitleType.MULTISUB:
-				# need a tuple of selected language objects and srt paths from the form submission
-				# Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
+		if subtitle_type == Encode.SubtitleType.MULTISUB and translations:
+			temp_srt_files = []
+			try:
+				srt_paths = []
+				selected_languages = []
+				for translation in translations:
+					translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
+					temp_srt_file = tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=False, suffix='.srt', dir=tempfile.gettempdir())
+					temp_srt_files.append(temp_srt_file)
+					create_srt_file(translation_segments, temp_srt_file.name)
+					srt_paths.append(temp_srt_file.name)
+					selected_languages.append(translation.target_language)
+					logger.debug(f"SRT data written to temporary file: path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
-				logger.debug(f"Creating MultiSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
+				logger.debug(f"Creating MultiSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, languages={language_code}, user={user_id}")
 				encoded_abs_path = ffmpeg.encode_multisub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
+			finally:
+				for temp_srt_file in temp_srt_files:
+					temp_srt_file.close()
+					Path(temp_srt_file.name).unlink(missing_ok=True)
+		else:
+			with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
+				temp_srt_path = temp_srt_file.name
+				create_srt_file(segments, temp_srt_path)
+				logger.debug(f"SRT data written to temporary file: path={temp_srt_path}, language={language_code}, media={media_id}, user={user_id}")
 
-			else:
-				logger.error(f"Invalid subtitle type: subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
-				raise RuntimeError(f"Invalid subtitle type: subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
-			
+				if subtitle_type == Encode.SubtitleType.HARDSUB:
+					logger.debug(f"Creating HardSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
+					encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.font.font_name)
+
+				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
+					logger.debug(f"Creating SoftSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
+					encoded_abs_path = ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
+
+				else:
+					logger.error(f"Invalid subtitle type: subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
+					raise RuntimeError(f"Invalid subtitle type: subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
+
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 	

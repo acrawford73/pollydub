@@ -35,39 +35,9 @@ class EncodeSelectTranscriptionForm(forms.Form):
 
 class EncodeSelectTranslationForm(forms.Form):
 	"""
-	Form for selecting a target language to encode from completed translations.
-	Rendered as radio buttons in the Encodes tab.
-	"""
-	language = forms.ModelChoiceField(
-		queryset=Language.objects.none(),
-		required=True,
-		label='Translation language',
-		widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
-	)
-
-	def __init__(self, *args, media=None, **kwargs):
-		super().__init__(*args, **kwargs)
-		if media is not None:
-			language_ids = {
-				translation.target_language_id
-				for translation in media.translations.all()
-				if translation.status == Translation.Status.COMPLETE
-			}
-			self.fields['language'].queryset = Language.objects.filter(
-				id__in=language_ids,
-			).order_by('language_name')
-		self.helper = FormHelper()
-		self.helper.form_method = 'post'
-		self.helper.add_input(Submit('submit', 'Create Video'))
-
-	@property
-	def has_language_choices(self):
-		return self.fields['language'].queryset.exists()
-
-
-class EncodeSelectTranslationMultiSubForm(forms.Form):
-	"""
-	Form for selecting multiple translation languages to encode as multi-subtitles.
+	Form for selecting target language(s) to encode from completed translations.
+	Rendered as checkboxes in the Encodes tab. HardSub and SoftSub accept one
+	language; MultiSub accepts one or more.
 	"""
 	language = forms.ModelMultipleChoiceField(
 		queryset=Language.objects.none(),

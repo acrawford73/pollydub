@@ -10,7 +10,7 @@ from django.views import View
 from django.views.generic import DeleteView, FormView
 from django.core.cache import caches
 
-from custom_auth.owner import OwnerDeleteView
+from custom_auth.owner import OwnerDeleteView, OwnerFormView
 
 from .models import Dub
 from files.models import Media
@@ -24,13 +24,14 @@ from .forms import DubSelectTranslationForm
 logger = logging.getLogger('dubs')
 
 
-class DubQueueView(LoginRequiredMixin, FormView):
+class DubQueueView(OwnerFormView):
 	"""
 	Queue dubbing tasks for a media from the Dubs tab checklist form.
 	POST /dubs/<media_uuid>/queue/
 	"""
 	form_class = DubSelectTranslationForm
 	http_method_names = ['get', 'post']
+	context_object_name = 'asset'
 
 	def dispatch(self, request, *args, **kwargs):
 		self.media = get_object_or_404(Media, pk=kwargs['pk'], owner=request.user)
@@ -60,7 +61,7 @@ class DubQueueView(LoginRequiredMixin, FormView):
 			queued += 1
 			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
 
-		messages.success(self.request, f'Queued voiceover for {queued} language(s).')
+		# messages.success(self.request, f'Queued voiceover for {queued} language(s).')
 		return redirect(reverse('media-detail', kwargs={'pk': self.media.pk}) + '#nav-dubs')
 
 	def form_invalid(self, form):
