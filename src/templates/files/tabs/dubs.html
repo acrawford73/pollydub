@@ -49,7 +49,7 @@
 			<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
 		{% endif %}
 		{% if d.dub_file %}
-			Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br />
+			Audio (MP3): <a href="{{ d.dub_file.url }}" download>Download</a><br /><br />
 			<audio src="{{ d.dub_file.url }}" controls></audio><br /><br />
 		{% endif %}
 	{% endfor %}

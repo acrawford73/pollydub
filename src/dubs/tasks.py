@@ -107,7 +107,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub_media_path = create_dub(
 			media.id, user_id, target_language_id, target_language_code, voice.voice_name_kokoro
 		)
-		
+
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 		logger.info(f"Successfully generated dubbed audio: runtime={runtime}s, path={dub_media_path}, task=dub_task, target_language={target_language_code}, media={media.id}, user={user_id}")
@@ -117,7 +117,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 	# Database: Persist results (update_or_create, save file, metadata, statuses)
 	dub = None
-	
+
 	try:
 		dub, created = Dub.objects.update_or_create(
 			media=media,
@@ -174,7 +174,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 		logger.info(f"Dub task completed: runtime={runtime}s, task=dub_task, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
 		return str(dub.id)
-		
+
 	except Exception as e:
 		logger.exception(f"Error processing dub task: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
 		if dub is not None:

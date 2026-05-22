@@ -14,6 +14,7 @@ from django.core.files import File
 from django.db import transaction
 
 from files.models import Media
+from dubs.models import Dub
 from encodes.models import Encode
 from languages.models import Language, Font
 from transcriptions.models import Transcription, TranscriptionSegment
@@ -66,7 +67,10 @@ class BaseTaskWithRetry(Task):
 # @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_id=None):
-	""" Add captions by burning into the video stream. """
+	"""
+	Add Transcribed or Translated Subtitles into the video stream.
+	Returns the new Encode record id.
+	"""
 	# Check that the media exists first
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -144,13 +148,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 	# Check if same Encode record exists already and delete old video file before creating new video
 	try:
-		old_encode = Encode.objects.get(
-			media=media,
-			owner=media.owner,
-			target_language=language,
-			stt_type=stt_type,
-			subtitle_type=subtitle_type
-		)
+		old_encode = Encode.objects.get(media=media, owner=media.owner, target_language=language, stt_type=stt_type, subtitle_type=subtitle_type)
 		# Delete old video encode_file if it exists
 		if old_encode.encode_file:
 			try:
@@ -223,51 +221,70 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		else:
 			logger.debug(f"Updated existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
 
-		# Save this encoded video file from /var/temp/encodes/user_id/*.mp4
-		encoded_filename = encode_path.name
-		with open(encoded_abs_path, 'rb') as f:
-			encode.encode_file.save(encoded_filename, File(f), save=False)
-			encode.save(update_fields=['encode_file'])
-
 		try:
-			# Validate the encoded video file
-			is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
-			if is_valid:
-				encode.status = Encode.Status.COMPLETE
-				encode.metadata = metadata or {}
-				encode.save(update_fields=['status', 'metadata'])
-				logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
-				logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
-				media.status = Media.Status.READY
-				media.save(update_fields=['status'])
-				logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-				Path(encoded_abs_path).unlink(missing_ok=True)
-				logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
-				logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
-				return encode.id
-			else:
-				logger.error(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
-				media.status = Media.Status.FAILED
-				media.last_error = error_message
-				media.save(update_fields=['status', 'last_error'])
-				encode.status = Encode.Status.FAILED
-				encode.last_error = error_message
-				encode.save(update_fields=['status', 'last_error'])
-				logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
-				logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
-				cleanup_encode_file(encoded_abs_path, media_id, user_id, "invalid metadata")
-				raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
+			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4
+			encoded_filename = encode_path.name
+			with open(encoded_abs_path, 'rb') as f:
+				encode.encode_file.save(encoded_filename, File(f), save=False)
+				encode.save(update_fields=['encode_file'])
+			logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
 		except Exception as e:
-			logger.exception(f"Failed to get metadata from encoded video: path={encode_path}, media={media_id}, user={user_id}")
-			encode.status = Encode.Status.FAILED
-			encode.last_error = str(e)
-			encode.save(update_fields=['status', 'last_error'])
-			logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
-			media.status = Media.Status.FAILED
-			media.save(update_fields=['status'])
-			logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
-			cleanup_encode_file(encoded_abs_path, media_id, user_id, "metadata exception")
-			raise RuntimeError(f"Failed to get metadata from encoded video: path={encode_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+			logger.exception(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
+			raise RuntimeError(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
+
+		encode.status = Encode.Status.COMPLETE
+		encode.save(update_fields=['status'])
+		logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
+		
+		try:
+			Path(encoded_abs_path).unlink(missing_ok=True)
+			logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
+		except Exception as e:
+			logger.exception(f"Error deleting temporary encoded file: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'")
+			raise RuntimeError(f"Error deleting temporary encoded file: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'") from e
+
+		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, encode={encode.id}, media={media_id}, user={user_id}")
+		return encode.id
+
+		# try:
+		# 	# Validate the encoded video file
+		# 	is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
+		# 	if is_valid:
+		# 		encode.status = Encode.Status.COMPLETE
+		# 		encode.metadata = metadata or {}
+		# 		encode.save(update_fields=['status', 'metadata'])
+		# 		logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
+		# 		logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
+		# 		media.status = Media.Status.READY
+		# 		media.save(update_fields=['status'])
+		# 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+		# 		Path(encoded_abs_path).unlink(missing_ok=True)
+		# 		logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
+		# 		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
+		# 		return encode.id
+		# 	else:
+		# 		logger.error(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
+		# 		media.status = Media.Status.FAILED
+		# 		media.last_error = error_message
+		# 		media.save(update_fields=['status', 'last_error'])
+		# 		encode.status = Encode.Status.FAILED
+		# 		encode.last_error = error_message
+		# 		encode.save(update_fields=['status', 'last_error'])
+		# 		logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
+		# 		logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
+		# 		cleanup_encode_file(encoded_abs_path, media_id, user_id, "invalid metadata")
+		# 		raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
+		# except Exception as e:
+		# 	logger.exception(f"Failed to get metadata from encoded video: path={encode_path}, media={media_id}, user={user_id}")
+		# 	encode.status = Encode.Status.FAILED
+		# 	encode.last_error = str(e)
+		# 	encode.save(update_fields=['status', 'last_error'])
+		# 	logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
+		# 	media.status = Media.Status.FAILED
+		# 	media.save(update_fields=['status'])
+		# 	logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
+		# 	cleanup_encode_file(encoded_abs_path, media_id, user_id, "metadata exception")
+		# 	raise RuntimeError(f"Failed to get metadata from encoded video: path={encode_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 	except Exception as e:
 		logger.exception(f"Error processing encoding results: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
 		if encode is not None:

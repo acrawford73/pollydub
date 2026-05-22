@@ -45,7 +45,7 @@
 		<form method="post" action="{% url 'encode-queue-translation-hardsub' asset.id %}">
 			{% csrf_token %}
 			<fieldset class="mb-3">
-				<legend class="form-label fs-6">Select translation language</legend>
+				<legend class="form-label fs-6">Select language:</legend>
 				{% for option in encode_translation_form.language %}
 					<div class="form-check">
 						{{ option.tag }}
