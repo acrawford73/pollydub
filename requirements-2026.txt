@@ -81,7 +81,7 @@ httpx==0.28.1
 huggingface_hub==0.36.2
 humanfriendly==10.0
 humanize==4.14.0
-idna==3.11
+idna==3.16
 importlib_metadata==8.7.1
 inflection==0.5.1
 Jinja2==3.1.6

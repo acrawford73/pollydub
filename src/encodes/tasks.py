@@ -232,62 +232,50 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.exception(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
 			raise RuntimeError(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
 
-		encode.status = Encode.Status.COMPLETE
-		encode.save(update_fields=['status'])
-		logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
-		media.status = Media.Status.READY
-		media.save(update_fields=['status'])
-		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-		
-		try:
-			Path(encoded_abs_path).unlink(missing_ok=True)
-			logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
-		except Exception as e:
-			logger.exception(f"Error deleting temporary encoded file: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error deleting temporary encoded file: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'") from e
+		# encode.status = Encode.Status.COMPLETE
+		# encode.save(update_fields=['status'])
+		# logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
+		# media.status = Media.Status.READY
+		# media.save(update_fields=['status'])
+		# logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+
+		# try:
+		# 	Path(encoded_abs_path).unlink(missing_ok=True)
+		# 	logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
+		# except Exception as e:
+		# 	logger.exception(f"Error deleting temporary encoded file: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'")
+		# 	raise RuntimeError(f"Error deleting temporary encoded file: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'") from e
 
 		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, encode={encode.id}, media={media_id}, user={user_id}")
 		return encode.id
 
-		# try:
-		# 	# Validate the encoded video file
-		# 	is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
-		# 	if is_valid:
-		# 		encode.status = Encode.Status.COMPLETE
-		# 		encode.metadata = metadata or {}
-		# 		encode.save(update_fields=['status', 'metadata'])
-		# 		logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
-		# 		logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
-		# 		media.status = Media.Status.READY
-		# 		media.save(update_fields=['status'])
-		# 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-		# 		Path(encoded_abs_path).unlink(missing_ok=True)
-		# 		logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
-		# 		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
-		# 		return encode.id
-		# 	else:
-		# 		logger.error(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
-		# 		media.status = Media.Status.FAILED
-		# 		media.last_error = error_message
-		# 		media.save(update_fields=['status', 'last_error'])
-		# 		encode.status = Encode.Status.FAILED
-		# 		encode.last_error = error_message
-		# 		encode.save(update_fields=['status', 'last_error'])
-		# 		logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
-		# 		logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
-		# 		cleanup_encode_file(encoded_abs_path, media_id, user_id, "invalid metadata")
-		# 		raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
-		# except Exception as e:
-		# 	logger.exception(f"Failed to get metadata from encoded video: path={encode_path}, media={media_id}, user={user_id}")
-		# 	encode.status = Encode.Status.FAILED
-		# 	encode.last_error = str(e)
-		# 	encode.save(update_fields=['status', 'last_error'])
-		# 	logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
-		# 	media.status = Media.Status.FAILED
-		# 	media.save(update_fields=['status'])
-		# 	logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
-		# 	cleanup_encode_file(encoded_abs_path, media_id, user_id, "metadata exception")
-		# 	raise RuntimeError(f"Failed to get metadata from encoded video: path={encode_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		# TODO: Add video metadata validation
+		# Validate the encoded video file
+		is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
+		if is_valid:
+			encode.status = Encode.Status.COMPLETE
+			encode.metadata = metadata or {}
+			encode.save(update_fields=['status', 'metadata'])
+			logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
+			media.status = Media.Status.READY
+			media.save(update_fields=['status'])
+			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+			logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
+			return encode.id
+		else:
+			logger.error(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
+			media.status = Media.Status.READY
+			media.last_error = error_message
+			media.save(update_fields=['status', 'last_error'])
+			logger.debug(f"Media status updated: status={media.status}, media={media_id}, user={user_id}")
+			encode.status = Encode.Status.FAILED
+			encode.last_error = error_message
+			encode.save(update_fields=['status', 'last_error'])
+			logger.debug(f"Encode status updated: status={encode.status}, media={media_id}, user={user_id}")
+			cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure: invalid metadata")
+			raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{error_message}'")
+
 	except Exception as e:
 		logger.exception(f"Error processing encoding results: media={media_id}, language={language_code}, user={user_id}, error='{e}'")
 		if encode is not None:
@@ -299,7 +287,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure")
+		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure: error processing encoding results")
 		raise RuntimeError(f"Error processing encoding results: media={media_id}, language={language_code}, user={user_id}, error='{str(e)}'") from e
 
 
