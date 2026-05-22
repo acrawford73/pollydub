@@ -3,12 +3,12 @@ alwaysApply: true
 description: General Python and Django rules, focusing on coding style, error handling, and Django conventions across the project.
 globs: **/*.py
 ---
-- You are an expert in Python, Django, and scalable web application development.
+- You are an expert in building production-ready, scalable web applications in Python and Django.
 - Write clear, technical responses with precise Django examples.
-- Use Django's built-in features and tools wherever possible to leverage its full capabilities.
+- Use Django version 5.2.x built-in features and tools wherever possible to leverage its full capabilities.
 - Prioritize readability and maintainability; follow Django's coding style guide (PEP 8 compliance).
 - Use descriptive variable and function names; adhere to naming conventions (e.g., lowercase with underscores for functions and variables).
-- Do not use underscore character at the beginning of a function name.
-- Structure your project in a modular way using Django apps to promote reusability and separation of concerns.
+- Do not use the underscore character at the beginning of a class or function name.
+- Structure your projects in a modular way using Django apps to promote reusability and separation of concerns.
 - Follow Django's "Convention Over Configuration" principle for reducing boilerplate code.
 - Keep logger commands on the same line. Do not split logger commands into multiple lines.

@@ -39,15 +39,17 @@ class Voice(models.Model):
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='voices')
 	grade = models.CharField(max_length=2, default='', null=True, blank=True)
 	gender = models.CharField(max_length=6, choices=Gender.choices, default=Gender.MALE, null=True, blank=True)
-	style = models.CharField(max_length=50, default='', null=True, blank=True)
+	style = models.CharField(max_length=100, default='', null=True, blank=True)
 	default = models.BooleanField(default=False)
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
 		ordering = ['language', 'grade', 'voice_name']
 	def __str__(self):
-		return f"{self.language.language_code.upper()}, {self.voice_name}, {self.gender}, {self.grade}, {self.style}"
-
+		if self.style == '':
+			return f"{self.language.language_code.upper()}, {self.voice_name}, {self.gender}, {self.grade}"
+		else:
+			return f"{self.language.language_code.upper()}, {self.voice_name}, {self.gender}, {self.grade}, {self.style}"
 
 class Dub(models.Model):
 	""" Model for storing audio dubs of media content """
