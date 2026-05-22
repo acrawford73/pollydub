@@ -232,23 +232,6 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.exception(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
 			raise RuntimeError(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
 
-		# encode.status = Encode.Status.COMPLETE
-		# encode.save(update_fields=['status'])
-		# logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
-		# media.status = Media.Status.READY
-		# media.save(update_fields=['status'])
-		# logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-
-		# try:
-		# 	Path(encoded_abs_path).unlink(missing_ok=True)
-		# 	logger.debug(f"Temporary encoded file deleted: path={encoded_abs_path}, media={media_id}, user={user_id}")
-		# except Exception as e:
-		# 	logger.exception(f"Error deleting temporary encoded file: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'")
-		# 	raise RuntimeError(f"Error deleting temporary encoded file: path={encoded_abs_path}, media={media_id}, user={user_id}, error='{e}'") from e
-
-		logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, encode={encode.id}, media={media_id}, user={user_id}")
-		return encode.id
-
 		# TODO: Add video metadata validation
 		# Validate the encoded video file
 		is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
@@ -261,6 +244,8 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			media.status = Media.Status.READY
 			media.save(update_fields=['status'])
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
+			
+			# Encoding task completed successfully
 			logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
 			return encode.id
 		else:
