@@ -235,6 +235,9 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		encode.status = Encode.Status.COMPLETE
 		encode.save(update_fields=['status'])
 		logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
+		media.status = Media.Status.READY
+		media.save(update_fields=['status'])
+		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 		
 		try:
 			Path(encoded_abs_path).unlink(missing_ok=True)
