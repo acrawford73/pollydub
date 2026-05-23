@@ -7,7 +7,7 @@ class LanguageAdmin(admin.ModelAdmin):
 	list_display = ['language_name', 'language_name_native', 'language_code', 'font', 
 		'transcribe', 'foreign_to_en', 'en_to_foreign', 'rtl', 'enabled']
 		# 'transcribe', 'foreign_to_en', 'foreign_to_en_model', 'en_to_foreign', 'en_to_foreign_model', 'rtl', 'enabled']
-	search_fields = ['language_name']
+	search_fields = ['language_name', 'notes']
 	list_filter = ['enabled', 'transcribe','en_to_foreign', 'foreign_to_en', 'foreign_to_foreign', 'rtl']
 	class Meta:
 		model = Language

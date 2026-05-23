@@ -69,6 +69,7 @@ class Language(models.Model):
 	# f_to_f_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation model to use for Foreign to Foreign translation.')
 	script = models.CharField(max_length=50, default='', null=True, blank=True, help_text='The script for the language.')
 	locale = models.CharField(max_length=20, default='', null=True, blank=True, help_text='The locale for the language.')
+	notes = models.TextField(default='', null=True, blank=True, help_text='Notes about the transcription and translation issues with the language models.')
 	enabled = models.BooleanField(default=True)
 
 	def get_absolute_url(self):
