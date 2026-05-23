@@ -158,7 +158,9 @@ class EncodeListView(OwnerListView):
 	ordering = ['-created_at']
 
 	def get_queryset(self):
-		return Encode.objects.filter(media__owner=self.request.user).select_related('media', 'owner')
+		qs = super().get_queryset()
+		qa = qs.select_related('media', 'owner')
+		return qs
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
@@ -173,7 +175,9 @@ class EncodeDetailView(OwnerDetailView):
 	context_object_name = 'asset'
 
 	def get_queryset(self):
-		return Encode.objects.filter(media__owner=self.request.user).select_related('media', 'owner')
+		qs = super().get_queryset()
+		qa = qs.select_related('media', 'owner')
+		return qs
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)

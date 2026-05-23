@@ -88,6 +88,7 @@ class Encode(models.Model):
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
 	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
 	subtitle_type = models.CharField(max_length=32, choices=SubtitleType.choices, default=SubtitleType.HARDSUB)
+	multisub_languages = models.JSONField(default=list, blank=True)
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
 	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)

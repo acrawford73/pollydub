@@ -24,7 +24,6 @@ from transcriptions.utils.srt_tools import format_ts
 from encodes.utils import ffmpeg
 from files.utils.ffmpeg import run_cmd
 
-
 logger = logging.getLogger('encodes')
 
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
@@ -196,13 +195,14 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				logger.debug(f"Creating MultiSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, languages={language_code}, user={user_id}")
 				encoded_abs_path = ffmpeg.encode_multisub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
 			finally:
+				# cleanup the temporary SRT files
 				for temp_srt_file in temp_srt_files:
 					temp_srt_file.close()
 					Path(temp_srt_file.name).unlink(missing_ok=True)
 		else:
 			with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
 				temp_srt_path = temp_srt_file.name
-				create_srt_file(segments, temp_srt_path)
+				create_srt_file(segments, temp_srt_file.name)
 				logger.debug(f"SRT data written to temporary file: path={temp_srt_path}, language={language_code}, media={media_id}, user={user_id}")
 
 				if subtitle_type == Encode.SubtitleType.HARDSUB:
@@ -232,6 +232,11 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	# Phase 4 - Database: Persist results (update_or_create, save file, metadata, statuses)
 	encode = None
 	try:
+		multisub_languages = (
+			list(target_language_ids)
+			if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids
+			else []
+		)
 		encode, created = Encode.objects.update_or_create(
 			media=media,
 			target_language=language,
@@ -242,6 +247,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				'started_at': started_at,
 				'finished_at': finished_at,
 				'runtime': runtime,
+				'multisub_languages': multisub_languages,
 			}
 		)
 		if created:

@@ -10,7 +10,11 @@
 
 {% if asset.media_type == "video" %}
 	{% for e in encodes %}
-		<strong>Language: </strong>{{ e.target_language }}<br />
+		{% if e.subtitle_type == "MultiSub" %}
+			<strong>Languages: </strong>{{ e.multisub_languages|join:", " }}<br />
+		{% else %}
+			<strong>Language: </strong>{{ e.target_language }}<br />
+		{% endif %}
 		<strong>Status: </strong>
 		{% if e.status == "Queued" %}
 			Queued ⏳
@@ -34,6 +38,7 @@
 		{% endif %}
 	{% endfor %}
 
+	<!-- TODO: change this to http post requests wit csrf token -->
 	{% if captions %}
 		<strong>From Transcription</strong><br />
 		<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a><br /><br />
@@ -42,7 +47,8 @@
 
 	{% if encode_translation_form.has_language_choices %}
 		<strong>From Translation</strong><br />
-		<form id="encode-translation-form" method="post" action="{% url 'encode-queue-translation-hardsub' asset.id %}">
+		<p>HardSubs and SoftSubs require exactly one language. MultiSubs can have multiple languages.</p>
+		<form id="encode-translation-form" method="post" action="{% url 'encode-queue-translation-softsub' asset.id %}">
 			{% csrf_token %}
 			<fieldset class="mb-3">
 				<legend class="form-label fs-6">Select language(s):</legend>
