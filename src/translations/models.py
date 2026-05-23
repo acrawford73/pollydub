@@ -139,10 +139,11 @@ class TranslationSentence(models.Model):
 
 class TranslationMap(models.Model):
 	""" 
-	Language translation mappings to translation models.
-	Assumes some translation models will work better with some languages.
-	Argos Translate models are available for specific language pairs.
+	Language pair mappings to translation model.
+	Assumes some text translation models will work better with some languages.
+	Argos Translate models are available for most language pairs.
 	Whisper models are available to translate Foreign to English pairs that Argos Translate does not support.
+	As of May 2026, Argos only supports ES to PT and PT to ES pairs for foreign to foreign translation.
 	"""
 	class TranslationModel(models.TextChoices):
 		ARGOS_MODEL = 'Argos'
@@ -154,6 +155,12 @@ class TranslationMap(models.Model):
 
 	class Meta:
 		ordering = ['language_to']
+		indexes = [
+			Index(fields=['language_from', 'language_to']),
+		]
+		constraints = [
+			models.UniqueConstraint(fields=['language_from', 'language_to'], name='unique_language_pair_translation_model'),
+		]
 	def __str__(self):
 		return f"{self.language_from.language_name} ({self.language_from.language_code.upper()}) to {self.language_to.language_name} ({self.language_to.language_code.upper()})"
 
@@ -186,9 +193,13 @@ class WhisperModel(models.Model):
 
 class ArgosModel(models.Model):
 	'''
-	List of language models supported from ArgosTranslate. 
-	https://www.argosopentech.com/argospm/index/
+	List of language models supported from ArgosTranslate.
+	Argos model files are installed through 'argospm install' command.
 	https://github.com/argosopentech/argos-translate
+	List of available language pairs:
+	https://www.argosopentech.com/argospm/index/
+	NOTE: There are newer Italian models on Argos' Google Drive:
+	https://drive.google.com/drive/folders/11wxM3Ze7NCgOk_tdtRjwet10DmtvFu3i
 	'''
 	language_name = models.CharField(max_length=50, default="", blank=True)
 	model_name = models.CharField(max_length=50, null=True, blank=True)

@@ -51,6 +51,10 @@ class FontMap(models.Model):
 
 class Language(models.Model):
 	""" For any app models containing a language field. """
+	# class TranslationModel(models.TextChoices):
+	# 	ARGOS_MODEL = 'Argos'
+	# 	WHISPER_MODEL = 'Whisper'
+	
 	language_name = models.CharField(max_length=64, null=False, blank=False, help_text='The language name in English.')  # English, French
 	language_name_native = models.CharField(max_length=64, null=True, blank=True, help_text='The language name in its native language.')  # Francais
 	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True, help_text='The two or three digit language code as per ISO-639-1.')  # en, fr, etc.
@@ -58,8 +62,13 @@ class Language(models.Model):
 	rtl = models.BooleanField(default=False, help_text='Language written from right to left.')
 	transcribe = models.BooleanField(default=False, help_text='Transcribe with Whisper.')
 	en_to_foreign = models.BooleanField(default=False, help_text='Translate English to this Foreign language.')
+	# en_to_foreign_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation model to use for Foreign to English translation.')
 	foreign_to_en = models.BooleanField(default=False, help_text='Translate this Foreign language to English.')
+	# foreign_to_en_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation model to use for English to Foreign translation.')
 	foreign_to_foreign = models.BooleanField(default=False, help_text='Translate this Foreign language to another Foreign language.')
+	# f_to_f_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation model to use for Foreign to Foreign translation.')
+	script = models.CharField(max_length=50, default="", null=False, blank=False, help_text='The script for the language.')
+	locale = models.CharField(max_length=20, default="", null=False, blank=False, help_text='The locale for the language.')
 	enabled = models.BooleanField(default=True)
 
 	def get_absolute_url(self):
