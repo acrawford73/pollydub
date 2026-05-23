@@ -135,7 +135,7 @@ class TranscriptionConfidenceView(OwnerDetailView):
 @login_required
 def TranscriptionDownload(request, pk):
 	""" Download Captions (SRT) """
-	transcription = get_object_or_404(Transcription, pk=pk)
+	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
@@ -146,7 +146,7 @@ def TranscriptionDownload(request, pk):
 @login_required
 def TranscriptionDownloadText(request, pk):
 	""" Download Captions (TXT) """
-	transcription = get_object_or_404(Transcription, pk=pk)
+	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	segments_text = "\r\n".join([segment.text for segment in segments])
 	# arrange the text to have one complete sentence per line
@@ -178,7 +178,7 @@ def TranscriptionDownloadText(request, pk):
 @login_required
 def TranscriptionDownloadCSV(request, pk):
 	""" Download Captions (CSV): one segment per row. """
-	transcription = get_object_or_404(Transcription, pk=pk)
+	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	buffer = io.StringIO()
 	writer = csv.writer(buffer)
@@ -193,7 +193,7 @@ def TranscriptionDownloadCSV(request, pk):
 @login_required
 def TranscriptionDownloadWord(request, pk):
 	""" Download Captions (Word document): text only, one sentence per line. """
-	transcription = get_object_or_404(Transcription, pk=pk)
+	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
 	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
 	segments_text = "\r\n".join([segment.text or "" for segment in segments])
 	segments_text = segments_text.replace("\r\n", " ")

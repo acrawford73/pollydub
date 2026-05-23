@@ -8,8 +8,8 @@ urlpatterns = [
 	path('translation/<uuid:pk>/srt/', views.TranslationDetailView.as_view(), name='translation-detail'),
 	path('translation/<uuid:pk>/text/', views.TranslationTextDetailView.as_view(), name='translation-detail-text'),
 	# path('translation/edit/<uuid:pk>/', views.TranslationUpdateView.as_view(), name='translation-update'),
-	# path('translation/delete/<uuid:pk>/', views.TranslationDeleteView.as_view(), name='translation-delete'),
-	
+	path('translation/delete/<uuid:pk>/', views.TranslationDeleteView.as_view(), name='translation-delete'),
+
 	path('translation/<uuid:pk>/confidence/', views.TranslationConfidenceView.as_view(), name='translation-confidence'),
 	path('translation/<uuid:pk>/confidence/graph/', views.TranslationConfidenceGraphView.as_view(), name='translation-confidence-graph'),
 
@@ -22,7 +22,7 @@ urlpatterns = [
 	path('translation/download/<uuid:pk>/docx/', views.TranslationDownloadWord, name='translation-download-docx'),
 
 	path('translation/<uuid:pk>/status.json', views.TranslationTaskStatusJSONView.as_view(), name='translation-status-json'),
-	
+
 	# path('translation/segment/', views.SegmentListView.as_view(), name='translation-segment-list'),
 	# path('translation/segment/<int:pk>/', views.SegmentDetailView.as_view(), name='translation-segment-detail'),
 	# path('translation/segment/edit/<int:pk>/', views.SegmentUpdateView.as_view(), name='translation-segment-update'),

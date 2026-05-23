@@ -111,7 +111,8 @@ class TranslationConfidenceView(OwnerDetailView):
 @login_required
 def TranslationDownload(request, pk):
 	""" Download Captions (SRT) """
-	translation = get_object_or_404(Translation, pk=pk)
+	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
+	# TODO change this to translation=translation
 	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
@@ -122,7 +123,8 @@ def TranslationDownload(request, pk):
 @login_required
 def TranslationDownloadText(request, pk):
 	""" Download Captions (TXT) """
-	translation = get_object_or_404(Translation, pk=pk)
+	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
+	# TODO change this to translation=translation
 	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
 	segments_text = "\r\n".join([segment.text for segment in segments])
 	# arrange the text to have one complete sentence per line
@@ -154,7 +156,8 @@ def TranslationDownloadText(request, pk):
 @login_required
 def TranslationDownloadCSV(request, pk):
 	""" Download Captions (CSV): one segment per row. """
-	translation = get_object_or_404(Translation, pk=pk)
+	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
+	# TODO change this to translation=translation
 	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
 	buffer = io.StringIO()
 	writer = csv.writer(buffer)
@@ -169,7 +172,8 @@ def TranslationDownloadCSV(request, pk):
 @login_required
 def TranslationDownloadWord(request, pk):
 	""" Download Captions (Word document): text only, one sentence per line. """
-	translation = get_object_or_404(Translation, pk=pk)
+	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
+	# TODO change this to translation=translation
 	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
 	segments_text = "\r\n".join([segment.text or "" for segment in segments])
 	segments_text = segments_text.replace("\r\n", " ")
@@ -339,18 +343,18 @@ class TranslationUpdateView(OwnerUpdateView):
 		return context
 
 
-# class TranslationDeleteView(OwnerDeleteView):
-# 	model = Translation
-# 	template_name = 'translations/translation_delete.html'
-# 	context_object_name = 'translation'
+class TranslationDeleteView(OwnerDeleteView):
+	model = Translation
+	template_name = 'translations/translation_delete.html'
+	context_object_name = 'translation'
 
-# 	def get_success_url(self):
-# 		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
+	def get_success_url(self):
+		return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
 
-# 	def get_context_data(self, **kwargs):
-# 		context = super().get_context_data(**kwargs)
-# 		context['page_title'] = 'Translation Delete'
-# 		return context
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Translation Delete'
+		return context
 
 
 # class SegmentListView(OwnerListView):
