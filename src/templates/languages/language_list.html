@@ -34,7 +34,7 @@
                 <td align="left">{{ asset.language_name_native }}</td>
                 <td>{{ asset.language_code }}</td>
                 <td>{{ asset.font.font_name }}</td>
-                <td>{{ asset.dub|yesno:"Yes,No" }}</td>
+                <td>{% if asset.dub == True %}Yes{% endif %}</td>
               </tr>
               {% endfor %}
             </tbody>
