@@ -24,6 +24,7 @@
                 <th>&nbsp;</th>
                 <th>Code</th>
                 <th>HardSub Font</th>
+                <th>Dubbing</th>
               </tr>
             </thead>
             <tbody>
@@ -33,6 +34,7 @@
                 <td align="left">{{ asset.language_name_native }}</td>
                 <td>{{ asset.language_code }}</td>
                 <td>{{ asset.font.font_name }}</td>
+                <td>{{ asset.dub|yesno:"Yes,No" }}</td>
               </tr>
               {% endfor %}
             </tbody>
