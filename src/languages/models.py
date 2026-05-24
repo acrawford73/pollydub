@@ -50,7 +50,11 @@ class FontMap(models.Model):
 # https://www.loc.gov/standards/iso639-2/php/code_list.php
 
 class Language(models.Model):
-	""" For any app models containing a language field. """
+	""" 
+	For any app models containing a language field. 
+	The transcribe, en_to_foreign, foreign_to_en, and foreign_to_foreign fields are used for the translation language drop-downs.
+	Disabled languages are not be available for use.
+	"""
 	# class TranslationModel(models.TextChoices):
 	# 	ARGOS_MODEL = 'Argos'
 	# 	WHISPER_MODEL = 'Whisper'
@@ -62,11 +66,11 @@ class Language(models.Model):
 	rtl = models.BooleanField(default=False, help_text='Language written from right to left.')
 	transcribe = models.BooleanField(default=False, help_text='Transcribe with Whisper.')
 	en_to_foreign = models.BooleanField(default=False, help_text='Translate English to this Foreign language.')
-	# en_to_foreign_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation model to use for Foreign to English translation.')
 	foreign_to_en = models.BooleanField(default=False, help_text='Translate this Foreign language to English.')
-	# foreign_to_en_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation model to use for English to Foreign translation.')
 	foreign_to_foreign = models.BooleanField(default=False, help_text='Translate this Foreign language to another Foreign language.')
-	# f_to_f_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation model to use for Foreign to Foreign translation.')
+	# en_to_foreign_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation models to use for Foreign to English translation.')
+	# foreign_to_en_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation models to use for English to Foreign translation.')
+	# f_to_f_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation models to use for Foreign to Foreign translation.')
 	script = models.CharField(max_length=50, default='', null=True, blank=True, help_text='The script for the language.')
 	locale = models.CharField(max_length=20, default='', null=True, blank=True, help_text='The locale for the language.')
 	notes = models.TextField(default='', null=True, blank=True, help_text='Notes about the transcription and translation issues with the language models.')
