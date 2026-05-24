@@ -9,6 +9,60 @@
 <p>File formats: MP4, MOV, MKV.</p>
 
 {% if asset.media_type == "video" %}
+
+	<!-- TODO: change this to http post requests wit csrf token -->
+	{% if captions %}
+	<strong>From Transcription</strong><br />
+	<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a> <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSubs</a><br /><br />
+	{% endif %}
+
+	{% if encode_translation_form.has_language_choices %}
+	<strong>From Translation</strong><br />
+	<p>HardSubs and SoftSubs require exactly one language. MultiSubs can have multiple languages.</p>
+	<form id="encode-translation-form" method="post" action="{% url 'encode-queue-translation-softsub' asset.id %}">
+		{% csrf_token %}
+		<fieldset class="mb-3">
+			<legend class="form-label fs-6">Select language(s):</legend>
+			{% for option in encode_translation_form.language %}
+				<div class="form-check">
+					{{ option.tag }}
+					<label class="form-check-label" for="{{ option.id_for_label }}">
+						{{ option.choice_label }}
+					</label>
+				</div>
+			{% endfor %}
+			{% if encode_translation_form.language.errors %}
+				<div class="text-danger small">{{ encode_translation_form.language.errors|join:", " }}</div>
+			{% endif %}
+		</fieldset>
+		<button type="submit" formaction="{% url 'encode-queue-translation-hardsub' asset.id %}" class="btn btn-primary encode-single-language-btn">HardSubs</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-softsub' asset.id %}" class="btn btn-primary encode-single-language-btn">SoftSubs</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-multisub' asset.id %}" class="btn btn-primary">MultiSubs</button>
+	</form>
+	<br /><br />
+	<script>
+		(function () {
+			const form = document.getElementById('encode-translation-form');
+			if (!form) {
+				return;
+			}
+			form.querySelectorAll('.encode-single-language-btn').forEach(function (button) {
+				button.addEventListener('click', function (event) {
+					const checked = form.querySelectorAll('input[name="language"]:checked');
+					if (checked.length !== 1) {
+						event.preventDefault();
+						alert('Please select only one language for Hard or Soft Subs.');
+					}
+				});
+			});
+		})();
+	</script>
+	{% endif %}
+
+	{% if not captions and not encode_translation_form.has_language_choices %}
+		<p>Complete a transcription or translation to encode subtitles.</p>
+	{% endif %}
+
 	{% for e in encodes %}
 		{% if e.subtitle_type == "MultiSub" %}
 			<strong>Languages: </strong>{{ e.multisub_languages|join:", " }}<br />
@@ -37,60 +91,6 @@
 			{% endif %}
 		{% endif %}
 	{% endfor %}
-
-	<!-- TODO: change this to http post requests wit csrf token -->
-	{% if captions %}
-		<strong>From Transcription</strong><br />
-		<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a><br /><br />
-		<a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSubs</a><br /><br />
-	{% endif %}
-
-	{% if encode_translation_form.has_language_choices %}
-		<strong>From Translation</strong><br />
-		<p>HardSubs and SoftSubs require exactly one language. MultiSubs can have multiple languages.</p>
-		<form id="encode-translation-form" method="post" action="{% url 'encode-queue-translation-softsub' asset.id %}">
-			{% csrf_token %}
-			<fieldset class="mb-3">
-				<legend class="form-label fs-6">Select language(s):</legend>
-				{% for option in encode_translation_form.language %}
-					<div class="form-check">
-						{{ option.tag }}
-						<label class="form-check-label" for="{{ option.id_for_label }}">
-							{{ option.choice_label }}
-						</label>
-					</div>
-				{% endfor %}
-				{% if encode_translation_form.language.errors %}
-					<div class="text-danger small">{{ encode_translation_form.language.errors|join:", " }}</div>
-				{% endif %}
-			</fieldset>
-			<button type="submit" formaction="{% url 'encode-queue-translation-hardsub' asset.id %}" class="btn btn-primary encode-single-language-btn">HardSubs</button>
-			<button type="submit" formaction="{% url 'encode-queue-translation-softsub' asset.id %}" class="btn btn-primary encode-single-language-btn">SoftSubs</button>
-			<button type="submit" formaction="{% url 'encode-queue-translation-multisub' asset.id %}" class="btn btn-primary">MultiSubs</button>
-		</form>
-		<script>
-			(function () {
-				const form = document.getElementById('encode-translation-form');
-				if (!form) {
-					return;
-				}
-				form.querySelectorAll('.encode-single-language-btn').forEach(function (button) {
-					button.addEventListener('click', function (event) {
-						const checked = form.querySelectorAll('input[name="language"]:checked');
-						if (checked.length !== 1) {
-							event.preventDefault();
-							alert('Please select only one language for Hard or Soft Subs.');
-						}
-					});
-				});
-			})();
-		</script>
-		<br /><br />
-	{% endif %}
-
-	{% if not captions and not encode_translation_form.has_language_choices %}
-		<p>Complete a transcription or translation to encode subtitles.</p>
-	{% endif %}
 
 {% else %}
 	<p>Subtitle encoding is only available for video files.</p>

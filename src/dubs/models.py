@@ -22,7 +22,7 @@ class Voice(models.Model):
 	""" 
 	Voice models for dubbing/voiceovers.
 	Kokoro-TTS has TTS models for creating voiceovers for video and audio files.
-	Voices available: EN-US, EN-GB, JA, KO, CN, ES, FR, HI, IT, PT-BR.
+	Voices available: EN-US, EN-GB, JA, CN, ES, FR, HI, IT, PT-BR.
 	https://huggingface.co/hexgrad/Kokoro-82M
 	https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 	"""
