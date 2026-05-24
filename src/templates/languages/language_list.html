@@ -24,10 +24,10 @@
                 <th>&nbsp;</th>
                 <th>Code</th>
                 <th>HardSub Font</th>
-                <th>Dubbing</th>
                 <th>F to EN</th>
                 <th>EN to F</th>
                 <th>F to F</th>
+                <th>Dubbing</th>
               </tr>
             </thead>
             <tbody>
@@ -37,10 +37,10 @@
                 <td align="left">{{ asset.language_name_native }}</td>
                 <td>{{ asset.language_code|upper }}</td>
                 <td>{{ asset.font.font_name }}</td>
-                <td>{% if asset.dub == True %}Yes{% endif %}</td>
                 <td>{% if asset.foreign_to_en == True %}Yes{% endif %}</td>
                 <td>{% if asset.en_to_foreign == True %}Yes{% endif %}</td>
                 <td>{% if asset.foreign_to_foreign == True %}Yes{% endif %}</td>
+                <td>{% if asset.dub == True %}Yes{% endif %}</td>
               </tr>
               {% endfor %}
             </tbody>
