@@ -1,0 +1,21 @@
+# CREDITS
+
+The following open-source softwares are being used for this project.
+
+- Debian or Ubuntu OS
+- Django Web Framework
+- Django Rest Framework
+- PostgreSQL
+- Redis
+- Nginx
+- Let's Encrypt TLS Certificates
+- OpenAI Whisper language models
+- Faster-Whisper
+- Whisperx and WAV2VEC alignment models
+- Argos Translate
+- Kokoro TTS
+- Torch
+- FFmpeg
+- Celery
+- Bootstrap 5
+- Noto Sans fonts
