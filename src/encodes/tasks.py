@@ -594,7 +594,7 @@ def cleanup_encode_temp_files_task(self):
 	"""
 	# change this to config values
 	encode_temp_path = Path(settings.ENCODES_TEMP_PATH)
-	logger.debug(f"Starting cleanup of encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}")
+	logger.debug(f"Starting cleanup of encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}")
 
 	now = timezone.now()
 	cleanup_hours_ago = now - timedelta(hours=settings.TEMP_CLEANUP_HOURS)
@@ -609,13 +609,13 @@ def cleanup_encode_temp_files_task(self):
 					if file.is_file() and file.stat().st_mtime < cleanup_hours_ago.timestamp():
 						file_path = file.path
 						file.unlink(missing_ok=True)
-						logger.debug(f"Deleted temporary encode file: task=cleanup_encode_temp_files_task, path={file_path}, user={user_id}")
+						logger.debug(f"Deleted temporary encode file: task=cleanup_encode_temp_files_task, path={file_path}")
 		else:
-			logger.error(f"Temporary encode folder not found: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}")
-			# raise RuntimeError(f"Temporary encode folder not found: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}")
+			logger.error(f"Temporary encode folder not found: task=cleanup_encode_temp_files_task, path={encode_temp_path}")
+			# raise RuntimeError(f"Temporary encode folder not found: task=cleanup_encode_temp_files_task, path={encode_temp_path}")
 	except Exception as e:
-		logger.exception(f"Error cleaning up encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Error cleaning up encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}, error='{e}'") from e
+		logger.exception(f"Error cleaning up encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, error='{e}'")
+		raise RuntimeError(f"Error cleaning up encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, error='{e}'") from e
 	
-	logger.info(f"Cleanup of encode temp files completed: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}")
+	logger.info(f"Cleanup of encode temp files completed: task=cleanup_encode_temp_files_task, path={encode_temp_path}")
 	return None
