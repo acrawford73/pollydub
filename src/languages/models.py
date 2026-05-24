@@ -71,6 +71,7 @@ class Language(models.Model):
 	# en_to_foreign_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation models to use for Foreign to English translation.')
 	# foreign_to_en_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation models to use for English to Foreign translation.')
 	# f_to_f_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL, help_text='The translation models to use for Foreign to Foreign translation.')
+	dub = models.BooleanField(default=False, help_text='Audio dubbing/voiceover supported for this language.')
 	script = models.CharField(max_length=50, default='', null=True, blank=True, help_text='The script for the language.')
 	locale = models.CharField(max_length=20, default='', null=True, blank=True, help_text='The locale for the language.')
 	notes = models.TextField(default='', null=True, blank=True, help_text='Notes about the transcription and translation issues with the language models.')
