@@ -234,14 +234,14 @@ def calculate_checksum_task(self, dub_id):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def cleanup_dub_temp_files_task(self, user_id):
+def cleanup_dub_temp_files_task(self):
 	"""
 	Cleanup dub temp files.
 	Deletes folders inside the dubs temp folder older than the configured hours.
 	Path: /var/tmp/dubs/<user_id>/<media_id>
 	"""
-	dub_temp_path = Path(settings.DUBS_TEMP_PATH) / f'{user_id}'
-	logger.debug(f"Starting cleanup of dub temp files: task=cleanup_dub_temp_files_task, path={dub_temp_path}, user={user_id}")
+	dub_temp_path = Path(settings.DUBS_TEMP_PATH)'
+	logger.debug(f"Starting cleanup of dub temp files: task=cleanup_dub_temp_files_task, path={dub_temp_path}")
 
 	now = timezone.now()
 	cleanup_hours_ago = now - timedelta(hours=settings.TEMP_CLEANUP_HOURS)
@@ -255,9 +255,9 @@ def cleanup_dub_temp_files_task(self, user_id):
 			dub_temp = (dub_temp_path / user_id) / media_id
 			if dub_temp.exists() and dub_temp.stat().st_mtime < cleanup_hours_ago.timestamp():
 				shutil.rmtree(dub_temp, ignore_errors=True)
-				logger.debug(f"Deleted temporary dub folder: task=cleanup_dub_temp_files_task, path={dub_temp}, media={media_id}, user={user_id}")
+				logger.debug(f"Deleted temporary dub folder: task=cleanup_dub_temp_files_task, path={dub_temp}")
 			else:
-				logger.error(f"Temporary dub folder not found: task=cleanup_dub_temp_files_task, path={dub_temp}, media={media_id}, user={user_id}")
+				logger.error(f"Temporary dub folder not found: task=cleanup_dub_temp_files_task, path={dub_temp}")
 
-	logger.info(f"Cleanup of dub temp files completed: task=cleanup_dub_temp_files_task, user={user_id}")
+	logger.info(f"Cleanup of dub temp files completed: task=cleanup_dub_temp_files_task, path={dub_temp_path}")
 	return None
