@@ -586,14 +586,14 @@ def calculate_checksum_task(self, encode_id):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def cleanup_encode_temp_files_task(self, user_id):
+def cleanup_encode_temp_files_task(self):
 	"""
 	Cleanup encode temp files.
 	Deletes files inside the encodes temp folder older than the configured hours.
-	Path: /var/temp/encodes/user_id/*.mp4
+	Path: /var/tmp/encodes/user_id/*.mp4
 	"""
 	# change this to config values
-	encode_temp_path = Path(settings.ENCODES_TEMP_PATH) / f'{user_id}'
+	encode_temp_path = Path(settings.ENCODES_TEMP_PATH)
 	logger.debug(f"Starting cleanup of encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}")
 
 	now = timezone.now()
@@ -602,11 +602,14 @@ def cleanup_encode_temp_files_task(self, user_id):
 	try:
 		# Delete all files inside the encode temp directory, older than the configured hours
 		if encode_temp_path.exists():
-			for file in encode_temp_path.iterdir():
-				if file.is_file() and file.stat().st_mtime < cleanup_hours_ago.timestamp():
-					file_path = file.path
-					file.unlink(missing_ok=True)
-					logger.debug(f"Deleted temporary encode file: task=cleanup_encode_temp_files_task, path={file_path}, user={user_id}")
+			# Get list of user_id folders inside the encode temp directory
+			user_ids = [f.name for f in encode_temp_path.iterdir() if f.is_dir()]
+			for user_id in user_ids:
+				for file in (encode_temp_path / user_id).iterdir():
+					if file.is_file() and file.stat().st_mtime < cleanup_hours_ago.timestamp():
+						file_path = file.path
+						file.unlink(missing_ok=True)
+						logger.debug(f"Deleted temporary encode file: task=cleanup_encode_temp_files_task, path={file_path}, user={user_id}")
 		else:
 			logger.error(f"Temporary encode folder not found: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}")
 			# raise RuntimeError(f"Temporary encode folder not found: task=cleanup_encode_temp_files_task, path={encode_temp_path}, user={user_id}")

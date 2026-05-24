@@ -49,6 +49,10 @@ class FontMap(models.Model):
 ## ISO 639
 # https://www.loc.gov/standards/iso639-2/php/code_list.php
 
+## Language native names
+# https://www.omniglot.com/language/names.htm
+
+
 class Language(models.Model):
 	""" 
 	For any app models containing a language field. 
