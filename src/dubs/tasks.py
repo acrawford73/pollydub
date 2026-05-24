@@ -240,7 +240,7 @@ def cleanup_dub_temp_files_task(self):
 	Deletes folders inside the dubs temp folder older than the configured hours.
 	Path: /var/tmp/dubs/<user_id>/<media_id>
 	"""
-	dub_temp_path = Path(settings.DUBS_TEMP_PATH)'
+	dub_temp_path = Path(settings.DUBS_TEMP_PATH)
 	logger.debug(f"Starting cleanup of dub temp files: task=cleanup_dub_temp_files_task, path={dub_temp_path}")
 
 	now = timezone.now()
