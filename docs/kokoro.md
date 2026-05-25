@@ -21,7 +21,7 @@ Kokoro trained voice models can be pre-downloaded from HuggingFace. [Kokoro-82M]
 
 - kokoro-v1_0.pth
 - config.json
-- voices/*.pt
+- voices/\*.pt
 
 ## Installation
 
