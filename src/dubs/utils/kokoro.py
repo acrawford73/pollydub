@@ -22,13 +22,14 @@ torch.set_num_interop_threads(settings.TORCH_NUM_INTEROP_THREADS)
 torch.set_grad_enabled(False)
 
 ## Kokoro model codes:
-# US 'a' => American English
+# US 'a' => American English: pip install misaki[en]
 # GB 'b' => British English
 # ES 'e' => Spanish es
 # FR 'f' => French fr-fr
 # IN 'h' => Hindi hi
 # IT 'i' => Italian it
 # JA 'j' => Japanese: pip install misaki[ja]
+# KO 'k' => Korean ko (BUT where are the voice models?)
 # PB 'p' => Brazilian Portuguese pt-br
 # ZH 'z' => Mandarin Chinese: pip install misaki[zh]
 
@@ -47,6 +48,7 @@ KOKORO_LANG_CODES = {
 	'hi': 'h',
 	'it': 'i',
 	'ja': 'j',
+	# 'ko': 'k',
 	'pb': 'p',
 	'zh': 'z',
 }

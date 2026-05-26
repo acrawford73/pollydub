@@ -24,7 +24,7 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 	# 	logger.warning(f"Audio bitrate is too low for dubbing: bitrate={audio_bitrate}, media={media_id}, user={user_id}")
 
 	dub_dir_temp = Path(dub_dir_temp)
-	wav_files = sorted(dub_dir_temp.glob("*.wav"), key=lambda p: int(p.stem))
+	wav_files = sorted(dub_dir_temp.glob('*.wav'), key=lambda p: int(p.stem))
 	if not wav_files:
 		logger.error(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
 		raise RuntimeError(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
@@ -50,14 +50,15 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 				concat_file.write(f"file '{path}'\n")
 
 		cmd = [
-			settings.FFMPEG_BIN, "-y",
-			"-f", "concat", "-safe", "0",
-			"-i", str(concat_list_path),
-			"-c:a", "libmp3lame",
-			"-b:a", "128k",
-			# "-b:a", f"{audio_bitrate // 1000}k",
+			settings.FFMPEG_BIN, '-y',
+			'-f', 'concat', '-safe','0',
+			'-i', str(concat_list_path),
+			'-c:a', 'libmp3lame',
+			'-b:a', '128k',
+			# '-b:a', f'{audio_bitrate // 1000}k',
 			str(dub_path),
 		]
+
 		run_cmd(cmd)
 		return str(dub_path)
 	except RuntimeError as e:

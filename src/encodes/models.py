@@ -15,6 +15,7 @@ from django.contrib.postgres.indexes import GinIndex
 
 from files.models import Media
 from languages.models import Language
+from dubs.models import DubType
 
 
 VIDEO_RESOLUTIONS = (
@@ -86,8 +87,10 @@ class Encode(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='encode_users')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
+	
 	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
 	subtitle_type = models.CharField(max_length=32, choices=SubtitleType.choices, default=SubtitleType.HARDSUB)
+	dub_type = models.ForeignKey(DubType, on_delete=models.PROTECT, related_name='encode_dub_types', null=True, blank=True, help_text='User selects the dub type for the encoded video.')
 	multisub_languages = models.JSONField(default=list, blank=True)
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
