@@ -14,6 +14,7 @@ python manage.py loaddata core/fixtures/core/loggerconfig.json
 python manage.py loaddata downloads/fixtures/downloads/platform.json
 
 python manage.py loaddata dubs/fixtures/dubs/voice.json
+python manage.py loaddata dubs/fixtures/dubs/dubtype.json
 
 python manage.py loaddata encodes/fixtures/encodes/encodeprofile.json
 

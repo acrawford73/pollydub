@@ -280,8 +280,7 @@ def encode_dub_voiceover(media_id, user_id, src_media_path, dubbed_audio_path, e
 		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
 
 	cmd = [
-		settings.FFMPEG_BIN, 
-		'-y',
+		settings.FFMPEG_BIN, '-y',
 		'-i', str(src_path),
 		'-i', str(dubbed_audio_path),
 	]
@@ -337,8 +336,7 @@ def encode_dub_replace(media_id, user_id, src_media_path, dubbed_audio_path, enc
 		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
 
 	cmd = [
-		settings.FFMPEG_BIN, 
-		'-y',
+		settings.FFMPEG_BIN, '-y',
 		'-i', str(src_path),
 		'-i', str(dubbed_audio_path),
 	]
@@ -406,8 +404,7 @@ def encode_subtitle_and_dub(media_id, user_id, src_media_path, subtitles_path, d
 		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
 
 	cmd = [
-		settings.FFMPEG_BIN, 
-		'-y',
+		settings.FFMPEG_BIN, '-y',
 		'-i', str(src_path),
 		'-i', str(subtitles_path),
 		'-i', str(dubbed_audio_path),
@@ -471,8 +468,7 @@ def encode_subtitles_and_dubs_multiple(media_id, user_id, src_media_path, subtit
 		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
 
 	cmd = [
-		settings.FFMPEG_BIN, 
-		'-y',
+		settings.FFMPEG_BIN, '-y',
 		'-i', str(src_path),
 		'-i', str(dubbed_audio_path),
 		for subtitles_path in subtitles_paths:
