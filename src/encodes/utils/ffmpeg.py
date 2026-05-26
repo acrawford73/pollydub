@@ -451,7 +451,7 @@ def encode_subtitles_and_dubs_multiple(media_id, user_id, src_media_path, subtit
 	subtitles_paths = subtitles_paths if isinstance(subtitles_paths, list) else [Path(subtitles_path) for subtitles_path in subtitles_paths]
 	dubbed_audio_path = dubbed_audio_path if isinstance(dubbed_audio_path, Path) else Path(dubbed_audio_path)
 	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
-	
+
 	src_path = source_path.resolve()
 	for subtitles_path in subtitles_paths:
 		subtitles_path = subtitles_path.resolve()
@@ -460,7 +460,7 @@ def encode_subtitles_and_dubs_multiple(media_id, user_id, src_media_path, subtit
 
 	dubbed_audio_path = dubbed_audio_path.resolve()
 	output_path = output_path.resolve()
-	
+
 	if not src_path.exists():
 		raise RuntimeError(f"Original media file not found: {src_path}, media={media_id}, user={user_id}")
 
@@ -470,21 +470,20 @@ def encode_subtitles_and_dubs_multiple(media_id, user_id, src_media_path, subtit
 	cmd = [
 		settings.FFMPEG_BIN, '-y',
 		'-i', str(src_path),
-		'-i', str(dubbed_audio_path),
-		for subtitles_path in subtitles_paths:
-			cmd.extend(['-i', str(subtitles_path)])
 	]
+	
+	for subtitles_path in subtitles_paths:
+		cmd.extend(['-i', str(subtitles_path)])
 
 	# Stream mappings
 	cmd.extend([
-		'-map', '0:v', # copy video
-		'-map', '0:a?',  # copy audio if present
-		'-map', '1:0',   # dubbed audio
+		'-map', '0:v',	# copy video
+		'-map', '0:a?',	# copy audio if present
 	])
 
-	for i, subtitles_path in enumerate(subtitles_paths):
-		cmd.extend(['-map', f'{i + 2}:0'])
-	
+	for dubbed_audio_path in dubbed_audio_paths:
+		cmd.extend(['-i', str(dubbed_audio_path)])
+
 	# Codecs
 	cmd.extend([
 		'-c:v', 'copy',
@@ -493,7 +492,7 @@ def encode_subtitles_and_dubs_multiple(media_id, user_id, src_media_path, subtit
 		'-c:s', 'mov_text',
 		'-af', 'loudnorm',
 	])
-	
+
 	# Final Output
 	cmd.extend([str(output_path)])
 
