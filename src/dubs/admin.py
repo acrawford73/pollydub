@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Dub, Voice
+from .models import Dub, Voice, DubType
 
 
 @admin.register(Dub)
@@ -21,3 +21,12 @@ class VoiceAdmin(admin.ModelAdmin):
 	list_filter = ['language', 'gender', 'default', 'enabled']
 	class Meta:
 		model = Voice
+
+
+@admin.register(DubType)
+class DubTypeAdmin(admin.ModelAdmin):
+	list_display = ['type_name']
+	search_fields = ['type_name']
+	list_filter = ['type_name']
+	class Meta:
+		model = DubType

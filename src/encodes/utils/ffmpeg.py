@@ -9,9 +9,21 @@ from django.conf import settings
 
 from files.utils.ffmpeg import run_cmd, probe
 
+from files.models import Media
+from dubs.models import Dub
+from encodes.models import Encode
+from languages.models import Language
+from transcriptions.models import Transcription
+from translations.models import Translation
 
 logger = logging.getLogger('encodes')
 
+BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
+
+
+# ------------------------------------------------------------
+# Encode Subtitles
+# ------------------------------------------------------------
 
 # FFmpeg H.264 Video Encoding Guide
 # https://trac.ffmpeg.org/wiki/Encode/H.264
@@ -227,6 +239,280 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 		logger.error(f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
+
+# ------------------------------------------------------------
+# Encoding with 'Dubbed Audio'
+# Three options:
+# 1. Voiceover - attenuate original language volume, merge dub audio with media audio stream. (Documentaries)
+# 2. Dub - replace audio stream with dub audio.
+# 3. Stream - insert dubbed audio into secondary audio stream(s).
+# ------------------------------------------------------------
+
+# ------------------------------------------------------------
+# Encode Dubbed Audio as Voiceover
+# ------------------------------------------------------------
+
+def encode_dub_voiceover(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
+	"""
+	METHOD 1: Voiceover - attenuate original language volume, merge dub audio with media audio stream. (Documentaries)
+	Encode the dubbed audio into the original media file.
+	Args:
+		media_id: Media ID
+		user_id: User ID
+		src_media_path: Original media file path
+		dubbed_audio_path: Dubbed audio file path
+		encode_path: Final output encode file path
+	Returns:
+		Path to the encoded media file
+	"""
+	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	dubbed_audio_path = dubbed_audio_path if isinstance(dubbed_audio_path, Path) else Path(dubbed_audio_path)
+	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+	
+	src_path = source_path.resolve()
+	dubbed_audio_path = dubbed_audio_path.resolve()
+	output_path = output_path.resolve()
+	
+	if not src_path.exists():
+		raise RuntimeError(f"Original media file not found: {src_path}, media={media_id}, user={user_id}")
+
+	if not dubbed_audio_path.exists():
+		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
+
+	cmd = [
+		settings.FFMPEG_BIN, 
+		'-y',
+		'-i', str(src_path),
+		'-i', str(dubbed_audio_path),
+	]
+
+	# Stream mappings
+	cmd.extend([
+		'-map', '0:v', # copy video
+		'-map', '0:a?',  # copy audio if present
+		'-map', '1:0',   # dubbed audio
+	])
+
+	# Codecs AAC audio
+	cmd.extend([
+		'-c:v', 'copy',
+		'-c:a', 'aac',
+		'-b:a', '128k',
+		'-af', 'loudnorm',
+	])
+
+	# Final Output
+	cmd.extend([str(output_path)])
+
+	try:
+		run_cmd(cmd)
+		logger.info(f"FFmpeg Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
+		return output_path
+	except RuntimeError as e:
+		logger.error(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+
+# ------------------------------------------------------------
+# Encode Dubbed Audio as Replacement
+# ------------------------------------------------------------
+
+def encode_dub_replace(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
+	"""
+	METHOD 2: Replace - replace audio stream with dub audio.
+	Replace the original audio stream wit	h the dubbed audio stream.
+	"""
+	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	dubbed_audio_path = dubbed_audio_path if isinstance(dubbed_audio_path, Path) else Path(dubbed_audio_path)
+	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+	
+	src_path = source_path.resolve()
+	dubbed_audio_path = dubbed_audio_path.resolve()
+	output_path = output_path.resolve()
+	
+	if not src_path.exists():
+		raise RuntimeError(f"Original media file not found: {src_path}, media={media_id}, user={user_id}")
+
+	if not dubbed_audio_path.exists():
+		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
+
+	cmd = [
+		settings.FFMPEG_BIN, 
+		'-y',
+		'-i', str(src_path),
+		'-i', str(dubbed_audio_path),
+	]
+
+	# Stream mappings
+	cmd.extend([
+		'-map', '0:v', # copy video
+		'-map', '1:0',   # dubbed audio
+	])
+
+	# Codecs AAC audio
+	cmd.extend([
+		'-c:v', 'copy',
+		'-c:a', 'aac',
+		'-b:a', '128k',
+		'-af', 'loudnorm',
+	])
+
+	# Final Output
+	cmd.extend([str(output_path)])
+
+	try:
+		run_cmd(cmd)
+		logger.info(f"FFmpeg Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
+		return output_path
+	except RuntimeError as e:
+		logger.error(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+
+# ------------------------------------------------------------
+# Encode Subtitle and Dubbed Audio
+# ------------------------------------------------------------
+
+def encode_subtitle_and_dub(media_id, user_id, src_media_path, subtitles_path, dubbed_audio_path, encode_path):
+	"""
+	Encode the subtitles and dubbed audio into the original media file.
+	Args:
+		media_id: Media ID
+		user_id: User ID
+		src_media_path: Original media file path
+		subtitles_path: Subtitles file path
+		dubbed_audio_path: Dubbed audio file path
+		encode_path: Final output encode file path
+	Returns:
+		Path to the encoded media file
+	"""
+	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	subtitles_path = subtitles_path if isinstance(subtitles_path, Path) else Path(subtitles_path)
+	dubbed_audio_path = dubbed_audio_path if isinstance(dubbed_audio_path, Path) else Path(dubbed_audio_path)
+	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+
+	src_path = source_path.resolve()
+	subtitles_path = subtitles_path.resolve()
+	dubbed_audio_path = dubbed_audio_path.resolve()
+	output_path = output_path.resolve()
+
+	if not src_path.exists():
+		raise RuntimeError(f"Original media file not found: {src_path}, media={media_id}, user={user_id}")
+
+	if not subtitles_path.exists():
+		raise RuntimeError(f"Subtitles file not found: {subtitles_path}, media={media_id}, user={user_id}")
+
+	if not dubbed_audio_path.exists():
+		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
+
+	cmd = [
+		settings.FFMPEG_BIN, 
+		'-y',
+		'-i', str(src_path),
+		'-i', str(subtitles_path),
+		'-i', str(dubbed_audio_path),
+	]
+
+	# Stream mappings
+	cmd.extend([
+		'-map', '0:v', # copy video
+		'-map', '0:a?',  # copy audio if present
+		'-map', '1:0',   # subtitles
+		'-map', '2:0',   # dubbed audio
+	])
+
+	# Codecs AAC Audio
+	cmd.extend([
+		'-c:v', 'copy',
+		'-c:a', 'aac',
+		'-b:a', '128k',
+		'-c:s', 'mov_text',
+		'-af', 'loudnorm',
+	])
+
+	# Final Output
+	cmd.extend([str(output_path)])
+
+	try:
+		run_cmd(cmd)
+		logger.info(f"FFmpeg Subtitles and Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, subtitles_path={subtitles_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
+		return output_path
+	except RuntimeError as e:
+		logger.error(f"FFmpeg Subtitles and Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, subtitles_path={subtitles_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg Subtitles and Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, subtitles_path={subtitles_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+
+# ------------------------------------------------------------
+# Encode Multiple Subtitles and Dubbed Audios
+# ------------------------------------------------------------
+
+def encode_subtitles_and_dubs_multiple(media_id, user_id, src_media_path, subtitles_paths, dubbed_audio_paths, encode_path):
+	"""
+	Encode the multiple subtitles and dubbed audio into the original media file.
+	"""
+	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	subtitles_paths = subtitles_paths if isinstance(subtitles_paths, list) else [Path(subtitles_path) for subtitles_path in subtitles_paths]
+	dubbed_audio_path = dubbed_audio_path if isinstance(dubbed_audio_path, Path) else Path(dubbed_audio_path)
+	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+	
+	src_path = source_path.resolve()
+	for subtitles_path in subtitles_paths:
+		subtitles_path = subtitles_path.resolve()
+		if not subtitles_path.exists():
+			raise RuntimeError(f"Subtitles file not found: {subtitles_path}, media={media_id}, user={user_id}")
+
+	dubbed_audio_path = dubbed_audio_path.resolve()
+	output_path = output_path.resolve()
+	
+	if not src_path.exists():
+		raise RuntimeError(f"Original media file not found: {src_path}, media={media_id}, user={user_id}")
+
+	if not dubbed_audio_path.exists():
+		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
+
+	cmd = [
+		settings.FFMPEG_BIN, 
+		'-y',
+		'-i', str(src_path),
+		'-i', str(dubbed_audio_path),
+		for subtitles_path in subtitles_paths:
+			cmd.extend(['-i', str(subtitles_path)])
+	]
+
+	# Stream mappings
+	cmd.extend([
+		'-map', '0:v', # copy video
+		'-map', '0:a?',  # copy audio if present
+		'-map', '1:0',   # dubbed audio
+	])
+
+	for i, subtitles_path in enumerate(subtitles_paths):
+		cmd.extend(['-map', f'{i + 2}:0'])
+	
+	# Codecs
+	cmd.extend([
+		'-c:v', 'copy',
+		'-c:a', 'aac',
+		'-b:a', '128k',
+		'-c:s', 'mov_text',
+		'-af', 'loudnorm',
+	])
+	
+	# Final Output
+	cmd.extend([str(output_path)])
+
+	try:
+		run_cmd(cmd)
+		logger.info(f"FFmpeg Subtitles and Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, subtitles_paths={subtitles_paths}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
+		return output_path
+	except RuntimeError as e:
+		logger.error(f"FFmpeg Subtitles and Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, subtitles_paths={subtitles_paths}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"FFmpeg Subtitles and Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, subtitles_paths={subtitles_paths}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+
+# ------------------------------------------------------------
+# Get Video Metadata from Encoded Video File
+# ------------------------------------------------------------
 
 def get_video_metadata(file_path):
 	""" 
