@@ -61,6 +61,7 @@ class BaseTaskWithRetry(Task):
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_captions_task(self, media_id, user_id, target_language, target_language_code):
 	"""
+	FOREIGN --> ENGLISH
 	Translates from the original language, Foreign to English.
 	NOTE: target_language is a foreign key
 	"""
@@ -201,6 +202,7 @@ from translations.utils.argos_local import ArgosTranslator
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_captions_task_foreign(self, media_id, user_id, target_language_id, target_language_code):
 	""" 
+	ENGLISH --> FOREIGN
 	Translate Captions Task for English to Foreign Languages only.
 	Can use alternative translation models.
 	"""

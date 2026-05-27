@@ -15,28 +15,41 @@ Prototype for transcription, translation, and subtitling into video.
 - Export original video with hardsub
 - Export original video with softsub
 - Export original video with multiple softsubs
+- Voice dubbing (TTS)
 
 ## Future functions
 
-- Voice dubbing (TTS)
 - Export original video with hardsub and dub
 - Export original video with softsub and dub
 - Export original video with multiple softsubs and dubs
-
-## Documentation
-
-Located in the `docs` folder.
 
 ## Terms
 
 - STT: Speech-To-Text, Transcription
 - TTS: Text-To-Speech
 - Dub: Fully replaced dialogue
-- Voice-over: Original speech still faintly audible
+- Voiceover: Dub added, original speech still faintly audible
 - M&E: Track Music and effects without dialogue
 - ADR: Re-recorded dialogue
 - Ducking: Lowering one audio source while another plays
 - Stem:	Isolated audio component
+
+## Documentation
+
+Located in the `docs` folder.
+
+- [api.md](docs/api.md)
+- [argos_translate.md](docs/argos_translate.md)
+- [celery.md](docs/celery.md)
+- [configuration.md](docs/configuration.md)
+- [develop.md](docs/develop.md)
+- [environment.md](docs/environment.md)
+- [fonts.md](docs/fonts.md)
+- [gunicorn.md](docs/gunicorn.md)
+- [installation.md](docs/installation.md)
+- [kokoro.md](docs/kokoro.md)
+- [security.md](docs/security.md)
+- [whisper.md](docs/whisper.md)
 
 ## Configuration Defaults
 

@@ -261,7 +261,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			with open(encoded_abs_path, 'rb') as f:
 				encode.encode_file.save(encoded_filename, File(f), save=False)
 				encode.save(update_fields=['encode_file'])
-			logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode file reference saved in database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
 		except Exception as e:
 			logger.exception(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
 			raise RuntimeError(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
@@ -274,7 +274,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			encode.metadata = metadata or {}
 			encode.save(update_fields=['status', 'metadata'])
 			logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
-			logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode file reference saved in database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
 			media.status = Media.Status.READY
 			media.save(update_fields=['status'])
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
@@ -487,7 +487,7 @@ def encode_captions_dubs_task(self, media_id, dub_id, stt_type, subtitle_type, t
 			with open(encoded_abs_path, 'rb') as f:
 				encode.encode_file.save(encoded_filename, File(f), save=False)
 				encode.save(update_fields=['encode_file'])
-			logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode file reference saved in database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
 		except Exception as e:
 			logger.exception(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
 			raise RuntimeError(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
@@ -500,7 +500,7 @@ def encode_captions_dubs_task(self, media_id, dub_id, stt_type, subtitle_type, t
 			encode.metadata = metadata or {}
 			encode.save(update_fields=['status', 'metadata'])
 			logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
-			logger.debug(f"Encode file saved in DB: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode file reference saved in database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
 			media.status = Media.Status.READY
 			media.save(update_fields=['status'])
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")

@@ -147,10 +147,10 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			with open(dub_media_path, 'rb') as f:
 				dub.dub_file.save(dub_filename, File(f), save=False)  # Copies file, SQL Update not done yet
 				dub.save(update_fields=['dub_file'])  # SQL Update with new file path
-			logger.debug(f"Dub audio file saved to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}")
+			logger.debug(f"Dub audio file reference saved to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}")
 		except Exception as e:
-			logger.exception(f"Error saving dub audio file to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error saving dub audio file to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
+			logger.exception(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
+			raise RuntimeError(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
 
 		# Remove the temporary dub audio file
 		try:

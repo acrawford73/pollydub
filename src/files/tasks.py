@@ -98,7 +98,7 @@ def extract_audio_task(self, media_id, user_id):
 				media.audio_file.save(audio_path.name, File(f), save=False)
 			# Updates the audio_file field in the DB
 			media.save(update_fields=['audio_file'])
-			logger.debug(f"Audio file saved: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+			logger.debug(f"Audio file reference saved to database: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 		except Exception:
 			logger.exception(f"Failed to extract or save audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 			raise

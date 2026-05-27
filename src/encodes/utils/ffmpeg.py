@@ -330,10 +330,12 @@ def encode_dub_replace(media_id, user_id, src_media_path, dubbed_audio_path, enc
 	output_path = output_path.resolve()
 	
 	if not src_path.exists():
-		raise RuntimeError(f"Original media file not found: {src_path}, media={media_id}, user={user_id}")
+		logger.error(f"Original media file not found: path={src_path}, media={media_id}, user={user_id}")
+		raise RuntimeError(f"Original media file not found: path={src_path}, media={media_id}, user={user_id}")
 
 	if not dubbed_audio_path.exists():
-		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
+		logger.error(f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}")
+		raise RuntimeError(f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}")
 
 	cmd = [
 		settings.FFMPEG_BIN, '-y',
