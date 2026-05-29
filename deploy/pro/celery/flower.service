@@ -16,8 +16,8 @@ Environment="DJANGO_SETTINGS_MODULE=pollydub.settings"
 WorkingDirectory=/home/ubuntu/pollydub/src
 
 ExecStart=/home/ubuntu/pollydub/bin/celery -A pollydub --broker=${REDIS_BROKER} --result-backend=${REDIS_CELERY_RESULT_BACKEND} flower \
-        --pidfile=${FLOWER_PID_FILE} --loglevel=${FLOWER_LOG_LEVEL} --logfile=${FLOWER_LOG_FILE} \
-        --address=127.0.0.1 --port=5555
+	--pidfile=${FLOWER_PID_FILE} --loglevel=${FLOWER_LOG_LEVEL} --logfile=${FLOWER_LOG_FILE} \
+	--address=127.0.0.1 --port=5555
 ExecStop=/bin/kill -s TERM $MAINPID
 ExecReload=/bin/kill -HTP $MAINPID
 

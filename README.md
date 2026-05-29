@@ -1,8 +1,10 @@
 # PollyDub
 
-Prototype for transcription, translation, and subtitling into video.
+Prototype for transcription, translation, dubbing, and subtitling into video.
 
-## Main functions
+The goal is to run the service self-contained (offline), meaning it is not dependent on any third-party service or API online. 
+
+## Main Functions
 
 - Upload video or audio
 - Extract audio for faster-whisper
@@ -17,7 +19,7 @@ Prototype for transcription, translation, and subtitling into video.
 - Export original video with multiple softsubs
 - Voice dubbing (TTS)
 
-## Future functions
+## Future Functions
 
 - Export original video with hardsub and dub
 - Export original video with softsub and dub
@@ -33,6 +35,32 @@ Prototype for transcription, translation, and subtitling into video.
 - ADR: Re-recorded dialogue
 - Ducking: Lowering one audio source while another plays
 - Stem:	Isolated audio component
+
+## Software Integrations
+
+- [Ubuntu Linux](https://www.ubuntu.com)
+- [Debian Linux](https://www.debian.org)
+- [PostgreSQL](https://www.postgresql.com)
+- [Nginx](https://www.nginx.org)
+- [Redis](https://www.redis.io)
+- [Django 5.2.x](https://www.djangoproject.com)
+- [Celery](https://docs.celeryq.dev/en/stable/django/first-steps-with-django.html)
+- [Gunicorn](https://gunicorn.org/)
+- [FFmpeg](https://ffmpeg.org/)
+- [Argos Translate](https://www.argosopentech.com/)
+- [Argos Translate language models](https://www.argosopentech.com/argospm/index/)
+- [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper)
+- [Whisper language models](https://huggingface.co/openai)
+- [WhisperX](https://github.com/m-bain/whisperX)
+- [WAV2VEC alignment models](https://github.com/facebookresearch/fairseq/tree/main/examples/wav2vec#wav2vec-20)
+- [HAProxy](https://www.haproxy.org)
+- [Kokoro-TTS](https://github.com/hexgrad/kokoro)
+- [Kokoro voice models](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)
+- [Bootstrap](https://getbootstrap.com)
+
+## Credits
+
+[CREDITS](`CREDITS`)
 
 ## Documentation
 

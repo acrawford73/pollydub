@@ -8,7 +8,7 @@ Django Python files follow this basic file structure.
 - Django specific packages
 - App custom_user, views, models, forms, tasks
 - App utilities
-- Logger
+- Logger app
 - Base paths
 - Functions
 - Classes

@@ -120,13 +120,13 @@ MARIAN_MODELS_PATH=/home/django/models/marian
 
 # Kokoro
 KOKORO_MODELS_PATH=/home/django/models/kokoro
-KOKORO_SPEED=0.8
+KOKORO_SPEED=0.7
 
 # Temp
 UPLOADS_TEMP_PATH=/var/tmp/uploads/
 DOWNLOADS_TEMP_PATH=/var/tmp/downloads/
 DUBS_TEMP_PATH=/var/tmp/dubs/
-ENCODES_TEMP_PATH=/var/temp/encodes/
+ENCODES_TEMP_PATH=/var/tmp/encodes/
 TEMP_CLEANUP_HOURS=24
 
 # Stripe

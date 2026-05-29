@@ -1,6 +1,6 @@
 # CREDITS
 
-The following open-source softwares are being used for this project.
+Thank you to the following open-source software projects which have been integrated into this project.
 
 - Debian or Ubuntu OS
 - Django Web Framework
@@ -19,3 +19,4 @@ The following open-source softwares are being used for this project.
 - Celery
 - Bootstrap 5
 - Noto Sans fonts
+- All Pip packages mentioned in requirements.txt

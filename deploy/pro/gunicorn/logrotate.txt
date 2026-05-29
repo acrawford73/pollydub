@@ -1,11 +1,11 @@
 # /etc/logrotate.d/gunicorn
 
 /var/log/gunicorn/*.log {
-    daily
-    missingok
-    rotate 14
-    compress
-    delaycompress
-    notifempty
-    copytruncate
+	daily
+	missingok
+	rotate 14
+	compress
+	delaycompress
+	notifempty
+	copytruncate
 }

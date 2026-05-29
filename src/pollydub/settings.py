@@ -77,7 +77,7 @@ else:
 	ALLOWED_HOSTS = config('DEBUG_ALLOWED_HOSTS', cast=Csv())
 	CORS_ALLOW_ALL_ORIGINS = True
 	CORS_ALLOW_CREDENTIALS = True
-	CORS_ALLOWED_ORIGINS = ['http://djangodev',]
+	CORS_ALLOWED_ORIGINS = ['http://pollydubdev',]
 	# In DEBUG mode, allow SAMEORIGIN for X-Frame-Options to allow debug toolbar
 	# This is safe because DEBUG mode is only for development
 	X_FRAME_OPTIONS = 'SAMEORIGIN'
