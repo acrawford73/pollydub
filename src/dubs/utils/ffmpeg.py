@@ -75,8 +75,8 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 
 		return str(dub_path), str(dub_path_preview)
 	except RuntimeError as e:
-		logger.error(f"Failed to create dub audio file: path={dub_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Failed to create dub audio file: path={dub_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		logger.error(f"Failed to create dub audio files: path={dub_path}, path_preview={dub_path_preview}, media={media_id}, user={user_id}, error='{e}'")
+		raise RuntimeError(f"Failed to create dub audio files: path={dub_path}, path_preview={dub_path_preview}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 	finally:
 		if concat_list_path is not None and concat_list_path.exists():
 			concat_list_path.unlink(missing_ok=True)

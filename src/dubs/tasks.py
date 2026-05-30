@@ -109,7 +109,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
-		logger.info(f"Successfully generated dubbed audio: runtime={runtime}s, path={dub_media_path}, task=dub_task, target_language={target_language_code}, media={media.id}, user={user_id}")
+		logger.info(f"Successfully generated dubbed audio: runtime={runtime}s, path={dub_media_path}, path_preview={dub_media_path_preview}, task=dub_task, target_language={target_language_code}, media={media.id}, user={user_id}")
 	except Exception as e:
 		logger.exception(f"Error generating dubbed audio: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"Error generating dubbed audio: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
@@ -137,12 +137,17 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# File that will be saved to the database
 		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
 		dub_dir.mkdir(parents=True, exist_ok=True)
+
 		dub_file = f"{media_id}_{target_language_code}_{voice.voice_name_kokoro}.wav"
 		dub_path = dub_dir / dub_file
+		dub_filename = dub_path.name
+		
+		dub_file_preview = f"{media_id}_{target_language_code}_{voice.voice_name_kokoro}.mp3"
+		dub_path_preview = dub_dir / dub_file_preview
+		dub_filename_preview = dub_path_preview.name
 
 		# Save the dub audio file to database
 		# Gets a new filename: *_aaaaaaa.wav
-		dub_filename = dub_path.name
 		try:
 			with open(dub_media_path, 'rb') as f:
 				dub.dub_file.save(dub_filename, File(f), save=False)  # Copies file, SQL Update not done yet
@@ -151,8 +156,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		except Exception as e:
 			logger.exception(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
 			raise RuntimeError(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
-
-		dub_filename_preview = dub_path_preview.name
+		
 		try:
 			with open(dub_media_path_preview, 'rb') as f:
 				dub.dub_file_preview.save(dub_filename_preview, File(f), save=False)  # Copies file, SQL Update not done yet
