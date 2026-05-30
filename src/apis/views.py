@@ -223,7 +223,7 @@ class DubListAPI(generics.ListAPIView):
 	""" API for list of encodes. """
 	serializer_class = DubSerializerList
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['status']
+	filterset_fields = ['status', 'target_language', 'voice']
 	ordering_fields = ['created_at']
 	ordering = ['-created_at']
 	
