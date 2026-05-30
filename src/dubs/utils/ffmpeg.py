@@ -15,6 +15,7 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 	"""
 	Generates the dub audio file used for inserting into the original video.
 	Matches the original audio bitrate from the media file metadata.
+	Also create a preview dub file in mp3 format.
 	"""
 
 	# Get the original bit rate from the media file metadata
@@ -29,10 +30,13 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 		logger.error(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
 		raise RuntimeError(f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}")
 
-	# Location of the generated dub audio mp3 file in media_files/media
+	# Location of the generated dub audio wav file in media_files/media
 	dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
 	dub_dir.mkdir(parents=True, exist_ok=True)
-	dub_file = f"{media_id}_{target_language_code}_{voice_name_kokoro}.mp3"
+
+	dub_file = f"{media_id}_{target_language_code}_{voice_name_kokoro}.wav"
+	dub_file_preview = f"{media_id}_{target_language_code}_{voice_name_kokoro}.mp3"
+	
 	dub_path = dub_dir / f"{dub_file}"
 	
 	concat_list_path = None
@@ -51,16 +55,24 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 
 		cmd = [
 			settings.FFMPEG_BIN, '-y',
-			'-f', 'concat', '-safe','0',
+			'-f', 'concat', '-safe', '0',
 			'-i', str(concat_list_path),
-			'-c:a', 'libmp3lame',
-			'-b:a', '128k',
-			# '-b:a', f'{audio_bitrate // 1000}k',
+			'-c:a', 'libmp3lame', 
+			'-b:a', '128k', 
+			str(dub_path_preview),
+		]
+		run_cmd(cmd)
+
+		cmd = [
+			settings.FFMPEG_BIN, '-y',
+			'-f', 'concat', '-safe', '0',
+			'-i', str(concat_list_path),
+			'-c:a', 'pcm_s16le', 
 			str(dub_path),
 		]
-
 		run_cmd(cmd)
-		return str(dub_path)
+
+		return str(dub_path), str(dub_path_preview)
 	except RuntimeError as e:
 		logger.error(f"Failed to create dub audio file: path={dub_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"Failed to create dub audio file: path={dub_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e

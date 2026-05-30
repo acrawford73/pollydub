@@ -103,7 +103,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	try:
 		started_at = timezone.now()
 
-		dub_media_path = create_dub(
+		dub_media_path, dub_media_path_preview = create_dub(
 			media.id, user_id, target_language_id, target_language_code, voice.voice_name_kokoro
 		)
 
@@ -137,11 +137,11 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# File that will be saved to the database
 		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
 		dub_dir.mkdir(parents=True, exist_ok=True)
-		dub_file = f"{media_id}_{target_language_code}_{voice.voice_name_kokoro}.mp3"
+		dub_file = f"{media_id}_{target_language_code}_{voice.voice_name_kokoro}.wav"
 		dub_path = dub_dir / dub_file
 
 		# Save the dub audio file to database
-		# Gets a new filename: *_aaaaaaa.mp3
+		# Gets a new filename: *_aaaaaaa.wav
 		dub_filename = dub_path.name
 		try:
 			with open(dub_media_path, 'rb') as f:
@@ -151,6 +151,15 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		except Exception as e:
 			logger.exception(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
 			raise RuntimeError(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
+
+		try:
+			with open(dub_media_path_preview, 'rb') as f:
+				dub.dub_file_preview.save(dub_filename_preview, File(f), save=False)  # Copies file, SQL Update not done yet
+				dub.save(update_fields=['dub_file_preview'])  # SQL Update with new file path
+			logger.debug(f"Dub audio file preview reference saved to database: dub={dub.id}, task=dub_task, path={dub_media_path_preview}, target_language={target_language_code}, media={media_id}, user={user_id}")
+		except Exception as e:
+			logger.exception(f"Error saving dub audio file preview reference to database: dub={dub.id}, task=dub_task, path={dub_media_path_preview}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
+			raise RuntimeError(f"Error saving dub audio file preview reference to database: dub={dub.id}, task=dub_task, path={dub_media_path_preview}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
 
 		# Remove the temporary dub audio file
 		try:
@@ -162,6 +171,17 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		except Exception as e:
 			logger.exception(f"Error deleting temporary dub audio file: path={dub_media_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'")
 			raise RuntimeError(f"Error deleting temporary dub audio file: path={dub_media_path}, task=dub_task, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+		# Remove the temporary dub audio file preview
+		try:
+			if Path(dub_media_path_preview).exists():
+				Path(dub_media_path_preview).unlink(missing_ok=True)
+				logger.debug(f"Temporary dub audio file preview deleted: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}")
+			else:
+				logger.debug(f"Temporary dub audio file preview not found: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}")
+		except Exception as e:
+			logger.exception(f"Error deleting temporary dub audio file preview: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}, error='{e}'")
+			raise RuntimeError(f"Error deleting temporary dub audio file preview: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 		# Update the completed dub record
 		dub.status = Dub.Status.COMPLETE
