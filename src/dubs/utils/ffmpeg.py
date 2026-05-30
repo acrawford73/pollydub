@@ -38,6 +38,7 @@ def create_dub_audio_file(media_id, user_id, target_language_code, dub_dir_temp,
 	dub_file_preview = f"{media_id}_{target_language_code}_{voice_name_kokoro}.mp3"
 	
 	dub_path = dub_dir / f"{dub_file}"
+	dub_path_preview = dub_dir / f"{dub_file_preview}"
 	
 	concat_list_path = None
 
