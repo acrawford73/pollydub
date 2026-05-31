@@ -198,7 +198,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
 		logger.debug(f"Dub record updated: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 
-		logger.info(f"Dub task completed: runtime={runtime}s, task=dub_task, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.info(f"Dub task completed successfully: runtime={runtime}s, task=dub_task, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
 		return str(dub.id)
 
 	except Exception as e:

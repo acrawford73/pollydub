@@ -165,7 +165,7 @@ def extract_audio_task(self, media_id, user_id):
 		media.save(update_fields=['original_language'])
 
 		logger.debug(f"Media record updated: status={media.status}, original_language={original_language_detected}, task=extract_audio_task, media={media_id}, user={user_id}")
-		logger.info(f"Audio extraction task completed: task=extract_audio_task, media={media_id}, path={audio_path}, user={user_id}")
+		logger.info(f"Audio extraction task completed successfully: task=extract_audio_task, media={media_id}, path={audio_path}, user={user_id}")
 		return str(media_id)
 	except Media.DoesNotExist:
 		logger.error(f"Media record not found: media={media_id}, task=extract_audio_task, user={user_id}")

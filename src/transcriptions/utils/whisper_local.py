@@ -274,8 +274,8 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# -----------------------------
 	# 1. Transcription (rough timing)
 	# -----------------------------
-	segments, info = model.transcribe(
 	#segments, info = pipeline.transcribe(
+	segments, info = model.transcribe(
 		audio_path,
 		language=language_code,
 		temperature=0,  # if temp higher than 0, beam_size not used
