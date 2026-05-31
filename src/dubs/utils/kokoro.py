@@ -16,6 +16,7 @@ from dubs.utils.ffmpeg import create_dub_audio_file
 from kokoro import KPipeline
 from kokoro.model import KModel
 import soundfile as sf
+
 import torch
 # make sure torch is cpu only and 2 cores only
 # 4 cores for testing
@@ -41,8 +42,8 @@ torch.set_grad_enabled(False)
 # Grade C: Acceptable quality, functional for short-form content
 # Grade D: Basic quality, suitable for notifications and short prompts
 
-KOKORO_MODELS_PATH = Path(settings.KOKORO_MODELS_PATH)
 KOKORO_REPO_ID = 'hexgrad/Kokoro-82M'
+KOKORO_MODELS_PATH = Path(settings.KOKORO_MODELS_PATH)
 KOKORO_CONFIG_PATH = KOKORO_MODELS_PATH / 'config.json'
 KOKORO_WEIGHTS_PATH = KOKORO_MODELS_PATH / 'kokoro-v1_0.pth'
 KOKORO_SPEED = settings.KOKORO_SPEED
@@ -63,7 +64,7 @@ _kokoro_lock = Lock()
 
 
 def validate_kokoro_models_path(media_id=None, user_id=None):
-	"""Ensure required Kokoro files exist locally (no Hugging Face downloads)."""
+	"""Ensure required Kokoro files exist locally (no Hugging Face requests)."""
 	context = f"task=create_dub, media={media_id}, user={user_id}" if media_id is not None else "task=create_dub"
 	if not KOKORO_MODELS_PATH.exists():
 		logger.error(f"Kokoro model folder not found: path={KOKORO_MODELS_PATH}, {context}")
@@ -90,16 +91,6 @@ def get_kokoro_model():
 					model=str(KOKORO_WEIGHTS_PATH),
 				).eval()
 	return _kokoro_model
-
-
-def get_kokoro_pipeline(lang_code):
-	"""Build a language pipeline using the cached local Kokoro model (CPU only)."""
-	return KPipeline(
-		lang_code=lang_code,
-		repo_id=KOKORO_REPO_ID,
-		model=get_kokoro_model(),
-		device='cpu',
-	)
 
 
 def cleanup_dub_temp_folder(dub_dir_temp, media_id, user_id):
@@ -170,7 +161,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		raise RuntimeError(f"Kokoro local voice model not found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 
 	# Generate the dubbed wav audio files in the temporary folder
-	pipeline = get_kokoro_pipeline(lang_code)
+	pipeline = KPipeline(lang_code=lang_code, repo_id=KOKORO_REPO_ID, model=get_kokoro_model(), device='cpu')
 	kokoro_sample_rate = 24000
 	logger.debug(f"Kokoro local voice model found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 	voice_tensor = torch.load(voice_path, weights_only=True)

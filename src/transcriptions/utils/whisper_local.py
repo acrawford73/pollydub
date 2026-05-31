@@ -20,6 +20,13 @@ from transcriptions.utils.whisperx_local import load_align_model as load_whisper
 
 logger = logging.getLogger('transcriptions')
 
+# Enforce Torch max CPU threads and interop threads
+import torch
+torch.set_num_threads(settings.TORCH_NUM_THREADS)
+torch.set_num_interop_threads(settings.TORCH_NUM_INTEROP_THREADS)
+torch.set_grad_enabled(settings.TORCH_GRAD_ENABLED)
+
+
 # _models_cache = {}
 
 from threading import Lock
@@ -340,11 +347,6 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# Creates accurate word timestamps aligned to voice
 	# -----------------------------
 
-	# Enforce Torch max CPU threads and interop threads
-	import torch
-	torch.set_num_threads(settings.TORCH_NUM_THREADS)
-	torch.set_num_interop_threads(settings.TORCH_NUM_INTEROP_THREADS)
-	torch.set_grad_enabled(settings.TORCH_GRAD_ENABLED)
 	logger.debug(f"Torch max CPU threads and interop threads: num_threads={settings.TORCH_NUM_THREADS}, num_interop_threads={settings.TORCH_NUM_INTEROP_THREADS}, grad_enabled={settings.TORCH_GRAD_ENABLED}")
 
 	logger.debug(f"WhisperX alignment started: media={media_id}, user={user_id}")
