@@ -139,18 +139,15 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		logger.error(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
 		raise RuntimeError(f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
 
-	translation = Translation.objects.get(
-		media=media,
-		target_language_id=target_language_id,
-		status=Translation.Status.COMPLETE,
-	)
+	translation = Translation.objects.get(media=media, target_language_id=target_language_id, status=Translation.Status.COMPLETE)
 	segments = list(TranslationSegment.objects.filter(translation=translation).order_by('idx'))
+	
 	sentence_groups = group_segments_into_sentences(segments)
 	sentence_texts = [group["text"].strip() for group in sentence_groups if group["text"].strip()]
 	if not sentence_texts:
 		segment_count = len(segments)
 		raise RuntimeError(f"No translation text for dubbing: task=create_dub, target_language={target_language_code}, segments={segment_count}, media={media_id}, user={user_id}")
-	logger.debug(f"TTS text found: sentences={len(sentence_texts)}, subtitle_segments={len(segments)}, task=create_dub, media={media_id}, user={user_id}")
+	logger.debug(f"Translation text found: sentences={len(sentence_texts)}, subtitle_segments={len(segments)}, task=create_dub, media={media_id}, user={user_id}")
 
 	# Temporary directory for the wav files
 	# multiple voices can be used for the same language
@@ -160,14 +157,15 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	validate_kokoro_models_path(media_id=media_id, user_id=user_id)
 
 	voice_path = KOKORO_MODELS_PATH / 'voices' / f'{voice_name_kokoro}.pt'
-	if not voice_path.exists():
+	if voice_path.exists():
+		logger.debug(f"Kokoro local voice model found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
+	else:
 		logger.error(f"Kokoro local voice model not found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 		raise RuntimeError(f"Kokoro local voice model not found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 
 	# Synthesize per sentence (subtitle segments merged) for natural prosody and bounded memory.
 	pipeline = KPipeline(lang_code=lang_code, repo_id=KOKORO_REPO_ID, model=get_kokoro_model(), device='cpu')
 	kokoro_sample_rate = 24000
-	logger.debug(f"Kokoro local voice model found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 	voice_tensor = torch.load(voice_path, weights_only=True)
 
 	wav_index = 0
