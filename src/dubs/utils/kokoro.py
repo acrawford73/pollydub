@@ -175,8 +175,8 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		for sentence_idx, sentence_text in enumerate(sentence_texts):
 			generator = pipeline(sentence_text, voice=voice_tensor, speed=KOKORO_SPEED)
 			for chunk_idx, (gs, ps, audio) in enumerate(generator):
-				logger.debug(f"Kokoro: sentence={sentence_idx}, wav={wav_index}, gs={gs}, ps={ps}, media={media_id}, user={user_id}")
-				sf.write(str(dub_dir_temp / f'{sentence_idx}.wav'), audio, kokoro_sample_rate)
+				logger.debug(f"Kokoro: sentence={sentence_idx+1}, wav={wav_index}, gs={gs}, ps={ps}, media={media_id}, user={user_id}")
+				sf.write(str(dub_dir_temp / f'{wav_index}.wav'), audio, kokoro_sample_rate)
 				wav_index += 1
 	finally:
 		del pipeline, voice_tensor
