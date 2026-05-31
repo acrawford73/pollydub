@@ -10,6 +10,7 @@ logger = logging.getLogger('dubs')
 
 from files.models import Media
 from translations.models import Translation, TranslationSegment
+from translations.utils.translate_local import group_segments_into_sentences
 from dubs.models import Voice
 
 from dubs.utils.ffmpeg import create_dub_audio_file
@@ -143,12 +144,13 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		target_language_id=target_language_id,
 		status=Translation.Status.COMPLETE,
 	)
-	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
-	segment_texts = [(segment.text or "").strip() for segment in segments]
-	segment_texts = [text for text in segment_texts if text]
-	if not segment_texts:
-		segment_count = segments.count()
-		raise RuntimeError(f"No translation text for dubbing: media={media_id}, task=create_dub, target_language={target_language_code}, segments={segment_count}, user={user_id}")
+	segments = list(TranslationSegment.objects.filter(translation=translation).order_by('idx'))
+	sentence_groups = group_segments_into_sentences(segments)
+	sentence_texts = [group["text"].strip() for group in sentence_groups if group["text"].strip()]
+	if not sentence_texts:
+		segment_count = len(segments)
+		raise RuntimeError(f"No translation text for dubbing: task=create_dub, target_language={target_language_code}, segments={segment_count}, media={media_id}, user={user_id}")
+	logger.debug(f"TTS text found: sentences={len(sentence_texts)}, subtitle_segments={len(segments)}, task=create_dub, media={media_id}, user={user_id}")
 
 	# Temporary directory for the wav files
 	# multiple voices can be used for the same language
@@ -162,25 +164,25 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		logger.error(f"Kokoro local voice model not found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 		raise RuntimeError(f"Kokoro local voice model not found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 
-	# Generate dubbed wav files per translation segment to cap peak memory.
-	# Passing the full script in one call can OOM Celery workers on long media.
+	# Synthesize per sentence (subtitle segments merged) for natural prosody and bounded memory.
 	pipeline = KPipeline(lang_code=lang_code, repo_id=KOKORO_REPO_ID, model=get_kokoro_model(), device='cpu')
 	kokoro_sample_rate = 24000
-	logger.debug(f"Kokoro local voice model found: path={voice_path}, segments={len(segment_texts)}, task=create_dub, media={media_id}, user={user_id}")
+	logger.debug(f"Kokoro local voice model found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
 	voice_tensor = torch.load(voice_path, weights_only=True)
+
 	wav_index = 0
 	try:
-		for segment_idx, segment_text in enumerate(segment_texts):
-			generator = pipeline(segment_text, voice=voice_tensor, speed=KOKORO_SPEED)
+		for sentence_idx, sentence_text in enumerate(sentence_texts):
+			generator = pipeline(sentence_text, voice=voice_tensor, speed=KOKORO_SPEED)
 			for chunk_idx, (gs, ps, audio) in enumerate(generator):
-				logger.debug(f"Kokoro: segment={segment_idx}, chunk={chunk_idx}, wav={wav_index}, gs={gs}, ps={ps}, media={media_id}, user={user_id}")
-				sf.write(str(dub_dir_temp / f'{wav_index}.wav'), audio, kokoro_sample_rate)
+				logger.debug(f"Kokoro: sentence={sentence_idx}, wav={wav_index}, gs={gs}, ps={ps}, media={media_id}, user={user_id}")
+				sf.write(str(dub_dir_temp / f'{sentence_idx}.wav'), audio, kokoro_sample_rate)
 				wav_index += 1
 	finally:
 		del pipeline, voice_tensor
 		gc.collect()
 	if wav_index == 0:
-		raise RuntimeError(f"Kokoro produced no audio: media={media_id}, task=create_dub, target_language={target_language_code}, segments={len(segment_texts)}, user={user_id}")
+		raise RuntimeError(f"Kokoro produced no audio: task=create_dub, target_language={target_language_code}, sentences={len(sentence_texts)}, media={media_id}, user={user_id}")
 
 	# Create the final dub audio from the temporary wav files
 	try:
