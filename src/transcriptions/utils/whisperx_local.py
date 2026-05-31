@@ -26,10 +26,17 @@ def load_align_model(language_code: str, device: str, model_dir: str | Path, mod
 	Models are cached in-process per (language_code, device).
 	"""
 	model_dir = Path(model_dir)
-	model_dir.mkdir(parents=True, exist_ok=True)
+	try:
+		model_dir.mkdir(parents=True, exist_ok=True)
+	except Exception as exc:
+		logger.error("Error creating model directory: %s", exc)
+		raise RuntimeError(f"Error creating model directory: {model_dir}, error='{exc}'") from exc
+	
 	key = (language_code, device)
+
 	if key in _align_cache:
 		return _align_cache[key]
+
 	with _align_lock:
 		if key in _align_cache:
 			return _align_cache[key]
@@ -38,15 +45,14 @@ def load_align_model(language_code: str, device: str, model_dir: str | Path, mod
 			device=device,
 			model_dir=str(model_dir),
 		)
+
 		try:
 			pair = whisperx.load_align_model(**kwargs, model_cache_only=True)
+			logger.debug(f"WhisperX loaded align model: model={pair}, language={language_code}, device={device}, model_dir={model_dir}")
 		except Exception as exc:
-			logger.warning(
-				"WhisperX align model missing locally for language=%s; downloading to %s (%s)",
-				language_code,
-				model_dir,
-				exc,
-			)
+			logger.warning("WhisperX align model missing locally for language=%s; downloading to %s (%s)", language_code, model_dir, exc)
 			pair = whisperx.load_align_model(**kwargs, model_cache_only=False)
+
 		_align_cache[key] = pair
+		logger.debug(f"WhisperX cached align model: model={pair}, language={language_code}, device={device}, model_dir={model_dir}")
 		return pair

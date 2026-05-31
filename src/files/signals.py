@@ -4,8 +4,8 @@ from django.db.models.signals import pre_save
 from django.dispatch import receiver
 
 from .models import Media
-from encodes.models import Encode
 from dubs.models import Dub
+from encodes.models import Encode
 
 
 @receiver(pre_delete, sender=Media)
@@ -37,6 +37,8 @@ def collect_dub_files(sender, instance, **kwargs):
 	for dub in dubs:
 		if dub.dub_file:
 			dub_files.append(dub.dub_file)
+		if dub.dub_file_preview:
+			dub_files.append(dub.dub_file_preview)
 	
 	# Store dub files on the instance so they're available in post_delete
 	instance._dub_files_to_delete = dub_files
@@ -56,7 +58,7 @@ def delete_media_file(sender, instance, **kwargs):
 	# Add dub files collected in pre_delete
 	if hasattr(instance, '_dub_files_to_delete'):
 		files.extend(instance._dub_files_to_delete)
-	
+
 	for f in files:
 		if not f:
 			continue

@@ -370,6 +370,7 @@ EXTRACT_AUDIO_LIMIT = int(config('EXTRACT_AUDIO_LIMIT', default=300))
 # TORCH
 TORCH_NUM_THREADS = int(config('TORCH_NUM_THREADS', default=4))
 TORCH_NUM_INTEROP_THREADS = int(config('TORCH_NUM_INTEROP_THREADS', default=4))
+TORCH_GRAD_ENABLED = bool(config('TORCH_GRAD_ENABLED', default=False))
 
 # WHISPER
 # Local options: tiny, base, small

@@ -251,7 +251,6 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	"""
 	Transcribe English and Foreign languages.
 	Use the English-only models if the original language is English.
-	Original foreign languages: French, German, Italian, Spanish, etc.
 	Whisper transcribes to English by default so specify the language code if not English.
 	"""
 	# if language_code == 'en':
@@ -341,11 +340,12 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# Creates accurate word timestamps aligned to voice
 	# -----------------------------
 
-	# make sure torch is cpu only and 2 cores only
-	# import torch
-	# torch.set_num_threads(2)
-	# torch.set_num_interop_threads(2)
-	# torch.set_grad_enabled(False)
+	# Enforce Torch max CPU threads and interop threads
+	import torch
+	torch.set_num_threads(settings.TORCH_NUM_THREADS)
+	torch.set_num_interop_threads(settings.TORCH_NUM_INTEROP_THREADS)
+	torch.set_grad_enabled(settings.TORCH_GRAD_ENABLED)
+	logger.debug(f"Torch max CPU threads and interop threads: num_threads={settings.TORCH_NUM_THREADS}, num_interop_threads={settings.TORCH_NUM_INTEROP_THREADS}, grad_enabled={settings.TORCH_GRAD_ENABLED}")
 
 	logger.debug(f"WhisperX alignment started: media={media_id}, user={user_id}")
 	try:
@@ -357,7 +357,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	try:
 		model_a, metadata = load_whisperx_align_model(info.language, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
-		logger.debug(f"WhisperX loaded align model: language={info.language}, media={media_id}, user={user_id}")
+		logger.debug(f"WhisperX loaded align model: model={model_a}, language={info.language}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error loading WhisperX alignment model: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
 		raise e

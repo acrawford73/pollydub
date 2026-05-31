@@ -99,6 +99,7 @@ EXTRACT_AUDIO_LIMIT=300
 # TORCH
 TORCH_NUM_THREADS=4
 TORCH_NUM_INTEROP_THREADS=4
+TORCH_GRAD_ENABLED=False
 
 # Language Models (must be *-ct2-int8f32)
 # See docs/whisper/whisper.md for conversion instructions

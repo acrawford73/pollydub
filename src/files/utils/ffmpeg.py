@@ -123,7 +123,7 @@ def find_audio_snr(src_path, media_id, user_id):
 
 
 ## What Actually Improves Transcription Quality
-## From real world production use:
+## Real world production usage:
 # - Consistent loudness helps more than heavy denoise
 # - Removing very low frequency rumble with highpass at 80 to 120 Hz helps
 # - Avoid clipping at all costs
