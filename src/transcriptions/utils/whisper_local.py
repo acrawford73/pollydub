@@ -23,7 +23,7 @@ logger = logging.getLogger('transcriptions')
 # Enforce Torch max CPU threads and interop threads
 import torch
 torch.set_num_threads(settings.TORCH_NUM_THREADS)
-torch.set_num_interop_threads(settings.TORCH_NUM_INTEROP_THREADS)
+#torch.set_num_interop_threads(settings.TORCH_NUM_INTEROP_THREADS)
 torch.set_grad_enabled(settings.TORCH_GRAD_ENABLED)
 
 
