@@ -44,10 +44,10 @@ torch.set_grad_enabled(False)
 # Grade C: Acceptable quality, functional for short-form content
 # Grade D: Basic quality, suitable for notifications and short prompts
 
-KOKORO_REPO_ID = 'hexgrad/Kokoro-82M'
+KOKORO_REPO_ID = settings.KOKORO_REPO_ID
 KOKORO_MODELS_PATH = Path(settings.KOKORO_MODELS_PATH)
-KOKORO_CONFIG_PATH = KOKORO_MODELS_PATH / 'config.json'
-KOKORO_WEIGHTS_PATH = KOKORO_MODELS_PATH / 'kokoro-v1_0.pth'
+KOKORO_CONFIG_PATH = Path(settings.KOKORO_CONFIG_PATH)
+KOKORO_WEIGHTS_PATH = Path(settings.KOKORO_WEIGHTS_PATH)
 KOKORO_SPEED = settings.KOKORO_SPEED
 KOKORO_LANG_CODES = {
 	'en': 'a',
