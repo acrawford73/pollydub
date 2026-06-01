@@ -1,6 +1,6 @@
 # SSH Tunnels During Development
 
-These tunnels connect from a local development virtual machine to the development server. This allows the PostgreSQL database and Redis services to be hosted online instead of consuming resources locally.
+These SSH tunnels connect from a local development machine to the development server. This allows the PostgreSQL database and Redis services to be hosted remotely instead of consuming resources locally.
 
 ## SSH Keys
 
@@ -43,7 +43,6 @@ sudo systemctl start postgres-tunnel.service
 ```
 
 Verify service is running.
-
 
 ```bash
 sudo systemctl status postgres-tunnel
@@ -139,3 +138,4 @@ Output:
 tcp   LISTEN 0      128              127.0.0.1:6379      0.0.0.0:*
 tcp   LISTEN 0      128                  [::1]:6379         [::]:*
 ```
+

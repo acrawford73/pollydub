@@ -2,7 +2,7 @@
 
 ## Installation
 
-Celery is installed with Pip packages, included in the `requirements.txt` file.
+Celery is installed with Pip packages included in the `requirements.txt` file.
 
 To install directly:
 
@@ -141,4 +141,4 @@ If flower is running, enable the service.
 sudo systemctl enable flower
 ```
 
-Open a browser and check that the Flower service is running on localhost port 5555.
+Connect to the server through an SSH tunnel. Open a browser and navigate to localhost:5555 to verify the flower service UI is running.

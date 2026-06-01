@@ -14,21 +14,43 @@ pip install argostranslate
 
 ## Model Package Installation
 
-Individual models can be installed easily through the CLI. Run these commands within the virtual environment.
+The Argos Translate `index.json` file is updated through this CLI command, within the virtual environment.
 
 ```bash
 argospm update
+```
+
+The `index.json` file contains detailed info about each language pair supported by Argos Translate. Example:
+
+```json
+{
+	"package_version": "1.9",
+	"argos_version": "1.9.0",
+	"from_code": "en",
+	"from_name": "English",
+	"to_code": "fr",
+	"to_name": "French",
+	"links": [
+		"https://argos-net.com/v1/translate-en_fr-1_9.argosmodel"
+	],
+	"code": "translate-en_fr"
+},
+```
+
+All Argos translation models can be installed with one command.
+
+```bash
+argospm install translate
+```
+
+Individual models can be installed easily through the CLI. Run similar commands within the virtual environment.
+
+```bash
 argospm install translate-en_de
 argospm install translate-en_it
 argospm install translate-en_fr
 argospm install translate-en_es
 ...
-```
-
-All Argos Translation models can be installed with one command.
-
-```bash
-argospm install translate
 ```
 
 ## Model Files Location

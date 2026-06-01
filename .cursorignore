@@ -2,8 +2,6 @@ pushit
 .env
 .gitignore
 .git/
-deploy/
-docs/
 logs/
 media_files/
 pids/

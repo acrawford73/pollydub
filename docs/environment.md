@@ -2,9 +2,9 @@
 
 ---
 
-## Project file: `.env`
+## Project environment file: `.env`
 
-How to configure the project environment file.
+How to configure the system and project environment files.
 
 ### Production
 
@@ -134,7 +134,7 @@ LOG_FILES sets the maximum number of log files. Older files are deleted when thi
 
 ---
 
-## System file: `/etc/environment`
+## System environment file: `/etc/environment`
 
 This environment file contains the system PATH locations and Faster-Whisper environment variables. The configuration disables telemetry and huggingface.co lookups. The configuration enables offline-only mode.
 

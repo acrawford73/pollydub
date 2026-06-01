@@ -76,9 +76,23 @@ python -m unidic download
 
 Kokoro parameters are provided in the `.env` environment file. The speed of the generated audio is configurable.
 
+KOKORO_REPO_ID=hexgrad/Kokoro-82M
 KOKORO_MODELS_PATH=/home/django/models/kokoro
-KOKORO_SPEED=0.7
+KOKORO_CONFIG_FILE=config.json
+KOKORO_WEIGHTS_FILE=kokoro-v1_0.pth
+KOKORO_SPEED=0.75
 
-## Kokoro Voice Models
+## Downloads
 
-Download from HuggingFace: [Kokoro on Github](https://github.com/hexgrad/kokoro)
+### Trained Model and Config
+
+- kokoro-v1_0.pth
+- config.json
+
+[Download](https://huggingface.co/hexgrad/Kokoro-82M/tree/main)
+
+### Kokoro Voice Files
+
+Each voice model is a `.pt` file.
+
+[Download](https://huggingface.co/hexgrad/Kokoro-82M/tree/main/voices)

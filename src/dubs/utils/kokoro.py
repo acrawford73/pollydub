@@ -20,11 +20,17 @@ from kokoro.model import KModel
 import soundfile as sf
 
 import torch
-# make sure torch is cpu only and 2 cores only
-# 4 cores for testing
+# make sure torch is 4 core CPU only
 torch.set_num_threads(settings.TORCH_NUM_THREADS)
 torch.set_num_interop_threads(settings.TORCH_NUM_INTEROP_THREADS)
 torch.set_grad_enabled(False)
+
+
+## Kokoro links:
+# https://github.com/hexgrad/kokoro
+# https://deepwiki.com/hexgrad/kokoro/1-overview
+# https://huggingface.co/hexgrad/Kokoro-82M/blob/main/SAMPLES.md
+# https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 
 ## Kokoro model codes:
 # US 'a' => American English: pip install misaki[en]
@@ -120,8 +126,6 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	Creates wav files in the temporary folder.
 	Combines them into a single mp3 file.
 	Returns the path to the finished dub audio MP3 file.
-	https://github.com/hexgrad/kokoro
-	https://deepwiki.com/hexgrad/kokoro/1-overview
 	"""
 	media = Media.objects.get(pk=media_id)
 	metadata = media.metadata
