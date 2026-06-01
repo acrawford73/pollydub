@@ -48,10 +48,13 @@ class DubSelectTranslationForm(forms.Form):
 				label=str(lang),
 				widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
 			)
+			first_voice = voices.first()
 			self.fields[voice_field_name] = forms.ModelChoiceField(
 				queryset=voices,
 				required=False,
 				label='Voice',
+				initial=first_voice,
+				empty_label=None,
 				widget=forms.Select(attrs={'class': 'form-select form-select-sm'}),
 			)
 			self._rows.append({

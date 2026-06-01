@@ -3,6 +3,6 @@ pushit
 .gitignore
 .git/
 logs/
-media_files/
 pids/
+media_files/
 static_cdn/
