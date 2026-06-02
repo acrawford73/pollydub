@@ -41,7 +41,7 @@ class Voice(models.Model):
 	class Meta:
 		ordering = ['language', 'grade', 'voice_name']
 	def __str__(self):
-		return f"{self.language.language_code.upper()}, {self.voice_name}, {self.gender}, {self.grade}"
+		return f"{self.voice_name}, {self.gender}, {self.grade}"
 
 
 

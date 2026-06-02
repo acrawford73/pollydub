@@ -224,11 +224,6 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 			without_timestamps=True
 		)
 
-		# # This isn't needed for language detection
-		# for i, _ in enumerate(segments):
-		# 	if i >= max_segments:
-		# 		break
-
 		# The detected language is in the info object
 		detected_language = info.language.lower()  # 'en'
 		probability = info.language_probability * 100
@@ -272,10 +267,13 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	# Improve transcription quality
 	vad_params = {
-		'min_silence_duration_ms': 500, # this made sentences longer
+		'min_silence_duration_ms': 500, # made sentences longer
 	# 	'speech_duration_ms': 30,
-	# 	'threshold': 0.5,
 	# 	'overlap': 0.5,
+		# added june 1 2026
+	 	'threshold': 0.5,
+	 	'min_speech_duration_ms': 250,
+		'speech_pad_ms': 100,
 	}
 
 	# -----------------------------
@@ -295,6 +293,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 		word_timestamps=False, # word timestamps added during WhisperX alignment
 		hallucination_silence_threshold=2.0,
 		# repetition_penalty=1,
+		no_repeat_ngram_size=3, # added june 1 2026
 		vad_filter=True,
 		vad_parameters=vad_params,
 		#log_progress=True,
