@@ -19,6 +19,9 @@ from translations.models import Translation, TranslationSegment, TranslationWord
 
 from transcriptions.utils import srt_tools
 from translations.utils import whisper_local, translate_local
+from translations.utils.redistribute import redistribute_text
+from translations.utils.argos_local import ArgosTranslator
+
 
 logger = logging.getLogger('translations')
 
@@ -195,9 +198,6 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 # ------------------------------------------------------------
 
-from translations.utils.redistribute import redistribute_text
-from translations.utils.argos_local import ArgosTranslator
-
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_captions_task_foreign(self, media_id, user_id, target_language_id, target_language_code):
@@ -252,7 +252,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 		logger.error("Transcription not found: media=%s, task=translate_captions_task_foreign, user=%s", media_id, user_id)
 		return None
 
-	# Specify the translator model, hard code for now
+	# Specify the translator model
 	translator = ArgosTranslator()
 
 	# Convert transcribed segments into a list
