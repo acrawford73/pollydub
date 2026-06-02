@@ -163,6 +163,7 @@ class EncodeSerializerStatus(serializers.ModelSerializer):
 class DubSerializerList(serializers.ModelSerializer):
 	""" Dub list from a user's account."""
 	target_language = serializers.CharField(source='target_language.language_code', read_only=True)
+	voice = serializers.CharField(source='voice.voice_name_kokoro', read_only=True)
 	class Meta:
 		model = Dub
 		fields = ['id', 'media', 'dub_file', 'target_language', 'voice',
@@ -173,14 +174,16 @@ class DubSerializerList(serializers.ModelSerializer):
 class DubSerializerNested(serializers.ModelSerializer):
 	""" Nested serializer for use in MediaSerializerDetail (excludes media to avoid circular reference). """
 	target_language = serializers.CharField(source='target_language.language_code', read_only=True)
+	voice = serializers.CharField(source='voice.voice_name_kokoro', read_only=True)
 	class Meta:
 		model = Dub
-		fields = ['id', 'target_language', 'status']
+		fields = ['id', 'target_language', 'voice','status']
 
 
 class DubSerializerDetail(serializers.ModelSerializer):
 	""" Dub detail from a user's account. """
 	target_language = serializers.CharField(source='target_language.language_code', read_only=True)
+	voice = serializers.CharField(source='voice.voice_name_kokoro', read_only=True)
 	class Meta:
 		model = Dub
 		fields = ['id', 'media', 'dub_file', 'target_language', 'voice',
