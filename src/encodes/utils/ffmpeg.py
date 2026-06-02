@@ -588,6 +588,7 @@ def get_video_metadata(file_path):
 		return False, f"Video file metadata extraction error: {str(e)}", None
 
 
+# this isn't needed because 'files.utils.ffmpeg.validate_audio_file' already does this
 def get_audio_metadata(file_path):
 	""" 
 	Extract metadata from a encoded audio file using FFprobe.

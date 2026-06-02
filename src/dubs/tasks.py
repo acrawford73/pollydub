@@ -19,7 +19,7 @@ from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 from dubs.models import Dub, Voice
 
-from files.utils.ffmpeg import run_cmd, get_audio_metadata
+from files.utils.ffmpeg import run_cmd, validate_audio_file
 from dubs.utils.kokoro import create_dub, cleanup_dub_temp_folder
 
 
@@ -169,7 +169,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			raise RuntimeError(f"Error saving dub audio file preview reference to database: dub={dub.id}, task=dub_task, path={dub_media_path_preview}, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'") from e
 
 		# Grab WAV file metadata
-		is_valid, error_message, metadata = get_audio_metadata(dub_media_path)
+		is_valid, error_message, metadata = validate_audio_file(dub_media_path)
 		if is_valid:
 			dub.metadata = metadata or {}
 			dub.save(update_fields=['metadata'])
