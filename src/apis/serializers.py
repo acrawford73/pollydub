@@ -212,9 +212,12 @@ class MediaSerializerList(serializers.ModelSerializer):
 class MediaSerializerDetail(serializers.ModelSerializer):
 	""" Media model detail from a user's account. """
 	transcriptions = TranscriptionSerializerNested(many=True, source='captions', read_only=True)
-	translations = TranslationSerializerNested(many=True, source='translations', read_only=True)
-	encodes = EncodeSerializerNested(many=True, source='encodes', read_only=True)
-	dubs = DubSerializerNested(many=True, source='dubs', read_only=True)
+	translations = TranslationSerializerNested(many=True, read_only=True)
+	encodes = EncodeSerializerNested(many=True, read_only=True)
+	dubs = DubSerializerNested(many=True, read_only=True)
+	# translations = TranslationSerializerNested(many=True, source='translations', read_only=True)
+	# encodes = EncodeSerializerNested(many=True, source='encodes', read_only=True)
+	# dubs = DubSerializerNested(many=True, source='dubs', read_only=True)
 	original_language = serializers.CharField(source='original_language.language_code', read_only=True)
 	class Meta:
 		model = Media
