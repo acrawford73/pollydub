@@ -135,18 +135,42 @@ def transcribe_captions_task(self, media_id, user_id):
 	# 4. Create or update transcription record
 	try:
 		with transaction.atomic():
-			
-			transcription, _ = Transcription.objects.select_for_update().update_or_create(
-				media=media,
-				original_language=media.original_language,
-				defaults={
-					'owner': media.owner,
-					'started_at': started_at,
-					'finished_at': finished_at,
-					'runtime': runtime,
-					'status': Transcription.Status.TRANSCRIBING,
-				},
+
+			transcription = (
+				Transcription.objects.select_for_update()
+				.filter(media=media)
+				.order_by("-updated_at")
+				.first()
 			)
+			if transcription:
+				transcription.original_language = media.original_language
+				transcription.owner = media.owner
+				transcription.started_at = started_at
+				transcription.finished_at = finished_at
+				transcription.runtime = runtime
+				transcription.status = Transcription.Status.TRANSCRIBING
+				transcription.last_error = None
+				transcription.save(update_fields=[
+					"original_language",
+					"owner",
+					"started_at",
+					"finished_at",
+					"runtime",
+					"status",
+					"last_error",
+				])
+			else:
+				transcription = Transcription.objects.create(
+					media=media,
+					original_language=media.original_language,
+					owner=media.owner,
+					started_at=started_at,
+					finished_at=finished_at,
+					runtime=runtime,
+					status=Transcription.Status.TRANSCRIBING,
+				)
+
+			Transcription.objects.filter(media=media).exclude(pk=transcription.pk).delete()
 
 			# 5. Persist segments
 			TranscriptionSegment.objects.filter(transcription=transcription).delete()
@@ -202,5 +226,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 	except Exception as exc:
 		logger.error("Transcription failed: media=%s, user=%s, error=%s", media_id, user_id, exc, exc_info=True)
+		if transcription is None and media is not None:
+			transcription = Transcription.objects.filter(media=media).order_by("-updated_at").first()
 		_mark_transcription_failed(media, transcription, exc)
 		raise

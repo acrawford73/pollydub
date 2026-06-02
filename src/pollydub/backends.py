@@ -6,11 +6,11 @@ from django.contrib.staticfiles.storage import ManifestFilesMixin
 class SpacesBaseStorage(S3Boto3Storage):
 	"""
 	Base storage for DigitalOcean Spaces or any S3 compatible storage.
-	It can take bucket_name and location from Django STORAGES OPTIONS.
+	It accepts bucket_name and location from Django STORAGES OPTIONS.
 	"""
 
 	def __init__(self, *args, **kwargs):
-		# Allow STORAGES to pass these in
+		# Allow STORAGES to pass bucket_name and location in
 		bucket_name = kwargs.pop("bucket_name", None)
 		location = kwargs.pop("location", "")
 
@@ -20,11 +20,11 @@ class SpacesBaseStorage(S3Boto3Storage):
 		kwargs.setdefault("bucket_name", bucket_name)
 		kwargs.setdefault("location", location)
 
-		# Match your settings values
+		# Match settings values
 		kwargs.setdefault("endpoint_url", getattr(settings, "AWS_S3_ENDPOINT_URL", None))
 		kwargs.setdefault("region_name", getattr(settings, "AWS_S3_REGION_NAME", None))
 
-		# Your settings use AWS_DEFAULT_ACL = 'private' in production
+		# Settings use AWS_DEFAULT_ACL = 'private' in production
 		kwargs.setdefault("default_acl", getattr(settings, "AWS_DEFAULT_ACL", "private"))
 
 		if getattr(settings, "CDN_CUSTOM_DOMAIN", None):
@@ -38,7 +38,7 @@ class StaticStorage(ManifestFilesMixin, SpacesBaseStorage):
 	Static files, versioned, usually public.
 	"""
 	def __init__(self, *args, **kwargs):
-		# You had public read here, keep it
+		# Public read is allowed for static files
 		kwargs.setdefault("default_acl", "public-read")
 		# Fallback if STORAGES did not pass location
 		kwargs.setdefault("location", "static")
@@ -47,8 +47,8 @@ class StaticStorage(ManifestFilesMixin, SpacesBaseStorage):
 
 class MediaStorage(SpacesBaseStorage):
 	"""
-	User uploads. You previously had public read,
-	but your settings say private, so we let settings win.
+	User uploads. Public read is allowed for media files,
+	but settings use private, so we let settings win.
 	"""
 	def __init__(self, *args, **kwargs):
 		kwargs.setdefault("location", "media")
@@ -57,7 +57,7 @@ class MediaStorage(SpacesBaseStorage):
 
 class PrivateMediaStorage(SpacesBaseStorage):
 	"""
-	For things that must not be public.
+	For files that must not be public.
 	"""
 	def __init__(self, *args, **kwargs):
 		kwargs.setdefault("location", "private")
