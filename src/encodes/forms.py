@@ -37,13 +37,14 @@ class EncodeSelectTranslationForm(forms.Form):
 	"""
 	Form for selecting target language(s) to encode from completed translations.
 	Rendered as checkboxes in the Encodes tab. HardSub and SoftSub accept one
-	language; MultiSub accepts one or more.
+	language; MultiSub requires two or more.
 	"""
 	language = forms.ModelMultipleChoiceField(
 		queryset=Language.objects.none(),
 		required=True,
 		label='Translation languages',
 		widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
+		error_messages={'required': 'Please choose a language.'},
 	)
 
 	def __init__(self, *args, media=None, **kwargs):

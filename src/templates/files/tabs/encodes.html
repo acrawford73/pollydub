@@ -37,7 +37,7 @@
 		</fieldset>
 		<button type="submit" formaction="{% url 'encode-queue-translation-hardsub' asset.id %}" class="btn btn-primary encode-single-language-btn">HardSubs</button>
 		<button type="submit" formaction="{% url 'encode-queue-translation-softsub' asset.id %}" class="btn btn-primary encode-single-language-btn">SoftSubs</button>
-		<button type="submit" formaction="{% url 'encode-queue-translation-multisub' asset.id %}" class="btn btn-primary">MultiSubs</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-multisub' asset.id %}" class="btn btn-primary encode-multisub-btn">MultiSubs</button>
 	</form>
 	<br /><br />
 	<script>
@@ -49,12 +49,25 @@
 			form.querySelectorAll('.encode-single-language-btn').forEach(function (button) {
 				button.addEventListener('click', function (event) {
 					const checked = form.querySelectorAll('input[name="language"]:checked');
-					if (checked.length !== 1) {
+					if (checked.length === 0) {
+						event.preventDefault();
+						alert('Please choose a language.');
+					} else if (checked.length > 1) {
 						event.preventDefault();
 						alert('Please select only one language for Hard or Soft Subs.');
 					}
 				});
 			});
+			const multisubBtn = form.querySelector('.encode-multisub-btn');
+			if (multisubBtn) {
+				multisubBtn.addEventListener('click', function (event) {
+					const checked = form.querySelectorAll('input[name="language"]:checked');
+					if (checked.length < 2) {
+						event.preventDefault();
+						alert('Please select at least two languages or more for a MultiSub.');
+					}
+				});
+			}
 		})();
 	</script>
 	{% endif %}
