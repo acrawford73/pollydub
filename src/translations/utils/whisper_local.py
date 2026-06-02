@@ -143,8 +143,8 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	# 	'overlap': 0.5,
 	}
 
-	segments, info = model.transcribe(
 	# segments, info = pipeline.transcribe(
+	segments, info = model.transcribe(
 		audio_path,
 		language=target_language_code,
 		temperature=0,  # if temp higher than 0, beam_size not used
@@ -204,14 +204,14 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 			settings.WHISPER_DEVICE,
 			settings.WHISPERX_ALIGN_MODELS_PATH,
 		)
-		logger.debug(f"WhisperX loaded align model: model={model_a}, language={target_language_code}, media={media_id}, user={user_id}")
+		logger.debug(f"WhisperX loaded align model: language={target_language_code}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error loading WhisperX alignment model: language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
 		raise e
 
 	try:
 		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
-		logger.info(f"WhisperX alignment completed: model={model_a}, media={media_id}, user={user_id}")
+		logger.info(f"WhisperX alignment completed: media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error occurred during WhisperX alignment: model={model_a}, media={media_id}, user={user_id}, error='{e}'")
 		raise e
@@ -223,8 +223,8 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 	# -----------------------------
 
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(
-		aligned_word_segments, 
-		settings.WHISPER_SEGMENT_MAX_CHARS, 
+		aligned_word_segments,
+		settings.WHISPER_SEGMENT_MAX_CHARS,
 		settings.WHISPER_SEGMENT_MAX_DURATION,
 		settings.WHISPER_SEGMENT_MIN_DURATION,
 		target_language_code,
