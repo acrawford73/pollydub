@@ -274,6 +274,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	 	'threshold': 0.5,
 	 	'min_speech_duration_ms': 250,
 		'speech_pad_ms': 100,
+		#
 	}
 
 	# -----------------------------
