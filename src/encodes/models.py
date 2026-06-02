@@ -91,7 +91,7 @@ class Encode(models.Model):
 	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
 	subtitle_type = models.CharField(max_length=32, choices=SubtitleType.choices, default=SubtitleType.HARDSUB)
 	dub_type = models.ForeignKey(DubType, on_delete=models.PROTECT, related_name='encode_dub_types', null=True, blank=True, help_text='User selects the dub type for the encoded video.')
-	multisub_languages = models.JSONField(default=list, blank=True, help_text='Selected languages for the MultiSub video.')
+	multisub_languages = models.JSONField(default=list, blank=True, help_text='Selected languages for MultiSub encodes.')
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
 	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)

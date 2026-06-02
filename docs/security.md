@@ -2,7 +2,7 @@
 
 ## SSH
 
-Designate the SSH user(s) and place them in the AllowUsers field. Tunneling is enabled in order to access Flower at localhost:5555.
+Designate the SSH user(s) and place them in the AllowUsers field. Tunneling is enabled in order to access Flower UI at localhost:5555.
 
 ```bash
 AllowAgentForwarding no
@@ -76,7 +76,7 @@ action = %(action_)s
 ```
 
 Restart the fail2ban service.
-  
+
 ```bash
 sudo systemctl restart fail2ban
 ```
@@ -98,3 +98,4 @@ Rsyslog may need to be installed on Debian systems, in order for /var/log/auth.l
 ```bash
 sudo apt install rsyslog
 ```
+

@@ -386,7 +386,8 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# print(result["segments"]) # segments are now assigned speaker IDs
 
 	# -----------------------------
-	# 4. Rebuild subtitle segments from aligned word segments
+	# 4. Subtitle Segmentation Rules
+	# Apply subtitle segmentation rules to the aligned word segments
 	# Aligned word segments data example:
 	# [
 	# 	{'word': 'Hi', 'start': np.float64(0.223), 'end': np.float64(0.385), 'score': np.float64(0.829)}, 
@@ -405,7 +406,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	)
 
 	# -----------------------------
-	# 5. Build transcription segment & word data (list of dictionaries) for database
+	# 5. Build transcription segment & word data (list of dictionaries) for task to save todatabase
 	# -----------------------------
 
 	srt_lines = []

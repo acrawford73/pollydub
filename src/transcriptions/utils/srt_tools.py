@@ -172,21 +172,22 @@ def check_dictionary_replacements(text, language, user):
 	try:
 		system_dictionary = Dictionary.objects.filter(language=language).values_list('phrase', 'replacement', flat=True)
 	except Exception as e:
-		logger.error(f"Error getting system dictionary from database Dictionary model: {e}")
+		logger.error(f"Error getting system dictionary from database: user={user}, error={e}")
 		return False
 	if system_dictionary:
 		for phrase, replacement in system_dictionary:
 			text = text.replace(phrase, replacement)
+			logger.debug(f"Dictionary replaced phrase: phrase={phrase}, replacement={replacement}, text={text}, language={language},user={user}")
 	
 	try:
 		user_dictionary = DictionaryUser.objects.filter(owner=user, language=language).values_list('phrase', 'replacement', flat=True)
 	except Exception as e:
-		logger.error(f"Error getting user dictionary from database DictionaryUser model: {e}")
+		logger.error(f"Error getting user dictionary from database: user={user}, error={e}")
 		return False
 	if user_dictionary:
 		for phrase, replacement in user_dictionary:
 			text = text.replace(phrase, replacement)
-
+			logger.debug(f"Dictionary replaced phrase: phrase={phrase}, replacement={replacement}, text={text}, language={language},user={user}")\
 	return text
 
 
@@ -231,6 +232,7 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 
 		#if (len(text) >= max_chars) or (duration >= max_duration):
 		if check_hard_constraints(text, duration, max_chars, max_duration):
+			text = check_dictionary_replacements(text, language, user)
 			segments.append({
 				"start": start_time,
 				"end": w["end"],
@@ -244,10 +246,11 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 	if current:
 		# add one last segment to segments list
 		joined = " ".join([x["word"] for x in current])
+		text = check_dictionary_replacements(joined, language, user)
 		segments.append({
 			"start": current[0]["start"],
 			"end": current[-1]["end"],
-			"text": joined,
+			"text": text,
 			"words": words_list_for_segment(current),
 		})
 
