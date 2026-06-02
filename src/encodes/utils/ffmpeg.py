@@ -586,3 +586,77 @@ def get_video_metadata(file_path):
 	except Exception as e:
 		logger.exception(f"Video file metadata extraction error: path={file_path}, error='{e}'")
 		return False, f"Video file metadata extraction error: {str(e)}", None
+
+
+def get_audio_metadata(file_path):
+	""" 
+	Extract metadata from a encoded audio file using FFprobe.
+	This metadata is saved to the Encode model.
+	Returns tuple: (is_valid, error_message, metadata) 
+	"""
+	logger.debug(f"Extracting audio metadata from encoded file: path={file_path}")
+
+	file_path = Path(file_path)
+
+	try:
+		# Check file exists and is readable
+		if not file_path.exists():
+			logger.error(f"File does not exist: path={file_path}")
+			return False, "File does not exist", None
+
+		if not os.access(str(file_path), os.R_OK):
+			logger.error(f"File is not readable: path={file_path}")
+			return False, "File is not readable", None
+
+		# Use FFprobe to extract metadata
+		try:
+			probe_data = probe(str(file_path))
+		except RuntimeError as e:
+			logger.error(f"FFprobe extraction failed: path={file_path}, error='{e}'")
+			return False, f"FFprobe extraction failed: {str(e)}", None
+		except json.JSONDecodeError as e:
+			logger.error(f"FFprobe returned invalid JSON: path={file_path}, error='{e}'")
+			return False, "FFprobe returned invalid JSON. File may be corrupted.", None
+		
+		# Check if file has format information
+		if 'format' not in probe_data:
+			logger.error(f"Invalid audio file, no format information: path={file_path}")
+			return False, "Invalid audio file, no format information.", None
+		
+		format_info = probe_data.get('format', {})
+		format_name = format_info.get('format_name', '').lower()
+		
+		# Check if file has audio streams
+		streams = probe_data.get('streams', [])
+		audio_streams = [s for s in streams if s.get('codec_type') == 'audio']
+		
+		if not audio_streams:
+			logger.error(f"File does not contain any audio streams: path={file_path}")
+			return False, "File does not contain any audio streams", None
+		
+		# Get audio codec information
+		audio_stream = audio_streams[0]
+		codec_name = audio_stream.get('codec_name', '')
+		codec_type = audio_stream.get('codec_type', '')
+
+		if codec_type != 'audio':
+			logger.error(f"Primary elementary stream does not contain audio: path={file_path}")
+			return False, "Primary elementary stream does not contain audio", None
+
+		# Extract metadata
+		metadata = {
+			'format_name': format_info.get('format_name', ''),
+			'format_long_name': format_info.get('format_long_name', ''),
+			'duration': float(format_info.get('duration', 0)),
+			'size': int(format_info.get('size', 0)),
+			'bit_rate': int(format_info.get('bit_rate', 0)),
+			'audio_codec': codec_name,
+			'audio_codec_long_name': audio_stream.get('codec_long_name', ''),
+		}
+
+		logger.info(f"Audio file metadata extracted successfully: path={file_path}, format='{metadata['format_name']}', codec={metadata['audio_codec']}, duration={metadata['duration']}s)")
+		return True, None, metadata		
+	
+	except Exception as e:
+		logger.exception(f"Audio file metadata extraction error: path={file_path}, error='{e}'")
+		return False, f"Audio file metadata extraction error: {str(e)}", None
