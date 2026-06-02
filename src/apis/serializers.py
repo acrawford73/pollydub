@@ -165,7 +165,7 @@ class DubSerializerList(serializers.ModelSerializer):
 	target_language = serializers.CharField(source='target_language.language_code', read_only=True)
 	class Meta:
 		model = Dub
-		fields = ['id', 'media', 'dub_file', 'target_language', 
+		fields = ['id', 'media', 'dub_file', 'target_language', 'voice',
 			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
 

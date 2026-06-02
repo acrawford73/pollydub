@@ -167,32 +167,12 @@ def check_cps(text, duration):
 	return False
 
 
-def check_dictionary_replacements(text, language, user):
+def check_dictionary_replacements(dictionary, text, language, user):
 	""" Check dictionary replacements phrases for text to be replaced. """
-	try:
-		system_dictionary = Dictionary.objects.filter(language=language).values_list('phrase', 'replacement', flat=True)
-		if system_dictionary:
-			for phrase, replacement in system_dictionary:
-				text = text.replace(phrase, replacement)
-				logger.debug(f"Dictionary replaced phrase: phrase={phrase}, replacement={replacement}, text={text}, language={language},user={user}")
-			return text
-	except Exception as e:
-		logger.error(f"Error getting system dictionary from database: user={user}, error={e}")
-		raise RuntimeError(f"Error getting system dictionary from database: user={user}, error={e}") from e
-	return text
-
-def check_user_dictionary_replacements(text, language, user):
-	""" Check user dictionary replacements for text to be replaced. """
-	try:
-		user_dictionary = DictionaryUser.objects.filter(owner=user, language=language).values_list('phrase', 'replacement', flat=True)
-		if user_dictionary:
-			for phrase, replacement in user_dictionary:
-				text = text.replace(phrase, replacement)
-				logger.debug(f"Dictionary replaced phrase: phrase={phrase}, replacement={replacement}, text={text}, language={language},user={user}")
-			return text
-	except Exception as e:
-		logger.error(f"Error getting user dictionary from database: user={user}, error={e}")
-		raise RuntimeError(f"Error getting user dictionary from database: user={user}, error={e}") from e
+	for phrase, replacement in dictionary:
+		new_text = text.replace(phrase, replacement)
+		logger.debug(f"Replaced dictionary phrase: phrase={phrase}, replacement={replacement}, text={new_text}, language={language}, user={user}")
+	return new_text
 
 
 ### -------------------------------------------------------------
@@ -208,6 +188,19 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 	segments = []
 	current = []
 	start_time = None
+
+	# Load the system and user dictionaries
+	try:
+		system_dictionary = Dictionary.objects.filter(language=language).values_list('phrase', 'replacement', flat=True)
+	except Exception as e:
+		logger.error(f"Error getting system dictionary from database: user={user}, error={e}")
+		raise RuntimeError(f"Error getting system dictionary from database: user={user}, error={e}") from e
+	
+	try:
+		user_dictionary = DictionaryUser.objects.filter(owner=user, language=language).values_list('phrase', 'replacement', flat=True)
+	except Exception as e:
+		logger.error(f"Error getting user dictionary from database: user={user}, error={e}")
+		raise RuntimeError(f"Error getting user dictionary from database: user={user}, error={e}") from e
 
 	for w in words:
 		if "start" not in w or "end" not in w:
