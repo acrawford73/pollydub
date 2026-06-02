@@ -12,8 +12,8 @@
     <div class="row">
       <form method="post">
         {% csrf_token %}
-        <h5>Are you sure you want to delete this media file ?</h5>
-        <p><strong>Title:</strong> {{ asset.title }}</p>
+        <h4>Are you sure you want to delete this media file ?</h4>
+        <h5><strong>Title:</strong> {{ asset.title }}</h5>
         <p>Deleting this media file will also delete all associated transcripts, translations, subtitled videos, and dubbed audio files.</p>
         {{ form }}
         <p>&nbsp;</p>

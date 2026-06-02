@@ -85,13 +85,13 @@ class DubSelectTranslationForm(forms.Form):
 
 			voice = cleaned_data.get(voice_field_name)
 			if not voice:
-				self.add_error(voice_field_name, 'Select a voice for this language.')
+				self.add_error(voice_field_name, 'Please select a voice for this language.')
 				continue
 
 			selections.append((lang, voice))
 
 		if not selections and not self.errors:
-			raise ValidationError('Select at least one language for voiceover.')
+			raise ValidationError('Please select at least one language to create a voiceover.')
 
 		cleaned_data['selections'] = selections
 		return cleaned_data

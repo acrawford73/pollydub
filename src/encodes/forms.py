@@ -44,7 +44,7 @@ class EncodeSelectTranslationForm(forms.Form):
 		required=True,
 		label='Translation languages',
 		widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
-		error_messages={'required': 'Please choose a language.'},
+		error_messages={'required': 'Please choose one language for a HardSub or SoftSub.'},
 	)
 
 	def __init__(self, *args, media=None, **kwargs):

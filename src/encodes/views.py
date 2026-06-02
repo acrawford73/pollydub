@@ -51,7 +51,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 
 	languages = form.cleaned_data['language']
 	if len(languages) != 1:
-		messages.error(request, 'Select only one language for Hard or Soft Subs.')
+		messages.error(request, 'Select only one language for HardSubs or SoftSubs.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 	lang = languages[0]
