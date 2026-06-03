@@ -77,6 +77,8 @@
 	{% endif %}
 
 	{% for e in encodes %}
+	<div class="card mb-3">
+		<div class="card-body">
 		{% if e.subtitle_type == "MultiSub" %}
 			<strong>Languages: </strong>{{ e.multisub_languages|join:", " }}<br />
 		{% else %}
@@ -100,9 +102,11 @@
 		{% endif %}
 		{% if e.status == "Complete" %}
 			{% if e.encode_file %}
-				<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})<br /><br />
+				<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})<br />
 			{% endif %}
 		{% endif %}
+		</div>
+	</div>
 	{% endfor %}
 
 {% else %}
