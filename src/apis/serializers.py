@@ -39,6 +39,7 @@ class ChunkedUploadSerializerStatus(serializers.ModelSerializer):
 
 
 # Transcriptions
+
 class TranscriptionSerializerList(serializers.ModelSerializer):
 	""" Transcription list from a user's account. """
 	original_language = serializers.CharField(source='original_language.language_code', read_only=True)
@@ -215,9 +216,6 @@ class MediaSerializerDetail(serializers.ModelSerializer):
 	translations = TranslationSerializerNested(many=True, read_only=True)
 	encodes = EncodeSerializerNested(many=True, read_only=True)
 	dubs = DubSerializerNested(many=True, read_only=True)
-	# translations = TranslationSerializerNested(many=True, source='translations', read_only=True)
-	# encodes = EncodeSerializerNested(many=True, source='encodes', read_only=True)
-	# dubs = DubSerializerNested(many=True, source='dubs', read_only=True)
 	original_language = serializers.CharField(source='original_language.language_code', read_only=True)
 	class Meta:
 		model = Media
@@ -245,7 +243,8 @@ class MediaFormatSerializerList(serializers.ModelSerializer):
 class LanguageSerializerList(serializers.ModelSerializer):
 	""" Languages supported by the platform. """
 	font = serializers.CharField(source='font.font_name', read_only=True)
-	# voice = serializers.StringRelatedField()
 	class Meta:
 		model = Language
-		fields = ['language_name', 'language_name_native', 'language_code', 'font'] #, 'voice']
+		fields = ['language_name', 'language_name_native', 'language_code', 'font', 
+			'transcribe', 'en_to_foreign', 'foreign_to_en', 'foreign_to_foreign', 
+			'dub', 'rtl', 'script', 'locale', 'enabled']
