@@ -13,12 +13,12 @@
 	<!-- TODO: change this to http post requests wit csrf token -->
 	{% if captions %}
 	<strong>From Transcription</strong><br />
-	<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSubs</a> <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSubs</a><br /><br />
+	<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSub</a> <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSub</a><br /><br />
 	{% endif %}
 
 	{% if encode_translation_form.has_language_choices %}
 	<strong>From Translations</strong><br />
-	<p>HardSubs and SoftSubs require exactly one language. MultiSubs can have multiple languages.</p>
+	<p>HardSub and SoftSub videos use one language. MultiSub videos have multiple languages.</p>
 	<form id="encode-translation-form" method="post" action="{% url 'encode-queue-translation-softsub' asset.id %}">
 		{% csrf_token %}
 		<fieldset class="mb-3">
@@ -35,8 +35,8 @@
 				<div class="text-danger small">{{ encode_translation_form.language.errors|join:", " }}</div>
 			{% endif %}
 		</fieldset>
-		<button type="submit" formaction="{% url 'encode-queue-translation-hardsub' asset.id %}" class="btn btn-primary encode-single-language-btn">HardSubs</button>
-		<button type="submit" formaction="{% url 'encode-queue-translation-softsub' asset.id %}" class="btn btn-primary encode-single-language-btn">SoftSubs</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-hardsub' asset.id %}" class="btn btn-primary encode-single-language-btn">HardSub</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-softsub' asset.id %}" class="btn btn-primary encode-single-language-btn">SoftSub</button>
 		<button type="submit" formaction="{% url 'encode-queue-translation-multisub' asset.id %}" class="btn btn-primary encode-multisub-btn">MultiSubs</button>
 	</form>
 	<br /><br />

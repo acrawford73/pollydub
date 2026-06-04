@@ -24,7 +24,7 @@ from dictionaries.models import NoBreakAfter
 
 from .tasks import transcribe_captions_task
 
-from transcriptions.utils.srt_tools import format_ts
+from transcriptions.utils.srt_tools import format_ts, escape_vtt_text
 
 from .forms import TranscriptionSelectForm, TranscriptionForm, SegmentForm
 
@@ -136,7 +136,7 @@ class TranscriptionConfidenceView(OwnerDetailView):
 def TranscriptionDownload(request, pk):
 	""" Download Captions (SRT) """
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
-	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
+	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.srt"'
@@ -144,10 +144,25 @@ def TranscriptionDownload(request, pk):
 
 
 @login_required
+def TranscriptionDownloadVTT(request, pk):
+	""" Download Captions (VTT) """
+	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
+	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
+	cues = [
+		f"{format_ts(segment.start)} --> {format_ts(segment.end)}\n{escape_vtt_text(segment.text)}"
+		for segment in segments
+	]
+	captions = "WEBVTT\n\n" + "\n\n".join(cues) + "\n"
+	response = HttpResponse(captions, content_type='text/vtt; charset=utf-8')
+	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.vtt"'
+	return response
+
+
+@login_required
 def TranscriptionDownloadText(request, pk):
 	""" Download Captions (TXT) """
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
-	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
+	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
 	segments_text = "\r\n".join([segment.text for segment in segments])
 	# arrange the text to have one complete sentence per line
 	segments_text = segments_text.replace("\r\n", " ")
@@ -179,7 +194,7 @@ def TranscriptionDownloadText(request, pk):
 def TranscriptionDownloadCSV(request, pk):
 	""" Download Captions (CSV): one segment per row. """
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
-	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
+	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
 	buffer = io.StringIO()
 	writer = csv.writer(buffer)
 	writer.writerow(["index", "start", "end", "text"])
@@ -194,7 +209,7 @@ def TranscriptionDownloadCSV(request, pk):
 def TranscriptionDownloadWord(request, pk):
 	""" Download Captions (Word document): text only, one sentence per line. """
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
-	segments = TranscriptionSegment.objects.filter(transcription=pk).order_by('idx')
+	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
 	segments_text = "\r\n".join([segment.text or "" for segment in segments])
 	segments_text = segments_text.replace("\r\n", " ")
 	

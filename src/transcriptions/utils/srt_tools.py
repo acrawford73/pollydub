@@ -22,6 +22,11 @@ def format_ts(t):
 	return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
+def escape_vtt_text(text):
+	"""Escape characters that are special in WebVTT cue text."""
+	return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
 def compute_confidence(seg):
 	score = 1.0
 	if seg.avg_logprob is not None:

@@ -20,7 +20,7 @@ from languages.models import Language
 from files.models import Media
 from transcriptions.models import Transcription, TranscriptionSegment
 
-from transcriptions.utils.srt_tools import format_ts
+from transcriptions.utils.srt_tools import format_ts, escape_vtt_text
 from transcriptions.views import no_break_after_check
 
 from .forms import TranslationSelectForm, TranslationForm, SegmentForm
@@ -113,10 +113,25 @@ def TranslationDownload(request, pk):
 	""" Download Captions (SRT) """
 	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
 	# TODO change this to translation=translation
-	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
+	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.srt"'
+	return response
+
+
+@login_required
+def TranslationDownloadVTT(request, pk):
+	""" Download Captions (VTT) """
+	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
+	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
+	cues = [
+		f"{format_ts(segment.start)} --> {format_ts(segment.end)}\n{escape_vtt_text(segment.text)}"
+		for segment in segments
+	]
+	captions = "WEBVTT\n\n" + "\n\n".join(cues) + "\n"
+	response = HttpResponse(captions, content_type='text/vtt; charset=utf-8')
+	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.vtt"'
 	return response
 
 
@@ -125,7 +140,7 @@ def TranslationDownloadText(request, pk):
 	""" Download Captions (TXT) """
 	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
 	# TODO change this to translation=translation
-	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
+	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
 	segments_text = "\r\n".join([segment.text for segment in segments])
 	# arrange the text to have one complete sentence per line
 	segments_text = segments_text.replace("\r\n", " ")
@@ -157,8 +172,7 @@ def TranslationDownloadText(request, pk):
 def TranslationDownloadCSV(request, pk):
 	""" Download Captions (CSV): one segment per row. """
 	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
-	# TODO change this to translation=translation
-	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
+	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
 	buffer = io.StringIO()
 	writer = csv.writer(buffer)
 	writer.writerow(["index", "start", "end", "text"])
@@ -173,8 +187,7 @@ def TranslationDownloadCSV(request, pk):
 def TranslationDownloadWord(request, pk):
 	""" Download Captions (Word document): text only, one sentence per line. """
 	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
-	# TODO change this to translation=translation
-	segments = TranslationSegment.objects.filter(translation=pk).order_by('idx')
+	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
 	segments_text = "\r\n".join([segment.text or "" for segment in segments])
 	segments_text = segments_text.replace("\r\n", " ")
 
