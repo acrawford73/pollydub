@@ -1,8 +1,8 @@
 # PollyDub
 
-Prototype for transcription, translation, dubbing, and subtitling into video.
+Prototype web application for transcription, translation, dubbing, and subtitling into video.
 
-The goal is to run the service self-contained (offline), meaning it is not dependent on any third-party service or API online. 
+The goal is to run the service self-contained (offline), meaning it is not dependent on any remote online third-party service or API. 
 
 ## Main Functions
 
@@ -13,28 +13,25 @@ The goal is to run the service self-contained (offline), meaning it is not depen
 - Translate audio to text (STT)
 - Translate Foreign to English
 - Translate English to Foreign
-- Download captions in SRT, TXT, CSV, DOCX formats
+- Download captions in SRT, TXT, DOCX formats
 - Export original video with hardsub
 - Export original video with softsub
-- Export original video with multiple softsubs
+- Export original video with multisubs (multiple softsubs)
 - Voice dubbing (TTS)
-
-## Future Functions
-
 - Export original video with hardsub and dub
 - Export original video with softsub and dub
-- Export original video with multiple softsubs and dubs
+- Export original video with multisubs (multiple softsubs and dubs)
 
 ## Terms
 
 - STT: Speech-To-Text, Transcription
 - TTS: Text-To-Speech
-- Dub: Fully replaced dialogue
-- Voiceover: Dub added, original speech still faintly audible
+- Dub: Fully replaced audio dialogue
+- Voiceover: Dub audio added, original speech still faintly audible
 - M&E: Track Music and effects without dialogue
 - ADR: Re-recorded dialogue
 - Ducking: Lowering one audio source while another plays
-- Stem:	Isolated audio component
+- Stem: Isolated audio component
 
 ## Software Integrations
 
@@ -60,7 +57,7 @@ The goal is to run the service self-contained (offline), meaning it is not depen
 
 ## Credits
 
-[CREDITS](`CREDITS`)
+[CREDITS](CREDITS.md)
 
 ## Documentation
 
@@ -130,3 +127,4 @@ PostgreSQL (Database)
 - 2 Core CPU
 - 4 GB RAM
 - 50 GB Storage
+

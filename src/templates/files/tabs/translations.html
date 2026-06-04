@@ -14,33 +14,35 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 {% endif %}
 
 {% for t in translations %}
-	<strong>Language: </strong>{{ t.target_language }}<br />
-	<strong>Status: </strong>
-	{% if t.status == "Queued" %}
-		Queued ⏳
-	{% elif t.status == "Translating" %}
-		Translating 🔄
-	{% elif t.status == "Complete" %}
-		Complete ✅
-	{% elif t.status == "Failed" %}
-		Failed ❌
-	{% else %}
-		Pending ⏳
-	{% endif %}<br />
-	{% if request.user.is_staff %}
-		<strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
-		<!-- {% with percentage=t.runtime|div:asset.metadata.duration|mul:100 %}
-		<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
-		{% endwith %} -->
-		<!-- <strong>Confidence Score: </strong>{{ t.confidence_average|floatformat:0 }}%<br />
-		<a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a><br /> -->
-	{% endif %}
-	<br />
-	SRT: <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-download' t.id %}">Download</a><br />
-	Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a><br />
-	<!-- CSV: <a href="{% url 'translation-download-csv' t.id %}">Download</a><br /> -->
-	Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a>
-	<br /><br />
+	<div class="card mb-3">
+		<div class="card-body">
+		<strong>Language: </strong>{{ t.target_language }}<br />
+		<strong>Status: </strong>
+		{% if t.status == "Queued" %}
+			Queued ⏳
+		{% elif t.status == "Translating" %}
+			Translating 🔄
+		{% elif t.status == "Complete" %}
+			Complete ✅
+		{% elif t.status == "Failed" %}
+			Failed ❌
+		{% else %}
+			Pending ⏳
+		{% endif %}<br />
+		{% if request.user.is_staff %}
+			<strong>Runtime: </strong>{{ t.runtime|duration_format }}<br />
+			<!-- {% with percentage=t.runtime|div:asset.metadata.duration|mul:100 %}
+			<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
+			{% endwith %} -->
+			<!-- <strong>Confidence Score: </strong>{{ t.confidence_average|floatformat:0 }}%<br />
+			<a href="{% url 'translation-confidence' t.id %}">Confidence Graph</a><br /> -->
+		{% endif %}
+		<br />
+		SRT: <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-download' t.id %}">Download</a><br />
+		Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a><br />
+		Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a>
+		</div>
+	</div>
 {% empty %}
 	<!-- If the original language is a foreign language, only translate to English. -->
 	<!-- Otherwise, prompt to select the foreign target language. -->
