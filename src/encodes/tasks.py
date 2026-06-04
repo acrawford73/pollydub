@@ -16,7 +16,7 @@ from django.db import transaction
 
 from files.models import Media
 from dubs.models import Dub
-from encodes.models import Encode
+from encodes.models import Encode, EncodeMultiSubLanguage
 from languages.models import Language, Font
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
@@ -233,11 +233,6 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	# Phase 4 - Database: Persist results (update_or_create, save file, metadata, statuses)
 	encode = None
 	try:
-		multisub_languages = (
-			list(target_language_ids)
-			if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids
-			else []
-		)
 		encode, created = Encode.objects.update_or_create(
 			media=media,
 			target_language=language,
@@ -248,13 +243,20 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				'started_at': started_at,
 				'finished_at': finished_at,
 				'runtime': runtime,
-				'multisub_languages': multisub_languages,
 			}
 		)
 		if created:
 			logger.debug(f"Created new Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
 		else:
 			logger.debug(f"Updated existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
+
+		encode.encode_multisub_languages.all().delete()
+		if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids:
+			EncodeMultiSubLanguage.objects.bulk_create([
+				EncodeMultiSubLanguage(encode=encode, target_language_id=lang_id)
+				for lang_id in target_language_ids
+			])
+			logger.debug(f"Saved MultiSub languages: encode={encode.id}, target_language_ids={target_language_ids}, media={media_id}, user={user_id}")
 
 		try:
 			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4

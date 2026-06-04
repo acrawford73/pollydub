@@ -25,7 +25,7 @@ from .models import Media
 from transcriptions.models import Transcription
 from translations.models import Translation
 from dubs.models import Dub
-from encodes.models import Encode
+from encodes.models import Encode, EncodeMultiSubLanguage
 from languages.models import Language
 
 from transcriptions.tasks import transcribe_captions_task
@@ -77,7 +77,15 @@ class MediaDetailView(OwnerDetailView):
 			Prefetch('captions', queryset=Transcription.objects.select_related('original_language').order_by('-created_at')),
 			Prefetch('translations', queryset=Translation.objects.select_related('target_language').order_by('-created_at')),
 			Prefetch('dubs', queryset=Dub.objects.select_related('target_language', 'voice').order_by('-created_at')),
-			Prefetch('encodes', queryset=Encode.objects.select_related('target_language').order_by('-created_at'))
+			Prefetch(
+				'encodes',
+				queryset=Encode.objects.select_related('target_language').prefetch_related(
+					Prefetch(
+						'encode_multisub_languages',
+						queryset=EncodeMultiSubLanguage.objects.select_related('target_language').order_by('target_language__language_name'),
+					)
+				).order_by('-created_at')
+			)
 		)
 		qs = qs.annotate(
 			transcriptions_count=Count('captions', distinct=True),

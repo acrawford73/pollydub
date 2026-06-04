@@ -10,7 +10,6 @@ from django.contrib.auth.models import User
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
-from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.indexes import GinIndex
 
 from files.models import Media
@@ -87,23 +86,22 @@ class Encode(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='encode_users')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='encodes')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_languages')
-	
+
 	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
 	subtitle_type = models.CharField(max_length=32, choices=SubtitleType.choices, default=SubtitleType.HARDSUB)
 	dub_type = models.ForeignKey(DubType, on_delete=models.PROTECT, related_name='encode_dub_types', null=True, blank=True, help_text='User selects the dub type for the encoded video.')
-	multisub_languages = models.JSONField(default=list, blank=True, help_text='Selected languages for MultiSub encodes.')
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
 	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
-	
+
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 	runtime = models.FloatField(null=True, blank=True)
-	
+
 	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)
 	last_error = models.TextField(blank=True, null=True)
 
@@ -124,3 +122,17 @@ class Encode(models.Model):
 
 	def __str__(self):
 		return str(self.id)
+
+
+class EncodeMultiSubLanguage(models.Model):
+	""" Many to Many model for storing MultiSub languages for encoded videos. """
+	encode = models.ForeignKey(Encode, on_delete=models.CASCADE, related_name='encode_multisub_languages')
+	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_multisub_target_languages')
+
+	class Meta:
+		constraints = [
+			models.UniqueConstraint(fields=['encode', 'target_language'], name='unique_encode_target_language')
+		]
+	def __str__(self):
+		return f"{self.target_language.language_name} ({self.target_language.language_code})"
+
