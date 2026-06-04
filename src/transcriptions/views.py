@@ -285,7 +285,7 @@ class TranscriptionListView(OwnerListView):
 
 
 class TranscriptionDetailView(OwnerDetailView):
-	""" Display transcription by segmentsin SRT format. """
+	""" Display transcription by segments in SRT format. """
 	model = Transcription
 	template_name = 'transcriptions/transcription_detail.html'
 	context_object_name = 'transcription'

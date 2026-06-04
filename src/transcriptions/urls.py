@@ -16,6 +16,7 @@ urlpatterns = [
 	path('transcription/<uuid:pk>/queue/', views.TranscriptionQueueView.as_view(), name='transcription-queue'),
 	
 	path('transcription/download/<uuid:pk>/srt/', views.TranscriptionDownload, name='transcription-download'),
+	path('transcription/download/<uuid:pk>/vtt/', views.TranscriptionDownloadVTT, name='transcription-download-vtt'),
 	path('transcription/download/<uuid:pk>/text/', views.TranscriptionDownloadText, name='transcription-download-text'),
 	path('transcription/download/<uuid:pk>/csv/', views.TranscriptionDownloadCSV, name='transcription-download-csv'),
 	path('transcription/download/<uuid:pk>/docx/', views.TranscriptionDownloadWord, name='transcription-download-docx'),

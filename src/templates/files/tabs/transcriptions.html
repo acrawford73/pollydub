@@ -32,6 +32,7 @@
 	{% endif %}
 	<br />
 	SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />
+	VTT: <a href="{% url 'transcription-download-vtt' c.id %}">Download</a><br />
 	Text: <a href="{% url 'transcription-detail-text' c.id %}">View</a> | <a href="{% url 'transcription-download-text' c.id %}">Download</a><br />
 	<!-- CSV: <a href="{% url 'transcription-download-csv' c.id %}">Download</a><br /> -->
 	Word: <a href="{% url 'transcription-download-docx' c.id %}">Download</a>
