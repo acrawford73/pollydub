@@ -149,8 +149,10 @@ def TranslationDownloadText(request, pk):
 	if translation.target_language.language_code == 'ja':
 		segments_text = segments_text.replace("。", "。\r\n")
 		segments_text = segments_text.replace("？", "？\r\n")
+		# segments_text = segments_text.replace("！", "！\r\n")
 	else:
 		segments_text = segments_text.replace("? ", "?\r\n")
+		# segments_text = segments_text.replace("! ", "!\r\n")
 		segments_text = no_break_after_check(segments_text, translation.target_language)
 
 	# make the first letter of a sentence is capitalized
@@ -195,8 +197,10 @@ def TranslationDownloadWord(request, pk):
 	if translation.target_language.language_code == 'ja':
 		segments_text = segments_text.replace("。", "。\r\n")
 		segments_text = segments_text.replace("？", "？\r\n")
+		# segments_text = segments_text.replace("！", "！\r\n")
 	else:
 		segments_text = segments_text.replace("? ", "?\r\n")
+		# segments_text = segments_text.replace("! ", "!\r\n")
 		segments_text = no_break_after_check(segments_text, translation.target_language)
 
 	# Begin Word document

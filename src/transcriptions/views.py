@@ -171,8 +171,10 @@ def TranscriptionDownloadText(request, pk):
 	if transcription.original_language.language_code == 'ja':
 		segments_text = segments_text.replace("。", "。\r\n")
 		segments_text = segments_text.replace("？", "？\r\n")
+		# segments_text = segments_text.replace("！", "！\r\n")
 	else:
 		segments_text = segments_text.replace("? ", "?\r\n")
+		# segments_text = segments_text.replace("! ", "!\r\n")
 		segments_text = no_break_after_check(segments_text, transcription.original_language)
 
 	# Capitalize the first letter of each sentence
@@ -217,8 +219,10 @@ def TranscriptionDownloadWord(request, pk):
 	if transcription.original_language.language_code == 'ja':
 		segments_text = segments_text.replace("。", "。\r\n")
 		segments_text = segments_text.replace("？", "？\r\n")
+		# segments_text = segments_text.replace("！", "！\r\n")
 	else:
 		segments_text = segments_text.replace("? ", "?\r\n")
+		# segments_text = segments_text.replace("! ", "!\r\n")
 		segments_text = no_break_after_check(segments_text, transcription.original_language)
 
 	# Begin Word document
