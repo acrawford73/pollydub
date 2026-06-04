@@ -250,6 +250,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		else:
 			logger.debug(f"Updated existing Encode record: encode={encode.id}, media={media_id}, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, user={user_id}")
 
+		# Save the MultiSub languages to M2M tablefor the encode
 		if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids:
 			EncodeMultiSubLanguage.objects.filter(encode=encode).delete()
 			EncodeMultiSubLanguage.objects.bulk_create([
