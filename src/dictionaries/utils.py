@@ -71,6 +71,7 @@ def apply_profanity_filter_to_text(text, language, user):
 	for phrase in phrases:
 		if not phrase:
 			continue
-		pattern = re.compile(re.escape(phrase), re.IGNORECASE)
+		# Whole-word/phrase only; avoid redacting substrings (e.g. "ass" inside "class").
+		pattern = re.compile(rf'\b{re.escape(phrase)}\b', re.IGNORECASE)
 		text = pattern.sub(lambda match: redact_phrase(match.group(0), filter_type), text)
 	return text
