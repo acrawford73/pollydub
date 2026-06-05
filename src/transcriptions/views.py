@@ -201,19 +201,19 @@ def TranscriptionDownloadText(request, pk):
 	return response
 
 
-# @login_required
-# def TranscriptionDownloadCSV(request, pk):
-# 	""" Download Captions (CSV): one segment per row. """
-# 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
-# 	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
-# 	buffer = io.StringIO()
-# 	writer = csv.writer(buffer)
-# 	writer.writerow(["index", "start", "end", "text"])
-# 	for segment in segments:
-# 		writer.writerow([segment.idx, segment.start, segment.end, segment.text])
-# 	response = HttpResponse(buffer.getvalue(), content_type='text/csv')
-# 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.csv"'
-# 	return response
+@login_required
+def TranscriptionDownloadCSV(request, pk):
+	""" Download Captions (CSV): one segment per row. """
+	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
+	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
+	buffer = io.StringIO()
+	writer = csv.writer(buffer)
+	writer.writerow(["index", "start", "end", "text"])
+	for segment in segments:
+		writer.writerow([segment.idx, segment.start, segment.end, segment.text])
+	response = HttpResponse(buffer.getvalue(), content_type='text/csv')
+	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.csv"'
+	return response
 
 
 @login_required
