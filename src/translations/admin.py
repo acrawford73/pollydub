@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import Translation, TranslationMap
-from .models import WhisperModel, ArgosModel, MarianModel
+from .models import WhisperModel, ArgosModel
 
 
 @admin.register(Translation)
@@ -35,11 +35,3 @@ class ArgosModelAdmin(admin.ModelAdmin):
 	list_display = ['language_name', 'language_code_from', 'language_code_to', 'model_name']
 	class Meta:
 		model = ArgosModel
-
-
-@admin.register(MarianModel)
-class MarianModelAdmin(admin.ModelAdmin):
-	list_display = ['language_name', 'model_name']
-	class Meta:
-		model = MarianModel
-

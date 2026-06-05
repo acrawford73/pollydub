@@ -28,11 +28,6 @@ logger = logging.getLogger('translations')
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
-# def load_marian_translation_model(argos_model_name):
-#   tok = MarianTokenizer.from_pretrained(marian_model_name)
-#   model = MarianMTModel.from_pretrained(marian_model_name)
-#   return tok, model
-
 
 def _mark_translation_failed(media, translation, exc):
 	error_msg = str(exc)

@@ -211,18 +211,3 @@ class ArgosModel(models.Model):
 		ordering = ['language_name']
 	def __str__(self):
 		return self.language_name
-
-
-class MarianModel(models.Model):
-	''' 
-	List of language models supported from Marian MT.
-	'''
-	language_name = models.CharField(max_length=50, default="", blank=True)
-	model_name = models.CharField(max_length=50, null=True, blank=True)
-	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='marianlanguagecodesfrom')
-	language_code_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='marianlanguagecodesto')
-
-	class Meta:
-		ordering = ['language_name']
-	def __str__(self):
-		return self.model_name

@@ -30,7 +30,6 @@ python manage.py loaddata languages/fixtures/languages/language.json
 python manage.py loaddata transcriptions/fixtures/transcriptions/alignmentmodel.json
 
 python manage.py loaddata translations/fixtures/translations/whispermodel.json
-python manage.py loaddata translations/fixtures/translations/marianmodel.json
 python manage.py loaddata translations/fixtures/translations/argosmodel.json
 python manage.py loaddata translations/fixtures/translations/translationmap.json
 

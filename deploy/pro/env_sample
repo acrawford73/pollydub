@@ -119,7 +119,6 @@ WHISPER_SEGMENT_MAX_CHARS=42
 WHISPER_MAX_AUDIO_SEGMENTS=20
 WHISPERX_ALIGN_MODELS_PATH=/home/ubuntu/models/whisperx
 ARGOS_MODELS_PATH=/home/django/models/argos
-MARIAN_MODELS_PATH=/home/django/models/marian
 
 # Kokoro
 KOKORO_REPO_ID=hexgrad/Kokoro-82M

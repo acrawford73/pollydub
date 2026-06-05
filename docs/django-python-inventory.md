@@ -503,7 +503,6 @@ python scripts/generate_django_python_inventory.py
 - `class WhisperModelAdmin(admin.ModelAdmin):`
 - `class TranslationMapAdmin(admin.ModelAdmin):`
 - `class ArgosModelAdmin(admin.ModelAdmin):`
-- `class MarianModelAdmin(admin.ModelAdmin):`
 
 ### apps.py
 - `class TranslationsConfig(AppConfig):`
@@ -520,7 +519,6 @@ python scripts/generate_django_python_inventory.py
 - `class TranslationMap(models.Model):`
 - `class WhisperModel(models.Model):`
 - `class ArgosModel(models.Model):`
-- `class MarianModel(models.Model):`
 
 ### tasks.py
 - `def _mark_translation_failed(media, translation, exc):`
@@ -530,10 +528,6 @@ python scripts/generate_django_python_inventory.py
 
 ### utils/argos_local.py
 - `class ArgosTranslator:`
-
-### utils/marian_local.py
-- `def get_marian_model(src, tgt):`
-- `def translate_lang_to_lang(media_id, user_id, segments, src, tgt):`
 
 ### utils/redistribute.py
 - `def redistribute_text(translated_text, segments):`
