@@ -805,6 +805,7 @@ if DEBUG:
 		"INTERCEPT_REDIRECTS": False,
 		"SHOW_TOOLBAR_CALLBACK": lambda request: DEBUG,  # Show toolbar only if DEBUG is True
 		"RESULTS_CACHE_SIZE": 100,
+		"IS_RUNNING_TESTS": False,
 	}
 
 	DEBUG_TOOLBAR_PANELS = [
