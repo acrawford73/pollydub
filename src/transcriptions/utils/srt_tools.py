@@ -2,6 +2,7 @@ from django.conf import settings
 
 from dictionaries.models import Dictionary, DictionaryUser
 from dictionaries.models import NoBreakAfter, Interjection, Conjunction
+from dictionaries.utils import apply_profanity_filter_to_text
 
 import logging
 logger = logging.getLogger('transcriptions')
@@ -233,6 +234,7 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 
 		#if (len(text) >= max_chars) or (duration >= max_duration):
 		if check_hard_constraints(text, duration, max_chars, max_duration):
+			text = apply_profanity_filter_to_text(text, language_id, user_id)
 			segments.append({
 				"start": start_time,
 				"end": w["end"],
@@ -244,12 +246,12 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 			start_time = None
 
 	if current:
-		# add one last segment to segments list
 		joined = " ".join([x["word"] for x in current])
+		filtered_text = apply_profanity_filter_to_text(joined, language_id, user_id)
 		segments.append({
 			"start": current[0]["start"],
 			"end": current[-1]["end"],
-			"text": text,
+			"text": filtered_text,
 			"words": words_list_for_segment(current),
 		})
 

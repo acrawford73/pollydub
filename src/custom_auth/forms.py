@@ -2,8 +2,11 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit
 from django_registration.forms import RegistrationForm
 from django.contrib.auth.forms import AuthenticationForm
-from custom_auth.models import User
+from django import forms
 from django.core.exceptions import ValidationError
+
+from custom_auth.models import User
+from dictionaries.models import ProfanityFilter
 
 
 class CustomRegistrationForm(RegistrationForm):
@@ -33,3 +36,12 @@ class CustomAuthenticationForm(AuthenticationForm):
 		if not user.is_active:
 			raise ValidationError(self.error_messages['inactive'], code='inactive')
 
+
+class UserProfileSettingsForm(forms.Form):
+	profanity_filter = forms.ModelChoiceField(
+		queryset=ProfanityFilter.objects.all(),
+		required=False,
+		empty_label='System default',
+		label='Profanity filter',
+		help_text='How profanity is redacted in transcriptions and translations.',
+	)

@@ -18,6 +18,7 @@ from files.models import Media
 from dubs.models import Dub
 from encodes.models import Encode, EncodeMultiSubLanguage
 from languages.models import Language, Font
+from languages.utils import get_font_name_for_user
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 
@@ -208,7 +209,8 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 				if subtitle_type == Encode.SubtitleType.HARDSUB:
 					logger.debug(f"Creating HardSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
-					encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.font.font_name)
+					language_font = get_font_name_for_user(media.owner, language)
+					encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font)
 
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.debug(f"Creating SoftSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
@@ -436,7 +438,8 @@ def encode_captions_dubs_task(self, media_id, dub_id, stt_type, subtitle_type, t
 
 			if subtitle_type == Encode.SubtitleType.HARDSUB:
 				logger.debug(f"Creating HardSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")
-				encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.font.font_name)
+				language_font = get_font_name_for_user(media.owner, language)
+				encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font)
 			
 			elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 				logger.debug(f"Creating SoftSub video: media={media_id}, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, user={user_id}")

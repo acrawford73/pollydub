@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Language, Font, FontStyle, FontMap
+from .models import Language, Font, FontStyle, FontMap, UserLanguageFont
 
 
 @admin.register(Language)
@@ -36,4 +36,13 @@ class FontMapAdmin(admin.ModelAdmin):
 	list_filter = ['style', 'enabled']
 	class Meta:
 		model = FontMap
+
+
+@admin.register(UserLanguageFont)
+class UserLanguageFontAdmin(admin.ModelAdmin):
+	list_display = ['owner', 'language', 'font']
+	search_fields = ['owner__email', 'language__language_name', 'font__font_name']
+	list_filter = ['language', 'font']
+	class Meta:
+		model = UserLanguageFont
 

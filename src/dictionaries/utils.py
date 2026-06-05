@@ -1,0 +1,62 @@
+import re
+
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ObjectDoesNotExist
+
+from .models import ProfanityFilter, ProfanityPhrase
+
+User = get_user_model()
+
+
+def get_default_profanity_filter():
+	return ProfanityFilter.objects.filter(is_default=True).first()
+
+
+def get_profanity_filter_for_user(user):
+	if user is None:
+		return get_default_profanity_filter()
+	if not isinstance(user, User):
+		try:
+			user = User.objects.select_related('profile__profanity_filter').get(pk=user)
+		except User.DoesNotExist:
+			return get_default_profanity_filter()
+	try:
+		profile = user.profile
+	except ObjectDoesNotExist:
+		profile = None
+	if profile and profile.profanity_filter_id:
+		return profile.profanity_filter
+	return get_default_profanity_filter()
+
+
+def redact_phrase(phrase, filter_type):
+	if filter_type == 'F***':
+		if len(phrase) <= 1:
+			return '*' * len(phrase)
+		return phrase[0] + '*' * (len(phrase) - 1)
+	if filter_type == 'F**k':
+		if len(phrase) <= 2:
+			return '*' * len(phrase)
+		return phrase[0] + '*' * (len(phrase) - 2) + phrase[-1]
+	if filter_type == '****':
+		return '*' * len(phrase)
+	if filter_type == '[****]':
+		return '[' + '*' * len(phrase) + ']'
+	if filter_type == '[____]':
+		return '[' + '_' * len(phrase) + ']'
+	return '*' * len(phrase)
+
+
+def apply_profanity_filter_to_text(text, language_id, user):
+	profanity_filter = get_profanity_filter_for_user(user)
+	if profanity_filter is None:
+		return text
+	phrases = ProfanityPhrase.objects.filter(language=language_id).values_list('phrase', flat=True)
+	phrases = sorted(phrases, key=len, reverse=True)
+	filter_type = profanity_filter.filter_type
+	for phrase in phrases:
+		if not phrase:
+			continue
+		pattern = re.compile(re.escape(phrase), re.IGNORECASE)
+		text = pattern.sub(lambda match: redact_phrase(match.group(0), filter_type), text)
+	return text

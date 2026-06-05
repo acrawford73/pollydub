@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -87,3 +88,19 @@ class Language(models.Model):
 		ordering = ['language_name']
 	def __str__(self):
 		return f"{self.language_name} ({self.language_code.upper()})"
+
+
+class UserLanguageFont(models.Model):
+	"""Per-user caption font override for a language; falls back to Language.font when unset."""
+	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='language_fonts')
+	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='user_fonts')
+	font = models.ForeignKey(Font, on_delete=models.PROTECT, related_name='user_language_fonts')
+
+	class Meta:
+		ordering = ['language__language_name']
+		constraints = [
+			models.UniqueConstraint(fields=['owner', 'language'], name='unique_user_language_font'),
+		]
+
+	def __str__(self):
+		return f"{self.owner} - {self.language} - {self.font}"

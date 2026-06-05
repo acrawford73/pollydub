@@ -27,7 +27,10 @@ from translations.models import Translation
 from dubs.models import Dub
 from encodes.models import Encode
 
-from .forms import CustomAuthenticationForm
+from custom_auth.models import UserProfile
+from dictionaries.utils import get_default_profanity_filter
+
+from .forms import CustomAuthenticationForm, UserProfileSettingsForm
 
 User = get_user_model()
 
@@ -117,7 +120,27 @@ def profile(request):
 		'encode_count': Encode.objects.filter(owner=request.user).count(),
 	}
 
-	return render(request, 'custom_auth/profile.html', {'page_title': 'Profile', **stats})
+	profile_obj = UserProfile.objects.filter(user=request.user).select_related('profanity_filter').first()
+	settings_initial = {}
+	if profile_obj and profile_obj.profanity_filter_id:
+		settings_initial['profanity_filter'] = profile_obj.profanity_filter_id
+
+	if request.method == 'POST' and request.POST.get('form_type') == 'settings':
+		settings_form = UserProfileSettingsForm(request.POST)
+		if settings_form.is_valid():
+			profile_obj, _ = UserProfile.objects.get_or_create(user=request.user, defaults={'bio': ''})
+			profile_obj.profanity_filter = settings_form.cleaned_data['profanity_filter']
+			profile_obj.save(update_fields=['profanity_filter'])
+			return redirect('profile')
+	else:
+		settings_form = UserProfileSettingsForm(initial=settings_initial)
+
+	return render(request, 'custom_auth/profile.html', {
+		'page_title': 'Profile',
+		'settings_form': settings_form,
+		'default_profanity_filter': get_default_profanity_filter(),
+		**stats,
+	})
 
 
 @login_required

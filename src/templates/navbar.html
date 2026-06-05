@@ -65,6 +65,14 @@
             {% endif %}
 
             <li class="nav-item">
+              <a href="{% url 'user-language-font-list' %}"
+                 class="nav-link {% if 'user-language-font' in request.resolver_match.url_name %}active text-white{% else %}text-white-50{% endif %}"
+                 {% if 'user-language-font' in request.resolver_match.url_name %}aria-current="page"{% endif %}>
+                Caption Fonts
+              </a>
+            </li>
+
+            <li class="nav-item">
               <a href="{% url 'language-list' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'language-list' %}active text-white{% else %}text-white-50{% endif %}"
                  {% if request.resolver_match.url_name == 'language-list' %}aria-current="page"{% endif %}>

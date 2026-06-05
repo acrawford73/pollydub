@@ -107,4 +107,12 @@ class CustomUserAdmin(UserAdmin):
 
 #admin.site.unregister(User)
 admin.site.register(User, CustomUserAdmin)
-admin.site.register(UserProfile)
+
+
+class UserProfileAdmin(admin.ModelAdmin):
+	list_display = ['user', 'profanity_filter']
+	search_fields = ['user__email']
+	list_filter = ['profanity_filter']
+
+
+admin.site.register(UserProfile, UserProfileAdmin)
