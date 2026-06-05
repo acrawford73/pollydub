@@ -3,7 +3,7 @@
 Thank you to the following open-source software projects which have been integrated into this project.
 
 - Debian OS / Ubuntu OS
-- Python 3.11
+- Python
 - Django Web Framework
 - Django Rest Framework
 - PostgreSQL Database
@@ -18,7 +18,7 @@ Thank you to the following open-source software projects which have been integra
 - Torch
 - FFmpeg
 - Celery, CeleryBeat, Flower
-- Bootstrap 5
+- Bootstrap
 - Noto Sans font family
 - Let's Encrypt TLS Certificates
 - All Pip packages mentioned in requirements.txt

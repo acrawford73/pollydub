@@ -84,9 +84,7 @@ class ProfanityFilter(models.Model):
 	""" The ProfanityFilter model is used to store the type of profanity filter to use.	"""
 	filter_type = models.CharField(max_length=50, default="", null=False, blank=False)
 	description = models.TextField(default="", null=True, blank=True)
-	is_default = models.BooleanField(default=False, help_text='System default when a user has no preference.')
 	class Meta:
 		ordering = ['filter_type']
 	def __str__(self):
 		return self.filter_type
-
