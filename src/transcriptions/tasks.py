@@ -124,7 +124,7 @@ def transcribe_captions_task(self, media_id, user_id):
 	try:
 		started_at = timezone.now()
 
-		segment_data = whisper_local.transcribe_to_srt(media.id, user_id, media.audio_file.path, media.original_language.language_code)
+		segment_data = whisper_local.transcribe_to_srt(media.id, user_id, media.audio_file.path, media.original_language)
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)

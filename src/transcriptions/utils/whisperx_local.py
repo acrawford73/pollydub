@@ -48,7 +48,7 @@ def load_align_model(language_code: str, device: str, model_dir: str | Path, mod
 
 		try:
 			pair = whisperx.load_align_model(**kwargs, model_cache_only=True)
-			logger.debug(f"WhisperX loaded align model: model={pair}, language={language_code}, device={device}, model_dir={model_dir}")
+			logger.debug(f"WhisperX loaded align model: language={language_code}, device={device}, model_dir={model_dir}")
 		except Exception as exc:
 			logger.warning("WhisperX align model missing locally for language=%s; downloading to %s (%s)", language_code, model_dir, exc)
 			pair = whisperx.load_align_model(**kwargs, model_cache_only=False)

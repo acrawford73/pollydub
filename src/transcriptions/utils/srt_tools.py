@@ -184,7 +184,7 @@ def check_dictionary_replacements(dictionary, text, language, user):
 ### Subtitle Segmentation Rules
 ### -------------------------------------------------------------
 
-def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, language, user):
+def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, language_id, user_id):
 	"""
 	Subtitle Segmentation Rules:
 	Processes aligned words into SRT-compatible subtitle segments.
@@ -196,16 +196,16 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 
 	# Load the system and user dictionaries
 	try:
-		system_dictionary = Dictionary.objects.filter(language=language).values_list('phrase', 'replacement', flat=True)
+		system_dictionary = Dictionary.objects.filter(language=language_id).values_list('phrase', 'replacement', flat=True)
 	except Exception as e:
-		logger.error(f"Error getting system dictionary from database: user={user}, error={e}")
-		raise RuntimeError(f"Error getting system dictionary from database: user={user}, error={e}") from e
+		logger.error(f"Error getting system dictionary from database: user={user_id}, error={e}")
+		raise RuntimeError(f"Error getting system dictionary from database: user={user_id}, error={e}") from e
 	
 	try:
-		user_dictionary = DictionaryUser.objects.filter(owner=user, language=language).values_list('phrase', 'replacement', flat=True)
+		user_dictionary = DictionaryUser.objects.filter(owner=user_id, language=language_id).values_list('phrase', 'replacement', flat=True)
 	except Exception as e:
-		logger.error(f"Error getting user dictionary from database: user={user}, error={e}")
-		raise RuntimeError(f"Error getting user dictionary from database: user={user}, error={e}") from e
+		logger.error(f"Error getting user dictionary from database: user={user_id}, error={e}")
+		raise RuntimeError(f"Error getting user dictionary from database: user={user_id}, error={e}") from e
 
 	for w in words:
 		if "start" not in w or "end" not in w:

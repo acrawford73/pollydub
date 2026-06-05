@@ -249,7 +249,7 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 	return original_language
 
 
-def transcribe_to_srt(media_id, user_id, audio_path, language_code):
+def transcribe_to_srt(media_id, user_id, audio_path, language):
 	"""
 	Transcribe English and Foreign languages.
 	Use the English-only models if the original language is English.
@@ -283,7 +283,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	#segments, info = pipeline.transcribe(
 	segments, info = model.transcribe(
 		audio_path,
-		language=language_code,
+		language=language.language_code,
 		temperature=0,  # if temp higher than 0, beam_size not used
 		best_of=3,
 		compression_ratio_threshold=1.3,
@@ -305,7 +305,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	from dataclasses import dataclass, asdict
 	logger.debug(f"Transcription info: {asdict(info)}, media={media_id}, user={user_id}")
 
-	logger.debug(f"Transcribing audio segments: media={media_id}, user={user_id}")
+	logger.info(f"Transcribing audio segments: language={language.language_code}, media={media_id}, user={user_id}")
 
 	# -----------------------------
 	# 2. WhisperX Alignment (precise timing)
@@ -349,31 +349,44 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 
 	logger.debug(f"Torch max CPU threads and interop threads: num_threads={settings.TORCH_NUM_THREADS}, num_interop_threads={settings.TORCH_NUM_INTEROP_THREADS}, grad_enabled={settings.TORCH_GRAD_ENABLED}")
 
-	logger.debug(f"WhisperX alignment started: media={media_id}, user={user_id}")
-	try:
-		audio = whisperx.load_audio(audio_path)
-		logger.debug(f"WhisperX loaded audio: path={audio_path}, media={media_id}, user={user_id}")
-	except Exception as e:
-		logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise e
+	logger.debug(f"WhisperX alignment started: language={info.language}, media={media_id}, user={user_id}")
 
 	try:
 		model_a, metadata = load_whisperx_align_model(info.language, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
-		logger.debug(f"WhisperX loaded align model: model={model_a}, language={info.language}, media={media_id}, user={user_id}")
+		logger.debug(f"WhisperX loaded align model: language={info.language}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error loading WhisperX alignment model: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
-		raise e
+		# raise e
+	
+	# Only run the alignment if the model and metadata are loaded
+	# If not, just skip WhisperX alignment and return the transcription segments
+	if model_a is None or metadata is None:
+		logger.error(f"WhisperX alignment model missing or metadata not loaded: language={info.language}, media={media_id}, user={user_id}")
+		return result['segments']
+	else:
+		# Grab the extracted audio file
+		# If it fails, just skip and return the transcription segments
+		try:
+			audio = whisperx.load_audio(audio_path)
+			logger.debug(f"WhisperX loaded audio: path={audio_path}, language={info.language}, media={media_id}, user={user_id}")
+		except Exception as e:
+			logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, language={info.language}, media={media_id}, user={user_id}, error='{e}'")
+			# raise e
+			return result['segments']
 
-	try:
-		aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
-		logger.info(f"WhisperX alignment completed: media={media_id}, user={user_id}")
-	except Exception as e:
-		logger.error(f"Error occurred during WhisperX alignment: media={media_id}, user={user_id}, error='{e}'")
-		raise e
+		# Align the transcription segments based on the original extracted audio
+		# If it fails, just skip and return the transcription segments
+		try:
+			aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
+			logger.info(f"WhisperX alignment completed: language={info.language}, media={media_id}, user={user_id}")
+		except Exception as e:
+			logger.error(f"Error occurred during WhisperX alignment: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
+			# raise e
+			return result['segments']
 
-	# describe data structure for debugging
-	aligned_word_segments = aligned_result['word_segments']
-
+		# describe data structure for debugging
+		aligned_word_segments = aligned_result['word_segments']
+		
 	# -----------------------------
 	# 3. WhisperX diarization tags the speaker
 	# -----------------------------
@@ -397,11 +410,11 @@ def transcribe_to_srt(media_id, user_id, audio_path, language_code):
 	# -----------------------------
 
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(
-		aligned_word_segments, 
+		aligned_word_segments if aligned_word_segments else result['segments'], 
 		settings.WHISPER_SEGMENT_MAX_CHARS, 
 		settings.WHISPER_SEGMENT_MAX_DURATION,
 		settings.WHISPER_SEGMENT_MIN_DURATION,
-		language_code,
+		language.id,
 		user_id,
 	)
 
