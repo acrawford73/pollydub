@@ -405,34 +405,29 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		# raise e
 	
 	# Only run the alignment if the model and metadata are loaded
-	# If not, just skip WhisperX alignment and return the transcription segments
+	# If not, just skip WhisperX alignment and use the unaligned segments from the transcription
 	if model_a is None or metadata is None:
 		logger.error(f"WhisperX alignment model missing or metadata not loaded: language={info.language}, media={media_id}, user={user_id}")
-		return result['segments']
 	else:
 		# Grab the extracted audio file
-		# If it fails, just skip and return the transcription segments
+		# If it fails, just skip and use the unaligned segments from the transcription
 		try:
 			audio = whisperx.load_audio(audio_path)
 			logger.debug(f"WhisperX loaded audio: path={audio_path}, language={info.language}, media={media_id}, user={user_id}")
 		except Exception as e:
 			logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, language={info.language}, media={media_id}, user={user_id}, error='{e}'")
-			# raise e
-			return result['segments']
+			logger.warning(f"Skipping WhisperX alignment: language={info.language}, media={media_id}, user={user_id}")
 
 		# Align the transcription segments based on the original extracted audio
-		# If it fails, just skip and return the transcription segments
+		# If it fails, just skip and use the unaligned segments from the transcription
 		try:
 			aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
+			aligned_word_segments = aligned_result['word_segments']
 			logger.info(f"WhisperX alignment completed: language={info.language}, media={media_id}, user={user_id}")
 		except Exception as e:
 			logger.error(f"Error occurred during WhisperX alignment: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
-			# raise e
-			return result['segments']
+			logger.warning(f"Skipping WhisperX alignment: language={info.language}, media={media_id}, user={user_id}")
 
-		# describe data structure for debugging
-		aligned_word_segments = aligned_result['word_segments']
-		
 	# -----------------------------
 	# 3. WhisperX diarization tags the speaker
 	# -----------------------------
