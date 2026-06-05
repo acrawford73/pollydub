@@ -28,7 +28,6 @@ from dubs.models import Dub
 from encodes.models import Encode
 
 from custom_auth.models import UserProfile
-from dictionaries.utils import get_default_profanity_filter
 
 from .forms import CustomAuthenticationForm, UserProfileSettingsForm
 
@@ -139,7 +138,6 @@ def profile(request):
 		'page_title': 'Profile',
 		'settings_form': settings_form,
 		'profile_obj': profile_obj,
-		'default_profanity_filter': get_default_profanity_filter(),
 		**stats,
 	})
 

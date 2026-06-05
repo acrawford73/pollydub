@@ -4,29 +4,25 @@ import logging
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 
-from .models import ProfanityFilter, ProfanityPhrase
+from .models import ProfanityPhrase
 
 logger = logging.getLogger('dictionaries')
 
 User = get_user_model()
 
 
-def get_default_profanity_filter():
-	return ProfanityFilter.objects.filter(is_default=True).first()
-
-
 def get_profanity_filter_for_user(user):
 	if user is None:
-		return get_default_profanity_filter()
+		return None
 	if not isinstance(user, User):
 		try:
 			user = User.objects.select_related('profile__profanity_filter').get(pk=user)
 		except User.DoesNotExist:
-			return get_default_profanity_filter()
+			return None
 	try:
 		profile = user.profile
 	except ObjectDoesNotExist:
-		return get_default_profanity_filter()
+		return None
 	if profile.profanity_filter_id:
 		return profile.profanity_filter
 	return None
@@ -54,7 +50,6 @@ def apply_profanity_filter_to_text(text, language, user):
 	profanity_filter = get_profanity_filter_for_user(user)
 	
 	if profanity_filter is None:
-		logger.warning(f"Profanity filter preference not set: language={language}, user={user}")
 		return text
 	
 	logger.debug(f"Applying profanity filtering to text: filter={profanity_filter.filter_type}, language={language}, user={user}")
