@@ -38,5 +38,7 @@ python manage.py loaddata dictionaries/fixtures/dictionaries/dictionary.json
 python manage.py loaddata dictionaries/fixtures/dictionaries/interjection.json
 python manage.py loaddata dictionaries/fixtures/dictionaries/nobreakafter.json
 python manage.py loaddata dictionaries/fixtures/dictionaries/conjunction.json
+python manage.py loaddata dictionaries/fixtures/dictionaries/profanityphrase.json
+python manage.py loaddata dictionaries/fixtures/dictionaries/profanityfilter.json
 
 python manage.py loaddata metrics/fixtures/metrics/metricapp.json
