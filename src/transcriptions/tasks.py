@@ -130,6 +130,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 	except Exception as e:
 		logger.exception(f"Error transcribing: task=transcribe_captions_task, media={media_id}, user={user_id}, error='{e}'")
+		_mark_transcription_failed(media, transcription, e)
 		raise RuntimeError(f"Error transcribing: task=transcribe_captions_task, media={media_id}, user={user_id}, error='{e}'") from e
 
 	# 4. Create or update transcription record
