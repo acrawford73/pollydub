@@ -196,20 +196,20 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 
 	# Load the system and user dictionaries
 	try:
-		system_dictionary = Dictionary.objects.filter(language=language_id).values_list('phrase', 'replacement', flat=True)
+		system_dictionary = Dictionary.objects.filter(language=language_id).values_list('phrase', 'replacement')
 	except Exception as e:
-		logger.error(f"Error getting system dictionary from database: user={user_id}, error={e}")
-		raise RuntimeError(f"Error getting system dictionary from database: user={user_id}, error={e}") from e
+		logger.error(f"Error getting system dictionary from database: language={language_id}, user={user_id}, error={e}")
+		raise RuntimeError(f"Error getting system dictionary from database: language={language_id}, user={user_id}, error={e}") from e
 	
 	try:
-		user_dictionary = DictionaryUser.objects.filter(owner=user_id, language=language_id).values_list('phrase', 'replacement', flat=True)
+		user_dictionary = DictionaryUser.objects.filter(owner=user_id, language=language_id).values_list('phrase', 'replacement')
 	except Exception as e:
-		logger.error(f"Error getting user dictionary from database: user={user_id}, error={e}")
-		raise RuntimeError(f"Error getting user dictionary from database: user={user_id}, error={e}") from e
+		logger.error(f"Error getting user dictionary from database: language={language_id}, user={user_id}, error={e}")
+		raise RuntimeError(f"Error getting user dictionary from database: language={language_id}, user={user_id}, error={e}") from e
 
 	for w in words:
 		if "start" not in w or "end" not in w:
-			logger.warning(f"Word missing start or end timestamp: {w}")
+			logger.warning(f"Word is missing start or end timestamp: word={w}, language={language_id}, user={user_id}")
 			continue
 
 		if start_time is None:
