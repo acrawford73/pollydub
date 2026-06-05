@@ -41,7 +41,7 @@ class UserProfileSettingsForm(forms.Form):
 	profanity_filter = forms.ModelChoiceField(
 		queryset=ProfanityFilter.objects.all(),
 		required=False,
-		empty_label='System default',
+		empty_label='None',
 		label='Profanity filter',
-		help_text='How profanity is redacted in transcriptions and translations.',
+		help_text='Select None to use the system default shown above, or choose a filter style.',
 	)

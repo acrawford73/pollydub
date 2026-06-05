@@ -67,8 +67,8 @@
             <li class="nav-item">
               <a href="{% url 'user-language-font-list' %}"
                  class="nav-link {% if 'user-language-font' in request.resolver_match.url_name %}active text-white{% else %}text-white-50{% endif %}"
-                 {% if 'user-language-font' in request.resolver_match.url_name %}aria-current="page"{% endif %}>
-                Caption Fonts
+                 {% if request.resolver_match.url_name == 'user-language-font' %}aria-current="page"{% endif %}>
+                SubtitleFonts
               </a>
             </li>
 

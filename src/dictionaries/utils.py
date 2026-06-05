@@ -51,8 +51,9 @@ def apply_profanity_filter_to_text(text, language_id, user):
 	profanity_filter = get_profanity_filter_for_user(user)
 	if profanity_filter is None:
 		return text
-	phrases = ProfanityPhrase.objects.filter(language=language_id).values_list('phrase', flat=True)
-	phrases = sorted(phrases, key=len, reverse=True)
+	phrases = list(ProfanityPhrase.objects.filter(language=language_id).values_list('phrase', flat=True))
+	# Longest phrases first so "word1 word2" is matched before "word1".
+	phrases.sort(key=lambda phrase: (-len(phrase), phrase))
 	filter_type = profanity_filter.filter_type
 	for phrase in phrases:
 		if not phrase:
