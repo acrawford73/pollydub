@@ -1,9 +1,12 @@
 import re
+import logging
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 
 from .models import ProfanityFilter, ProfanityPhrase
+
+logger = logging.getLogger('dictionaries')
 
 User = get_user_model()
 
@@ -49,13 +52,19 @@ def redact_phrase(phrase, filter_type):
 
 def apply_profanity_filter_to_text(text, language, user):
 	profanity_filter = get_profanity_filter_for_user(user)
+	
 	if profanity_filter is None:
+		logger.warning(f"Profanity filter preference not set: language={language}, user={user}")
 		return text
+	
+	logger.debug(f"Applying profanity filtering to text: filter={profanity_filter.filter_type}, language={language}, user={user}")
+	
 	try:
 		phrases = list(ProfanityPhrase.objects.filter(language=language).values_list('phrase', flat=True))
 	except Exception as e:
 		logger.warning(f"Missing profanity phrases for language={language}, user={user}, error='{e}'")
 		return text
+	
 	# Longest phrases first so "word1 word2" is matched before "word1".
 	phrases.sort(key=lambda phrase: (-len(phrase), phrase))
 	filter_type = profanity_filter.filter_type
