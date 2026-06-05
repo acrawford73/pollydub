@@ -41,6 +41,7 @@ class DictionaryUser(models.Model):
 
 
 class Conjunction(models.Model):
+	""" The Conjunction model is used to store conjunctions. """
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='conjunction_languages')
 	class Meta:
@@ -50,6 +51,7 @@ class Conjunction(models.Model):
 
 
 class NoBreakAfter(models.Model):
+	""" The NoBreakAfter model is used to store words that should not break the subtitle text after that word. """
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='nobreakafter_languages')
 	class Meta:
@@ -59,9 +61,31 @@ class NoBreakAfter(models.Model):
 
 
 class Interjection(models.Model):
+	""" The Interjection model is used to store interjection words. """
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='interjection_languages')
 	class Meta:
 		ordering = ['item']
 	def __str__(self):
 		return self.item
+
+
+class ProfanityPhrase(models.Model):
+	""" The Profanity model is used to store profanity phrases. """
+	phrase = models.CharField(max_length=50, default="", null=False, blank=False)
+	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='profanity_languages')
+	class Meta:
+		ordering = ['phrase']
+	def __str__(self):
+		return self.phrase
+
+
+class ProfanityFilter(models.Model):
+	""" The ProfanityFilter model is used to store the type of profanity filter to use.	"""
+	filter_type = models.CharField(max_length=50, default="", null=False, blank=False)
+	description = models.TextField(default="", null=True, blank=True)
+	class Meta:
+		ordering = ['filter_type']
+	def __str__(self):
+		return self.filter_type
+

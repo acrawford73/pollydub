@@ -8,7 +8,6 @@ class SpacesBaseStorage(S3Boto3Storage):
 	Base storage for DigitalOcean Spaces or any S3 compatible storage.
 	It accepts bucket_name and location from Django STORAGES OPTIONS.
 	"""
-
 	def __init__(self, *args, **kwargs):
 		# Allow STORAGES to pass bucket_name and location in
 		bucket_name = kwargs.pop("bucket_name", None)

@@ -1,0 +1,6330 @@
+[
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 1,
+		"fields": {
+			"phrase": "acrotomophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 2,
+		"fields": {
+			"phrase": "acrotomophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 3,
+		"fields": {
+			"phrase": "alabama hot pocket",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 4,
+		"fields": {
+			"phrase": "alabama tuna melt",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 5,
+		"fields": {
+			"phrase": "alaskan pipeline",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 6,
+		"fields": {
+			"phrase": "algophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 7,
+		"fields": {
+			"phrase": "algophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 8,
+		"fields": {
+			"phrase": "anal",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 9,
+		"fields": {
+			"phrase": "anal assassin",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 10,
+		"fields": {
+			"phrase": "anal astronaut",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 11,
+		"fields": {
+			"phrase": "anilingus",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 12,
+		"fields": {
+			"phrase": "anus",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 13,
+		"fields": {
+			"phrase": "ape shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 14,
+		"fields": {
+			"phrase": "ape-shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 15,
+		"fields": {
+			"phrase": "apeshit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 16,
+		"fields": {
+			"phrase": "apotemnophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 17,
+		"fields": {
+			"phrase": "apotemnophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 18,
+		"fields": {
+			"phrase": "arse",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 19,
+		"fields": {
+			"phrase": "arse bandit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 20,
+		"fields": {
+			"phrase": "arsehole",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 21,
+		"fields": {
+			"phrase": "ass",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 22,
+		"fields": {
+			"phrase": "ass bandit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 23,
+		"fields": {
+			"phrase": "asshole",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 24,
+		"fields": {
+			"phrase": "auto erotic",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 25,
+		"fields": {
+			"phrase": "autoerotic",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 26,
+		"fields": {
+			"phrase": "babeland",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 27,
+		"fields": {
+			"phrase": "baby batter",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 28,
+		"fields": {
+			"phrase": "baby gravy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 29,
+		"fields": {
+			"phrase": "baby juice",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 30,
+		"fields": {
+			"phrase": "ball batter",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 31,
+		"fields": {
+			"phrase": "ball gag",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 32,
+		"fields": {
+			"phrase": "ball gravy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 33,
+		"fields": {
+			"phrase": "ball kicking",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 34,
+		"fields": {
+			"phrase": "ball licking",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 35,
+		"fields": {
+			"phrase": "ball sack",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 36,
+		"fields": {
+			"phrase": "ball sucking",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 37,
+		"fields": {
+			"phrase": "ball-gag",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 38,
+		"fields": {
+			"phrase": "ball-kicking",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 39,
+		"fields": {
+			"phrase": "ball-licking",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 40,
+		"fields": {
+			"phrase": "ball-sucking",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 41,
+		"fields": {
+			"phrase": "ballcuzi",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 42,
+		"fields": {
+			"phrase": "ballgag",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 43,
+		"fields": {
+			"phrase": "bang bros",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 44,
+		"fields": {
+			"phrase": "bang bus",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 45,
+		"fields": {
+			"phrase": "bangbros",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 46,
+		"fields": {
+			"phrase": "bangbus",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 47,
+		"fields": {
+			"phrase": "bareback",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 48,
+		"fields": {
+			"phrase": "barely legal",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 49,
+		"fields": {
+			"phrase": "bastard",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 50,
+		"fields": {
+			"phrase": "bastinado",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 51,
+		"fields": {
+			"phrase": "batty boi",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 52,
+		"fields": {
+			"phrase": "batty boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 53,
+		"fields": {
+			"phrase": "battyboi",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 54,
+		"fields": {
+			"phrase": "battyboy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 55,
+		"fields": {
+			"phrase": "bdsm",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 56,
+		"fields": {
+			"phrase": "bean flicker",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 57,
+		"fields": {
+			"phrase": "bean queen",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 58,
+		"fields": {
+			"phrase": "bean-flicker",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 59,
+		"fields": {
+			"phrase": "beaner",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 60,
+		"fields": {
+			"phrase": "beaners",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 61,
+		"fields": {
+			"phrase": "beanflicker",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 62,
+		"fields": {
+			"phrase": "beastiality",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 63,
+		"fields": {
+			"phrase": "beaver cleaver",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 64,
+		"fields": {
+			"phrase": "beaver lips",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 65,
+		"fields": {
+			"phrase": "beestiality",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 66,
+		"fields": {
+			"phrase": "bellend",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 67,
+		"fields": {
+			"phrase": "bellesa",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 68,
+		"fields": {
+			"phrase": "bestiality",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 69,
+		"fields": {
+			"phrase": "bicon",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 70,
+		"fields": {
+			"phrase": "big boobs",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 71,
+		"fields": {
+			"phrase": "big breasts",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 72,
+		"fields": {
+			"phrase": "big cock",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 73,
+		"fields": {
+			"phrase": "big knockers",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 74,
+		"fields": {
+			"phrase": "big tits",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 75,
+		"fields": {
+			"phrase": "birdlock",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 76,
+		"fields": {
+			"phrase": "bitch",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 77,
+		"fields": {
+			"phrase": "bitches",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 78,
+		"fields": {
+			"phrase": "black cock",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 79,
+		"fields": {
+			"phrase": "bloody",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 80,
+		"fields": {
+			"phrase": "blow job",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 81,
+		"fields": {
+			"phrase": "blow your load",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 82,
+		"fields": {
+			"phrase": "blow-job",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 83,
+		"fields": {
+			"phrase": "blowjob",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 84,
+		"fields": {
+			"phrase": "blue waffle",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 85,
+		"fields": {
+			"phrase": "bluewaffle",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 86,
+		"fields": {
+			"phrase": "blumpkin",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 87,
+		"fields": {
+			"phrase": "bollocks",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 88,
+		"fields": {
+			"phrase": "bone smuggler",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 89,
+		"fields": {
+			"phrase": "bone-smuggler",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 90,
+		"fields": {
+			"phrase": "boner",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 91,
+		"fields": {
+			"phrase": "bonesmuggler",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 92,
+		"fields": {
+			"phrase": "boob",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 93,
+		"fields": {
+			"phrase": "booty buffer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 94,
+		"fields": {
+			"phrase": "booty call",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 95,
+		"fields": {
+			"phrase": "booty-buffer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 96,
+		"fields": {
+			"phrase": "boston george",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 97,
+		"fields": {
+			"phrase": "breasts",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 98,
+		"fields": {
+			"phrase": "brown piper",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 99,
+		"fields": {
+			"phrase": "brown shower",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 100,
+		"fields": {
+			"phrase": "brown showers",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 101,
+		"fields": {
+			"phrase": "brown-piper",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 102,
+		"fields": {
+			"phrase": "brownie king",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 103,
+		"fields": {
+			"phrase": "brownie queen",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 104,
+		"fields": {
+			"phrase": "brownpiper",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 105,
+		"fields": {
+			"phrase": "buddha head",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 106,
+		"fields": {
+			"phrase": "buddha-head",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 107,
+		"fields": {
+			"phrase": "buddhahead",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 108,
+		"fields": {
+			"phrase": "bufter",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 109,
+		"fields": {
+			"phrase": "bufty",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 110,
+		"fields": {
+			"phrase": "bugger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 111,
+		"fields": {
+			"phrase": "bukkake",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 112,
+		"fields": {
+			"phrase": "bull shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 113,
+		"fields": {
+			"phrase": "bull-shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 114,
+		"fields": {
+			"phrase": "bulldyke",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 115,
+		"fields": {
+			"phrase": "bullet vibe",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 116,
+		"fields": {
+			"phrase": "bullet vibrator",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 117,
+		"fields": {
+			"phrase": "bullshit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 118,
+		"fields": {
+			"phrase": "bum boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 119,
+		"fields": {
+			"phrase": "bum chum",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 120,
+		"fields": {
+			"phrase": "bum driller",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 121,
+		"fields": {
+			"phrase": "bum pilot",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 122,
+		"fields": {
+			"phrase": "bum pirate",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 123,
+		"fields": {
+			"phrase": "bum rider",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 124,
+		"fields": {
+			"phrase": "bum robber",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 125,
+		"fields": {
+			"phrase": "bum rustler",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 126,
+		"fields": {
+			"phrase": "bum-boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 127,
+		"fields": {
+			"phrase": "bum-chum",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 128,
+		"fields": {
+			"phrase": "bum-driller",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 129,
+		"fields": {
+			"phrase": "bum-pirate",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 130,
+		"fields": {
+			"phrase": "bum-robber",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 131,
+		"fields": {
+			"phrase": "bumboy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 132,
+		"fields": {
+			"phrase": "bumchum",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 133,
+		"fields": {
+			"phrase": "bumdriller",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 134,
+		"fields": {
+			"phrase": "bumhole engineer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 135,
+		"fields": {
+			"phrase": "bumrider",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 136,
+		"fields": {
+			"phrase": "bumrobber",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 137,
+		"fields": {
+			"phrase": "butt boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 138,
+		"fields": {
+			"phrase": "butt pilot",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 139,
+		"fields": {
+			"phrase": "butt pirate",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 140,
+		"fields": {
+			"phrase": "butt rider",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 141,
+		"fields": {
+			"phrase": "butt robber",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 142,
+		"fields": {
+			"phrase": "butt rustler",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 143,
+		"fields": {
+			"phrase": "butt-boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 144,
+		"fields": {
+			"phrase": "butt-pirate",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 145,
+		"fields": {
+			"phrase": "butt-robber",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 146,
+		"fields": {
+			"phrase": "buttboy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 147,
+		"fields": {
+			"phrase": "butthole engineer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 148,
+		"fields": {
+			"phrase": "buttrider",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 149,
+		"fields": {
+			"phrase": "buttrobber",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 150,
+		"fields": {
+			"phrase": "camel jockey",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 151,
+		"fields": {
+			"phrase": "camel jockies",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 152,
+		"fields": {
+			"phrase": "camel toe",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 153,
+		"fields": {
+			"phrase": "cameljockey",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 154,
+		"fields": {
+			"phrase": "cameljockies",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 155,
+		"fields": {
+			"phrase": "canadian porch swing",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 156,
+		"fields": {
+			"phrase": "carpet muncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 157,
+		"fields": {
+			"phrase": "carpetmuncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 158,
+		"fields": {
+			"phrase": "cheese eating surrender monkey",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 159,
+		"fields": {
+			"phrase": "cheese-eating surrender monkey",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 160,
+		"fields": {
+			"phrase": "chi chi man",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 161,
+		"fields": {
+			"phrase": "chi-chi man",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 162,
+		"fields": {
+			"phrase": "chicken queen",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 163,
+		"fields": {
+			"phrase": "china man",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 164,
+		"fields": {
+			"phrase": "china men",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 165,
+		"fields": {
+			"phrase": "chinaman",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 166,
+		"fields": {
+			"phrase": "chinamen",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 167,
+		"fields": {
+			"phrase": "ching chong",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 168,
+		"fields": {
+			"phrase": "ching-chong",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 169,
+		"fields": {
+			"phrase": "chink",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 170,
+		"fields": {
+			"phrase": "chinks",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 171,
+		"fields": {
+			"phrase": "chinky",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 172,
+		"fields": {
+			"phrase": "chocolate rosebud",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 173,
+		"fields": {
+			"phrase": "chocolate rosebuds",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 174,
+		"fields": {
+			"phrase": "cholerophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 175,
+		"fields": {
+			"phrase": "cholerophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 176,
+		"fields": {
+			"phrase": "christ",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 177,
+		"fields": {
+			"phrase": "cialis",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 178,
+		"fields": {
+			"phrase": "circle-jerk",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 179,
+		"fields": {
+			"phrase": "circlejerk",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 180,
+		"fields": {
+			"phrase": "cishet",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 181,
+		"fields": {
+			"phrase": "cissie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 182,
+		"fields": {
+			"phrase": "cissy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 183,
+		"fields": {
+			"phrase": "claustrophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 184,
+		"fields": {
+			"phrase": "claustrophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 185,
+		"fields": {
+			"phrase": "cleveland accordion",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 186,
+		"fields": {
+			"phrase": "cleveland hot waffle",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 187,
+		"fields": {
+			"phrase": "cleveland steamer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 188,
+		"fields": {
+			"phrase": "clit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 189,
+		"fields": {
+			"phrase": "clitoris",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 190,
+		"fields": {
+			"phrase": "clover clamp",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 191,
+		"fields": {
+			"phrase": "clover clamps",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 192,
+		"fields": {
+			"phrase": "clunge",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 193,
+		"fields": {
+			"phrase": "cluster fuck",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 194,
+		"fields": {
+			"phrase": "cluster-fuck",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 195,
+		"fields": {
+			"phrase": "clusterfuck",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 196,
+		"fields": {
+			"phrase": "cock",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 197,
+		"fields": {
+			"phrase": "cockpipe cosmonaut",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 198,
+		"fields": {
+			"phrase": "cockstruction worker",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 199,
+		"fields": {
+			"phrase": "coimetrophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 200,
+		"fields": {
+			"phrase": "coimetrophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 201,
+		"fields": {
+			"phrase": "collared",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 202,
+		"fields": {
+			"phrase": "collaring",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 203,
+		"fields": {
+			"phrase": "coon",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 204,
+		"fields": {
+			"phrase": "coons",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 205,
+		"fields": {
+			"phrase": "coprolagnia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 206,
+		"fields": {
+			"phrase": "coprophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 207,
+		"fields": {
+			"phrase": "coprophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 208,
+		"fields": {
+			"phrase": "cornhole",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 209,
+		"fields": {
+			"phrase": "crafty butcher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 210,
+		"fields": {
+			"phrase": "crap",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 211,
+		"fields": {
+			"phrase": "cream-pie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 212,
+		"fields": {
+			"phrase": "creampie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 213,
+		"fields": {
+			"phrase": "cum",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 214,
+		"fields": {
+			"phrase": "cum shot",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 215,
+		"fields": {
+			"phrase": "cum shots",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 216,
+		"fields": {
+			"phrase": "cumming",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 217,
+		"fields": {
+			"phrase": "cumshot",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 218,
+		"fields": {
+			"phrase": "cumshots",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 219,
+		"fields": {
+			"phrase": "cunnilingus",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 220,
+		"fields": {
+			"phrase": "cunt",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 221,
+		"fields": {
+			"phrase": "cunt boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 222,
+		"fields": {
+			"phrase": "cunt-boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 223,
+		"fields": {
+			"phrase": "cuntboy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 224,
+		"fields": {
+			"phrase": "cunts",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 225,
+		"fields": {
+			"phrase": "curry muncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 226,
+		"fields": {
+			"phrase": "curry-muncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 227,
+		"fields": {
+			"phrase": "currymuncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 228,
+		"fields": {
+			"phrase": "damn",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 229,
+		"fields": {
+			"phrase": "darkey",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 230,
+		"fields": {
+			"phrase": "darkie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 231,
+		"fields": {
+			"phrase": "darkies",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 232,
+		"fields": {
+			"phrase": "darky",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 233,
+		"fields": {
+			"phrase": "date rape",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 234,
+		"fields": {
+			"phrase": "daterape",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 235,
+		"fields": {
+			"phrase": "ddlg",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 236,
+		"fields": {
+			"phrase": "deep throat",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 237,
+		"fields": {
+			"phrase": "deep-throat",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 238,
+		"fields": {
+			"phrase": "deepthroat",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 239,
+		"fields": {
+			"phrase": "dendrophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 240,
+		"fields": {
+			"phrase": "dendrophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 241,
+		"fields": {
+			"phrase": "dick",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 242,
+		"fields": {
+			"phrase": "dick girl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 243,
+		"fields": {
+			"phrase": "dick-girl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 244,
+		"fields": {
+			"phrase": "dickgirl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 245,
+		"fields": {
+			"phrase": "dildo",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 246,
+		"fields": {
+			"phrase": "dildos",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 247,
+		"fields": {
+			"phrase": "dingleberries",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 248,
+		"fields": {
+			"phrase": "dingleberry",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 249,
+		"fields": {
+			"phrase": "dipsea",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 250,
+		"fields": {
+			"phrase": "dirty pillows",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 251,
+		"fields": {
+			"phrase": "dirty sanchez",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 252,
+		"fields": {
+			"phrase": "dishabiliophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 253,
+		"fields": {
+			"phrase": "dishabiliophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 254,
+		"fields": {
+			"phrase": "dog shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 255,
+		"fields": {
+			"phrase": "dog style",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 256,
+		"fields": {
+			"phrase": "dog-shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 257,
+		"fields": {
+			"phrase": "doggie style",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 258,
+		"fields": {
+			"phrase": "doggie-style",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 259,
+		"fields": {
+			"phrase": "doggiestyle",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 260,
+		"fields": {
+			"phrase": "doggy style",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 261,
+		"fields": {
+			"phrase": "doggy-style",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 262,
+		"fields": {
+			"phrase": "doggystyle",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 263,
+		"fields": {
+			"phrase": "dogshit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 264,
+		"fields": {
+			"phrase": "dolcett",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 265,
+		"fields": {
+			"phrase": "domination",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 266,
+		"fields": {
+			"phrase": "dominatrix",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 267,
+		"fields": {
+			"phrase": "domme",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 268,
+		"fields": {
+			"phrase": "dommes",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 269,
+		"fields": {
+			"phrase": "donkey punch",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 270,
+		"fields": {
+			"phrase": "donut muncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 271,
+		"fields": {
+			"phrase": "donut puncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 272,
+		"fields": {
+			"phrase": "doon coon",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 273,
+		"fields": {
+			"phrase": "dooncoon",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 274,
+		"fields": {
+			"phrase": "double penetration",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 275,
+		"fields": {
+			"phrase": "dp action",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 276,
+		"fields": {
+			"phrase": "dry hump",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 277,
+		"fields": {
+			"phrase": "dune coon",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 278,
+		"fields": {
+			"phrase": "dune-coon",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 279,
+		"fields": {
+			"phrase": "dutch rudder",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 280,
+		"fields": {
+			"phrase": "dyke",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 281,
+		"fields": {
+			"phrase": "dystychiphile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 282,
+		"fields": {
+			"phrase": "dystychiphilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 283,
+		"fields": {
+			"phrase": "edge play",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 284,
+		"fields": {
+			"phrase": "edgeplay",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 285,
+		"fields": {
+			"phrase": "ejaculate",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 286,
+		"fields": {
+			"phrase": "ejaculated",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 287,
+		"fields": {
+			"phrase": "ejaculating",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 288,
+		"fields": {
+			"phrase": "ejaculation",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 289,
+		"fields": {
+			"phrase": "electro-play",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 290,
+		"fields": {
+			"phrase": "electroplay",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 291,
+		"fields": {
+			"phrase": "emetophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 292,
+		"fields": {
+			"phrase": "emetophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 293,
+		"fields": {
+			"phrase": "enby",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 294,
+		"fields": {
+			"phrase": "eskimo trebuchet",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 295,
+		"fields": {
+			"phrase": "eye-tie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 296,
+		"fields": {
+			"phrase": "eyetie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 297,
+		"fields": {
+			"phrase": "fag",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 298,
+		"fields": {
+			"phrase": "fag bomb",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 299,
+		"fields": {
+			"phrase": "fag-bomb",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 300,
+		"fields": {
+			"phrase": "fagbomb",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 301,
+		"fields": {
+			"phrase": "faggot",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 302,
+		"fields": {
+			"phrase": "fagot",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 303,
+		"fields": {
+			"phrase": "felch",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 304,
+		"fields": {
+			"phrase": "felching",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 305,
+		"fields": {
+			"phrase": "fellating",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 306,
+		"fields": {
+			"phrase": "fellatio",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 307,
+		"fields": {
+			"phrase": "female squirting",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 308,
+		"fields": {
+			"phrase": "figging",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 309,
+		"fields": {
+			"phrase": "finger bang",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 310,
+		"fields": {
+			"phrase": "fingerbang",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 311,
+		"fields": {
+			"phrase": "fingerbanging",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 312,
+		"fields": {
+			"phrase": "fingered",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 313,
+		"fields": {
+			"phrase": "fingering",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 314,
+		"fields": {
+			"phrase": "finocchio",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 315,
+		"fields": {
+			"phrase": "finoccio",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 316,
+		"fields": {
+			"phrase": "finochio",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 317,
+		"fields": {
+			"phrase": "fisted",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 318,
+		"fields": {
+			"phrase": "fisting",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 319,
+		"fields": {
+			"phrase": "foot job",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 320,
+		"fields": {
+			"phrase": "foot-job",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 321,
+		"fields": {
+			"phrase": "footjob",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 322,
+		"fields": {
+			"phrase": "french rudder",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 323,
+		"fields": {
+			"phrase": "frog eater",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 324,
+		"fields": {
+			"phrase": "frog-eater",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 325,
+		"fields": {
+			"phrase": "frogeater",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 326,
+		"fields": {
+			"phrase": "frolic me",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 327,
+		"fields": {
+			"phrase": "frolicme",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 328,
+		"fields": {
+			"phrase": "frottage",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 329,
+		"fields": {
+			"phrase": "frotting",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 330,
+		"fields": {
+			"phrase": "fuck",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 331,
+		"fields": {
+			"phrase": "fuck-wit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 332,
+		"fields": {
+			"phrase": "fucken",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 333,
+		"fields": {
+			"phrase": "fucker",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 334,
+		"fields": {
+			"phrase": "fuckers",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 335,
+		"fields": {
+			"phrase": "fuckhead",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 336,
+		"fields": {
+			"phrase": "fuckheads",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 337,
+		"fields": {
+			"phrase": "fuckin",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 338,
+		"fields": {
+			"phrase": "fucking",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 339,
+		"fields": {
+			"phrase": "fucks",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 340,
+		"fields": {
+			"phrase": "fucktard",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 341,
+		"fields": {
+			"phrase": "fucktards",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 342,
+		"fields": {
+			"phrase": "fuckwad",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 343,
+		"fields": {
+			"phrase": "fuckwads",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 344,
+		"fields": {
+			"phrase": "fuckwhit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 345,
+		"fields": {
+			"phrase": "fuckwit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 346,
+		"fields": {
+			"phrase": "fuckwits",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 347,
+		"fields": {
+			"phrase": "fudge packer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 348,
+		"fields": {
+			"phrase": "fudge-packer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 349,
+		"fields": {
+			"phrase": "fudgepacker",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 350,
+		"fields": {
+			"phrase": "futanari",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 351,
+		"fields": {
+			"phrase": "g-spot",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 352,
+		"fields": {
+			"phrase": "gang bang",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 353,
+		"fields": {
+			"phrase": "gangbang",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 354,
+		"fields": {
+			"phrase": "gay sex",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 355,
+		"fields": {
+			"phrase": "gaysian",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 356,
+		"fields": {
+			"phrase": "genitals",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 357,
+		"fields": {
+			"phrase": "genitorture",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 358,
+		"fields": {
+			"phrase": "gerontophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 359,
+		"fields": {
+			"phrase": "gerontophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 360,
+		"fields": {
+			"phrase": "giant cock",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 361,
+		"fields": {
+			"phrase": "gin jockey",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 362,
+		"fields": {
+			"phrase": "gin jocky",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 363,
+		"fields": {
+			"phrase": "girl on top",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 364,
+		"fields": {
+			"phrase": "go-kun",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 365,
+		"fields": {
+			"phrase": "goatcx",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 366,
+		"fields": {
+			"phrase": "goatse",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 367,
+		"fields": {
+			"phrase": "god damn",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 368,
+		"fields": {
+			"phrase": "god damned",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 369,
+		"fields": {
+			"phrase": "god-damn",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 370,
+		"fields": {
+			"phrase": "god-damned",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 371,
+		"fields": {
+			"phrase": "goddamn",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 372,
+		"fields": {
+			"phrase": "goddamned",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 373,
+		"fields": {
+			"phrase": "gokkun",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 374,
+		"fields": {
+			"phrase": "golden shower",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 375,
+		"fields": {
+			"phrase": "golden showers",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 376,
+		"fields": {
+			"phrase": "golliwog",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 377,
+		"fields": {
+			"phrase": "gollywog",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 378,
+		"fields": {
+			"phrase": "gook",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 379,
+		"fields": {
+			"phrase": "gook-eye",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 380,
+		"fields": {
+			"phrase": "gookie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 381,
+		"fields": {
+			"phrase": "gooks",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 382,
+		"fields": {
+			"phrase": "gooky",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 383,
+		"fields": {
+			"phrase": "goregasm",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 384,
+		"fields": {
+			"phrase": "gray queen",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 385,
+		"fields": {
+			"phrase": "greaseball",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 386,
+		"fields": {
+			"phrase": "grey queen",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 387,
+		"fields": {
+			"phrase": "grope",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 388,
+		"fields": {
+			"phrase": "group sex",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 389,
+		"fields": {
+			"phrase": "gym bunny",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 390,
+		"fields": {
+			"phrase": "gymbunny",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 391,
+		"fields": {
+			"phrase": "hadji",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 392,
+		"fields": {
+			"phrase": "haji",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 393,
+		"fields": {
+			"phrase": "hajji",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 394,
+		"fields": {
+			"phrase": "hand job",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 395,
+		"fields": {
+			"phrase": "hand-job",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 396,
+		"fields": {
+			"phrase": "handjob",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 397,
+		"fields": {
+			"phrase": "heimie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 398,
+		"fields": {
+			"phrase": "hell",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 399,
+		"fields": {
+			"phrase": "hermie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 400,
+		"fields": {
+			"phrase": "hickory switch",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 401,
+		"fields": {
+			"phrase": "hippophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 402,
+		"fields": {
+			"phrase": "hippophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 403,
+		"fields": {
+			"phrase": "homoerotic",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 404,
+		"fields": {
+			"phrase": "honkey",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 405,
+		"fields": {
+			"phrase": "honkeys",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 406,
+		"fields": {
+			"phrase": "honkies",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 407,
+		"fields": {
+			"phrase": "honky",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 408,
+		"fields": {
+			"phrase": "horny",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 409,
+		"fields": {
+			"phrase": "horse shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 410,
+		"fields": {
+			"phrase": "horse-shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 411,
+		"fields": {
+			"phrase": "horseshit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 412,
+		"fields": {
+			"phrase": "hot carl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 413,
+		"fields": {
+			"phrase": "hot richard",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 414,
+		"fields": {
+			"phrase": "huge cock",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 415,
+		"fields": {
+			"phrase": "humping",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 416,
+		"fields": {
+			"phrase": "hymie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 417,
+		"fields": {
+			"phrase": "impact play",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 418,
+		"fields": {
+			"phrase": "impact-play",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 419,
+		"fields": {
+			"phrase": "incest",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 420,
+		"fields": {
+			"phrase": "intercourse",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 421,
+		"fields": {
+			"phrase": "jack off",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 422,
+		"fields": {
+			"phrase": "jack-off",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 423,
+		"fields": {
+			"phrase": "jail bait",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 424,
+		"fields": {
+			"phrase": "jailbait",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 425,
+		"fields": {
+			"phrase": "jap",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 426,
+		"fields": {
+			"phrase": "jelly donut",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 427,
+		"fields": {
+			"phrase": "jerk mate",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 428,
+		"fields": {
+			"phrase": "jerk off",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 429,
+		"fields": {
+			"phrase": "jerk-off",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 430,
+		"fields": {
+			"phrase": "jerkmate",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 431,
+		"fields": {
+			"phrase": "jigaboo",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 432,
+		"fields": {
+			"phrase": "jiggerboo",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 433,
+		"fields": {
+			"phrase": "jizz",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 434,
+		"fields": {
+			"phrase": "juggs",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 435,
+		"fields": {
+			"phrase": "jungle bunny",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 436,
+		"fields": {
+			"phrase": "junglebunny",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 437,
+		"fields": {
+			"phrase": "kennebunkport surprise",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 438,
+		"fields": {
+			"phrase": "kentucky klondike",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 439,
+		"fields": {
+			"phrase": "kentucky tractor puller",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 440,
+		"fields": {
+			"phrase": "kike",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 441,
+		"fields": {
+			"phrase": "kinbaku",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 442,
+		"fields": {
+			"phrase": "kitty puncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 443,
+		"fields": {
+			"phrase": "kitty-puncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 444,
+		"fields": {
+			"phrase": "kittypuncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 445,
+		"fields": {
+			"phrase": "knobbing",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 446,
+		"fields": {
+			"phrase": "kraut",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 447,
+		"fields": {
+			"phrase": "krauts",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 448,
+		"fields": {
+			"phrase": "kunt",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 449,
+		"fields": {
+			"phrase": "kunts",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 450,
+		"fields": {
+			"phrase": "kynophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 451,
+		"fields": {
+			"phrase": "kynophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 452,
+		"fields": {
+			"phrase": "lady boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 453,
+		"fields": {
+			"phrase": "lady-boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 454,
+		"fields": {
+			"phrase": "ladyboy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 455,
+		"fields": {
+			"phrase": "leather restraint",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 456,
+		"fields": {
+			"phrase": "leather straight jacket",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 457,
+		"fields": {
+			"phrase": "lemon party",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 458,
+		"fields": {
+			"phrase": "lemonparty",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 459,
+		"fields": {
+			"phrase": "leningrad steamer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 460,
+		"fields": {
+			"phrase": "lesbo",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 461,
+		"fields": {
+			"phrase": "leso",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 462,
+		"fields": {
+			"phrase": "lezzie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 463,
+		"fields": {
+			"phrase": "lezzies",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 464,
+		"fields": {
+			"phrase": "light in the fedora",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 465,
+		"fields": {
+			"phrase": "light in the loafers",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 466,
+		"fields": {
+			"phrase": "light in the pants",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 467,
+		"fields": {
+			"phrase": "limp wristed",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 468,
+		"fields": {
+			"phrase": "limp-wristed",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 469,
+		"fields": {
+			"phrase": "literotica",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 470,
+		"fields": {
+			"phrase": "lovemaking",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 471,
+		"fields": {
+			"phrase": "male squirting",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 472,
+		"fields": {
+			"phrase": "male-squirting",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 473,
+		"fields": {
+			"phrase": "massive cock",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 474,
+		"fields": {
+			"phrase": "masterbate",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 475,
+		"fields": {
+			"phrase": "masturbate",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 476,
+		"fields": {
+			"phrase": "masturbating",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 477,
+		"fields": {
+			"phrase": "masturbation",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 478,
+		"fields": {
+			"phrase": "mayonnaise monkey",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 479,
+		"fields": {
+			"phrase": "mayonnaise monkies",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 480,
+		"fields": {
+			"phrase": "mdlb",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 481,
+		"fields": {
+			"phrase": "meat masseuse",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 482,
+		"fields": {
+			"phrase": "meat spin",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 483,
+		"fields": {
+			"phrase": "meatspin",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 484,
+		"fields": {
+			"phrase": "menage a trois",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 485,
+		"fields": {
+			"phrase": "menage-a-trois",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 486,
+		"fields": {
+			"phrase": "menages a trois",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 487,
+		"fields": {
+			"phrase": "menages-a-trois",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 488,
+		"fields": {
+			"phrase": "menophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 489,
+		"fields": {
+			"phrase": "menophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 490,
+		"fields": {
+			"phrase": "mexican pancake",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 491,
+		"fields": {
+			"phrase": "milwaukee blizzard",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 492,
+		"fields": {
+			"phrase": "missionary position",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 493,
+		"fields": {
+			"phrase": "mississippi birdbath",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 494,
+		"fields": {
+			"phrase": "mound of venus",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 495,
+		"fields": {
+			"phrase": "mrhands",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 496,
+		"fields": {
+			"phrase": "muff diver",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 497,
+		"fields": {
+			"phrase": "muff diving",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 498,
+		"fields": {
+			"phrase": "muff-diver",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 499,
+		"fields": {
+			"phrase": "muffdiver",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 500,
+		"fields": {
+			"phrase": "muffdiving",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 501,
+		"fields": {
+			"phrase": "muscle mary",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 502,
+		"fields": {
+			"phrase": "mvtube",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 503,
+		"fields": {
+			"phrase": "nambla",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 504,
+		"fields": {
+			"phrase": "necrophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 505,
+		"fields": {
+			"phrase": "necrophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 506,
+		"fields": {
+			"phrase": "negro",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 507,
+		"fields": {
+			"phrase": "neo nazi",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 508,
+		"fields": {
+			"phrase": "neo-nazi",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 509,
+		"fields": {
+			"phrase": "neonazi",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 510,
+		"fields": {
+			"phrase": "nig nog",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 511,
+		"fields": {
+			"phrase": "nigerian hurricane",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 512,
+		"fields": {
+			"phrase": "nigga",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 513,
+		"fields": {
+			"phrase": "nigger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 514,
+		"fields": {
+			"phrase": "niggs",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 515,
+		"fields": {
+			"phrase": "nignog",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 516,
+		"fields": {
+			"phrase": "nimpho",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 517,
+		"fields": {
+			"phrase": "nimphomania",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 518,
+		"fields": {
+			"phrase": "nimphomaniac",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 519,
+		"fields": {
+			"phrase": "nipple",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 520,
+		"fields": {
+			"phrase": "nipple clamp",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 521,
+		"fields": {
+			"phrase": "nipple clamps",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 522,
+		"fields": {
+			"phrase": "nipples",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 523,
+		"fields": {
+			"phrase": "nude",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 524,
+		"fields": {
+			"phrase": "nudity",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 525,
+		"fields": {
+			"phrase": "nutten",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 526,
+		"fields": {
+			"phrase": "nympho",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 527,
+		"fields": {
+			"phrase": "nymphomania",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 528,
+		"fields": {
+			"phrase": "nymphomaniac",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 529,
+		"fields": {
+			"phrase": "octopussy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 530,
+		"fields": {
+			"phrase": "oklahomo",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 531,
+		"fields": {
+			"phrase": "omorashi",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 532,
+		"fields": {
+			"phrase": "one cup two girls",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 533,
+		"fields": {
+			"phrase": "one jar one man",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 534,
+		"fields": {
+			"phrase": "one man one jar",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 535,
+		"fields": {
+			"phrase": "only fans",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 536,
+		"fields": {
+			"phrase": "onlyfans",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 537,
+		"fields": {
+			"phrase": "orgasm",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 538,
+		"fields": {
+			"phrase": "orgasmic",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 539,
+		"fields": {
+			"phrase": "orgasms",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 540,
+		"fields": {
+			"phrase": "paedo bear",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 541,
+		"fields": {
+			"phrase": "paedobear",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 542,
+		"fields": {
+			"phrase": "paedophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 543,
+		"fields": {
+			"phrase": "paedophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 544,
+		"fields": {
+			"phrase": "pain slut",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 545,
+		"fields": {
+			"phrase": "painslut",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 546,
+		"fields": {
+			"phrase": "paki",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 547,
+		"fields": {
+			"phrase": "panamanian petting zoo",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 548,
+		"fields": {
+			"phrase": "pansy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 549,
+		"fields": {
+			"phrase": "panties",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 550,
+		"fields": {
+			"phrase": "parthenophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 551,
+		"fields": {
+			"phrase": "parthenophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 552,
+		"fields": {
+			"phrase": "pedo bear",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 553,
+		"fields": {
+			"phrase": "pedobear",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 554,
+		"fields": {
+			"phrase": "pedophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 555,
+		"fields": {
+			"phrase": "pedophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 556,
+		"fields": {
+			"phrase": "pegging",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 557,
+		"fields": {
+			"phrase": "penis",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 558,
+		"fields": {
+			"phrase": "peter puffer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 559,
+		"fields": {
+			"phrase": "peter-puffer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 560,
+		"fields": {
+			"phrase": "peterpuffer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 561,
+		"fields": {
+			"phrase": "petrol sniffer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 562,
+		"fields": {
+			"phrase": "petrol-sniffer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 563,
+		"fields": {
+			"phrase": "petrolsniffer",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 564,
+		"fields": {
+			"phrase": "phagophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 565,
+		"fields": {
+			"phrase": "phagophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 566,
+		"fields": {
+			"phrase": "piece of shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 567,
+		"fields": {
+			"phrase": "pieces of shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 568,
+		"fields": {
+			"phrase": "pikey",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 569,
+		"fields": {
+			"phrase": "pikeys",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 570,
+		"fields": {
+			"phrase": "piss off",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 571,
+		"fields": {
+			"phrase": "piss pig",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 572,
+		"fields": {
+			"phrase": "pissed off",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 573,
+		"fields": {
+			"phrase": "pissing",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 574,
+		"fields": {
+			"phrase": "pisspig",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 575,
+		"fields": {
+			"phrase": "playboy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 576,
+		"fields": {
+			"phrase": "pleasure chest",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 577,
+		"fields": {
+			"phrase": "pnigerophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 578,
+		"fields": {
+			"phrase": "pnigerophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 579,
+		"fields": {
+			"phrase": "pnigophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 580,
+		"fields": {
+			"phrase": "pnigophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 581,
+		"fields": {
+			"phrase": "poinephile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 582,
+		"fields": {
+			"phrase": "poinephilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 583,
+		"fields": {
+			"phrase": "pony boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 584,
+		"fields": {
+			"phrase": "pony girl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 585,
+		"fields": {
+			"phrase": "pony-boy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 586,
+		"fields": {
+			"phrase": "pony-girl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 587,
+		"fields": {
+			"phrase": "pony-play",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 588,
+		"fields": {
+			"phrase": "ponyboy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 589,
+		"fields": {
+			"phrase": "ponygirl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 590,
+		"fields": {
+			"phrase": "ponyplay",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 591,
+		"fields": {
+			"phrase": "poof",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 592,
+		"fields": {
+			"phrase": "poon",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 593,
+		"fields": {
+			"phrase": "poontang",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 594,
+		"fields": {
+			"phrase": "poop chute",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 595,
+		"fields": {
+			"phrase": "poopchute",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 596,
+		"fields": {
+			"phrase": "porn",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 597,
+		"fields": {
+			"phrase": "porn hub",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 598,
+		"fields": {
+			"phrase": "pornhub",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 599,
+		"fields": {
+			"phrase": "porno",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 600,
+		"fields": {
+			"phrase": "pornographic",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 601,
+		"fields": {
+			"phrase": "pornography",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 602,
+		"fields": {
+			"phrase": "pornos",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 603,
+		"fields": {
+			"phrase": "potato queen",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 604,
+		"fields": {
+			"phrase": "prince albert piercing",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 605,
+		"fields": {
+			"phrase": "proctophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 606,
+		"fields": {
+			"phrase": "proctophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 607,
+		"fields": {
+			"phrase": "pubes",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 608,
+		"fields": {
+			"phrase": "punani",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 609,
+		"fields": {
+			"phrase": "punany",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 610,
+		"fields": {
+			"phrase": "pussy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 611,
+		"fields": {
+			"phrase": "pussy puncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 612,
+		"fields": {
+			"phrase": "pussy-puncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 613,
+		"fields": {
+			"phrase": "pussypuncher",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 614,
+		"fields": {
+			"phrase": "queaf",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 615,
+		"fields": {
+			"phrase": "queef",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 616,
+		"fields": {
+			"phrase": "quim",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 617,
+		"fields": {
+			"phrase": "rag head",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 618,
+		"fields": {
+			"phrase": "rag heads",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 619,
+		"fields": {
+			"phrase": "raghead",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 620,
+		"fields": {
+			"phrase": "ragheads",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 621,
+		"fields": {
+			"phrase": "raging boner",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 622,
+		"fields": {
+			"phrase": "ramen yarmulke",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 623,
+		"fields": {
+			"phrase": "rape",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 624,
+		"fields": {
+			"phrase": "raping",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 625,
+		"fields": {
+			"phrase": "rapist",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 626,
+		"fields": {
+			"phrase": "rectum",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 627,
+		"fields": {
+			"phrase": "retard",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 628,
+		"fields": {
+			"phrase": "retarded",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 629,
+		"fields": {
+			"phrase": "reverse cowgirl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 630,
+		"fields": {
+			"phrase": "rhabdophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 631,
+		"fields": {
+			"phrase": "rhabdophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 632,
+		"fields": {
+			"phrase": "rhypophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 633,
+		"fields": {
+			"phrase": "rhypophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 634,
+		"fields": {
+			"phrase": "rice queen",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 635,
+		"fields": {
+			"phrase": "rimjob",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 636,
+		"fields": {
+			"phrase": "rimming",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 637,
+		"fields": {
+			"phrase": "ring raider",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 638,
+		"fields": {
+			"phrase": "ringraider",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 639,
+		"fields": {
+			"phrase": "rusty trombone",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 640,
+		"fields": {
+			"phrase": "sand nigger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 641,
+		"fields": {
+			"phrase": "sand-nigger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 642,
+		"fields": {
+			"phrase": "sandnigger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 643,
+		"fields": {
+			"phrase": "santorum",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 644,
+		"fields": {
+			"phrase": "scatophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 645,
+		"fields": {
+			"phrase": "scatophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 646,
+		"fields": {
+			"phrase": "schlong",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 647,
+		"fields": {
+			"phrase": "scissoring",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 648,
+		"fields": {
+			"phrase": "semen",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 649,
+		"fields": {
+			"phrase": "seplophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 650,
+		"fields": {
+			"phrase": "seplophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 651,
+		"fields": {
+			"phrase": "shaved beaver",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 652,
+		"fields": {
+			"phrase": "shaved pussy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 653,
+		"fields": {
+			"phrase": "she male",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 654,
+		"fields": {
+			"phrase": "she-male",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 655,
+		"fields": {
+			"phrase": "sheep shagger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 656,
+		"fields": {
+			"phrase": "sheepshagger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 657,
+		"fields": {
+			"phrase": "shemale",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 658,
+		"fields": {
+			"phrase": "shibari",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 659,
+		"fields": {
+			"phrase": "shit",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 660,
+		"fields": {
+			"phrase": "shit head",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 661,
+		"fields": {
+			"phrase": "shithead",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 662,
+		"fields": {
+			"phrase": "shitty",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 663,
+		"fields": {
+			"phrase": "shlong",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 664,
+		"fields": {
+			"phrase": "shota",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 665,
+		"fields": {
+			"phrase": "shrimping",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 666,
+		"fields": {
+			"phrase": "sissy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 667,
+		"fields": {
+			"phrase": "skeet",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 668,
+		"fields": {
+			"phrase": "skittle harvest",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 669,
+		"fields": {
+			"phrase": "skittles harvest",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 670,
+		"fields": {
+			"phrase": "slant eye",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 671,
+		"fields": {
+			"phrase": "slant-eye",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 672,
+		"fields": {
+			"phrase": "slanteye",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 673,
+		"fields": {
+			"phrase": "snatch",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 674,
+		"fields": {
+			"phrase": "snowballing",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 675,
+		"fields": {
+			"phrase": "sod off",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 676,
+		"fields": {
+			"phrase": "sodding",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 677,
+		"fields": {
+			"phrase": "sodomise",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 678,
+		"fields": {
+			"phrase": "sodomist",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 679,
+		"fields": {
+			"phrase": "sodomize",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 680,
+		"fields": {
+			"phrase": "sodomy",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 681,
+		"fields": {
+			"phrase": "spastic",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 682,
+		"fields": {
+			"phrase": "spearchucker",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 683,
+		"fields": {
+			"phrase": "spic",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 684,
+		"fields": {
+			"phrase": "spick",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 685,
+		"fields": {
+			"phrase": "spicks",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 686,
+		"fields": {
+			"phrase": "spics",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 687,
+		"fields": {
+			"phrase": "spicy gringo",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 688,
+		"fields": {
+			"phrase": "splooge",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 689,
+		"fields": {
+			"phrase": "splooge moose",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 690,
+		"fields": {
+			"phrase": "spooge",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 691,
+		"fields": {
+			"phrase": "spunk",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 692,
+		"fields": {
+			"phrase": "strap on",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 693,
+		"fields": {
+			"phrase": "strap-on",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 694,
+		"fields": {
+			"phrase": "strapon",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 695,
+		"fields": {
+			"phrase": "strappado",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 696,
+		"fields": {
+			"phrase": "suastika",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 697,
+		"fields": {
+			"phrase": "svastika",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 698,
+		"fields": {
+			"phrase": "swamp guinea",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 699,
+		"fields": {
+			"phrase": "swamp-guinea",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 700,
+		"fields": {
+			"phrase": "swastika",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 701,
+		"fields": {
+			"phrase": "switch hitter",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 702,
+		"fields": {
+			"phrase": "t-girl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 703,
+		"fields": {
+			"phrase": "taphephile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 704,
+		"fields": {
+			"phrase": "taphephilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 705,
+		"fields": {
+			"phrase": "tea bagged",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 706,
+		"fields": {
+			"phrase": "tea bagging",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 707,
+		"fields": {
+			"phrase": "tea-bagged",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 708,
+		"fields": {
+			"phrase": "tea-bagging",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 709,
+		"fields": {
+			"phrase": "tgirl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 710,
+		"fields": {
+			"phrase": "thanatophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 711,
+		"fields": {
+			"phrase": "thanatophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 712,
+		"fields": {
+			"phrase": "threesome",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 713,
+		"fields": {
+			"phrase": "throating",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 714,
+		"fields": {
+			"phrase": "throbbing boner",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 715,
+		"fields": {
+			"phrase": "throbbing cock",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 716,
+		"fields": {
+			"phrase": "thumbzilla",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 717,
+		"fields": {
+			"phrase": "timber nigger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 718,
+		"fields": {
+			"phrase": "timber-nigger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 719,
+		"fields": {
+			"phrase": "timbernigger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 720,
+		"fields": {
+			"phrase": "tits",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 721,
+		"fields": {
+			"phrase": "titties",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 722,
+		"fields": {
+			"phrase": "titty",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 723,
+		"fields": {
+			"phrase": "topless",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 724,
+		"fields": {
+			"phrase": "tosser",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 725,
+		"fields": {
+			"phrase": "towel head",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 726,
+		"fields": {
+			"phrase": "towel-head",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 727,
+		"fields": {
+			"phrase": "towelhead",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 728,
+		"fields": {
+			"phrase": "trannie",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 729,
+		"fields": {
+			"phrase": "tranny",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 730,
+		"fields": {
+			"phrase": "transbian",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 731,
+		"fields": {
+			"phrase": "traumatophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 732,
+		"fields": {
+			"phrase": "traumatophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 733,
+		"fields": {
+			"phrase": "tribadism",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 734,
+		"fields": {
+			"phrase": "tribbing",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 735,
+		"fields": {
+			"phrase": "tub girl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 736,
+		"fields": {
+			"phrase": "tubgirl",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 737,
+		"fields": {
+			"phrase": "twat",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 738,
+		"fields": {
+			"phrase": "twink",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 739,
+		"fields": {
+			"phrase": "two girls one cup",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 740,
+		"fields": {
+			"phrase": "urethra play",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 741,
+		"fields": {
+			"phrase": "urophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 742,
+		"fields": {
+			"phrase": "urophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 743,
+		"fields": {
+			"phrase": "vagina",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 744,
+		"fields": {
+			"phrase": "venus mound",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 745,
+		"fields": {
+			"phrase": "viagra",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 746,
+		"fields": {
+			"phrase": "vibrator",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 747,
+		"fields": {
+			"phrase": "violet wand",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 748,
+		"fields": {
+			"phrase": "vorarephile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 749,
+		"fields": {
+			"phrase": "vorarephilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 750,
+		"fields": {
+			"phrase": "voyeurweb",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 751,
+		"fields": {
+			"phrase": "wagon burner",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 752,
+		"fields": {
+			"phrase": "wagon-burner",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 753,
+		"fields": {
+			"phrase": "wank",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 754,
+		"fields": {
+			"phrase": "wanker",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 755,
+		"fields": {
+			"phrase": "wax play",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 756,
+		"fields": {
+			"phrase": "wax-play",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 757,
+		"fields": {
+			"phrase": "wet back",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 758,
+		"fields": {
+			"phrase": "wet dream",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 759,
+		"fields": {
+			"phrase": "wet-back",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 760,
+		"fields": {
+			"phrase": "wetback",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 761,
+		"fields": {
+			"phrase": "whigger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 762,
+		"fields": {
+			"phrase": "white power",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 763,
+		"fields": {
+			"phrase": "white-power",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 764,
+		"fields": {
+			"phrase": "whitepower",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 765,
+		"fields": {
+			"phrase": "whore",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 766,
+		"fields": {
+			"phrase": "wigga",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 767,
+		"fields": {
+			"phrase": "wigger",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 768,
+		"fields": {
+			"phrase": "wiitwd",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 769,
+		"fields": {
+			"phrase": "wog",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 770,
+		"fields": {
+			"phrase": "wogs",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 771,
+		"fields": {
+			"phrase": "wolfbagging",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 772,
+		"fields": {
+			"phrase": "worldsex",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 773,
+		"fields": {
+			"phrase": "wrapping men",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 774,
+		"fields": {
+			"phrase": "wrinkled starfish",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 775,
+		"fields": {
+			"phrase": "xhamster",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 776,
+		"fields": {
+			"phrase": "xnxx",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 777,
+		"fields": {
+			"phrase": "xtube",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 778,
+		"fields": {
+			"phrase": "xvideos",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 779,
+		"fields": {
+			"phrase": "xxx",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 780,
+		"fields": {
+			"phrase": "xyrophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 781,
+		"fields": {
+			"phrase": "xyrophilia",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 782,
+		"fields": {
+			"phrase": "yellow shower",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 783,
+		"fields": {
+			"phrase": "yellow showers",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 784,
+		"fields": {
+			"phrase": "zipper head",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 785,
+		"fields": {
+			"phrase": "zipper-head",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 786,
+		"fields": {
+			"phrase": "zipperhead",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 787,
+		"fields": {
+			"phrase": "zippo cat",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 788,
+		"fields": {
+			"phrase": "zippo-cat",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 789,
+		"fields": {
+			"phrase": "zippocat",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 790,
+		"fields": {
+			"phrase": "zoophile",
+			"language": 1
+		}
+	},
+	{
+		"model": "dictionaries.profanityphrase",
+		"pk": 791,
+		"fields": {
+			"phrase": "zoophilia",
+			"language": 1
+		}
+	}
+]

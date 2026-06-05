@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import Dictionary, DictionaryUser
 from .models import NoBreakAfter, Interjection, Conjunction
+from .models import ProfanityPhrase, ProfanityFilter
 
 
 @admin.register(Dictionary)
@@ -39,6 +40,7 @@ class InterjectionAdmin(admin.ModelAdmin):
 	class Meta:
 		model = Interjection
 
+
 @admin.register(Conjunction)
 class ConjunctionAdmin(admin.ModelAdmin):
 	list_display = ['item', 'language']
@@ -46,3 +48,21 @@ class ConjunctionAdmin(admin.ModelAdmin):
 	list_filter = ['language']
 	class Meta:
 		model = Conjunction
+
+
+@admin.register(ProfanityPhrase)
+class ProfanityPhraseAdmin(admin.ModelAdmin):
+	list_display = ['phrase', 'language']
+	search_fields = ['phrase']
+	list_filter = ['language']
+	class Meta:
+		model = ProfanityPhrase
+
+
+@admin.register(ProfanityFilter)
+class ProfanityFilterAdmin(admin.ModelAdmin):
+	list_display = ['filter_type']
+	search_fields = ['filter_type']
+	list_filter = ['filter_type']
+	class Meta:
+		model = ProfanityFilter

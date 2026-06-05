@@ -249,7 +249,7 @@ USE_THOUSAND_SEPARATOR = False
 THOUSAND_SEPARATOR = ','
 USE_I18N = True
 USE_L10N = True
-LANGUAGE_CODE = 'en'
+LANGUAGE_CODE = 'en-US'
 LANGUAGES = [
 	('en', 'English'),
 	('fr', 'Français'),
@@ -264,9 +264,7 @@ LANGUAGES = [
 	# ('ko', '한국어'),
 	# ('ar', 'العربية'),
 ]
-LOCALE_PATHS = [
-	BASE_DIR / 'locale',
-]
+LOCALE_PATHS = [BASE_DIR / 'locale']
 
 
 ### TIME ZONE
