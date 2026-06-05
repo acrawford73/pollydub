@@ -66,7 +66,7 @@ class UserProfile(models.Model):
 		null=True,
 		blank=True,
 		related_name='user_profiles',
-		help_text='User preference; null uses the system default.',
+		help_text='User preference; null disables profanity filtering.',
 	)
 	def __str__(self):
 		return f"{self.__class__.__name__} object for {self.user}"

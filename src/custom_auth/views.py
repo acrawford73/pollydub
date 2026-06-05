@@ -138,6 +138,7 @@ def profile(request):
 	return render(request, 'custom_auth/profile.html', {
 		'page_title': 'Profile',
 		'settings_form': settings_form,
+		'profile_obj': profile_obj,
 		'default_profanity_filter': get_default_profanity_filter(),
 		**stats,
 	})

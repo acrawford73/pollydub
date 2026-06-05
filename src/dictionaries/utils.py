@@ -23,10 +23,10 @@ def get_profanity_filter_for_user(user):
 	try:
 		profile = user.profile
 	except ObjectDoesNotExist:
-		profile = None
-	if profile and profile.profanity_filter_id:
+		return get_default_profanity_filter()
+	if profile.profanity_filter_id:
 		return profile.profanity_filter
-	return get_default_profanity_filter()
+	return None
 
 
 def redact_phrase(phrase, filter_type):
@@ -47,11 +47,15 @@ def redact_phrase(phrase, filter_type):
 	return '*' * len(phrase)
 
 
-def apply_profanity_filter_to_text(text, language_id, user):
+def apply_profanity_filter_to_text(text, language, user):
 	profanity_filter = get_profanity_filter_for_user(user)
 	if profanity_filter is None:
 		return text
-	phrases = list(ProfanityPhrase.objects.filter(language=language_id).values_list('phrase', flat=True))
+	try:
+		phrases = list(ProfanityPhrase.objects.filter(language=language).values_list('phrase', flat=True))
+	except Exception as e:
+		logger.warning(f"Missing profanity phrases for language={language}, user={user}, error='{e}'")
+		return text
 	# Longest phrases first so "word1 word2" is matched before "word1".
 	phrases.sort(key=lambda phrase: (-len(phrase), phrase))
 	filter_type = profanity_filter.filter_type

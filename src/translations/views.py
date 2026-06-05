@@ -21,6 +21,7 @@ from files.models import Media
 from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils.srt_tools import format_ts, escape_vtt_text
+from dictionaries.utils import apply_profanity_filter_to_text
 from transcriptions.views import no_break_after_check
 
 from .forms import TranslationSelectForm, TranslationForm, SegmentForm
@@ -165,6 +166,8 @@ def TranslationDownloadText(request, pk):
 		capitalized_lines.append(sentence)
 	segments_text = "\r\n".join(capitalized_lines)
 
+	segments_text = apply_profanity_filter_to_text(segments_text, translation.target_language.id, request.user.id)
+
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.txt"'
 	return response
@@ -202,6 +205,8 @@ def TranslationDownloadWord(request, pk):
 		segments_text = segments_text.replace("? ", "?\r\n")
 		# segments_text = segments_text.replace("! ", "!\r\n")
 		segments_text = no_break_after_check(segments_text, translation.target_language)
+
+	segments_text = apply_profanity_filter_to_text(segments_text, translation.target_language.id, request.user.id)
 
 	# Begin Word document
 	document = Document()

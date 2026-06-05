@@ -32,7 +32,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 
-def create_srt_file(segments, file_path):
+def create_srt_file(segments, file_path, language, user_id):
 	"""
 	Create SRT content by writing directly to a file.
 	Args:
@@ -43,6 +43,7 @@ def create_srt_file(segments, file_path):
 		for segment in segments:
 			f.write(f"{segment['idx']}\n")
 			f.write(f"{format_ts(segment['start'])} --> {format_ts(segment['end'])}\n")
+			segment['text'] = apply_profanity_filter_to_text(segment['text'], language.id, user_id)
 			f.write(f"{segment['text']}\n\n")
 
 
@@ -189,7 +190,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 					translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 					temp_srt_file = tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=False, suffix='.srt', dir=tempfile.gettempdir())
 					temp_srt_files.append(temp_srt_file)
-					create_srt_file(translation_segments, temp_srt_file.name)
+					create_srt_file(translation_segments, temp_srt_file.name, language, user_id)
 					srt_paths.append(temp_srt_file.name)
 					selected_languages.append(translation.target_language)
 					logger.debug(f"SRT data written to temporary file: path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
@@ -204,7 +205,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		else:
 			with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
 				temp_srt_path = temp_srt_file.name
-				create_srt_file(segments, temp_srt_file.name)
+				create_srt_file(segments, temp_srt_file.name, language, user_id)
 				logger.debug(f"SRT data written to temporary file: path={temp_srt_path}, language={language_code}, media={media_id}, user={user_id}")
 
 				if subtitle_type == Encode.SubtitleType.HARDSUB:
@@ -431,7 +432,7 @@ def encode_captions_dubs_task(self, media_id, dub_id, stt_type, subtitle_type, t
 	try:
 		with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
 			temp_srt_path = temp_srt_file.name
-			create_srt_file(segments, temp_srt_path)
+			create_srt_file(segments, temp_srt_path, language, user_id)
 			logger.debug(f"SRT data written to temporary file: path={temp_srt_path}, language={language_code}, media={media_id}, user={user_id}")
 			
 			started_at = timezone.now()

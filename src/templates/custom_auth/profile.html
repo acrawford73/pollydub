@@ -68,7 +68,9 @@
     <p><a href="{% url 'user-language-font-list' %}">Caption Font Overrides</a></p>
 
     <h5 class="mt-4">Preferences</h5>
-    {% if default_profanity_filter %}
+    {% if default_profanity_filter and not profile_obj %}
+    <p class="text-muted small">System default profanity filter: {{ default_profanity_filter.filter_type }}{% if default_profanity_filter.description %} — {{ default_profanity_filter.description }}{% endif %} (applies until you save a preference below)</p>
+    {% elif default_profanity_filter %}
     <p class="text-muted small">System default profanity filter: {{ default_profanity_filter.filter_type }}{% if default_profanity_filter.description %} — {{ default_profanity_filter.description }}{% endif %}</p>
     {% endif %}
     <form method="post" class="text-start">
