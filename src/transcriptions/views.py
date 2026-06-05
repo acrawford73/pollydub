@@ -139,6 +139,9 @@ def TranscriptionDownload(request, pk):
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
 	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
+	
+	captions = apply_profanity_filter_to_text(captions, transcription.original_language, request.user)
+	
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.srt"'
 	return response
@@ -154,6 +157,9 @@ def TranscriptionDownloadVTT(request, pk):
 		for segment in segments
 	]
 	captions = "WEBVTT\n\n" + "\n\n".join(cues) + "\n"
+	
+	captions = apply_profanity_filter_to_text(captions, transcription.original_language, request.user)
+
 	response = HttpResponse(captions, content_type='text/vtt; charset=utf-8')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.vtt"'
 	return response
@@ -195,19 +201,19 @@ def TranscriptionDownloadText(request, pk):
 	return response
 
 
-@login_required
-def TranscriptionDownloadCSV(request, pk):
-	""" Download Captions (CSV): one segment per row. """
-	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
-	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
-	buffer = io.StringIO()
-	writer = csv.writer(buffer)
-	writer.writerow(["index", "start", "end", "text"])
-	for segment in segments:
-		writer.writerow([segment.idx, segment.start, segment.end, segment.text])
-	response = HttpResponse(buffer.getvalue(), content_type='text/csv')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.csv"'
-	return response
+# @login_required
+# def TranscriptionDownloadCSV(request, pk):
+# 	""" Download Captions (CSV): one segment per row. """
+# 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
+# 	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
+# 	buffer = io.StringIO()
+# 	writer = csv.writer(buffer)
+# 	writer.writerow(["index", "start", "end", "text"])
+# 	for segment in segments:
+# 		writer.writerow([segment.idx, segment.start, segment.end, segment.text])
+# 	response = HttpResponse(buffer.getvalue(), content_type='text/csv')
+# 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.csv"'
+# 	return response
 
 
 @login_required

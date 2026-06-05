@@ -116,6 +116,9 @@ def TranslationDownload(request, pk):
 	# TODO change this to translation=translation
 	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
+	
+	captions = apply_profanity_filter_to_text(captions, translation.target_language, request.user)
+
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.srt"'
 	return response
@@ -131,6 +134,9 @@ def TranslationDownloadVTT(request, pk):
 		for segment in segments
 	]
 	captions = "WEBVTT\n\n" + "\n\n".join(cues) + "\n"
+	
+	captions = apply_profanity_filter_to_text(captions, translation.target_language, request.user)
+
 	response = HttpResponse(captions, content_type='text/vtt; charset=utf-8')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.vtt"'
 	return response
