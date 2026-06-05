@@ -61,8 +61,8 @@ class ProfanityPhraseAdmin(admin.ModelAdmin):
 
 @admin.register(ProfanityFilter)
 class ProfanityFilterAdmin(admin.ModelAdmin):
-	list_display = ['filter_type', 'description', 'is_default']
+	list_display = ['filter_type', 'description']
 	search_fields = ['filter_type']
-	list_filter = ['filter_type', 'is_default']
+	list_filter = ['filter_type']
 	class Meta:
 		model = ProfanityFilter
