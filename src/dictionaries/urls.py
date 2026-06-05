@@ -34,4 +34,15 @@ urlpatterns = [
 	path('interjection/<int:pk>/edit/', views.InterjectionUpdateView.as_view(), name='interjection-update'),
 	path('interjection/<int:pk>/delete/', views.InterjectionDeleteView.as_view(), name='interjection-delete'),
 
+	path('profanity-phrase/', views.ProfanityPhraseListView.as_view(), name='profanityphrase-list'),
+	path('profanity-phrase/<int:pk>/', views.ProfanityPhraseDetailView.as_view(), name='profanityphrase-detail'),
+	path('profanity-phrase/create/', views.ProfanityPhraseCreateView.as_view(), name='profanityphrase-create'),
+	path('profanity-phrase/<int:pk>/edit/', views.ProfanityPhraseUpdateView.as_view(), name='profanityphrase-update'),
+	path('profanity-phrase/<int:pk>/delete/', views.ProfanityPhraseDeleteView.as_view(), name='profanityphrase-delete'),
+
+	path('profanity-filter/', views.ProfanityFilterListView.as_view(), name='profanityfilter-list'),
+	path('profanity-filter/<int:pk>/', views.ProfanityFilterDetailView.as_view(), name='profanityfilter-detail'),
+	path('profanity-filter/create/', views.ProfanityFilterCreateView.as_view(), name='profanityfilter-create'),
+	path('profanity-filter/<int:pk>/edit/', views.ProfanityFilterUpdateView.as_view(), name='profanityfilter-update'),
+	path('profanity-filter/<int:pk>/delete/', views.ProfanityFilterDeleteView.as_view(), name='profanityfilter-delete'),
 ]

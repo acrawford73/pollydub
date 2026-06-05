@@ -11,7 +11,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
-from .models import Dictionary, DictionaryUser, NoBreakAfter, Interjection, Conjunction
+from .models import Dictionary, DictionaryUser, NoBreakAfter, Interjection, Conjunction, ProfanityPhrase, ProfanityFilter
 from languages.models import Language
 
 logger = logging.getLogger('dictionaries')
@@ -433,4 +433,163 @@ class InterjectionDeleteView(LoginRequiredMixin, DeleteView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Delete Interjection'
+		return context
+
+
+# Profanity Phrases
+
+class ProfanityPhraseListView(LoginRequiredMixin, ListView):
+	model = ProfanityPhrase
+	template_name = 'dictionaries/profanityphrase_list.html'
+	context_object_name = 'assets'
+	ordering = ['phrase']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('language')
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Profanity Phrase List'
+		return context
+
+
+class ProfanityPhraseDetailView(LoginRequiredMixin, DetailView):
+	model = ProfanityPhrase
+	template_name = 'dictionaries/profanityphrase_detail.html'
+	context_object_name = 'asset'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('language')
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Profanity Phrase'
+		return context
+
+
+class ProfanityPhraseCreateView(LoginRequiredMixin, CreateView):
+	model = ProfanityPhrase
+	template_name = 'dictionaries/profanityphrase_form.html'
+	fields = ['phrase', 'language']
+	
+	def get_initial(self):
+		initial = super().get_initial()
+		initial.update(_initial_language_english())
+		return initial
+	
+	def get_success_url(self):
+		return reverse_lazy('profanityphrase-list')
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Create Profanity Phrase'
+		return context
+
+
+class ProfanityPhraseUpdateView(LoginRequiredMixin, UpdateView):
+	model = ProfanityPhrase
+	template_name = 'dictionaries/profanityphrase_form.html'
+	context_object_name = 'asset'
+	fields = ['phrase', 'language']
+	
+	def get_success_url(self):
+		return reverse_lazy('profanityphrase-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Update Profanity Phrase'
+		return context
+
+
+class ProfanityPhraseDeleteView(LoginRequiredMixin, DeleteView):
+	model = ProfanityPhrase
+	template_name = 'dictionaries/profanityphrase_delete.html'
+	context_object_name = 'asset'
+
+	def get_success_url(self):
+		return reverse_lazy('profanityphrase-list')
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Delete Profanity Phrase'
+		return context
+
+
+# Profanity Filters
+
+class ProfanityFilterListView(LoginRequiredMixin, ListView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_list.html'
+	context_object_name = 'assets'
+	ordering = ['filter_type']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Profanity Filter List'
+		return context
+
+
+class ProfanityFilterDetailView(LoginRequiredMixin, DetailView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_detail.html'
+	context_object_name = 'asset'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Profanity Filter'
+		return context
+
+
+class ProfanityFilterCreateView(LoginRequiredMixin, CreateView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_form.html'
+	fields = ['filter_type', 'description']
+
+	def get_success_url(self):
+		return reverse_lazy('profanityfilter-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Create Profanity Filter'
+		return context
+
+
+class ProfanityFilterUpdateView(LoginRequiredMixin, UpdateView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_form.html'
+	context_object_name = 'asset'
+	fields = ['filter_type', 'description']
+	
+	def get_success_url(self):
+		return reverse_lazy('profanityfilter-list')
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Update Profanity Filter'
+		return context
+
+
+class ProfanityFilterDeleteView(LoginRequiredMixin, DeleteView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_delete.html'
+	context_object_name = 'asset'
+
+	def get_success_url(self):
+		return reverse_lazy('profanityfilter-list')
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Delete Profanity Filter'
 		return context

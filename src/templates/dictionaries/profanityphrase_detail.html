@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<!-- Begin page content -->
+<main class="flex-shrink-0">
+  <div class="container">
+
+    <h4 class="mt-5">Profanity Phrase</h4>
+
+    <p><strong>Phrase:</strong> {{ asset.phrase }}</p>
+    <p><strong>Language:</strong> {{ asset.language }}</p>
+
+    <p>&nbsp;</p>
+    <p>
+      <a href="{% url 'profanityphrase-update' asset.id %}" class="btn btn-primary">Edit</a>&nbsp;&nbsp;
+      <a href="{% url 'profanityphrase-list' %}" class="btn btn-secondary">Back to List</a>
+    </p>
+
+  <!-- container end -->
+  </div>
+
+</main>
+
+{% endblock %}
