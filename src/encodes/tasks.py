@@ -23,6 +23,7 @@ from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 
 from transcriptions.utils.srt_tools import format_ts
+from dictionaries.utils import apply_profanity_filter_to_text
 from encodes.utils import ffmpeg
 from files.utils.ffmpeg import run_cmd
 
