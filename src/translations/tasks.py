@@ -15,7 +15,7 @@ from django.utils import timezone
 from languages.models import Language
 from files.models import Media
 from transcriptions.models import Transcription
-from translations.models import Translation, TranslationSegment, TranslationWord, TranslationSentence
+from translations.models import Translation, TranslationSegment, TranslationWord, TranslationSentence, TranslationMap
 
 from transcriptions.utils import srt_tools
 from translations.utils import whisper_local, translate_local
@@ -80,7 +80,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	# Normalize target_language to Language instance (it may be passed as an ID)
 	if isinstance(target_language, (int, str)):
 		try:
-			target_language = Language.objects.get(pk=target_language)
+			target_language = Language.objects.get(pk=target_language, enabled=True)
 		except Language.DoesNotExist:
 			logger.error("Target language not found: target_language=%s, task=translate_captions_task, media=%s, user=%s", target_language, media_id, user_id)
 			return None
