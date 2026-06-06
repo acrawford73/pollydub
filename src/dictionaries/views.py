@@ -17,7 +17,7 @@ from languages.models import Language
 logger = logging.getLogger('dictionaries')
 
 
-def _initial_language_english():
+def initial_language_english():
 	pk = Language.objects.filter(language_code='en').values_list('pk', flat=True).first()
 	return {'language': pk} if pk is not None else {}
 
@@ -64,7 +64,7 @@ class DictionaryCreateView(LoginRequiredMixin, CreateView):
 
 	def get_initial(self):
 		initial = super().get_initial()
-		initial.update(_initial_language_english())
+		initial.update(initial_language_english())
 		return initial
 	
 	def get_success_url(self):
@@ -147,7 +147,7 @@ class DictionaryUserCreateView(OwnerCreateView):
 
 	def get_initial(self):
 		initial = super().get_initial()
-		initial.update(_initial_language_english())
+		initial.update(initial_language_english())
 		return initial
 	
 	def get_success_url(self):
@@ -230,7 +230,7 @@ class ConjunctionCreateView(LoginRequiredMixin, CreateView):
 
 	def get_initial(self):
 		initial = super().get_initial()
-		initial.update(_initial_language_english())
+		initial.update(initial_language_english())
 		return initial
 	
 	def get_success_url(self):
@@ -312,7 +312,7 @@ class NoBreakAfterCreateView(LoginRequiredMixin, CreateView):
 
 	def get_initial(self):
 		initial = super().get_initial()
-		initial.update(_initial_language_english())
+		initial.update(initial_language_english())
 		return initial
 	
 	def get_success_url(self):
@@ -395,7 +395,7 @@ class InterjectionCreateView(LoginRequiredMixin, CreateView):
 
 	def get_initial(self):
 		initial = super().get_initial()
-		initial.update(_initial_language_english())
+		initial.update(initial_language_english())
 		return initial
 	
 	def get_success_url(self):
@@ -478,7 +478,7 @@ class ProfanityPhraseCreateView(LoginRequiredMixin, CreateView):
 	
 	def get_initial(self):
 		initial = super().get_initial()
-		initial.update(_initial_language_english())
+		initial.update(initial_language_english())
 		return initial
 	
 	def get_success_url(self):

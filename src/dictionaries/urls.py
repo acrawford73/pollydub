@@ -45,4 +45,5 @@ urlpatterns = [
 	path('profanity-filter/create/', views.ProfanityFilterCreateView.as_view(), name='profanityfilter-create'),
 	path('profanity-filter/<int:pk>/edit/', views.ProfanityFilterUpdateView.as_view(), name='profanityfilter-update'),
 	path('profanity-filter/<int:pk>/delete/', views.ProfanityFilterDeleteView.as_view(), name='profanityfilter-delete'),
+
 ]

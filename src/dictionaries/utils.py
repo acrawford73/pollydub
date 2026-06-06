@@ -24,9 +24,7 @@ def get_profanity_filter_for_user(user):
 	except ObjectDoesNotExist:
 		return None
 	if profile.profanity_filter_id:
-		logger.debug(f"Profanity filter enabled: filter='{profile.profanity_filter.filter_type}', user={user.id}")
 		return profile.profanity_filter
-	logger.debug(f"Profanity filter disabled: user={user.id}")
 	return None
 
 
@@ -54,12 +52,12 @@ def apply_profanity_filter_to_text(text, language, user):
 	if profanity_filter is None:
 		return text
 	
-	logger.debug(f"Applying profanity filtering to text: filter={profanity_filter.filter_type}, language={language}, user={user}")
+	# logger.debug(f"Applying profanity filtering to text: filter={profanity_filter.filter_type}, language={language}, user={user}")
 	
 	try:
 		phrases = list(ProfanityPhrase.objects.filter(language=language).values_list('phrase', flat=True))
 	except Exception as e:
-		logger.warning(f"Missing profanity phrases for language={language}, user={user}, error='{e}'")
+		# logger.warning(f"Missing profanity phrases for language={language}, user={user}, error='{e}'")
 		return text
 	
 	# Longest phrases first so "word1 word2" is matched before "word1".
