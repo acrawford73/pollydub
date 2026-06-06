@@ -107,7 +107,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		raise ValueError(f"Target language does not support Foreign to English translation: target_language={target_language.language_code}, media={media_id}, user={user_id}")
 
 	# Get the translation model for this language pair
-	translation_map = TranslationMap.objects.get(language_from=media.original_language, language_to=target_language).only('translation_model').first()
+	translation_map = TranslationMap.objects.get(language_from=media.original_language, language_to=target_language)
 
 	if not translation_map:
 		logger.error("Translation map not found: language_from=%s, language_to=%s, task=translate_captions_task, media=%s, user=%s", media.original_language.language_code, target_language.language_code, media_id, user_id)
