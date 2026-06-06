@@ -14,6 +14,17 @@
 
     <p><a href="{% url 'profanityphrase-create' %}" class="btn btn-primary">Add Phrase</a></p>
 
+    <form method="get" class="mb-3">
+      <label for="id_language" class="form-label">Language</label>
+      <select class="form-select" id="id_language" name="language" onchange="this.form.submit()" style="max-width: 300px;">
+        {% for language in languages %}
+          <option value="{{ language.id }}" {% if selected_language and language.id == selected_language.id %}selected{% endif %}>
+            {{ language.language_name }} ({{ language.language_code|upper }})
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+
     <div class="row">
       <div class="col-lg-12">
         <div class="table-responsive">
