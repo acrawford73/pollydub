@@ -7,9 +7,6 @@ from django.contrib.auth.models import AbstractUser, UserManager
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 
-from dictionaries.models import ProfanityFilter
-
-
 class CustomUserManager(UserManager):
 	"""
 	Custom user manager for the custom authentication system.
@@ -63,7 +60,7 @@ class UserProfile(models.Model):
 	user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
 	bio = models.TextField()
 	profanity_filter = models.ForeignKey(
-		ProfanityFilter,
+		'dictionaries.ProfanityFilter',
 		on_delete=models.PROTECT,
 		null=True,
 		blank=True,

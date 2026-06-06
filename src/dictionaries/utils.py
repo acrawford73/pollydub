@@ -4,7 +4,7 @@ import logging
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 
-from .models import ProfanityPhrase
+from dictionaries.models import ProfanityFilter, ProfanityPhrase
 
 logger = logging.getLogger('dictionaries')
 
@@ -16,7 +16,7 @@ def get_profanity_filter_for_user(user):
 		return None
 	if not isinstance(user, User):
 		try:
-			user = User.objects.select_related('profile__profanity_filter').get(pk=user)
+			user = User.objects.select_related('profile').get(pk=user)
 		except User.DoesNotExist:
 			return None
 	try:
