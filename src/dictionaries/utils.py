@@ -24,7 +24,9 @@ def get_profanity_filter_for_user(user):
 	except ObjectDoesNotExist:
 		return None
 	if profile.profanity_filter_id:
+		logger.debug(f"Profanity filter enabled: filter='{profile.profanity_filter.filter_type}', user={user.id}")
 		return profile.profanity_filter
+	logger.debug(f"Profanity filter disabled: user={user.id}")
 	return None
 
 
