@@ -33,25 +33,23 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 
-def create_srt_file(segments, file_path, language, user_id):
+def create_srt_file(segments, file_path, language, user):
 	"""
 	Create SRT content by writing directly to a file.
 	Args:
 		segments: Queryset or iterator of segments with 'idx', 'start', 'end', 'text' fields
 		file_path: Path to the temporary file to write to
 		language: Language instance or id for profanity phrase lookup
-		user_id: User id for profanity filter settings
+		user: User profanity filter settings
 	"""
 	segment_list = list(segments)
-	compiled_text = "\r\n".join(segment['text'] or '' for segment in segment_list)
-	filtered_text = apply_profanity_filter_to_text(compiled_text, language, user_id)
-	filtered_texts = filtered_text.split("\r\n")
+	subtitles = "\r\n\r\n".join([
+		f"{segment['idx']}\r\n{format_ts(segment['start'])} --> {format_ts(segment['end'])}\r\n{segment['text'] or ''}"
+		for segment in segment_list
+	])
+	subtitles = apply_profanity_filter_to_text(subtitles, language, user)
 	with open(file_path, 'w', encoding='utf-8') as f:
-		for i, segment in enumerate(segment_list):
-			text = filtered_texts[i] if i < len(filtered_texts) else (segment['text'] or '')
-			f.write(f"{segment['idx']}\n")
-			f.write(f"{format_ts(segment['start'])} --> {format_ts(segment['end'])}\n")
-			f.write(f"{text}\n\n")
+		f.write(subtitles)
 
 
 def cleanup_encode_file(path, media_id, user_id, context="cleanup"):

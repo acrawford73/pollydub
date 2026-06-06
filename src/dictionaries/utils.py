@@ -52,14 +52,14 @@ def apply_profanity_filter_to_text(text, language, user):
 	if profanity_filter is None:
 		return text
 	
-	# logger.debug(f"Applying profanity filtering to text: filter={profanity_filter.filter_type}, language={language}, user={user}")
-	
 	try:
 		phrases = list(ProfanityPhrase.objects.filter(language=language).values_list('phrase', flat=True))
 	except Exception as e:
-		# logger.warning(f"Missing profanity phrases for language={language}, user={user}, error='{e}'")
+		logger.warning(f"Missing profanity phrases for language={language.language_code}, user={user.id}, error='{e}'")
 		return text
 	
+	logger.debug(f"Applying profanity filtering to text: filter='{profanity_filter.filter_type}', language={language.language_code}, user={user.id}")
+
 	# Longest phrases first so "word1 word2" is matched before "word1".
 	phrases.sort(key=lambda phrase: (-len(phrase), phrase))
 	filter_type = profanity_filter.filter_type
