@@ -5,15 +5,11 @@
 <p>Many Translations can be generated for a media file. The translation can be from English to Foreign, or Foreign to English.<br />
 For the list of supported languages, see the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page. File formats: SRT, Text, Word.</p>
 
-{% if asset.translations_count > 0 %}  
-	<!-- If the original language is English, prompt to translate to a foreign language -->
-	<!-- User can translate to more than one language -->
-	{% if asset.original_language.language_code == "en" %}
-		<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a><br /><br />
-	{% endif %}
+{% if asset.translations_count > 0 and asset.original_language.language_code == "en" %}
+	<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a><br /><br />
 {% endif %}
 
-{% for t in translations %}
+{% for t in media_translations %}
 	<div class="card mb-3">
 		<div class="card-body">
 		<strong>Language: </strong>{{ t.target_language }}<br />
