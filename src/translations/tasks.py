@@ -125,7 +125,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 	# 3a. Translate from audio with Whisper model
 	if translation_model == TranslationMap.TranslationModel.WHISPER_MODEL:	
-		segment_data = whisper_local.translate_to_srt(media_id, user_id, media.audio_file.path, target_language_code)
+		segment_data = whisper_local.translate_to_srt(media_id, user_id, media.audio_file.path, target_language.language_code)
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 		if not segment_data or not any((row.get("text") or "").strip() for row in segment_data):
@@ -134,7 +134,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	# 3b. Translate from audio with Argos model
 	elif translation_model == TranslationMap.TranslationModel.ARGOS_MODEL:
 		translator = ArgosTranslator()
-		segment_data = translator.translate(media.id, user_id, media.audio_file.path, target_language_code)
+		segment_data = translator.translate(media.id, user_id, media.audio_file.path, target_language.language_code)
 		
 		# Get the transcription segments for this translation
 		try:
@@ -154,7 +154,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		for group in sentence_groups:
 			translated_text = translator.translate(media_id, user_id, group["text"], transcription.original_language, target_language)
 			if translated_text is None:
-				logger.warning("Argos returned no translation for sentence group: media=%s, user=%s, target_lang=%s", media_id,	user_id, target_language_code)
+				logger.warning("Argos returned no translation for sentence group: target_language=%s, media=%s, user=%s", target_language.language_code,media_id,	user_id)
 				translated_text = ""
 
 			split_texts = redistribute_text(translated_text, group["segments"])
@@ -338,7 +338,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	for group in sentence_groups:
 		translated_text = translator.translate(media_id, user_id, group["text"], transcription.original_language, target_language)
 		if translated_text is None:
-			logger.warning("Argos returned no translation for sentence group: media=%s, user=%s, target_lang=%s", media_id,	user_id, target_language_code)
+			logger.warning("Argos returned no translation for sentence group: target_language=%s, media=%s, user=%s", target_language.language_code, media_id, user_id)
 			translated_text = ""
 
 		split_texts = redistribute_text(translated_text, group["segments"])
