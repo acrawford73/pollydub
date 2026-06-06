@@ -248,7 +248,7 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 		segments.append({
 			"start": current[0]["start"],
 			"end": current[-1]["end"],
-			"text": filtered_text,
+			"text": joined,
 			"words": words_list_for_segment(current),
 		})
 
