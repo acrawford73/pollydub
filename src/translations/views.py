@@ -172,7 +172,7 @@ def TranslationDownloadText(request, pk):
 		capitalized_lines.append(sentence)
 	segments_text = "\r\n".join(capitalized_lines)
 
-	segments_text = apply_profanity_filter_to_text(segments_text, translation.target_language, request.user
+	segments_text = apply_profanity_filter_to_text(segments_text, translation.target_language, request.user)
 
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.txt"'
