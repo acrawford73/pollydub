@@ -93,30 +93,27 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 	existing = Translation.objects.filter(media=media, target_language=target_language).only('id', 'status').first()
 	if existing:
-		# Allow for re-translating
-		# if existing.status == Translation.Status.COMPLETE:
-		# 	logger.info("Skipping translation, already complete: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
-		# 	return existing.id
-
+		if existing.status == Translation.Status.COMPLETE:
+			logger.warning("Re-translating translation: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
 		if existing.status == Translation.Status.TRANSLATING:
 			logger.warning("Skipping translation, already in progress: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
 			return None
 
-	try:
-		# 2. Update Media state
-		media.status = Media.Status.TRANSLATING
-		media.save(update_fields=["status"])
+	# 2. Update Media state
+	media.status = Media.Status.TRANSLATING
+	media.save(update_fields=["status"])
 
-		# 3. Translate audio
+		# 3. Translate audio	
+	try:
 		started_at = timezone.now()
 
 		segment_data = whisper_local.translate_to_srt(media.id, user_id, media.audio_file.path, target_language_code)
 
-		if not segment_data or not any((seg.get("text") or "").strip() for seg in segment_data):
-			raise ValueError(f"Translation produced no text content: target_language={target_language_code}, media={media_id}, user={user_id}")
-
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
+
+		if not segment_data or not any((seg.get("text") or "").strip() for seg in segment_data):
+			raise ValueError(f"Translation produced no text content: target_language={target_language_code}, media={media_id}, user={user_id}")
 
 		with transaction.atomic():
 			
@@ -225,11 +222,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	existing = Translation.objects.filter(media=media_id, target_language=target_language).only('id', 'status').first()
 	if existing:
 		if existing.status == Translation.Status.COMPLETE:
-			has_text = TranslationSegment.objects.filter(translation=existing).exclude(text='').exists()
-			if has_text:
-				logger.info("Skipping translation, already complete: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
-				return existing.id
-			logger.warning("Re-translating empty translation: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
+			logger.warning("Re-translating translation: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
 		if existing.status == Translation.Status.TRANSLATING:
 			logger.warning("Skipping translation, already in progress: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
 			return None
@@ -238,7 +231,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	media.status = Media.Status.TRANSLATING
 	media.save(update_fields=["status"])
 
-	# load the transcription info for the media
+	# load the transcription data for this media
 	try:
 		transcription = Transcription.objects.select_related('owner', 'original_language', 'media').get(media=media_id)
 		user_id = transcription.owner.id
@@ -255,9 +248,9 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 
 	# Group segments into full sentences (dicts: "text", "segments")
 	sentence_groups = translate_local.group_segments_into_sentences(segments)
-
 	translated_rows = []
 
+	# Translate the segments
 	started_at = timezone.now()
 
 	for group in sentence_groups:
@@ -282,7 +275,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	runtime = round((finished_at - started_at).total_seconds(), 3)
 
 	if not translated_rows or not any((row.get("text") or "").strip() for row in translated_rows):
-		raise ValueError("Translation produced no text content")
+		raise ValueError(f"Translation produced no text content: target_language={target_language_code}, media={media_id}, user={user_id}")
 
 	try:
 		with transaction.atomic():

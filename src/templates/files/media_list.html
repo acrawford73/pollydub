@@ -42,11 +42,11 @@
                   {% elif asset.status == "Pending" or asset.status == "Queued" %}
                     <span class="badge text-bg-warning">{{ asset.status }}</span>
                   {% elif asset.status == "Processing" or asset.status == "Transcribing" or asset.status == "Translating" or asset.status == "Encoding" or asset.status == "Dubbing" %}
-                    <span class="badge text-bg-info">{{ asset.status }}</span>
+                    <span class="badge text-bg-secondary">{{ asset.status }}</span>
                   {% elif asset.status == "Failed" %}
                     <span class="badge text-bg-danger">{{ asset.status }}</span>
                   {% else %}
-                    {{ asset.status }}
+                    <span class="badge text-bg-light">{{ asset.status }}</span>
                   {% endif %}
                 </td>
                 <td>
