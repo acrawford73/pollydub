@@ -10,9 +10,9 @@
   <div class="container">
 
     {% if not form.instance.pk %}
-      <h4 class="mt-5"><strong>Add Caption Font Override</strong></h4>
+      <h4 class="mt-5"><strong>Add Subtitle Font</strong></h4>
     {% else %}
-      <h4 class="mt-5"><strong>Edit Caption Font Override</strong></h4>
+      <h4 class="mt-5"><strong>Edit Subtitle Font</strong></h4>
     {% endif %}
 
     <div class="row">
@@ -24,11 +24,7 @@
             {{ form|crispy }}
           </fieldset>
           <div class="form-group">
-            {% if not form.instance.pk %}
-              <button class="btn btn-primary" type="submit">Create</button>&nbsp;&nbsp;<a href="{% url 'user-language-font-list' %}" class="btn btn-secondary">Cancel</a>
-            {% else %}
-              <button class="btn btn-primary" type="submit">Save</button>&nbsp;&nbsp;<a href="{% url 'user-language-font-list' %}" class="btn btn-secondary">Cancel</a>
-            {% endif %}
+            <button class="btn btn-primary" type="submit">Save</button>&nbsp;&nbsp;<a href="{% url 'user-language-font-list' %}" class="btn btn-secondary">Cancel</a>
           </div>
         </form>
 

@@ -9,13 +9,13 @@
     <div class="row">
       <form method="post">
         {% csrf_token %}
-        <h4 class="mt-5">Are you sure you want to delete this caption font override?</h4>
+        <h4 class="mt-5">Are you sure you want to remote this subtitle font selection?</h4>
         <p>&nbsp;</p>
         <p><strong>Language:</strong> {{ asset.language }}</p>
         <p><strong>Font:</strong> {{ asset.font }}</p>
         <p>&nbsp;</p>
         <div class="form-group">
-          <button class="btn btn-primary" type="submit">Yes, Delete</button>&nbsp;&nbsp;<a href="{% url 'user-language-font-list' %}" class="btn btn-secondary">Cancel</a>
+          <button class="btn btn-primary" type="submit">Yes, Remove</button>&nbsp;&nbsp;<a href="{% url 'user-language-font-list' %}" class="btn btn-secondary">Cancel</a>
         </div>
       </form>
     </div>

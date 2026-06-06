@@ -7,11 +7,11 @@
 <main class="flex-shrink-0">
   <div class="container">
 
-    <h4 class="mt-5">Caption Font Overrides</h4>
+    <h4 class="mt-5">Subtitle Fonts</h4>
 
-    <p>Choose a caption font per language. When no override is set, the system default font for that language is used.</p>
+    <p>There is a default font pre-selected for each language. You may choose a different font if you wish.</p>
 
-    <p><a href="{% url 'user-language-font-create' %}" class="btn btn-primary">Add Font Override</a></p>
+    <p><a href="{% url 'user-language-font-create' %}" class="btn btn-primary">Change Font</a></p>
 
     <div class="row">
       <div class="col-lg-12">
@@ -35,7 +35,7 @@
               </tr>
               {% empty %}
               <tr align="center">
-                <td colspan="3">No font overrides configured.</td>
+                <td colspan="3">No font selections configured.</td>
               </tr>
               {% endfor %}
             </tbody>
