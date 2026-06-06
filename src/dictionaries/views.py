@@ -442,7 +442,7 @@ class ProfanityPhraseListView(LoginRequiredMixin, ListView):
 	model = ProfanityPhrase
 	template_name = 'dictionaries/profanityphrase_list.html'
 	context_object_name = 'assets'
-	ordering = ['phrase']
+	ordering = ['language__language_name', 'phrase']
 
 	def get_queryset(self):
 		qs = super().get_queryset()
