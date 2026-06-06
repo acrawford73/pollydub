@@ -11,7 +11,7 @@
 
     <p>There is a default font pre-selected for each language. You may choose a different font if you wish.</p>
 
-    <p><a href="{% url 'user-language-font-create' %}" class="btn btn-primary">Change Font</a></p>
+    <p><a href="{% url 'user-language-font-create' %}" class="btn btn-primary">Change a Subtitle Font</a></p>
 
     <div class="row">
       <div class="col-lg-12">
@@ -21,7 +21,7 @@
             <thead>
               <tr align="center" class="table-primary">
                 <th>Language</th>
-                <th>Font</th>
+                <th>HardSubFont</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -31,7 +31,7 @@
               <tr align="center">
                 <td align="left"><a href="{% url 'user-language-font-update' asset.id %}">{{ asset.language }}</a></td>
                 <td>{{ asset.font }}</td>
-                <td><a href="{% url 'user-language-font-delete' asset.id %}">Delete</a></td>
+                <td><a href="{% url 'user-language-font-delete' asset.id %}">Remove</a></td>
               </tr>
               {% empty %}
               <tr align="center">
