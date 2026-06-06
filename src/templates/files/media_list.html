@@ -36,7 +36,19 @@
               {% for asset in assets %}
               <tr align="center">
                 <td align="left"><a href="{% url 'media-detail' asset.id %}">{{ asset.title }}</a></td>
-                <td>{{ asset.status }}</td>
+                <td>
+                  {% if asset.status == "Ready" %}
+                    <span class="badge text-bg-success">{{ asset.status }}</span>
+                  {% elif asset.status == "Pending" or asset.status == "Queued" %}
+                    <span class="badge text-bg-warning">{{ asset.status }}</span>
+                  {% elif asset.status == "Processing" or asset.status == "Transcribing" or asset.status == "Translating" or asset.status == "Encoding" or asset.status == "Dubbing" %}
+                    <span class="badge text-bg-info">{{ asset.status }}</span>
+                  {% elif asset.status == "Failed" %}
+                    <span class="badge text-bg-danger">{{ asset.status }}</span>
+                  {% else %}
+                    {{ asset.status }}
+                  {% endif %}
+                </td>
                 <td>
                   {% if asset.media_type == "video" %}
                     <span class="badge text-bg-primary">{{ asset.media_type|capfirst }}</span>
