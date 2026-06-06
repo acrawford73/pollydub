@@ -63,7 +63,7 @@ class UserProfile(models.Model):
 	user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
 	bio = models.TextField()
 	profanity_filter = models.ForeignKey(
-		'ProfanityFilter',
+		ProfanityFilter,
 		on_delete=models.PROTECT,
 		null=True,
 		blank=True,
