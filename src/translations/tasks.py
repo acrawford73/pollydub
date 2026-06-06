@@ -128,8 +128,6 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		segment_data = whisper_local.translate_to_srt(media_id, user_id, media.audio_file.path, target_language.language_code)
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
-		if not segment_data or not any((row.get("text") or "").strip() for row in segment_data):
-			raise ValueError(f"Translation produced no text content: target_language={target_language_code}, media={media_id}, user={user_id}")
 
 	# 3b. Translate from audio with Argos model
 	elif translation_model == TranslationMap.TranslationModel.ARGOS_MODEL:
@@ -171,12 +169,13 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
-	
-		if not translated_rows or not any((row.get("text") or "").strip() for row in translated_rows):
-			raise ValueError(f"Translation produced no text content: target_language={target_language_code}, media={media_id}, user={user_id}")
-
+		segment_data = translated_rows
+		translated_rows = None
 	else:
 		raise ValueError(f"Invalid translation model: translation_model={translation_model}, media={media_id}, user={user_id}")
+
+	if not segment_data or not any((row.get("text") or "").strip() for row in segment_data):
+		raise ValueError(f"Translation produced no text content: target_language={target_language.language_code}, media={media_id}, user={user_id}")
 
 	# 4. Create or update translation
 	try:
