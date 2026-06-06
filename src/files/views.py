@@ -177,7 +177,7 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 			'status': media.status,
 			# "progress": 'media_progress',
 			'captions': Transcription.objects.filter(media=media_id, owner=request.user).exists(),
-			'translations': list(Translation.objects.filter(media=media_id, owner=request.user).values_list('target_language__language_code', flat=True)),
+			'translations': list(Translation.objects.filter(media=media_id).values_list('target_language__language_code', flat=True)),
 			'dubs': list(Dub.objects.filter(media=media_id, owner=request.user).values_list('target_language__language_code', flat=True)),
 		}
 

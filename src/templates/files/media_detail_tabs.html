@@ -59,11 +59,24 @@
 
 <script>
   let pollInterval = null;
+
+  function activateTabFromHash() {
+	const hash = window.location.hash;
+	if (!hash) return;
+	const tabButton = document.querySelector(`[data-bs-target="${hash}"]`);
+	if (tabButton) {
+	  bootstrap.Tab.getOrCreateInstance(tabButton).show();
+	}
+  }
+
+  document.addEventListener("DOMContentLoaded", activateTabFromHash);
   
   async function poll() {
-	// Don't poll if status is Ready or Failed
-	const currentStatus = document.getElementById("mstatus").innerText.trim();
-	if (currentStatus === "Ready" || currentStatus === "Failed") {
+	const statusEl = document.getElementById("mstatus");
+	const previousStatus = statusEl.innerText.trim();
+
+	// Don't poll if status is already terminal
+	if (previousStatus === "Ready" || previousStatus === "Failed") {
 	  if (pollInterval) {
 		clearInterval(pollInterval);
 		pollInterval = null;
@@ -75,39 +88,28 @@
 	const r = await fetch(url);
 	if (!r.ok) return;
 	const j = await r.json();
-	document.getElementById("mstatus").innerText = j.status;
+	statusEl.innerText = j.status;
 
-	// Stop polling if status is Ready
-	if (j.status === "Ready") {
+	// Reload so server-rendered tabs (translations, transcriptions, etc.) pick up new data
+	if ((j.status === "Ready" || j.status === "Failed") && j.status !== previousStatus) {
 	  if (pollInterval) {
 		clearInterval(pollInterval);
 		pollInterval = null;
 	  }
+	  location.reload();
 	  return;
 	}
 
-	const list = document.getElementById("encodesList");
-	list.innerHTML = "";
-	if (j.encodes) {
-	  for (const [code, data] of Object.entries(j.encodes)) {
-		const li = document.createElement("li");
-		li.textContent = code + " - " + data.status + " ";
-		if (data.url) {
-		  const a = document.createElement("a");
-		  a.href = data.url;
-		  a.textContent = "Download";
-		  a.setAttribute("download", "");
-		  li.appendChild(a);
-		}
-		list.appendChild(li);
+	if (j.status === "Ready" || j.status === "Failed") {
+	  if (pollInterval) {
+		clearInterval(pollInterval);
+		pollInterval = null;
 	  }
 	}
   }
   
-  // Only start polling if status is not Ready
-  //{% if asset.status != "Ready" %}
-  pollInterval = setInterval(poll, 10000); // 10 seconds
-  //{% endif %}
+  pollInterval = setInterval(poll, 10000);
+  poll();
 </script>
 
 {% endblock %}

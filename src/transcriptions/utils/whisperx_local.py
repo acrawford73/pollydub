@@ -12,7 +12,8 @@ from threading import Lock
 
 import whisperx
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('transcriptions')
+
 
 _align_cache: dict[tuple[str, str], tuple] = {}
 _align_lock = Lock()
