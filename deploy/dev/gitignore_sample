@@ -26,4 +26,5 @@ __pycache__/
 pyvenv.cfg
 .env
 .lock
+scripts/.profanity_cache/
 .DS_Store

@@ -22,6 +22,7 @@ src/transcriptions/migrations/0*
 src/translations/migrations/0*
 src/uploads/migrations/0*
 static_cdn/
+scripts/.profanity_cache/
 __pycache__/
 */__pycache__/*
 *.pyc

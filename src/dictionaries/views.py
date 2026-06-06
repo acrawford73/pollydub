@@ -517,3 +517,79 @@ class ProfanityPhraseDeleteView(LoginRequiredMixin, DeleteView):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Delete Profanity Phrase'
 		return context
+
+
+# Profanity Filters
+
+class ProfanityFilterListView(LoginRequiredMixin, ListView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_list.html'
+	context_object_name = 'assets'
+	ordering = ['filter_type']
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Profanity Filter List'
+		return context
+
+
+class ProfanityFilterDetailView(LoginRequiredMixin, DetailView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_detail.html'
+	context_object_name = 'asset'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Profanity Filter'
+		return context
+
+
+class ProfanityFilterCreateView(LoginRequiredMixin, CreateView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_form.html'
+	fields = ['filter_type', 'description']
+
+	def get_success_url(self):
+		return reverse_lazy('profanityfilter-list')
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Create Profanity Filter'
+		return context
+
+
+class ProfanityFilterUpdateView(LoginRequiredMixin, UpdateView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_form.html'
+	context_object_name = 'asset'
+	fields = ['filter_type', 'description']
+	
+	def get_success_url(self):
+		return reverse_lazy('profanityfilter-list')
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Update Profanity Filter'
+		return context
+
+
+class ProfanityFilterDeleteView(LoginRequiredMixin, DeleteView):
+	model = ProfanityFilter
+	template_name = 'dictionaries/profanityfilter_delete.html'
+	context_object_name = 'asset'
+
+	def get_success_url(self):
+		return reverse_lazy('profanityfilter-list')
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Delete Profanity Filter'
+		return context
