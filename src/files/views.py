@@ -77,8 +77,7 @@ class MediaDetailView(OwnerDetailView):
 			Prefetch('captions', queryset=Transcription.objects.select_related('original_language').order_by('-created_at')),
 			Prefetch('translations', queryset=Translation.objects.select_related('target_language').order_by('-created_at')),
 			Prefetch('dubs', queryset=Dub.objects.select_related('target_language', 'voice').order_by('-created_at')),
-			Prefetch(
-				'encodes',
+			Prefetch('encodes',
 				queryset=Encode.objects.select_related('target_language').prefetch_related(
 					Prefetch(
 						'encode_multisub_languages',
@@ -177,7 +176,7 @@ class MediaTaskStatusJSONView(LoginRequiredMixin, View):
 			'status': media.status,
 			# "progress": 'media_progress',
 			'captions': Transcription.objects.filter(media=media_id, owner=request.user).exists(),
-			'translations': list(Translation.objects.filter(media=media_id).values_list('target_language__language_code', flat=True)),
+			'translations': list(Translation.objects.filter(media=media_id, owner=request.user).values_list('target_language__language_code', flat=True)),
 			'dubs': list(Dub.objects.filter(media=media_id, owner=request.user).values_list('target_language__language_code', flat=True)),
 		}
 

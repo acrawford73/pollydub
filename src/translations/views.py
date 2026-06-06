@@ -10,7 +10,7 @@ from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.contrib import messages
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse_lazy
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
@@ -262,7 +262,7 @@ class TranslationQueueView(OwnerFormView):
 		translate_captions_task_foreign.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
 
 		logger.debug(f"TranslateQueueView, translation task queued: media={self.media.id}, from language={self.media.original_language.language_code.upper()}, to language={lang.language_code.upper()}, user={self.request.user.id}")
-		return redirect(f"{reverse('media-detail', kwargs={'pk': self.media.id})}#nav-translations")
+		return redirect('media-detail', pk=self.media.id)
 
 	def get_context_data(self, **kwargs):
 		ctx = super().get_context_data(**kwargs)
@@ -285,7 +285,7 @@ class TranslationQueueEnglishView(LoginRequiredMixin, View):
 		translate_captions_task.delay(media.id, request.user.id, english_lang.id, english_lang.language_code)
 		
 		logger.debug(f"TranslationQueueEnglishView, translation task queued: media={media.id}, to language=EN, user={request.user.id}")
-		return redirect(f"{reverse('media-detail', kwargs={'pk': media.id})}#nav-translations")
+		return redirect('media-detail', pk=media.id)
 
 
 class TranslationTaskStatusJSONView(LoginRequiredMixin, View):

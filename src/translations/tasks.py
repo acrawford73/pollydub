@@ -214,9 +214,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	
 	logger.info("Starting translation task: task=translate_captions_task_foreign, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language.language_code.upper(), target_language_code.upper(), media_id, user_id)
 
-	if isinstance(target_language_id, Language):
-		target_language = target_language_id
-	else:
+	if isinstance(target_language_id, (int, str)):
 		try:
 			target_language = Language.objects.get(pk=target_language_id)
 		except Language.DoesNotExist:
@@ -240,15 +238,13 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	media.status = Media.Status.TRANSLATING
 	media.save(update_fields=["status"])
 
-	# load the English transcription used as the translation source
+	# load the transcription info for the media
 	try:
-		transcription = Transcription.objects.select_related('owner', 'original_language', 'media').get(
-			media=media,
-			original_language=media.original_language,
-		)
-		user_id = media.owner.id
+		transcription = Transcription.objects.select_related('owner', 'original_language', 'media').get(media=media_id)
+		user_id = transcription.owner.id
+		media = transcription.media
 	except Transcription.DoesNotExist:
-		logger.error("Transcription not found: language=%s, task=translate_captions_task_foreign, media=%s, user=%s", media.original_language_id, media_id, user_id)
+		logger.error("Transcription not found: media=%s, task=translate_captions_task_foreign, user=%s", media_id, user_id)
 		return None
 
 	# Specify the translator model
@@ -296,7 +292,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 				media=media,
 				target_language=target_language,
 				defaults={
-					"owner": media.owner,
+					"owner": transcription.owner,
 					"started_at": started_at,
 					"finished_at": finished_at,
 					"runtime": runtime,
