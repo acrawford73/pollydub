@@ -104,6 +104,11 @@ class MediaDetailView(OwnerDetailView):
 		context['dubs'] = self.object.dubs.all()
 		context['encodes'] = self.object.encodes.all()
 
+		context['transcriptions_count'] = self.object.transcriptions_count
+		context['translations_count'] = self.object.translations_count
+		context['dubs_count'] = self.object.dubs_count
+		context['encodes_count'] = self.object.encodes_count
+
 		# Language selection forms
 		context['dub_form'] = DubSelectTranslationForm(media=self.object)
 		context['encode_translation_form'] = EncodeSelectTranslationForm(media=self.object)
