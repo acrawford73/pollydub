@@ -240,7 +240,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 		settings.WHISPER_SEGMENT_MAX_CHARS,
 		settings.WHISPER_SEGMENT_MAX_DURATION,
 		settings.WHISPER_SEGMENT_MIN_DURATION,
-		target_language.id,
+		target_language,
 		user_id,
 	)
 

@@ -173,11 +173,37 @@ def check_cps(text, duration):
 	return False
 
 
+def apply_dictionary_replacements(words, language, user_id):
+	""" Apply dictionary replacements to text. """
+	# Load the system and user dictionaries
+	system_dictionary = []
+	user_dictionary = []
+	try:
+		system_dictionary = list(Dictionary.objects.filter(language=language).values_list('phrase', 'replacement'))
+	except Exception as e:
+		logger.error(f"Error getting system dictionary from database: language={language.language_code}, user={user_id}, error={e}")
+		raise RuntimeError(f"Error getting system dictionary from database: language={language.language_code}, user={user_id}, error={e}") from e
+	if system_dictionary:
+		words = apply_dictionary_to_words(words, system_dictionary)
+		logger.debug(f"Applied system dictionary replacements: language={language.language_code}, user={user_id}")
+		
+	try:
+		user_dictionary = list(DictionaryUser.objects.filter(owner=user_id, language=language).values_list('phrase', 'replacement'))
+	except Exception as e:
+		logger.error(f"Error getting user dictionary from database: language={language.language_code}, user={user_id}, error={e}")
+		raise RuntimeError(f"Error getting user dictionary from database: language={language.language_code}, user={user_id}, error={e}") from e
+	if user_dictionary:
+		words = apply_dictionary_to_words(words, user_dictionary)
+		logger.debug(f"Applied user dictionary replacements: language={language.language_code}, user={user_id}")
+
+	return words
+
+
 ### -------------------------------------------------------------
 ### Subtitle Segmentation Rules
 ### -------------------------------------------------------------
 
-def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, language_id, user_id):
+def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, language, user_id):
 	"""
 	Subtitle Segmentation Rules:
 	Processes aligned words into SRT-compatible subtitle segments.
@@ -187,24 +213,12 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 	current = []
 	start_time = None
 
-	# Load the system and user dictionaries
-	try:
-		system_dictionary = list(Dictionary.objects.filter(language=language_id).values_list('phrase', 'replacement'))
-	except Exception as e:
-		logger.error(f"Error getting system dictionary from database: language={language_id}, user={user_id}, error={e}")
-		raise RuntimeError(f"Error getting system dictionary from database: language={language_id}, user={user_id}, error={e}") from e
-	
-	try:
-		user_dictionary = list(DictionaryUser.objects.filter(owner=user_id, language=language_id).values_list('phrase', 'replacement'))
-	except Exception as e:
-		logger.error(f"Error getting user dictionary from database: language={language_id}, user={user_id}, error={e}")
-		raise RuntimeError(f"Error getting user dictionary from database: language={language_id}, user={user_id}, error={e}") from e
+	words = apply_dictionary_replacements(words, language, user_id)
 
-	words = apply_dictionary_to_words(apply_dictionary_to_words(words, system_dictionary), user_dictionary)
-
+	# Compile subtitle text data
 	for w in words:
 		if "start" not in w or "end" not in w:
-			logger.warning(f"Word is missing start or end timestamp: word={w}, language={language_id}, user={user_id}")
+			logger.warning(f"Word is missing start or end timestamp: word={w}, language={language.language_code}, user={user_id}")
 			continue
 
 		if start_time is None:
