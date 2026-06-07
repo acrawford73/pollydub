@@ -553,6 +553,7 @@ CACHES = {
 
 ### CELERY
 from celery.schedules import crontab
+from kombu import Queue
 
 CELERY_BROKER_URL = REDIS_CELERY_BROKER
 CELERY_RESULT_BACKEND = 'django-db'
