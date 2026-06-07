@@ -132,7 +132,6 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	# 3b. Translate from audio with Argos model
 	elif translation_model == TranslationMap.TranslationModel.ARGOS_MODEL:
 		translator = ArgosTranslator()
-		segment_data = translator.translate(media.id, user_id, media.audio_file.path, target_language.language_code)
 
 		# Get the transcription segments for this translation
 		try:
