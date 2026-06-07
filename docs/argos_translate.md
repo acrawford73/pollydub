@@ -79,3 +79,8 @@ The translation should be:
 Bonjour ami!
 ```
 
+# IMPORTANT!
+
+Italian and Spanish models are newer, so download these from Google Drive.
+
+[Argos Models on Google Drive](https://drive.google.com/drive/folders/11wxM3Ze7NCgOk_tdtRjwet10DmtvFu3i)

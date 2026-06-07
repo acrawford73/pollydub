@@ -63,7 +63,8 @@ def extract_audio_task(self, media_id, user_id):
 	"""
 	
 	try:
-		media = Media.objects.select_related('owner').get(pk=media_id)
+		#media = Media.objects.select_related('owner').get(pk=media_id)
+		media = Media.objects.get(pk=media_id)
 		user_id = media.owner.id
 		logger.debug(f"Starting audio extraction task: task=extract_audio_task, media={media.id}, user={user_id}")
 		logger.debug(f"Media record retrieved: task=extract_audio_task, media={media.id}, user={user_id}")
