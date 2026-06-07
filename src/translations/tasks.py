@@ -126,7 +126,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	# 3a. Translate from audio with Whisper model
 	if translation_model == TranslationMap.TranslationModel.WHISPER_MODEL:
 		logger.info("Translating from audio with Whisper: task=translate_captions_task, original_language=%s, target_language=%s, media=%s, user=%s", media.original_language.language_code, target_language.language_code, media_id, user_id)
-		segment_data = whisper_local.translate_to_srt(media_id, user_id, media.audio_file.path, target_language.language_code)
+		segment_data = whisper_local.translate_to_srt(media_id, user_id, media.audio_file.path, target_language)
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
