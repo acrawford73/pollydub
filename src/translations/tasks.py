@@ -124,13 +124,15 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 	# Translate depending on the translation model selected in the TranslationMap
 	# 3a. Translate from audio with Whisper model
-	if translation_model == TranslationMap.TranslationModel.WHISPER_MODEL:	
+	if translation_model == TranslationMap.TranslationModel.WHISPER_MODEL:
+		logger.info("Translating from audio with Whisper: task=translate_captions_task, original_language=%s, target_language=%s, media=%s, user=%s", media.original_language.language_code, target_language.language_code, media_id, user_id)
 		segment_data = whisper_local.translate_to_srt(media_id, user_id, media.audio_file.path, target_language.language_code)
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
 	# 3b. Translate from audio with Argos model
 	elif translation_model == TranslationMap.TranslationModel.ARGOS_MODEL:
+		logger.info("Translating from transcription with Argos: task=translate_captions_task, original_language=%s, target_language=%s, media=%s, user=%s", media.original_language.language_code, target_language.language_code, media_id, user_id)
 		translator = ArgosTranslator()
 
 		# Get the transcription segments for this translation
@@ -207,27 +209,27 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 			)
 
 			# 6. Persist segment words (idx, start, end, text per word)
-			segment_ids = list(
-				TranslationSegment.objects.filter(translation=translation).order_by("idx").values_list("id", flat=True)
-			)
-			word_objs = []
-			for seg_dict, segment_id in zip(segment_data, segment_ids):
-				for w in seg_dict.get("words", []):
-					start_ts = round(float(w["start"]), 3)
-					end_ts = round(float(w["end"]), 3)
-					if end_ts <= start_ts:
-						continue
-					word_objs.append(
-						TranslationWord(
-							segment_id=segment_id,
-							idx=int(w["idx"]),
-							start=start_ts,
-							end=end_ts,
-							text=(w["text"] or "")[:100],
+			# (WHISPER ONLY)
+			if translation_model == TranslationMap.TranslationModel.WHISPER_MODEL:
+				segment_ids = list(TranslationSegment.objects.filter(translation=translation).order_by("idx").values_list("id", flat=True))
+				word_objs = []
+				for seg_dict, segment_id in zip(segment_data, segment_ids):
+					for w in seg_dict.get("words", []):
+						start_ts = round(float(w["start"]), 3)
+						end_ts = round(float(w["end"]), 3)
+						if end_ts <= start_ts:
+							continue
+						word_objs.append(
+							TranslationWord(
+								segment_id=segment_id,
+								idx=int(w["idx"]),
+								start=start_ts,
+								end=end_ts,
+								text=(w["text"] or "")[:100],
+							)
 						)
-					)
-			if word_objs:
-				TranslationWord.objects.bulk_create(word_objs)
+				if word_objs:
+					TranslationWord.objects.bulk_create(word_objs)
 			
 			# 7. Final media states
 			translation.status = Translation.Status.COMPLETE
@@ -301,6 +303,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language, ta
 		raise ValueError(f"Target language does not support translation: target_language={target_language.language_code}, media={media_id}, user={user_id}")
 	
 	if translation_model == TranslationMap.TranslationModel.ARGOS_MODEL:
+		logger.info("Translating from transcription with Argos: task=translate_captions_task_foreign, original_language=%s, target_language=%s, media=%s, user=%s", media.original_language.language_code, target_language.language_code, media_id, user_id)
 		translator = ArgosTranslator()
 	# Alternate translation model example (TBD)
 	# elif translation_model == TranslationMap.TranslationModel.WHISPER_MODEL:
@@ -385,7 +388,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language, ta
 				]
 			)
 
-			# English to Foreign translation with Argos words with timings is not available
+			# For English to Foreign translation with Argos, words with timings are not available.
 
 			# Final media states
 			translation.status = Translation.Status.COMPLETE
