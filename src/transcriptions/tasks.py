@@ -44,7 +44,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 # 		return False
 
 
-def _mark_transcription_failed(media, transcription, exc):
+def mark_transcription_failed(media, transcription, exc):
 	error_msg = str(exc)
 
 	if media:
@@ -130,7 +130,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 	except Exception as e:
 		logger.exception(f"Error transcribing: task=transcribe_captions_task, media={media_id}, user={user_id}, error='{e}'")
-		_mark_transcription_failed(media, transcription, e)
+		mark_transcription_failed(media, transcription, e)
 		raise RuntimeError(f"Error transcribing: task=transcribe_captions_task, media={media_id}, user={user_id}, error='{e}'") from e
 
 	# 4. Create or update transcription record
@@ -229,5 +229,5 @@ def transcribe_captions_task(self, media_id, user_id):
 		logger.error("Transcription failed: media=%s, user=%s, error=%s", media_id, user_id, exc, exc_info=True)
 		if transcription is None and media is not None:
 			transcription = Transcription.objects.filter(media=media).order_by("-updated_at").first()
-		_mark_transcription_failed(media, transcription, exc)
+		mark_transcription_failed(media, transcription, exc)
 		raise

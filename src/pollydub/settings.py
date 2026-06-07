@@ -553,7 +553,7 @@ CACHES = {
 
 ### CELERY
 from celery.schedules import crontab
-from kombu import Queue
+# from kombu import Queue
 
 CELERY_BROKER_URL = REDIS_CELERY_BROKER
 CELERY_RESULT_BACKEND = 'django-db'
@@ -598,13 +598,13 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 # For Redis you can set result_expires (seconds) so backend doesn't grow forever
 CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=7200))  # 2 hours
 
-CELERY_TASK_QUEUES = (
-	Queue('sessions'),
-	Queue('downloads'),
-	Queue('uploads'),
-	Queue('celery_tasks'),
-	Queue('celery_tasks_long'),
-)
+# CELERY_TASK_QUEUES = (
+# 	Queue('sessions'),
+# 	Queue('downloads'),
+# 	Queue('uploads'),
+# 	Queue('celery_tasks'),
+# 	Queue('celery_tasks_long'),
+# )
 
 # Route tasks to specific queues
 CELERY_TASK_ROUTES = {

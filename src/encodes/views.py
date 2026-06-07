@@ -219,7 +219,7 @@ class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
 
 		# First, read status and progress from redis cache if available
 		# Second, fallback to database if not available
-		# encode_cache = caches['celery_tasks']
+		# encode_cache = caches['celery_tasks_long']
 		# cache_key = f"encode_status:{encode_id}:{request.user.id}"
 		# encode_status = encode_cache.get(cache_key)
 		# if encode_status:

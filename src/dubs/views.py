@@ -88,7 +88,7 @@ class DubTaskStatusJSONView(LoginRequiredMixin, View):
 			logger.warning(f"DubTaskStatusJSONView, invalid parameter, not a valid UUID: user={request.user.id}")
 			return JsonResponse({"error": "Invalid parameter, not a valid UUID"}, status=400)
 
-		dub_cache = caches['celery_tasks']
+		dub_cache = caches['celery_tasks_long']
 		cache_key = f"dub_status:{dub_id}:{request.user.id}"
 		dub_status = dub_cache.get(cache_key)
 		if dub_status:
