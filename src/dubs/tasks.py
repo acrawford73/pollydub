@@ -65,7 +65,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		raise RuntimeError(f"Media not found: media={media_id}, task=dub_task")
 
 	# Ignore if already running a dub task for this media, language, and voice
-	dub = Dub.objects.filter(media=media.id, target_language=target_language_id, voice=voice).only('id', 'status').first()
+	dub = Dub.objects.filter(media=media.id, target_language=target_language_id, voice=voice_id).only('id', 'status').first()
 	if dub:
 		if dub.status != Dub.Status.COMPLETE and media.status == Media.Status.DUBBING:
 			logger.warning(f"Dub already in progress or complete, skipping request: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
