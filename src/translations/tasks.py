@@ -61,7 +61,6 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	"""
 	FOREIGN --> ENGLISH
 	Translates from the original language, Foreign to English.
-	NOTE: target_language is a foreign key
 	"""
 	media = None
 	translation = None
@@ -82,7 +81,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		try:
 			target_language = Language.objects.get(pk=target_language, enabled=True)
 		except Language.DoesNotExist:
-			logger.error("Target language not found: target_language=%s, task=translate_captions_task, media=%s, user=%s", target_language, media_id, user_id)
+			logger.error("Target language not found: target_language=%s, task=translate_captions_task, media=%s, user=%s", target_language.language_code, media_id, user_id)
 			return None
 
 	# Idempotency guard - is this media translation already done or in progress?
@@ -123,6 +122,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 	started_at = timezone.now()
 
+	# Translate depending on the translation model selected in the TranslationMap
 	# 3a. Translate from audio with Whisper model
 	if translation_model == TranslationMap.TranslationModel.WHISPER_MODEL:	
 		segment_data = whisper_local.translate_to_srt(media_id, user_id, media.audio_file.path, target_language.language_code)
@@ -133,12 +133,10 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	elif translation_model == TranslationMap.TranslationModel.ARGOS_MODEL:
 		translator = ArgosTranslator()
 		segment_data = translator.translate(media.id, user_id, media.audio_file.path, target_language.language_code)
-		
+
 		# Get the transcription segments for this translation
 		try:
 			transcription = Transcription.objects.select_related('media', 'owner', 'original_language').get(media=media_id)
-			user_id = transcription.owner.id
-			media = transcription.media
 		except Transcription.DoesNotExist:
 			logger.error("Transcription not found: media=%s, task=translate_captions_task, user=%s", media_id, user_id)
 			raise ValueError(f"Transcription not found: media={media_id}, user={user_id}")
@@ -152,7 +150,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 		for group in sentence_groups:
 			translated_text = translator.translate(media_id, user_id, group["text"], transcription.original_language, target_language)
 			if translated_text is None:
-				logger.warning("Argos returned no translation for sentence group: target_language=%s, media=%s, user=%s", target_language.language_code,media_id,	user_id)
+				logger.warning("Argos returned no translation for sentence group: target_language=%s, media=%s, user=%s", target_language.language_code, media_id,	user_id)
 				translated_text = ""
 
 			split_texts = redistribute_text(translated_text, group["segments"])
@@ -254,7 +252,7 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def translate_captions_task_foreign(self, media_id, user_id, target_language_id, target_language_code):
+def translate_captions_task_foreign(self, media_id, user_id, target_language, target_language_code):
 	""" 
 	ENGLISH --> FOREIGN
 	Translate Captions Task for English to Foreign Languages only.
@@ -266,6 +264,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	# 1. Load media
 	try:
 		media = Media.objects.select_related('owner', 'original_language').get(pk=media_id)
+		media_id = media.id
 		user_id = media.owner.id
 	except Media.DoesNotExist:
 		logger.error("Media not found: media=%s, task=translate_captions_task, user=%s", media_id, user_id)
@@ -273,11 +272,11 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	
 	logger.info("Starting translation task: task=translate_captions_task_foreign, from_language=%s, to_language=%s, media=%s, user=%s", media.original_language.language_code.upper(), target_language_code.upper(), media_id, user_id)
 
-	if isinstance(target_language_id, (int, str)):
+	if isinstance(target_language, (int, str)):
 		try:
-			target_language = Language.objects.get(pk=target_language_id)
+			target_language = Language.objects.get(pk=target_language, enabled=True)
 		except Language.DoesNotExist:
-			logger.error("Target language not found: target_language_id=%s, task=translate_captions_task_foreign, media=%s, user=%s", target_language_id, media_id, user_id)
+			logger.error("Target language not found: target_language=%s, task=translate_captions_task_foreign, media=%s, user=%s", target_language.language_code, media_id, user_id)
 			return None
 
 	# Does this transcription already exist for this media and target language?
@@ -296,7 +295,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 		raise ValueError(f"Target language does not support English to Foreign translation: target_language={target_language.language_code}, media={media_id}, user={user_id}")
 
 	# Get the translation model for this language pair
-	translation_map = TranslationMap.objects.get(language_from=media.original_language, language_to=target_language).first()
+	translation_map = TranslationMap.objects.get(language_from=media.original_language, language_to=target_language)
 	translation_model = translation_map.translation_model
 	if not translation_model:
 		logger.error("Target language does not support translation: target_language=%s, task=translate_captions_task_foreign, media=%s, user=%s", target_language.language_code, media_id, user_id)
@@ -314,8 +313,6 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	# Get the transcription segments for this
 	try:
 		transcription = Transcription.objects.select_related('media', 'owner', 'original_language').get(media=media_id)
-		user_id = transcription.owner.id
-		media = transcription.media
 	except Transcription.DoesNotExist:
 		logger.error("Transcription not found: media=%s, task=translate_captions_task_foreign, user=%s", media_id, user_id)
 		return None
@@ -356,7 +353,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language_id,
 	runtime = round((finished_at - started_at).total_seconds(), 3)
 
 	if not translated_rows or not any((row.get("text") or "").strip() for row in translated_rows):
-		raise ValueError(f"Translation produced no text content: target_language={target_language_code}, media={media_id}, user={user_id}")
+		raise ValueError(f"Translation produced no text content: target_language={target_language.language_code}, media={media_id}, user={user_id}")
 
 	# Create or update translation
 	try:
