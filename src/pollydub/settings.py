@@ -430,6 +430,7 @@ SESSION_CACHE_ALIAS = config('SESSION_CACHE_ALIAS')
 REDIS_DEFAULT = REDIS_CELERY_BROKER = config('REDIS_DEFAULT')
 REDIS_CELERY_RESULT_BACKEND = config('REDIS_CELERY_RESULT_BACKEND')
 REDIS_CELERY = config('REDIS_CELERY', cast=Csv())
+REDIS_CELERY_LONG = config('REDIS_CELERY_LONG', cast=Csv())
 REDIS_SESSION = config('REDIS_SESSION', cast=Csv())
 REDIS_UPLOADS = config('REDIS_UPLOADS', cast=Csv())
 REDIS_DOWNLOADS = config('REDIS_DOWNLOADS', cast=Csv())
@@ -479,6 +480,18 @@ CACHES = {
 		'BACKEND': 'django_redis.cache.RedisCache',
 		'LOCATION': REDIS_CELERY,
 		'KEY_PREFIX': 'celery_tasks',
+		'OPTIONS': {
+			'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+			'CONNECTION_POOL_KWARGS': {
+				'max_connections': 200,
+				'retry_on_timeout': True,
+			}
+		}
+	},
+	'celery_tasks_long': {
+		'BACKEND': 'django_redis.cache.RedisCache',
+		'LOCATION': REDIS_CELERY_LONG,
+		'KEY_PREFIX': 'celery_tasks_long',
 		'OPTIONS': {
 			'CLIENT_CLASS': 'django_redis.client.DefaultClient',
 			'CONNECTION_POOL_KWARGS': {
@@ -584,22 +597,23 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 # For Redis you can set result_expires (seconds) so backend doesn't grow forever
 CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=7200))  # 2 hours
 
-# CELERY_TASK_QUEUES = (
-# 	Queue("whisper_en"),
-# 	Queue("whisper_multi"),
-# )
+CELERY_TASK_QUEUES = (
+	Queue('sessions'),
+	Queue('downloads'),
+	Queue('uploads'),
+	Queue('celery_tasks'),
+	Queue('celery_tasks_long'),
+)
 
 # Route tasks to specific queues
 CELERY_TASK_ROUTES = {
 	'core.tasks': {'queue': 'sessions'},
 	'downloads.tasks': {'queue': 'downloads'},
-	'dubs.tasks': {'queue': 'celery_tasks'},
-	'encodes.tasks': {'queue': 'celery_tasks'},
+	'dubs.tasks': {'queue': 'celery_tasks_long'},
+	'encodes.tasks': {'queue': 'celery_tasks_long'},
 	'files.tasks': {'queue': 'celery_tasks'},
-	'transcriptions.tasks': {'queue': 'celery_tasks'},
-	# 'transcriptions.tasks.transcribe_english': {'queue': 'whisper_en'},
-	# 'transcriptions.tasks.transcribe_multi': {'queue': 'whisper_multi'},
-	'translations.tasks': {'queue': 'celery_tasks'},
+	'transcriptions.tasks': {'queue': 'celery_tasks_long'},
+	'translations.tasks': {'queue': 'celery_tasks_long'},
 	'uploads.tasks': {'queue': 'uploads'},
 }
 
