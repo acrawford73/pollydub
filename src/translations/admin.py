@@ -17,7 +17,7 @@ class TranslationAdmin(admin.ModelAdmin):
 @admin.register(TranslationMap)
 class TranslationMapAdmin(admin.ModelAdmin):
 	list_display = ['language_from', 'language_to', 'translation_model']
-	list_filter = ['translation_model']
+	list_filter = ['translation_model', 'language_from', 'language_to']
 	class Meta:
 		model = TranslationMap
 
