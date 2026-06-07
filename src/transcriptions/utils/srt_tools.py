@@ -172,7 +172,14 @@ def check_cps(text, duration):
 	return False
 
 
-def check_dictionary_replacements(dictionary, text, language, user):
+def check_dictionary_replacements(dictionary, text, language):
+	""" Check dictionary replacements phrases for text to be replaced. """
+	for phrase, replacement in dictionary:
+		new_text = text.replace(phrase, replacement)
+		logger.debug(f"Replaced dictionary phrase: phrase={phrase}, replacement={replacement}, text={new_text}, language={language}")
+	return new_text
+
+def check_dictionary_replacements_user(dictionary, text, language, user):
 	""" Check dictionary replacements phrases for text to be replaced. """
 	for phrase, replacement in dictionary:
 		new_text = text.replace(phrase, replacement)
