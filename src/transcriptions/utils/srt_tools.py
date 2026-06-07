@@ -2,6 +2,7 @@ from django.conf import settings
 
 from dictionaries.models import Dictionary, DictionaryUser
 from dictionaries.models import NoBreakAfter, Interjection, Conjunction
+from dictionaries.utils import apply_dictionary_to_words
 
 import logging
 logger = logging.getLogger('transcriptions')
@@ -172,21 +173,6 @@ def check_cps(text, duration):
 	return False
 
 
-def check_dictionary_replacements(dictionary, text, language):
-	""" Check dictionary replacements phrases for text to be replaced. """
-	for phrase, replacement in dictionary:
-		new_text = text.replace(phrase, replacement)
-		logger.debug(f"Replaced dictionary phrase: phrase={phrase}, replacement={replacement}, text={new_text}, language={language}")
-	return new_text
-
-def check_dictionary_replacements_user(dictionary, text, language, user):
-	""" Check dictionary replacements phrases for text to be replaced. """
-	for phrase, replacement in dictionary:
-		new_text = text.replace(phrase, replacement)
-		logger.debug(f"Replaced dictionary phrase: phrase={phrase}, replacement={replacement}, text={new_text}, language={language}, user={user}")
-	return new_text
-
-
 ### -------------------------------------------------------------
 ### Subtitle Segmentation Rules
 ### -------------------------------------------------------------
@@ -203,16 +189,18 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 
 	# Load the system and user dictionaries
 	try:
-		system_dictionary = Dictionary.objects.filter(language=language_id).values_list('phrase', 'replacement')
+		system_dictionary = list(Dictionary.objects.filter(language=language_id).values_list('phrase', 'replacement'))
 	except Exception as e:
 		logger.error(f"Error getting system dictionary from database: language={language_id}, user={user_id}, error={e}")
 		raise RuntimeError(f"Error getting system dictionary from database: language={language_id}, user={user_id}, error={e}") from e
 	
 	try:
-		user_dictionary = DictionaryUser.objects.filter(owner=user_id, language=language_id).values_list('phrase', 'replacement')
+		user_dictionary = list(DictionaryUser.objects.filter(owner=user_id, language=language_id).values_list('phrase', 'replacement'))
 	except Exception as e:
 		logger.error(f"Error getting user dictionary from database: language={language_id}, user={user_id}, error={e}")
 		raise RuntimeError(f"Error getting user dictionary from database: language={language_id}, user={user_id}, error={e}") from e
+
+	words = apply_dictionary_to_words(apply_dictionary_to_words(words, system_dictionary), user_dictionary)
 
 	for w in words:
 		if "start" not in w or "end" not in w:
@@ -234,9 +222,6 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 		# min subtitle duration
 		## Soft
 		# check for no break afters, conjunctions, interjections
-		## Dictionaries
-		# check for system dictionary phrases
-		# check for user dictionary phrases
 
 		#if (len(text) >= max_chars) or (duration >= max_duration):
 		if check_hard_constraints(text, duration, max_chars, max_duration):
