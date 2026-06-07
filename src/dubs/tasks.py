@@ -109,9 +109,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	try:
 		started_at = timezone.now()
 
-		dub_media_path, dub_media_path_preview = create_dub(
-			media.id, user_id, target_language_id, target_language_code, voice.voice_name_kokoro
-		)
+		dub_media_path, dub_media_path_preview = create_dub(media.id, user_id, target_language_id, target_language_code, voice.voice_name_kokoro)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
@@ -136,9 +134,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			}
 		)
 		if created:
-			logger.debug(f"Created new Dub record: dub={dub.id}, language={target_language_code}, media={media_id}, user={user_id}")
+			logger.debug(f"Created new Dub record: dub={dub.id}, task=dub_task, language={target_language_code}, media={media_id}, user={user_id}")
 		else:
-			logger.debug(f"Updated existing Dub record: dub={dub.id}, language={target_language_code}, media={media_id}, user={user_id}")
+			logger.debug(f"Updated existing Dub record: dub={dub.id}, task=dub_task, language={target_language_code}, media={media_id}, user={user_id}")
 
 		# File that will be saved to the database
 		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
@@ -213,7 +211,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub.finished_at = finished_at
 		dub.runtime = runtime
 		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
-		logger.debug(f"Dub record updated: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.debug(f"Dub record updated: dub={dub.id}, task=dub_task, media={media_id}, user={user_id}")
 
 		logger.info(f"Dub task completed successfully: runtime={runtime}s, task=dub_task, target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}")
 		return str(dub.id)
@@ -229,7 +227,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			dub.last_error = str(e)
 			dub.save(update_fields=['status', 'last_error'])
 			logger.debug(f"Dub status updated: task=dub_task, status={dub.status}, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Error processing dub task results: target_language={target_language_code}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		raise RuntimeError(f"Error processing dub task results: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
