@@ -406,7 +406,6 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 
 	try:
 		model_a, metadata = load_whisperx_align_model(info.language, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
-		logger.debug(f"WhisperX loaded align model: language={info.language}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error loading WhisperX alignment model: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
 		# raise e

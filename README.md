@@ -22,7 +22,7 @@ The goal is to run the service self-contained (offline), meaning it is not depen
 - Export original video with softsub and dub
 - Export original video with multisubs (multiple softsubs and dubs)
 
-## Terms
+## Definitions
 
 - STT: Speech-To-Text, Transcription
 - TTS: Text-To-Speech
@@ -128,3 +128,8 @@ PostgreSQL (Database)
 - 4 GB RAM
 - 50 GB Storage
 
+## Translation Disclaimer
+
+The translations performed by Whisper or Argos models may not be accurate. Please review all translated text.
+
+Whisper and Argos Translate are free open-source software integrated into this project. We are not responsible for mis-translations.

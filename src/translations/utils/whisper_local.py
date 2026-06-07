@@ -203,7 +203,6 @@ def translate_to_srt(media_id, user_id, audio_path, target_language_code):
 
 	try:
 		model_a, metadata = load_whisperx_align_model(target_language_code, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
-		logger.debug(f"WhisperX loaded align model: language={target_language_code}, media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.error(f"Error loading WhisperX alignment model: language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
 		raise e
