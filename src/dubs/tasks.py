@@ -64,18 +64,18 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		logger.error(f"Media not found: media={media_id}, task=dub_task")
 		raise RuntimeError(f"Media not found: media={media_id}, task=dub_task")
 
-	try:
-		voice = Voice.objects.get(pk=voice_id, enabled=True)
-	except Voice.DoesNotExist:
-		logger.error(f"Voice not found or disabled: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Voice not found or disabled: voice={voice_id}, task=dub_task")
-
 	# Ignore if already running a dub task for this media, language, and voice
 	dub = Dub.objects.filter(media=media.id, target_language=target_language_id, voice=voice).only('id', 'status').first()
 	if dub:
 		if dub.status != Dub.Status.COMPLETE and media.status == Media.Status.DUBBING:
 			logger.warning(f"Dub already in progress or complete, skipping request: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 			raise None
+
+	try:
+		voice = Voice.objects.get(pk=voice_id, enabled=True)
+	except Voice.DoesNotExist:
+		logger.error(f"Voice not found or disabled: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}")
+		raise RuntimeError(f"Voice not found or disabled: voice={voice_id}, task=dub_task")
 
 	logger.info(f"Starting dub task: task=dub_task, target_language={target_language_code}, voice={voice.voice_name_kokoro}, media={media_id}, user={user_id}")
 
@@ -99,6 +99,10 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	if not dub_text:
 		logger.error(f"Translation has no text for dubbing: translation={translation.id}, segments={segment_count}, target_language={target_language_code}, media={media_id}, user={user_id}")
 		raise RuntimeError(f"Translation has no text for dubbing. Re-run translation for {target_language_code} before creating a voiceover.")
+
+	media.status = Media.Status.ENCODING
+	media.save(update_fields=['status'])
+	logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={target_language_code}, user={user_id}")
 
 	# Generate the dub audio file
 	# dub_temp_path is the location of the dub audio file compiled from the temporary wav files
@@ -201,6 +205,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			raise RuntimeError(f"Error deleting temporary dub audio file preview: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 		# Update the completed dub record
+		media.status = Media.Status.READY
+		media.save(update_fields=['status'])
+		logger.debug(f"Media status updated: status={media.status}, task=dub_task, media={media_id}, user={user_id}")
 		dub.status = Dub.Status.COMPLETE
 		dub.started_at = started_at
 		dub.finished_at = finished_at
@@ -214,6 +221,10 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	except Exception as e:
 		logger.exception(f"Error processing dub task: task=dub_task, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'")
 		if dub is not None:
+			media.status = Media.Status.FAILED
+			media.last_error = str(e)
+			media.save(update_fields=['status', 'last_error'])
+			logger.debug(f"Media status updated: status={media.status}, task=dub_task, media={media_id}, user={user_id}")
 			dub.status = Dub.Status.FAILED
 			dub.last_error = str(e)
 			dub.save(update_fields=['status', 'last_error'])

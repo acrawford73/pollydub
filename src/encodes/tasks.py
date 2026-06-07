@@ -140,10 +140,6 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			language_code = language.language_code
 			logger.debug(f"Translation found: translation={translation.id}, media={media_id}, language={language_code}, user={user_id}")
 
-	media.status = Media.Status.ENCODING
-	media.save(update_fields=['status'])
-	logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
-
 	# Save encoded video in user's video folder
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
@@ -181,6 +177,10 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				logger.warning(f"Failed to delete old encode file: encode={old_encode.id}, media={media_id}, user={user_id}, error='{e}'")
 	except Encode.DoesNotExist:
 		pass  # No existing record, nothing to delete
+
+	media.status = Media.Status.ENCODING
+	media.save(update_fields=['status'])
+	logger.debug(f"Media status updated: status={media.status}, media={media_id}, language={language_code}, user={user_id}")
 
 	# Phase 3: SRT + FFmpeg (temp file auto-deletes when context exits)
 	try:
