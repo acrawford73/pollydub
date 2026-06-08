@@ -55,7 +55,7 @@
             maxlength="10000"
             placeholder="Translation will appear here."
             aria-label="Translated text"
-          ></textarea>
+          >{% if translated_text %}{{ translated_text }}{% endif %}</textarea>
         </div>
       </div>
 
