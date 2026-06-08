@@ -313,11 +313,11 @@ class TranslationTextView(OwnerFormView):
 	
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Translation Text'
+		context['page_title'] = 'Translate Text'
 		return context
 
 	def form_valid(self, form):
-		translate_text_task.delay(self.request.user.id, form.cleaned_data['text'], form.cleaned_data['original_language'], form.cleaned_data['target_language'])
+		translate_text_task.delay(self.request.user.id, form.cleaned_data['text'], form.cleaned_data['original_language'].id, form.cleaned_data['target_language'].id)
 		logger.debug(f"TranslationTextView, translation task queued: text={form.cleaned_data['text']}, original_language={form.cleaned_data['original_language'].language_code}, target_language={form.cleaned_data['target_language'].language_code}, user={self.request.user.id}")
 		return redirect('translation-text')
 
