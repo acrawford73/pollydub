@@ -410,9 +410,11 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language, ta
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def translate_text_task(self, user_id, text, original_language, target_language):
 	""" Translate text from one language to another through the UI form. """
+	language_from = Language.objects.get(id=original_language)
+	language_to = Language.objects.get(id=target_language)
 	translator = ArgosTranslatorText()
-	translated_text = translator.translate(user_id, text, original_language.id, target_language.id)
+	translated_text = translator.translate(user_id, text, original_language, target_language)
 	if translated_text is None:
-		logger.error(f"Translation failed: text={text}, original_language={original_language.language_code}, target_language={target_language.language_code}, user={user_id}")
-		raise ValueError(f"Translation failed: text={text}, original_language={original_language.language_code}, target_language={target_language.language_code}, user={user_id}")
+		logger.error(f"Translation failed: text={text}, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
+		raise ValueError(f"Translation failed: text={text}, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
 	return translated_text
