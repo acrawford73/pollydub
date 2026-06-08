@@ -26,8 +26,7 @@ from transcriptions.views import no_break_after_check
 
 from .forms import TranslationSelectForm, TranslationForm, SegmentForm, TranslationTextForm
 
-from .tasks import translate_captions_task, translate_captions_task_foreign
-from .utils.argos_local import ArgosTranslatorText
+from .tasks import translate_captions_task, translate_captions_task_foreign, translate_text_task
 
 from docx import Document
 
@@ -321,12 +320,19 @@ class TranslationTextView(OwnerFormView):
 		original_language = form.cleaned_data['original_language']
 		target_language = form.cleaned_data['target_language']
 		text = form.cleaned_data['text']
-		translator = ArgosTranslatorText()
-		translated_text = translator.translate(self.request.user.id, text, original_language, target_language)
-		if translated_text is None:
+		try:
+			translated_text = translate_text_task.delay(
+				self.request.user.id,
+				text,
+				original_language.id,
+				target_language.id,
+			).get(timeout=300)
+		except Exception:
+			logger.exception(f"TranslationTextView, translation task failed: original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
 			messages.error(self.request, "Translation failed. Please try again.")
 			return self.form_invalid(form)
 		logger.debug(f"TranslationTextView, translation completed: text={text}, original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
+		logger.info(f"TranslationTextView, translation completed: task=translate_text_task, original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
 		context = self.get_context_data(form=form, translated_text=translated_text)
 		return self.render_to_response(context)
 
