@@ -63,7 +63,7 @@ class TranslationTextForm(forms.Form):
 		self.fields['target_language'].initial = Language.objects.get(language_code="fr")
 		self.fields['original_language'].widget.attrs.update({'class': 'form-select', 'id': 'id_original_language'})
 		self.fields['target_language'].widget.attrs.update({'class': 'form-select', 'id': 'id_target_language'})
-		self.fields['text'].initial = "Hello, how are you?"
+		self.fields['text'].initial = ""
 		self.fields['text'].widget.attrs.update({
 			'class': 'form-control translation-textarea',
 			'id': 'source-text',
