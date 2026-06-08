@@ -45,12 +45,12 @@ class SegmentForm(forms.ModelForm):
 class TranslationTextForm(forms.Form):
 	text = forms.CharField(label="Text", widget=forms.Textarea)
 	original_language = forms.ModelChoiceField(
-		queryset=Language.objects.filter(enabled=True),
+		queryset=Language.objects.filter(enabled=True, foreign_to_en=True),
 		required=True,
 		label="Original Language",
 	)
 	target_language = forms.ModelChoiceField(
-		queryset=Language.objects.filter(enabled=True),
+		queryset=Language.objects.filter(enabled=True, en_to_foreign=True),
 		required=True,
 		label="Target Language",
 	)
