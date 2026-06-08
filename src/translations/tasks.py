@@ -414,9 +414,6 @@ def translate_text_task(self, user_id, text, original_language, target_language)
 	Input languages are language IDs from the form view.
 	Language objects are retrieved from the database to provide to the translator class.
 	"""
-	logger.info(f"Translation task started: task=translate_text_task, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
-	logger.debug(f"Translation task started: task=translate_text_task, text={text}, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
-
 	try:
 		language_from = Language.objects.get(id=original_language)
 	except Language.DoesNotExist:
@@ -428,7 +425,10 @@ def translate_text_task(self, user_id, text, original_language, target_language)
 	except Language.DoesNotExist:
 		logger.error(f"Language not found: task=translate_text_task, target_language={target_language.language_code}, user={user_id}")
 		raise ValueError(f"Language not found: task=translate_text_task, target_language={target_language.language_code}, user={user_id}")
-	
+
+	logger.info(f"Translation task started: task=translate_text_task, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
+	logger.debug(f"Translation task started: task=translate_text_task, text={text}, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
+
 	translator = ArgosTranslatorText()
 	translated_text = translator.translate(user_id, text, language_from, language_to)
 	

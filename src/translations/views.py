@@ -328,11 +328,8 @@ class TranslationTextView(OwnerFormView):
 				target_language.id,
 			).get(timeout=60) # Timeout in a minute
 		except Exception:
-			logger.exception(f"TranslationTextView, translation task failed: original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
 			messages.error(self.request, "Translation failed. Please try again.")
 			return self.form_invalid(form)
-		logger.debug(f"TranslationTextView, translation completed: text={text}, original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
-		logger.info(f"TranslationTextView, translation completed: task=translate_text_task, original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
 		context = self.get_context_data(form=form, translated_text=translated_text)
 		return self.render_to_response(context)
 
