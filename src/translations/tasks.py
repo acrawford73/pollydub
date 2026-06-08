@@ -411,9 +411,12 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language, ta
 def translate_text_task(self, user_id, text, original_language, target_language):
 	""" 
 	Translate text from one language to another through the UI form.
-	Input languages are language IDs.
+	Input languages are language IDs from the form view.
 	Language objects are retrieved from the database to provide to the translator class.
 	"""
+	logger.info(f"Translation task started: task=translate_text_task, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
+	logger.debug(f"Translation task started: task=translate_text_task, text={text}, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
+
 	try:
 		language_from = Language.objects.get(id=original_language)
 	except Language.DoesNotExist:
