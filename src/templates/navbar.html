@@ -54,6 +54,14 @@
               </a>
             </li>
             
+            <li class="nav-item">
+              <a href="{% url 'translation-text' %}"
+                 class="nav-link {% if request.resolver_match.url_name == 'translation-text' %}active text-white{% else %}text-white-50{% endif %}"
+                 {% if request.resolver_match.url_name == 'translation-text' %}aria-current="page"{% endif %}>
+                Translate
+              </a>
+            </li>
+
             {% if request.user.is_staff %}
             <li class="nav-item">
               <a href="{% url 'dictionary-list' %}"

@@ -13,6 +13,7 @@ from argostranslate import translate
 class ArgosTranslator:
 	"""
 	Translate text to target language using Argos Translate.
+	This is the translator class for media translations.
 	"""
 	def translate(self, media_id, user_id, text, source_lang, target_lang):
 		source_lang_code = source_lang.language_code
@@ -22,7 +23,24 @@ class ArgosTranslator:
 			translated_text = translate.translate(text, source_lang_code, target_lang_code)
 			logger.debug(f"Argos translated: text='{text}', translated_text='{translated_text}', source_lang={source_lang_code}, target_lang={target_lang_code}, media={media_id}, user={user_id}")
 			return translated_text
-		
 		except Exception as e:
 			logger.error(f"Argos translation error: text='{text}', media={media_id}, user={user_id}, error='{e}'")
+			return None
+
+
+class ArgosTranslatorText:
+	"""
+	Translate text to target language using Argos Translate.
+	This is the translator class for text-only translations.
+	"""
+	def translate(self, user_id, text, source_lang, target_lang):
+		source_lang_code = source_lang.language_code
+		target_lang_code = target_lang.language_code
+
+		try:
+			translated_text = translate.translate(text, source_lang_code, target_lang_code)
+			logger.debug(f"Argos translated text: text='{text}', translated_text='{translated_text}', source_lang={source_lang_code}, target_lang={target_lang_code}, user={user_id}")
+			return translated_text
+		except Exception as e:
+			logger.error(f"Argos translation error: text='{text}', user={user_id}, error='{e}'")
 			return None

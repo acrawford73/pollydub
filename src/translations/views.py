@@ -24,9 +24,9 @@ from transcriptions.utils.srt_tools import format_ts, escape_vtt_text
 from dictionaries.utils import apply_profanity_filter_to_text
 from transcriptions.views import no_break_after_check
 
-from .forms import TranslationSelectForm, TranslationForm, SegmentForm
+from .forms import TranslationSelectForm, TranslationForm, SegmentForm, TranslationTextForm
 
-from .tasks import translate_captions_task, translate_captions_task_foreign
+from .tasks import translate_captions_task, translate_captions_task_foreign, translate_text_task
 
 from docx import Document
 
@@ -302,6 +302,24 @@ class TranslationTaskStatusJSONView(LoginRequiredMixin, View):
 			'progress': translation.progress,
 		}
 		return JsonResponse(data)
+
+
+class TranslationTextView(OwnerFormView):
+	""" Translate text from one language to another through the UI form. """
+	model = Translation
+	template_name = 'translations/translation_text.html'
+	form_class = TranslationTextForm
+	context_object_name = 'translation'
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Translation Text'
+		return context
+
+	def form_valid(self, form):
+		translate_text_task.delay(self.request.user.id, form.cleaned_data['text'], form.cleaned_data['original_language'], form.cleaned_data['target_language'])
+		logger.debug(f"TranslationTextView, translation task queued: text={form.cleaned_data['text']}, original_language={form.cleaned_data['original_language'].language_code}, target_language={form.cleaned_data['target_language'].language_code}, user={self.request.user.id}")
+		return redirect('translation-text')
 
 
 class TranslationListView(OwnerListView):

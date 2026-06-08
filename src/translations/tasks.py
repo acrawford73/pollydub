@@ -20,8 +20,7 @@ from translations.models import Translation, TranslationSegment, TranslationWord
 from transcriptions.utils import srt_tools
 from translations.utils import whisper_local, translate_local
 from translations.utils.redistribute import redistribute_text
-from translations.utils.argos_local import ArgosTranslator
-
+from translations.utils.argos_local import ArgosTranslator, ArgosTranslatorText
 
 logger = logging.getLogger('translations')
 
@@ -406,3 +405,14 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language, ta
 		logger.error("Translation failed: task=translate_captions_task_foreign, media=%s, user=%s, error=%s", media_id, user_id, exc, exc_info=True)
 		mark_translation_failed(media, translation, exc)
 		raise
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def translate_text_task(self, user_id, text, original_language, target_language):
+	""" Translate text from one language to another through the UI form. """
+	translator = ArgosTranslatorText()
+	translated_text = translator.translate(user_id, text, original_language, target_language)
+	if translated_text is None:
+		logger.error(f"Translation failed: text={text}, original_language={original_language.language_code}, target_language={target_language.language_code}, user={user_id}")
+		raise ValueError(f"Translation failed: text={text}, original_language={original_language.language_code}, target_language={target_language.language_code}, user={user_id}")
+	return translated_text

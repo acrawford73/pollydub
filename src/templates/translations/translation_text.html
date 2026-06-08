@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<main class="flex-shrink-0">
+  <div class="container">
+
+    <h4>Translate Text</h4>
+    <p class="text-muted">Enter text in one language and translate it to another.</p>
+
+    <form method="post" id="translation-form" novalidate>
+      {% csrf_token %}
+
+      <div class="row align-items-end g-3 mb-3">
+        <div class="col">
+          <label for="id_original_language" class="form-label mb-1">Source Language</label>
+          {{ form.original_language }}
+          {% if form.original_language.errors %}
+            <div class="text-danger small mt-1">{{ form.original_language.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <div class="col-auto d-flex align-items-end pb-1">
+          <button type="button" class="btn btn-outline-secondary px-3" id="swap-languages-btn" title="Swap languages and text" aria-label="Swap languages and text">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path fill-rule="evenodd" d="M1 11.5a.5.5 0 0 0 .5.5h11.793l-3.147 3.146a.5.5 0 0 0 .708.708l4-4a.5.5 0 0 0 0-.708l-4-4a.5.5 0 0 0-.708.708L13.293 11H1.5a.5.5 0 0 0-.5.5m14-7a.5.5 0 0 1-.5.5H2.707l3.147 3.146a.5.5 0 1 1-.708.708l-4-4a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 4H14.5a.5.5 0 0 1 .5.5"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="col">
+          <label for="id_target_language" class="form-label mb-1">Target Language</label>
+          {{ form.target_language }}
+          {% if form.target_language.errors %}
+            <div class="text-danger small mt-1">{{ form.target_language.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          {{ form.text }}
+          {% if form.text.errors %}
+            <div class="text-danger small mt-1">{{ form.text.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <div class="col-md-6">
+          <textarea
+            class="form-control translation-textarea"
+            id="target-text"
+            rows="12"
+            maxlength="10000"
+            placeholder="Translation will appear here."
+            aria-label="Translated text"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Translate</button>
+      </div>
+    </form>
+
+  </div>
+</main>
+
+<style>
+  .translation-textarea {
+    min-height: 280px;
+    resize: vertical;
+  }
+</style>
+
+<script>
+  (function () {
+    const sourceLang = document.getElementById('id_original_language');
+    const targetLang = document.getElementById('id_target_language');
+    const sourceText = document.getElementById('source-text');
+    const targetText = document.getElementById('target-text');
+    const swapBtn = document.getElementById('swap-languages-btn');
+
+    if (!sourceLang || !targetLang || !sourceText || !targetText || !swapBtn) {
+      return;
+    }
+
+    swapBtn.addEventListener('click', function () {
+      const tempLang = sourceLang.value;
+      sourceLang.value = targetLang.value;
+      targetLang.value = tempLang;
+
+      const tempText = sourceText.value;
+      sourceText.value = targetText.value;
+      targetText.value = tempText;
+    });
+  })();
+</script>
+
+{% endblock %}
