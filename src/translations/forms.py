@@ -68,6 +68,6 @@ class TranslationTextForm(forms.Form):
 			'class': 'form-control translation-textarea',
 			'id': 'source-text',
 			'rows': 12,
-			'maxlength': 10000,
+			'maxlength': 5000,
 			'placeholder': 'Enter the text you want to translate.',
 		})
