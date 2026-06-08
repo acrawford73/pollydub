@@ -32,6 +32,7 @@ class ArgosTranslatorText:
 	"""
 	Translate text to target language using Argos Translate.
 	This is the translator class for text-only translations.
+	Language inputs are Language objects.
 	"""
 	def translate(self, user_id, text, source_lang, target_lang):
 		source_lang_code = source_lang.language_code
