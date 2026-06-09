@@ -74,9 +74,6 @@
     resize: vertical;
   }
 
-  #source-char-counter.source-char-counter-at-limit {
-    color: var(--bs-danger, #dc3545);
-  }
 </style>
 
 <script>
@@ -97,7 +94,9 @@
     function updateCharCounter() {
       const count = sourceText.value.length;
       charCounter.textContent = '(' + count + '/' + maxLength + ') characters';
-      charCounter.classList.toggle('source-char-counter-at-limit', count >= maxLength);
+      const atLimit = count >= maxLength;
+      charCounter.classList.toggle('text-danger', atLimit);
+      charCounter.classList.toggle('text-muted', !atLimit);
     }
 
     sourceText.addEventListener('input', updateCharCounter);
