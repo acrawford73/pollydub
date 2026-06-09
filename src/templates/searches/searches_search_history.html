@@ -8,20 +8,17 @@
 <main class="flex-shrink-0">
   <div class="container">
 
-    <div class="mt-4">
+    <h5 class="mt-5">Search History</h5>
+
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
       <a href="{% url 'search' %}" class="btn btn-primary">New Search</a>
+      {% if search_history %}
+        <form method="post" action="{% url 'search-history-clear' %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger">Clear history</button>
+        </form>
+      {% endif %}
     </div>
-
-    <h4 class="mt-5">Search History</h4>
-
-    {% if search_history %}
-    <div class="mb-3">
-      <form method="post" action="{% url 'search-history-clear' %}" class="d-inline">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline-danger">Clear history</button>
-      </form>
-    </div>
-    {% endif %}
 
     {% if page_obj.has_other_pages %}
       {% include 'pagination_top.html' %}
@@ -71,10 +68,6 @@
       </div>
     {% endif %}
 
-    <div align="center" class="mt-4">
-      <a href="{% url 'search' %}" class="btn btn-primary">New Search</a>
-    </div>
-	
   </div>
 </main>
 
