@@ -18,10 +18,11 @@ class FontStyle(models.Model):
 
 class Font(models.Model):
 	"""
-	Supported system Fonts for captions burn-in.
+	Supported system Fonts for HardSub videos.
 	These fonts must be installed under /home/user/.fonts/
 	"""
 	font_name = models.CharField(max_length=50, default="", null=False, blank=False, unique=True)
+	font_image = models.CharField(max_length=255, default="", null=True, blank=True)
 	enabled = models.BooleanField(default=True)
 
 	class Meta:
