@@ -146,7 +146,7 @@
                 </td>
                 <td>{{ result.type }}</td>
                 <td>
-                  {% if asset.media_type == "video" %}
+                  {% if result.media_type == "video" %}
                     <span class="badge text-bg-primary">{{ result.media_type|capfirst }}</span>
                   {% else %}
                     <span class="badge text-bg-info">{{ result.media_type|capfirst }}</span>
