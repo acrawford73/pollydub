@@ -232,7 +232,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
 def calculate_checksum_task(self, dub_id):
-	"""Calculate SHA256 checksum for encode file and update checksum_sha256 field"""
+	"""Calculate SHA256 checksum for dub file and update checksum_sha256 field"""
 	try:
 		dub = Dub.objects.select_related('owner', 'media').get(pk=dub_id)
 		user_id = dub.owner.id
@@ -243,7 +243,7 @@ def calculate_checksum_task(self, dub_id):
 		logger.error(f"Dub record not found: dub={dub_id}, task=calculate_checksum_task")
 		raise
 
-	# Get file path: check if encode_file field has a value and the file exists
+	# Get file path: check if dub_file field has a value and the file exists
 	dub_file = None
 	if dub.dub_file and dub.dub_file.name:
 		# Check if file exists on storage

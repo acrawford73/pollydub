@@ -20,6 +20,44 @@
 	<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSub</a> <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSub</a><br /><br />
 	{% endif %}
 
+	{% for e in encodes %}
+	{% if e.stt_type == "Transcription" %}
+	<div class="card mb-3">
+		<div class="card-body">
+			<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+				<div>
+					<strong>Language: </strong>{{ asset.original_language }}<br />
+					<strong>Status: </strong>
+					{% if e.status == "Queued" %}
+						Queued ⏳
+					{% elif e.status == "Encoding" %}
+						Encoding 🔄
+					{% elif e.status == "Complete" %}
+						Complete ✅
+					{% elif e.status == "Failed" %}
+						Failed ❌
+					{% else %}
+						Pending ⏳
+					{% endif %}
+					<br />
+					{% if request.user.is_staff %}
+						<strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
+					{% endif %}
+				</div>
+				<div>
+					{% if e.status == "Complete" %}
+						{% if e.encode_file %}
+							<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})
+						{% endif %}
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endif %}
+	{% endfor %}
+	<hr style="width:100%;margin-left:0">
+
 	{% if encode_translation_form.has_language_choices %}
 	<strong>From Translations</strong><br />
 	<p>HardSub and SoftSub videos use one language. MultiSub videos have multiple languages.</p>
