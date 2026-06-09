@@ -8,7 +8,7 @@
   <div class="container">
 
     <h4>Translate Text</h4>
-    <p class="text-muted">Translate text from one language to another. Limited to 5000 characters.</p>
+    <p class="text-muted">Translate text from one language to another. Limited to 5000 characters. These translations are not recorded.</p>
 
     <form method="post" id="translation-form" novalidate>
       {% csrf_token %}
@@ -73,6 +73,10 @@
     min-height: 280px;
     resize: vertical;
   }
+
+  #source-char-counter.source-char-counter-at-limit {
+    color: var(--bs-danger, #dc3545);
+  }
 </style>
 
 <script>
@@ -93,6 +97,7 @@
     function updateCharCounter() {
       const count = sourceText.value.length;
       charCounter.textContent = '(' + count + '/' + maxLength + ') characters';
+      charCounter.classList.toggle('source-char-counter-at-limit', count >= maxLength);
     }
 
     sourceText.addEventListener('input', updateCharCounter);
