@@ -16,7 +16,7 @@ logger = logging.getLogger('uploads')
 @shared_task(bind=True, name='cleanup_incomplete_uploads_task', autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 def cleanup_incomplete_uploads_task(self):
 	"""Cleanup incomplete uploads older than 12 hours"""
-	logger.debug("Starting task: cleanup_incomplete_uploads_task")
+	logger.info("Starting task: cleanup_incomplete_uploads_task")
 	try:
 		from django.core import management
 		management.call_command('cleanup_incomplete_uploads', hours=12)

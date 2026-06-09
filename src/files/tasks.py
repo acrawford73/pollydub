@@ -66,7 +66,7 @@ def extract_audio_task(self, media_id, user_id):
 		#media = Media.objects.select_related('owner').get(pk=media_id)
 		media = Media.objects.get(pk=media_id)
 		user_id = media.owner.id
-		logger.debug(f"Starting audio extraction task: task=extract_audio_task, media={media.id}, user={user_id}")
+		logger.info(f"Starting audio extraction task: task=extract_audio_task, media={media.id}, user={user_id}")
 		logger.debug(f"Media record retrieved: task=extract_audio_task, media={media.id}, user={user_id}")
 		
 		media.status = Media.Status.PROCESSING
@@ -122,7 +122,7 @@ def extract_audio_task(self, media_id, user_id):
 		# 	denoise_audio(audio_path, media_id, media.owner.id)
 
 		# Detect the native language
-		logger.debug(f"Starting language detection: media={media.id}, task=extract_audio_task, user={user_id}")
+		logger.info(f"Starting language detection: media={media.id}, task=extract_audio_task, user={user_id}")
 		# original_language = 'en'
 		# Get duration from metadata (JSONField is a dict)
 		audio_duration = int(media.metadata.get('duration', 0)) if media.metadata else 0

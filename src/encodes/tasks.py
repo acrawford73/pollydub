@@ -200,7 +200,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 					selected_languages.append(translation.target_language)
 					logger.debug(f"SRT data written to temporary file: task=encode_caption_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
-				logger.debug(f"Creating MultiSub video: task=encode_caption_task, media={media_id}, from path={src_media_path}, to path={encode_path}, languages={language_code}, user={user_id}")
+				logger.info(f"Creating MultiSub video: task=encode_caption_task, media={media_id}, from path={src_media_path}, to path={encode_path}, languages={language_code}, user={user_id}")
 				encoded_abs_path = ffmpeg.encode_multisub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
 			finally:
 				# cleanup the temporary SRT files
@@ -214,12 +214,12 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				logger.debug(f"SRT data written to temporary file: path={temp_srt_path}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
 
 				if subtitle_type == Encode.SubtitleType.HARDSUB:
-					logger.debug(f"Creating HardSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
+					logger.info(f"Creating HardSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 					language_font = get_font_name_for_user(media.owner, language)
 					encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font)
 
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
-					logger.debug(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
+					logger.info(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 					encoded_abs_path = ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
 
 				else:
@@ -556,7 +556,7 @@ def calculate_checksum_task(self, encode_id):
 		encode = Encode.objects.select_related('owner', 'media').get(pk=encode_id)
 		user_id = encode.owner.id
 		media_id = encode.media.id
-		logger.debug(f"Starting checksum calculation: encode={encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+		logger.info(f"Starting checksum calculation: encode={encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
 		logger.debug(f"Encode record retrieved: encode{encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
 	except Encode.DoesNotExist:
 		logger.error(f"Encode record not found: encode={encode_id}, task=calculate_checksum_task")
@@ -607,7 +607,7 @@ def cleanup_encode_temp_files_task(self):
 	"""
 	# change this to config values
 	encode_temp_path = Path(settings.ENCODES_TEMP_PATH)
-	logger.debug(f"Starting cleanup of encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}")
+	logger.info(f"Starting cleanup of encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}")
 
 	now = timezone.now()
 	cleanup_hours_ago = now - timedelta(hours=settings.TEMP_CLEANUP_HOURS)

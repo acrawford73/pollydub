@@ -134,7 +134,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			}
 		)
 		if created:
-			logger.debug(f"Created new Dub record: dub={dub.id}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
+			logger.info(f"Created new Dub record: dub={dub.id}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
 		else:
 			logger.debug(f"Updated existing Dub record: dub={dub.id}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
 
@@ -237,7 +237,7 @@ def calculate_checksum_task(self, dub_id):
 		dub = Dub.objects.select_related('owner', 'media').get(pk=dub_id)
 		user_id = dub.owner.id
 		media_id = dub.media.id
-		logger.debug(f"Starting checksum calculation: dub={dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+		logger.info(f"Starting checksum calculation: dub={dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
 		logger.debug(f"Dub record retrieved: dub{dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
 	except Dub.DoesNotExist:
 		logger.error(f"Dub record not found: dub={dub_id}, task=calculate_checksum_task")
@@ -287,7 +287,7 @@ def cleanup_dub_temp_files_task(self):
 	Path: /var/tmp/dubs/<user_id>/<media_id>
 	"""
 	dub_temp_path = Path(settings.DUBS_TEMP_PATH)
-	logger.debug(f"Starting cleanup of dub temp files: task=cleanup_dub_temp_files_task, path={dub_temp_path}")
+	logger.info(f"Starting cleanup of dub temp files: task=cleanup_dub_temp_files_task, path={dub_temp_path}")
 
 	now = timezone.now()
 	cleanup_hours_ago = now - timedelta(hours=settings.TEMP_CLEANUP_HOURS)

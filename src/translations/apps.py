@@ -26,7 +26,7 @@ class TranslationsConfig(AppConfig):
 					settings.WHISPER_DEVICE,
 					settings.WHISPER_COMPUTE_TYPE,
 				)
-				logger.debug(f"Whisper model preloaded successfully: model={wm}")
+				logger.info(f"Whisper model preloaded successfully: model={wm}")
 			except Exception:
 				logger.exception(f"Failed to preload Whisper model: model={wm}")
 
