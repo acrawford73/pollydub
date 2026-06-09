@@ -2,8 +2,11 @@
 
 <br />
 <h5>Translate</h5>
-<p>Many Translations can be generated for a media file. The translation can be from English to Foreign, or Foreign to English.<br />
-For the list of supported languages, see the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page. File formats: SRT, Text, Word.</p>
+<p>Many Translations can be made from the original transcription. The translation can be from English to Foreign, or Foreign to English.<br />
+For the list of supported languages, see the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page.<br />
+File formats: SRT, VTT, Text, Word.</p>
+
+<hr style="width:100%;margin-left:0">
 
 {% if asset.translations_count > 0 %}  
 	<!-- If the original language is English, prompt to translate to a foreign language -->
