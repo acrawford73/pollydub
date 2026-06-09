@@ -16,8 +16,7 @@
 
     <p><strong>Original Language: </strong>{{ asset.original_language }}</p>
     <p><strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}</p>
-    <p><strong>Status: </strong>
-      <span id="mstatus">
+    <p><strong>Status: </strong><span id="mstatus">
         {% if asset.status == "Queued" %}
           Queued 🕖
         {% elif asset.status == "Transcribing" %}
@@ -34,9 +33,8 @@
           Failed ❌
         {% else %}
           Pending ⏳
-        {% endif %}
-      </span>
-    </p>
+        {% endif %}</span></p>
+    
     {% if asset.status == "Failed" %}
       <p><strong>Error: </strong>{{ asset.last_error }}</p>
     {% endif %}
