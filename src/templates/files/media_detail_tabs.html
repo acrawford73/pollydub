@@ -14,9 +14,11 @@
 
 	<h5 class="mt-5"><strong>Title: </strong>{{ asset.title }}</h5>
 
-	<p><strong>Original Language: </strong>{{ asset.original_language }}</p>
-	<p><strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}</p>
-	<p><strong>Status: </strong><span id="mstatus">{{ asset.status }}</span></p>
+	<p>
+		<strong>Language: </strong>{{ asset.original_language }}<br />
+		<strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}<br />
+		<strong>Status: </strong><span id="mstatus">{{ asset.status }}</span><br />
+	</p>
 	{% if asset.status == "Failed" %}
 	  	<p><strong>Error: </strong>{{ asset.last_error }}</p>
 	{% endif %}
