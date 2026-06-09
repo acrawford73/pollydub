@@ -8,38 +8,43 @@
 {% for c in captions %}
 <div class="card mb-3">
 	<div class="card-body">
-	<strong>Language: </strong>{{ c.original_language }}<br />
-	<strong>Status: </strong>
-	{% if c.status == "Queued" %}
-		Queued ⏳
-	{% elif c.status == "Transcribing" %}
-		Transcribing 🔄
-	{% elif c.status == "Complete" %}
-		Complete ✅
-	{% elif c.status == "Failed" %}
-		Failed ❌
-	{% else %}
-		Pending ⏳
-	{% endif %}
-	<br />
-	{% if request.user.is_staff %}
-		<strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
-		{% with percentage=c.runtime|div:asset.metadata.duration|mul:100 %}
-		<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
-		{% endwith %}
-		<!-- <strong>Confidence Score: </strong>{{ c.confidence_average|floatformat:0 }}%<br />
-		<a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br /> -->
-	{% endif %}
-	<br />
-	SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />
-	VTT: <a href="{% url 'transcription-download-vtt' c.id %}">Download</a><br />
-	Text: <a href="{% url 'transcription-detail-text' c.id %}">View</a> | <a href="{% url 'transcription-download-text' c.id %}">Download</a><br />
-	<!-- CSV: <a href="{% url 'transcription-download-csv' c.id %}">Download</a><br /> -->
-	Word: <a href="{% url 'transcription-download-docx' c.id %}">Download</a>
-	<br /><br />
-	{% if asset.status == "Failed" or asset.status == "Ready" %}
-		<a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Re-Transcribe</a>
-	{% endif %}
+		<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+			<div>
+				<strong>Language: </strong>{{ c.original_language }}<br />
+				<strong>Status: </strong>
+				{% if c.status == "Queued" %}
+					Queued ⏳
+				{% elif c.status == "Transcribing" %}
+					Transcribing 🔄
+				{% elif c.status == "Complete" %}
+					Complete ✅
+				{% elif c.status == "Failed" %}
+					Failed ❌
+				{% else %}
+					Pending ⏳
+				{% endif %}
+				<br />
+				{% if request.user.is_staff %}
+					<strong>Runtime: </strong>{{ c.runtime|duration_format }}<br />
+					{% with percentage=c.runtime|div:asset.metadata.duration|mul:100 %}
+					<strong>Whisper Score: </strong>{{ 100|sub:percentage|floatformat:0 }}%<br />
+					{% endwith %}
+					<!-- <strong>Confidence Score: </strong>{{ c.confidence_average|floatformat:0 }}%<br />
+					<a href="{% url 'transcription-confidence' c.id %}">Confidence Graph</a><br /> -->
+				{% endif %}
+			</div>
+			<div>
+				SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />
+				VTT: <a href="{% url 'transcription-download-vtt' c.id %}">Download</a><br />
+				Text: <a href="{% url 'transcription-detail-text' c.id %}">View</a> | <a href="{% url 'transcription-download-text' c.id %}">Download</a><br />
+				<!-- CSV: <a href="{% url 'transcription-download-csv' c.id %}">Download</a><br /> -->
+				Word: <a href="{% url 'transcription-download-docx' c.id %}">Download</a>
+			</div>
+		</div>
+		{% if asset.status == "Failed" or asset.status == "Ready" %}
+			<br />
+			<a class="btn btn-primary" href="{% url 'transcription-queue' asset.id %}">Re-Transcribe</a>
+		{% endif %}
 	</div>
 </div>
 {% empty %}
