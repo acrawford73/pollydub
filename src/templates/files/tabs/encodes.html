@@ -7,7 +7,7 @@
 	<strong>HardSub</strong> videos burn subtitles into the original video content. The video file is encoded to MP4 format and will take longer to export.<br />
 	<strong>SoftSub</strong> videos have subtitle data inserted into the original media file. These subtitles are enabled in the video player.<br />
 	<strong>MultiSub</strong> videos are SoftSubs with multiple languages. To display these subtitles, the language is selected in the video player.<br />
-	File formats: MP4, MOV, MKV.
+	<strong>File formats: </strong>MP4, MOV, MKV.
 </p>
 
 <hr style="width:100%;margin-left:0">
@@ -62,7 +62,7 @@
 
 	{% if encode_translation_form.has_language_choices %}
 	<strong>From Translations</strong><br />
-	<p>HardSub and SoftSub videos use one language. MultiSub videos have multiple languages.</p>
+	<p>HardSub and SoftSub videos use one language each.<br />MultiSub videos have multiple languages.</p>
 	<form id="encode-translation-form" method="post" action="{% url 'encode-queue-translation-softsub' asset.id %}">
 		{% csrf_token %}
 		<fieldset class="mb-3">
