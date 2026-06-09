@@ -27,7 +27,7 @@
               {% for asset in assets %}
               <tr align="center">
                 <td align="left">{{ asset.font_name }}</td>
-                <td><img src="{% static 'img/fonts/' %}{{ asset.font_name }}.jpg" alt="{{ asset.font_name }}" width="100"></td>
+                <td><img src="{% static 'img/fonts/' %}{{ asset.font_name }}.jpg" alt="{{ asset.font_name }}" width="300"></td>
                 <td>{% if asset.enabled %}Yes{% endif %}</td>
               </tr>
               {% empty %}
