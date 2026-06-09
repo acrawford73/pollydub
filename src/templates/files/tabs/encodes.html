@@ -16,7 +16,7 @@
 
 	<!-- TODO: change this to http post requests wit csrf token -->
 	{% if captions %}
-	<strong>From Transcription</strong><br />
+	<strong>From Transcription</strong><br /><br />
 	<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSub</a> <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSub</a><br /><br />
 	{% endif %}
 
@@ -57,7 +57,7 @@
 		{% endif %}
 	{% endfor %}
 	<br />
-	
+
 	<hr style="width:100%;margin-left:0">
 
 	{% if encode_translation_form.has_language_choices %}
@@ -83,7 +83,7 @@
 		<button type="submit" formaction="{% url 'encode-queue-translation-softsub' asset.id %}" class="btn btn-primary encode-single-language-btn">SoftSub</button>
 		<button type="submit" formaction="{% url 'encode-queue-translation-multisub' asset.id %}" class="btn btn-primary encode-multisub-btn">MultiSubs</button>
 	</form>
-	<br /><br />
+	<br />
 	<script>
 		(function () {
 			const form = document.getElementById('encode-translation-form');
