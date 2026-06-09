@@ -10,7 +10,7 @@
 
     <h4 class="mt-5">Supported Fonts</h4>
 
-    <p>The following fonts are available for burned-in captions (HardSub). These fonts must be installed on the system under <strong>/home/user/.fonts/</strong>.</p>
+    <p>The following fonts are available for burned-in captions (HardSub). {% if request.user.is_staff %}These fonts must be installed on the system under <strong>/home/user/.fonts/</strong>.{% endif %}</p>
 
     <div class="row">
 	  {% if request.user.is_staff %}
@@ -23,7 +23,7 @@
             <thead>
               <tr align="center" class="table-primary">
                 <th>Font Name</th>
-				<th>Sample</th>
+				<th>Font Sample (Regular)</th>
                 <th>Enabled</th>
               </tr>
             </thead>
