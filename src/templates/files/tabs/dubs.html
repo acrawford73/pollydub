@@ -34,31 +34,40 @@
 	{% for d in dubs %}
 	<div class="card mb-3">
 		<div class="card-body">
-		<strong>Language: </strong>{{ d.target_language }}<br />
-		<strong>Voice: </strong>{{ d.voice }}<br />
-		<strong>Status: </strong>
-		{% if d.status == "Queued" %}
-			Queued ⏳
-		{% elif d.status == "Dubbing" %}
-			Dubbing 🔄
-		{% elif d.status == "Complete" %}
-			Complete ✅
-		{% elif d.status == "Failed" %}
-			Failed ❌
-		{% else %}
-			Pending ⏳
-		{% endif %}
-		<br />
-		{% if request.user.is_staff %}
-			<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
-		{% endif %}
-		{% if d.dub_file %}
-			Audio (WAV): <a href="{{ d.dub_file.url }}" download>Download</a><br />
-		{% endif %}
-		{% if d.dub_file_preview %}
-			Audio (MP3): <a href="{{ d.dub_file_preview.url }}" download>Download</a><br /><br />
-			<audio src="{{ d.dub_file_preview.url }}" controls></audio><br />
-		{% endif %}
+			<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+				<div>
+					<strong>Language: </strong>{{ d.target_language }}<br />
+					<strong>Voice: </strong>{{ d.voice }}<br />
+					<strong>Status: </strong>
+					{% if d.status == "Queued" %}
+						Queued ⏳
+					{% elif d.status == "Dubbing" %}
+						Dubbing 🔄
+					{% elif d.status == "Complete" %}
+						Complete ✅
+					{% elif d.status == "Failed" %}
+						Failed ❌
+					{% else %}
+						Pending ⏳
+					{% endif %}
+					<br />
+					{% if request.user.is_staff %}
+						<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
+					{% endif %}
+				</div>
+				<div>
+					{% if d.dub_file %}
+						Audio (WAV): <a href="{{ d.dub_file.url }}" download>Download</a><br />
+					{% endif %}
+					{% if d.dub_file_preview %}
+						Audio (MP3): <a href="{{ d.dub_file_preview.url }}" download>Download</a>
+					{% endif %}
+				</div>
+			</div>
+			{% if d.dub_file_preview %}
+				<br />
+				<audio src="{{ d.dub_file_preview.url }}" controls></audio>
+			{% endif %}
 		</div>
 	</div>
 	{% endfor %}
