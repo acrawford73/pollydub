@@ -10,7 +10,7 @@
 
     <h4 class="mt-5">Supported Fonts</h4>
 
-    <p>The following fonts are available for burned-in captions (HardSub). These fonts must be installed on the system under <code>/home/user/.fonts/</code>.</p>
+    <p>The following fonts are available for burned-in captions (HardSub). These fonts must be installed on the system under <strong>/home/user/.fonts/</strong>.</p>
 
     <div class="row">
       <div class="col-lg-12">
@@ -27,12 +27,12 @@
               {% for asset in assets %}
               <tr align="center">
                 <td align="left">{{ asset.font_name }}</td>
-				<td><img src="{% static 'img/fonts/{{ asset.font_name }}.jpg' %}" alt="{{ asset.font_name }}" width="300"></td>
+                <td><img src="{% static 'img/fonts/' %}{{ asset.font_name }}.jpg" alt="{{ asset.font_name }}" width="100"></td>
                 <td>{% if asset.enabled %}Yes{% endif %}</td>
               </tr>
               {% empty %}
               <tr align="center">
-                <td colspan="2">No fonts configured.</td>
+                <td colspan="3">No fonts configured.</td>
               </tr>
               {% endfor %}
             </tbody>
