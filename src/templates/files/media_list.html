@@ -54,9 +54,9 @@
                 </td>
                 <td>
                   {% if asset.media_type == "video" %}
-                    <span class="badge text-bg-primary">{{ asset.media_type|capfirst }}</span>
+                    <span class="badge text-bg-primary">{{ asset.media_type|capfirst }} 🎬</span>
                   {% else %}
-                    <span class="badge text-bg-info">{{ asset.media_type|capfirst }}</span>
+                    <span class="badge text-bg-info">{{ asset.media_type|capfirst }} 🔊</span>
                   {% endif %}
                 </td>
                 <td align="left">{{ asset.metadata.duration|duration_format }}</td>
