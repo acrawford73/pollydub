@@ -33,7 +33,7 @@
                 <td align="left">{{ asset.font_name }}</td>
                 <td><img src="{% static 'img/fonts/' %}{{ asset.font_name }}.jpg" alt="{{ asset.font_name }}" width="300"></td>
 				{% if request.user.is_staff %}
-                	<td>{% if asset.enabled %}Yes{% endif %}</td>
+                	<td>{% if asset.enabled %}✅{% else %}❌{% endif %}</td>
 				{% endif %}
               </tr>
               {% empty %}

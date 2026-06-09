@@ -38,11 +38,11 @@
                 <td align="left">{{ asset.language_name_native }}</td>
                 <td>{{ asset.language_code|upper }}</td>
                 <td>{{ asset.font.font_name }}</td>
-                <td>{% if asset.transcribe == True %}Yes{% endif %}</td>
-                <td>{% if asset.foreign_to_en == True %}Yes{% endif %}</td>
-                <td>{% if asset.en_to_foreign == True %}Yes{% endif %}</td>
-                <td>{% if asset.foreign_to_foreign == True %}Yes{% endif %}</td>
-                <td>{% if asset.dub == True %}Yes{% endif %}</td>
+                <td>{% if asset.transcribe == True %}✅{% else %}❌{% endif %}</td>
+                <td>{% if asset.foreign_to_en == True %}✅{% else %}❌{% endif %}</td>
+                <td>{% if asset.en_to_foreign == True %}✅{% else %}❌{% endif %}</td>
+                <td>{% if asset.foreign_to_foreign == True %}✅{% else %}❌{% endif %}</td>
+                <td>{% if asset.dub == True %}✅{% else %}❌{% endif %}</td>
               </tr>
               {% endfor %}
             </tbody>
