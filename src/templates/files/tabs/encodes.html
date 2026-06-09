@@ -16,7 +16,7 @@
 
 	<!-- TODO: change this to http post requests wit csrf token -->
 	{% if captions %}
-	<strong>From Transcription</strong><br /><br />
+	<strong>Create Subtitled Video from Transcription</strong><br /><br />
 	<a class="btn btn-primary" href="{% url 'encode-queue-transcription-hardsub' asset.id %}">HardSub</a> <a class="btn btn-primary" href="{% url 'encode-queue-transcription-softsub' asset.id %}">SoftSub</a><br /><br />
 	{% endif %}
 
@@ -61,7 +61,7 @@
 	<hr style="width:100%;margin-left:0">
 
 	{% if encode_translation_form.has_language_choices %}
-	<strong>From Translations</strong><br />
+	<strong>Create Subtitled Video from Translations</strong><br />
 	<p>HardSub and SoftSub videos use one language each.<br />MultiSub videos have multiple languages.</p>
 	<form id="encode-translation-form" method="post" action="{% url 'encode-queue-translation-softsub' asset.id %}">
 		{% csrf_token %}
