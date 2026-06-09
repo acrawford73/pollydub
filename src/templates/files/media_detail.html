@@ -16,7 +16,27 @@
 
     <p><strong>Original Language: </strong>{{ asset.original_language }}</p>
     <p><strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}</p>
-    <p><strong>Status: </strong><span id="mstatus">{{ asset.status }}</span></p>
+    <p><strong>Status: </strong>
+      <span id="mstatus">
+        {% if asset.status == "Queued" %}
+          Queued 🕖
+        {% elif asset.status == "Transcribing" %}
+          Transcribing 🔄
+        {% elif asset.status == "Translating" %}
+          Translating 🔄
+        {% elif asset.status == "Dubbing" %}
+          Dubbing 🔄
+        {% elif asset.status == "Encoding" %}
+          Encoding 🔄
+        {% elif asset.status == "Ready" %}
+          Complete ✅
+        {% elif asset.status == "Failed" %}
+          Failed ❌
+        {% else %}
+          Pending ⏳
+        {% endif %}
+      </span>
+    </p>
     {% if asset.status == "Failed" %}
       <p><strong>Error: </strong>{{ asset.last_error }}</p>
     {% endif %}

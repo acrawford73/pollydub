@@ -24,7 +24,7 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 				<strong>Language: </strong>{{ t.target_language }}<br />
 				<strong>Status: </strong>
 				{% if t.status == "Queued" %}
-					Queued ⏳
+					Queued 🕖
 				{% elif t.status == "Translating" %}
 					Translating 🔄
 				{% elif t.status == "Complete" %}
