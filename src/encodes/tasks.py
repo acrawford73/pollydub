@@ -228,7 +228,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
-	
+
 	except Exception as e:
 		logger.exception(f"Error creating temporary SRT file or encoding failed: task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
 		media.status = Media.Status.FAILED
