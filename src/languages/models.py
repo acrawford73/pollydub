@@ -27,7 +27,7 @@ class Font(models.Model):
 	class Meta:
 		ordering = ['font_name']
 	def __str__(self):
-		return f"{self.font_name} {self.font_style.style}"
+		return f"{self.font_name} {self.font_style.style if self.font_style else ''}"
 
 
 # class FontMap(models.Model):
@@ -99,7 +99,7 @@ class LanguageFontUser(models.Model):
 	class Meta:
 		ordering = ['language__language_name']
 		constraints = [
-			models.UniqueConstraint(fields=['owner', 'language'], name='unique_language_font_user'),
+			models.UniqueConstraint(fields=['owner', 'language', 'style'], name='unique_language_font_user'),
 		]
 
 	def __str__(self):
