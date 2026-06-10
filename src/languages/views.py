@@ -4,7 +4,7 @@ from django.views.generic import ListView
 
 from custom_auth.owner import OwnerListView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 
-from .models import Language, UserLanguageFont, Font
+from .models import Language, LanguageFontUser, Font
 
 from .forms import UserLanguageFontForm
 
@@ -43,9 +43,9 @@ class FontListView(LoginRequiredMixin, ListView):
 		return context
 
 
-class UserLanguageFontListView(OwnerListView):
-	model = UserLanguageFont
-	template_name = 'languages/userlanguagefont_list.html'
+class LanguageFontUserListView(OwnerListView):
+	model = LanguageFontUser
+	template_name = 'languages/languagefontuser_list.html'
 	context_object_name = 'assets'
 	ordering = ['language__language_name']
 
@@ -59,10 +59,10 @@ class UserLanguageFontListView(OwnerListView):
 		return context
 
 
-class UserLanguageFontCreateView(OwnerCreateView):
-	model = UserLanguageFont
-	form_class = UserLanguageFontForm
-	template_name = 'languages/userlanguagefont_form.html'
+class LanguageFontUserCreateView(OwnerCreateView):
+	model = LanguageFontUser
+	form_class = LanguageFontUserForm
+	template_name = 'languages/languagefontuser_form.html'
 
 	def get_initial(self):
 		initial = super().get_initial()
@@ -70,7 +70,7 @@ class UserLanguageFontCreateView(OwnerCreateView):
 		return initial
 
 	def get_success_url(self):
-		return reverse_lazy('user-language-font-list')
+		return reverse_lazy('language-font-user-list')
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
@@ -78,14 +78,14 @@ class UserLanguageFontCreateView(OwnerCreateView):
 		return context
 
 
-class UserLanguageFontUpdateView(OwnerUpdateView):
-	model = UserLanguageFont
-	form_class = UserLanguageFontForm
-	template_name = 'languages/userlanguagefont_form.html'
+class LanguageFontUserUpdateView(OwnerUpdateView):
+	model = LanguageFontUser
+	form_class = LanguageFontUserForm
+	template_name = 'languages/languagefontuser_form.html'
 	context_object_name = 'asset'
 
 	def get_success_url(self):
-		return reverse_lazy('user-language-font-list')
+		return reverse_lazy('language-font-user-list')
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
@@ -93,13 +93,13 @@ class UserLanguageFontUpdateView(OwnerUpdateView):
 		return context
 
 
-class UserLanguageFontDeleteView(OwnerDeleteView):
-	model = UserLanguageFont
-	template_name = 'languages/userlanguagefont_delete.html'
+class LanguageFontUserDeleteView(OwnerDeleteView):
+	model = LanguageFontUser
+	template_name = 'languages/languagefontuser_delete.html'
 	context_object_name = 'asset'
 
 	def get_success_url(self):
-		return reverse_lazy('user-language-font-list')
+		return reverse_lazy('language-font-user-list')
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)

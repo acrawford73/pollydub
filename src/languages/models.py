@@ -22,23 +22,23 @@ class Font(models.Model):
 	These fonts must be installed under /home/user/.fonts/
 	"""
 	font_name = models.CharField(max_length=50, default="", null=False, blank=False, unique=True)
+	font_style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='font_styles')
 	enabled = models.BooleanField(default=True)
-
 	class Meta:
 		ordering = ['font_name']
 	def __str__(self):
-		return self.font_name
+		return f"{self.font_name} {self.font_style.style}"
 
 
-class FontMap(models.Model):
-	""" Supported fonts and styles. """
-	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='map_fonts')
-	style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='map_styles')
-	enabled = models.BooleanField(default=True)
-	class Meta:
-		ordering = ['font', 'style']
-	def __str__(self):
-		return self.font.font_name
+# class FontMap(models.Model):
+# 	""" Supported fonts and styles. """
+# 	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='map_fonts')
+# 	style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='map_styles')
+# 	enabled = models.BooleanField(default=True)
+# 	class Meta:
+# 		ordering = ['font', 'style']
+# 	def __str__(self):
+# 		return self.font.font_name
 
 
 ## Whisper supported languages
@@ -90,16 +90,16 @@ class Language(models.Model):
 		return f"{self.language_name} ({self.language_code.upper()})"
 
 
-class UserLanguageFont(models.Model):
+class LanguageFontUser(models.Model):
 	"""Per-user caption font override for a language; falls back to Language.font when unset."""
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='language_fonts')
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='user_fonts')
-	font = models.ForeignKey(Font, on_delete=models.PROTECT, related_name='user_language_fonts')
+	font = models.ForeignKey(Font, on_delete=models.PROTECT, related_name='language_font_users')
 
 	class Meta:
 		ordering = ['language__language_name']
 		constraints = [
-			models.UniqueConstraint(fields=['owner', 'language'], name='unique_user_language_font'),
+			models.UniqueConstraint(fields=['owner', 'language'], name='unique_language_font_user'),
 		]
 
 	def __str__(self):

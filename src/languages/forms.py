@@ -1,11 +1,11 @@
 from django import forms
 
-from .models import Font, Language, UserLanguageFont
+from .models import Font, Language, LanguageFontUser
 
 
-class UserLanguageFontForm(forms.ModelForm):
+class LanguageFontUserForm(forms.ModelForm):
 	class Meta:
-		model = UserLanguageFont
+		model = LanguageFontUser
 		fields = ['language', 'font']
 
 	def __init__(self, *args, **kwargs):

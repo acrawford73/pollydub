@@ -11,7 +11,7 @@
 
     <p>There is a default font for each language which is used for HardSub videos. You may choose a different font to render the subtitles.<br />Previews of the fonts can be seen on the <a href="{% url 'font-list' %}"><strong>Subtitle Fonts</strong></a> page.</p>
 
-    <p><a href="{% url 'user-language-font-create' %}" class="btn btn-primary">Change a Subtitle Font</a></p>
+    <p><a href="{% url 'language-font-user-create' %}" class="btn btn-primary">Change a Subtitle Font</a></p>
 
     <div class="row">
       <div class="col-md-8">
@@ -29,9 +29,9 @@
             <tbody>
               {% for asset in assets %}
               <tr align="center">
-                <td align="left"><a href="{% url 'user-language-font-update' asset.id %}">{{ asset.language }}</a></td>
+                <td align="left"><a href="{% url 'language-font-user-update' asset.id %}">{{ asset.language }}</a></td>
                 <td>{{ asset.font }}</td>
-                <td><a href="{% url 'user-language-font-delete' asset.id %}">Remove</a></td>
+                <td><a href="{% url 'language-font-user-delete' asset.id %}">Remove</a></td>
               </tr>
               {% empty %}
               <tr align="center">
