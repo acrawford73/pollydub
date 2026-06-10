@@ -14,9 +14,9 @@ class LanguageAdmin(admin.ModelAdmin):
 
 @admin.register(Font)
 class FontAdmin(admin.ModelAdmin):
-	list_display = ['font_name', 'style', 'enabled']
+	list_display = ['font_name', 'font_style__style', 'enabled']
 	search_fields = ['font_name']
-	list_filter = ['style', 'enabled']
+	list_filter = ['font_style__style', 'enabled']
 	class Meta:
 		model = Font
 
