@@ -1,7 +1,8 @@
-from .models import LanguageFontUser
+from .models import Language, LanguageFontUser, Font
 
 
 def get_font_name_for_user(user, language):
+	""" Get the user's subtitle font override if available, otherwise return the language's font. """
 	if user is not None:
 		override = LanguageFontUser.objects.filter(owner=user, language=language).select_related('font').first()
 		if override:
