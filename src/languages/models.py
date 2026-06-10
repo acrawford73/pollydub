@@ -95,11 +95,12 @@ class LanguageFontUser(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='language_fonts')
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='user_fonts')
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, related_name='language_font_users')
+	# font_style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='language_font_users')
 
 	class Meta:
 		ordering = ['language__language_name']
 		constraints = [
-			models.UniqueConstraint(fields=['owner', 'language', 'style'], name='unique_language_font_user'),
+			models.UniqueConstraint(fields=['owner', 'language', 'font'], name='unique_language_font_user'),
 		]
 
 	def __str__(self):
