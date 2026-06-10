@@ -7,6 +7,8 @@
 
 <hr style="width:100%;margin-left:0">
 
+<p>Select one or more languages:</p>
+
 {% if asset.translations_count > 0 %}
 	{% if dub_form.has_rows %}
 		<form method="post" action="{% url 'dub-queue' asset.id %}">

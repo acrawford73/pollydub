@@ -16,7 +16,7 @@ class ContentTypeAdmin(admin.ModelAdmin):
 class MediaAdmin(admin.ModelAdmin):
 	list_display = ['title', 'media_type', 'original_language', 'created', 'status']
 	search_fields = ['title', 'owner__email', 'last_error']
-	list_filter = ['status', 'media_type', 'original_language']
+	list_filter = ['status', 'media_type', 'original_language', 'owner__email']
 	readonly_fields = ['id', 'media_file', 'file_name', 'file_size', 
 		'audio_file', 'media_type', 'metadata', 'checksum_sha256',
 		'last_error', 'created', 'updated']
