@@ -6,7 +6,7 @@ from custom_auth.owner import OwnerListView, OwnerCreateView, OwnerUpdateView, O
 
 from .models import Language, LanguageFontUser, Font
 
-from .forms import UserLanguageFontForm
+from .forms import LanguageFontUserForm
 
 
 def initial_language_english():
