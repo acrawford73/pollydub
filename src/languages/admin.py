@@ -38,11 +38,12 @@ class FontStyleAdmin(admin.ModelAdmin):
 # 		model = FontMap
 
 
-@admin.register(UserLanguageFont)
+@admin.register(LanguageFontUser)
 class LanguageFontUserAdmin(admin.ModelAdmin):
+	""" Per-user caption font override for a language; falls back to Language.font when unset. """
 	list_display = ['owner', 'language', 'font']
 	search_fields = ['owner__email', 'language__language_name', 'font__font_name']
 	list_filter = ['language', 'font']
 	class Meta:
-		model = UserLanguageFont
+		model = LanguageFontUser
 
