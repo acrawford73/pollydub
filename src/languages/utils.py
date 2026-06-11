@@ -6,7 +6,7 @@ def get_font_name_for_user(user, language):
 	if user is not None:
 		override = LanguageFontUser.objects.filter(owner=user, language=language).select_related('font').first()
 		if override:
-			return override.font.font_name
+			return f"{override.font.font_name} {override.font.font_style.style if override.font.font_style else ''}"
 	if language.font_id:
-		return language.font.font_name
+		return f"{language.font.font_name} {language.font.font_style.style if language.font.font_style else ''}"
 	return None
