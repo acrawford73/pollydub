@@ -23,7 +23,9 @@ class Font(models.Model):
 	"""
 	font_name = models.CharField(max_length=50, default="", null=False, blank=False, unique=True)
 	font_style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='font_styles')
+	font_size = models.IntegerField(default=24, null=False, blank=False, help_text='The subtitle font size in points.')
 	enabled = models.BooleanField(default=True)
+
 	class Meta:
 		ordering = ['font_name']
 	def __str__(self):
@@ -91,11 +93,15 @@ class Language(models.Model):
 
 
 class LanguageFontUser(models.Model):
-	"""Per-user caption font override for a language; falls back to Language.font when unset."""
+	"""
+	Per-user subtitle font override for a language.
+	Defaults to system Language.font when unset.
+	"""
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='language_fonts')
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='user_fonts')
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, related_name='language_font_users')
-	# font_style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='language_font_users')
+	font_style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='language_font_users')
+	font_size = models.IntegerField(default=24, null=False, blank=False, help_text='The subtitle font size in points.')
 
 	class Meta:
 		ordering = ['language__language_name']
@@ -104,4 +110,4 @@ class LanguageFontUser(models.Model):
 		]
 
 	def __str__(self):
-		return f"{self.owner} - {self.language} - {self.font}"
+		return f"{self.owner}, {self.language}, {self.font}, {self.font_size}"
