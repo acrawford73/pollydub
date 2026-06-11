@@ -14,7 +14,7 @@ class LanguageAdmin(admin.ModelAdmin):
 
 @admin.register(Font)
 class FontAdmin(admin.ModelAdmin):
-	list_display = ['font_name', 'font_style__style', 'enabled']
+	list_display = ['font_name', 'font_style__style', 'font_size', 'enabled']
 	search_fields = ['font_name']
 	list_filter = ['font_style__style', 'enabled']
 	class Meta:
@@ -40,10 +40,8 @@ class FontStyleAdmin(admin.ModelAdmin):
 
 @admin.register(LanguageFontUser)
 class LanguageFontUserAdmin(admin.ModelAdmin):
-	""" Per-user caption font override for a language; falls back to Language.font when unset. """
-	list_display = ['owner', 'language', 'font']
+	list_display = ['owner', 'language', 'font', 'font_style__style']
 	search_fields = ['owner__email', 'language__language_name', 'font__font_name']
-	list_filter = ['language', 'font']
+	list_filter = ['language', 'font', 'font_style__style']
 	class Meta:
 		model = LanguageFontUser
-
