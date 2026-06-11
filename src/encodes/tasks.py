@@ -33,21 +33,21 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 
-def create_srt_file(segments, file_path, language, user):
+def create_srt_file(segments, file_path, language, user_id):
 	"""
 	Create temporary SRT file for encode.
 	Args:
 		segments: Queryset or iterator of segments with 'idx', 'start', 'end', 'text' fields
 		file_path: Path to the temporary file to write to
 		language: Language instance or id for profanity phrase lookup
-		user: User for profanity filter setting
+		user_id: User for profanity filter setting
 	"""
 	segment_list = list(segments)
 	subtitles = "\r\n\r\n".join([
 		f"{segment['idx']}\r\n{format_ts(segment['start'])} --> {format_ts(segment['end'])}\r\n{segment['text'] or ''}"
 		for segment in segment_list
 	])
-	subtitles = apply_profanity_filter_to_text(subtitles, language, user)
+	subtitles = apply_profanity_filter_to_text(subtitles, language, user_id)
 	with open(file_path, 'w', encoding='utf-8') as f:
 		f.write(subtitles)
 

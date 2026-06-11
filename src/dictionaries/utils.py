@@ -11,14 +11,13 @@ logger = logging.getLogger('dictionaries')
 User = get_user_model()
 
 
-def get_profanity_filter_for_user(user):
-	if user is None:
+def get_profanity_filter_for_user(user_id):
+	if user_id is None:
 		return None
-	if not isinstance(user, User):
-		try:
-			user = User.objects.select_related('profile').get(pk=user)
-		except User.DoesNotExist:
-			return None
+	try:
+		user = User.objects.select_related('profile', 'profile__profanity_filter').get(pk=user_id)
+	except User.DoesNotExist:
+		return None
 	try:
 		profile = user.profile
 	except ObjectDoesNotExist:
@@ -172,14 +171,14 @@ def apply_dictionary_to_words(words, entries):
 	return result
 
 
-def apply_profanity_filter_to_text(text, language, user):
+def apply_profanity_filter_to_text(text, language, user_id):
 	""" Apply profanity filter to text. 
 	Args:
 		text: Text to filter
 		language: Language instance or id for profanity phrase lookup
-		user: User instance for profanity filter settings
+		user_id: User id for profanity filter settings
 	"""
-	profanity_filter = get_profanity_filter_for_user(user)
+	profanity_filter = get_profanity_filter_for_user(user_id)
 	
 	if profanity_filter is None:
 		return text
@@ -187,10 +186,10 @@ def apply_profanity_filter_to_text(text, language, user):
 	try:
 		phrases = list(ProfanityPhrase.objects.filter(language=language).values_list('phrase', flat=True))
 	except Exception as e:
-		logger.warning(f"Missing profanity phrases for language={language.language_code}, user={user.id}, error='{e}'")
+		logger.warning(f"Missing profanity phrases for language={language.language_code}, user={user_id}, error='{e}'")
 		return text
 	
-	logger.info(f"Applying profanity filtering to text: format='{profanity_filter.filter_type}', language={language.language_code}, user={user.id}")
+	logger.info(f"Applying profanity filtering to text: format='{profanity_filter.filter_type}', language={language.language_code}, user={user_id}")
 
 	# Longest phrases first so "word1 word2" is matched before "word1".
 	phrases.sort(key=lambda phrase: (-len(phrase), phrase))
