@@ -44,10 +44,10 @@ File formats: SRT, VTT, Text, Word.</p>
 				{% endif %}
 			</div>
 			<div>
-				Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a>
+				Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a><br />
 				Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a><br />
 				SRT: <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-download' t.id %}">Download</a><br />
-				VTT: <a href="{% url 'translation-download-vtt' t.id %}">Download</a><br />
+				VTT: <a href="{% url 'translation-download-vtt' t.id %}">Download</a>
 			</div>
 		</div>
 	</div>
