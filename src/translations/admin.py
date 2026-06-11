@@ -5,10 +5,10 @@ from .models import WhisperModel, ArgosModel
 
 @admin.register(Translation)
 class TranslationAdmin(admin.ModelAdmin):
-	list_display = ['media__title', 'media__original_language', 'target_language', 'created_at', 'status']
+	list_display = ['media__title', 'status', 'media__original_language', 'target_language', 'owner__email', 'created_at']
 	search_fields = ['media__title', 'owner__email', 'last_error']
 	list_filter = ['status', 'target_language']
-	readonly_fields = ['id', 'media', 'target_language', 'started_at', 'finished_at', 
+	readonly_fields = ['id', 'owner', 'media', 'target_language', 'started_at', 'finished_at', 
 		'created_at', 'updated_at', 'runtime', 'status', 'last_error']
 	class Meta:
 		model = Translation

@@ -21,10 +21,10 @@ class ArgosTranslator:
 
 		try:
 			translated_text = translate.translate(text, source_lang_code, target_lang_code)
-			logger.debug(f"Argos translated: text='{text}', translated_text='{translated_text}', source_lang={source_lang_code}, target_lang={target_lang_code}, media={media_id}, user={user_id}")
+			logger.debug(f"Argos translated: text='{text}', translated_text='{translated_text}', original_language={source_lang_code}, target_language={target_lang_code}, media={media_id}, user={user_id}")
 			return translated_text
 		except Exception as e:
-			logger.error(f"Argos translation error: text='{text}', media={media_id}, user={user_id}, error='{e}'")
+			logger.error(f"Argos translation error: text='{text}', original_language={source_lang_code}, target_language={target_lang_code}, media={media_id}, user={user_id}, error='{e}'")
 			return None
 
 
@@ -40,8 +40,8 @@ class ArgosTranslatorText:
 
 		try:
 			translated_text = translate.translate(text, source_lang_code, target_lang_code)
-			logger.debug(f"Argos translated text: text='{text}', translated_text='{translated_text}', source_lang={source_lang_code}, target_lang={target_lang_code}, user={user_id}")
+			logger.debug(f"Argos translated text: text='{text}', translated_text='{translated_text}', original_language={source_lang_code}, target_language={target_lang_code}, user={user_id}")
 			return translated_text
 		except Exception as e:
-			logger.error(f"Argos translation error: text='{text}', user={user_id}, error='{e}'")
+			logger.error(f"Argos translation error: text='{text}', original_language={source_lang_code}, target_language={target_lang_code}, user={user_id}, error='{e}'")
 			return None

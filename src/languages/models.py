@@ -100,7 +100,7 @@ class LanguageFontUser(models.Model):
 	class Meta:
 		ordering = ['language__language_name']
 		constraints = [
-			models.UniqueConstraint(fields=['owner', 'language', 'font'], name='unique_language_font_user'),
+			models.UniqueConstraint(fields=['owner', 'language'], name='unique_language_user'),
 		]
 
 	def __str__(self):

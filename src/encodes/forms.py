@@ -36,8 +36,9 @@ class EncodeSelectTranscriptionForm(forms.Form):
 class EncodeSelectTranslationForm(forms.Form):
 	"""
 	Form for selecting target language(s) to encode from completed translations.
-	Rendered as checkboxes in the Encodes tab. HardSub and SoftSub accept one
-	language; MultiSub requires two or more.
+	Rendered as checkboxes in the Encodes tab. 
+	HardSub and SoftSub accept one language.
+	MultiSub requires two or more languages.
 	"""
 	language = forms.ModelMultipleChoiceField(
 		queryset=Language.objects.none(),
@@ -58,6 +59,39 @@ class EncodeSelectTranslationForm(forms.Form):
 			self.fields['language'].queryset = Language.objects.filter(
 				id__in=language_ids,
 			).order_by('language_name')
+		self.helper = FormHelper()
+		self.helper.form_method = 'post'
+		self.helper.add_input(Submit('submit', 'Create Video'))
+
+	@property
+	def has_language_choices(self):
+		return self.fields['language'].queryset.exists()
+
+
+class EncodeSelectTranslationDubForm(forms.Form):
+	"""
+	Form for selecting target language(s) to encode from completed translations with a dubbed audio.
+	Rendered as checkboxes in the Encodes tab. 
+	HardSub and SoftSub accept one language.
+	MultiSub requires two or more languages.
+	"""
+	language = forms.ModelMultipleChoiceField(
+		queryset=Language.objects.none(),
+		required=True,
+		label='Translation languages',
+		widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
+		error_messages={'required': 'Please choose one language for a HardSub or SoftSub.'},
+	)
+
+	def __init__(self, *args, media=None, dub=None, **kwargs):
+		super().__init__(*args, **kwargs)
+		if media is not None:
+			language_ids = {
+				translation.target_language_id
+				for translation in media.translations.all()
+				if translation.status == Translation.Status.COMPLETE
+			}
+			self.fields['language'].queryset = Language.objects.filter(id__in=language_ids).order_by('language_name')
 		self.helper = FormHelper()
 		self.helper.form_method = 'post'
 		self.helper.add_input(Submit('submit', 'Create Video'))

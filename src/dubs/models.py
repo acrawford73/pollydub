@@ -100,10 +100,10 @@ class Dub(models.Model):
 
 class DubType(models.Model):
 	""" Model for storing dub type. """
-	type_name = models.CharField(max_length=50, default='', null=False, blank=False)
+	name = models.CharField(max_length=50, default='', null=False, blank=False)
 	description = models.TextField(default='', null=True, blank=True)
 
 	class Meta:
-		ordering = ['type_name']
+		ordering = ['name']
 	def __str__(self):
-		return self.type_name
+		return self.name

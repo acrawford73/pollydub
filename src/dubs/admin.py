@@ -4,9 +4,9 @@ from .models import Dub, Voice, DubType
 
 @admin.register(Dub)
 class DubAdmin(admin.ModelAdmin):
-	list_display = ['media__title', 'status', 'target_language', 'voice', 'created_at']
+	list_display = ['media__title', 'status', 'target_language', 'voice', 'owner__email', 'created_at']
 	search_fields = ['media__title', 'owner__email', 'last_error']
-	list_filter = ['status', 'owner__email']
+	list_filter = ['status']
 	readonly_fields = ['id', 'owner', 'media', 'dub_file', 'target_language', 'voice', 'metadata', 
 	'checksum_sha256', 'started_at', 'finished_at', 'created_at', 'updated_at', 
 		'runtime', 'last_error']
@@ -25,8 +25,8 @@ class VoiceAdmin(admin.ModelAdmin):
 
 @admin.register(DubType)
 class DubTypeAdmin(admin.ModelAdmin):
-	list_display = ['type_name']
-	search_fields = ['type_name']
-	list_filter = ['type_name']
+	list_display = ['name']
+	search_fields = ['name']
+	list_filter = ['name']
 	class Meta:
 		model = DubType

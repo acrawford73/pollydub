@@ -4,4 +4,4 @@ description: Apply Whisper best practices across all task files in the Django pr
 globs: **/*.*
 ---
 - The Whisper device is CPU.
-- GPUs devices are not used at this time.
+- GPU devices are not used at this time.

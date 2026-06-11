@@ -2,7 +2,7 @@
 
 <br />
 <h5>Transcribe</h5>
-<p>Only one Transcription is prepared in its original language.<br /><strong>File formats:</strong> SRT, VTT, Text, Word.</p>
+<p>Only one Transcription is prepared in its original language.<br />File formats: SRT, VTT, Text, Word.</p>
 
 <hr style="width:100%;margin-left:0">
 
@@ -37,11 +37,10 @@
 				{% endif %}
 			</div>
 			<div>
+				Word: <a href="{% url 'transcription-download-docx' c.id %}">Download</a>
+				Text: <a href="{% url 'transcription-detail-text' c.id %}">View</a> | <a href="{% url 'transcription-download-text' c.id %}">Download</a><br />
 				SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />
 				VTT: <a href="{% url 'transcription-download-vtt' c.id %}">Download</a><br />
-				Text: <a href="{% url 'transcription-detail-text' c.id %}">View</a> | <a href="{% url 'transcription-download-text' c.id %}">Download</a><br />
-				<!-- CSV: <a href="{% url 'transcription-download-csv' c.id %}">Download</a><br /> -->
-				Word: <a href="{% url 'transcription-download-docx' c.id %}">Download</a>
 			</div>
 		</div>
 		{% if asset.status == "Failed" or asset.status == "Ready" %}

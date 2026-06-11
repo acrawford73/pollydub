@@ -4,7 +4,7 @@
 <h5>Translate</h5>
 <p>Many Translations can be made from the original transcription. The translation can be from English to Foreign, or Foreign to English.<br />
 For the list of supported languages, see the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page.<br />
-<strong>File formats:</strong> SRT, VTT, Text, Word.</p>
+File formats: SRT, VTT, Text, Word.</p>
 
 <hr style="width:100%;margin-left:0">
 
@@ -44,10 +44,10 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 				{% endif %}
 			</div>
 			<div>
+				Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a>
+				Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a><br />
 				SRT: <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-download' t.id %}">Download</a><br />
 				VTT: <a href="{% url 'translation-download-vtt' t.id %}">Download</a><br />
-				Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a><br />
-				Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a>
 			</div>
 		</div>
 	</div>

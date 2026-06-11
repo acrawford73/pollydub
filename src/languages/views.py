@@ -69,6 +69,11 @@ class LanguageFontUserCreateView(OwnerCreateView):
 		initial.update(initial_language_english())
 		return initial
 
+	def get_form_kwargs(self):
+		kwargs = super().get_form_kwargs()
+		kwargs['owner'] = self.request.user
+		return kwargs
+
 	def get_success_url(self):
 		return reverse_lazy('language-font-user-list')
 
@@ -83,6 +88,11 @@ class LanguageFontUserUpdateView(OwnerUpdateView):
 	form_class = LanguageFontUserForm
 	template_name = 'languages/languagefontuser_form.html'
 	context_object_name = 'asset'
+
+	def get_form_kwargs(self):
+		kwargs = super().get_form_kwargs()
+		kwargs['owner'] = self.request.user
+		return kwargs
 
 	def get_success_url(self):
 		return reverse_lazy('language-font-user-list')

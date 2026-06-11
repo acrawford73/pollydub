@@ -25,7 +25,7 @@ from translations.models import Translation
 from languages.models import Language
 
 from celery import chain
-from .tasks import encode_caption_task, calculate_checksum_task
+from .tasks import encode_caption_task, encode_caption_dub_task, calculate_checksum_task
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 
@@ -41,6 +41,8 @@ def redirect_encode_form_errors(request, media, form):
 			messages.error(request, error)
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
+
+#  Functions supporting encoding from translations
 
 def queue_translation_encode(request, pk, subtitle_type):
 	"""Validate language selection and queue a translation encode task."""
@@ -67,7 +69,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 
-def queue_translation_multisub_encode(request, pk):
+def queue_translation_encode_multisub(request, pk):
 	"""Validate language selection and queue a multi-subtitle translation encode task."""
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
 	multisub_min_message = 'Please select at least two languages or more for a MultiSub.'
@@ -95,6 +97,63 @@ def queue_translation_multisub_encode(request, pk):
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 
+def queue_translation_encode_dub(request, pk, subtitle_type, dub, dub_type):
+	"""Validate language selection and queue a translation encode task."""
+	media = get_object_or_404(Media, pk=pk, owner=request.user)
+	form = EncodeSelectTranslationDubForm(request.POST, media=media)
+	if not form.is_valid():
+		return redirect_encode_form_errors(request, media, form)
+
+	languages = form.cleaned_data['language']
+	dub_type = form.cleaned_data['dub_type']
+
+	if len(languages) != 1:
+		messages.error(request, 'Select only one language for HardSubs or SoftSubs.')
+		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
+	lang = languages[0]
+	stt_type = Encode.SttType.TRANSLATION
+
+	chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
+	
+	logger.debug(
+		f"EncodeQueueTranslationDubView, encode task queued: subtitle_type={subtitle_type}, "
+		f"target_language={lang.language_code.upper()}, dub={dub.id}, dub_type={dub_type}, media={media.id}, user={request.user.id}"
+	)
+	# messages.success(request, f'Queued {subtitle_type} encode for {lang}.')
+	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
+
+def queue_translation_encode_multisub_dub(request, pk, dub, dub_type):
+	"""Validate language selection and queue a multi-subtitle translation encode task."""
+	media = get_object_or_404(Media, pk=pk, owner=request.user)
+	multisub_min_message = 'Please select at least two languages or more for a MultiSub.'
+	if len(request.POST.getlist('language')) < 2:
+		messages.error(request, multisub_min_message)
+		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
+	form = EncodeSelectTranslationForm(request.POST, media=media)
+	if not form.is_valid():
+		return redirect_encode_form_errors(request, media, form)
+
+	languages = form.cleaned_data['language']
+	if len(languages) < 2:
+		messages.error(request, multisub_min_message)
+		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+	language_ids = [lang.id for lang in languages]
+	stt_type = Encode.SttType.TRANSLATION
+	subtitle_type = Encode.SubtitleType.MULTISUB
+
+	chain(encode_caption_dub_task.s(media.id, dub.id, stt_type, subtitle_type, language_ids), calculate_checksum_task.s()).apply_async()
+
+	language_names = ', '.join(str(lang) for lang in languages)
+	logger.debug(f"EncodeQueueTranslationMultiSubDubView, encode task queued: subtitle_type={subtitle_type}, target_languages={language_names}, media={media.id}, user={request.user.id}")
+	# messages.success(request, f'Queued {subtitle_type} encode for {language_names}.')
+	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
+
+# Transcription: Subtitles only - done
+
 class EncodeQueueTranscriptionHardSubView(LoginRequiredMixin, View):
 	""" Encode video with captions from the selected Transcription. """
 	def get(self, request, pk):
@@ -116,8 +175,10 @@ class EncodeQueueTranscriptionSoftSubView(LoginRequiredMixin, View):
 		return redirect('media-detail', pk=media.id)
 
 
+# Translations: Subtitles only - done
+
 class EncodeQueueTranslationHardSubView(LoginRequiredMixin, View):
-	""" Encode video with captions from the selected Translation. """
+	""" Encode video with captions and dubsfrom the selected Translation. """
 	subtitle_type = Encode.SubtitleType.HARDSUB
 
 	def get(self, request, pk):
@@ -143,7 +204,7 @@ class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
 	Encode video with subtitles from multiple languages.
 	Allows user to select which subtitle language to display.
 	This feature is only available for English to Foreign translations.
-	The user can select which subtitle language to display in their video player.
+	The user can select which subtitle languages to display in their video player.
 	This is a great way to bundle subtitles for multiple languages into a single video.
 	Uses ffmpeg.py: encode_multisub()
 	"""
@@ -151,7 +212,43 @@ class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		return queue_translation_multisub_encode(request, pk)
+		return queue_translation_encode_multisub(request, pk)
+
+
+# Translations: Subtitles and Dubs - work in progress
+
+class EncodeQueueTranslationHardSubDubView(LoginRequiredMixin, View):
+	""" Encode video with captions from the selected Translation. """
+	subtitle_type = Encode.SubtitleType.HARDSUB
+
+	def get(self, request, pk):
+		return redirect('media-detail', pk=pk)
+
+	def post(self, request, pk):
+		return queue_translation_encode_dub(request, pk, self.subtitle_type)
+
+
+class EncodeQueueTranslationSoftSubDubView(LoginRequiredMixin, View):
+	""" Encode video with subtitles and dubs from the selected Translation. """
+	subtitle_type = Encode.SubtitleType.SOFTSUB
+
+	def get(self, request, pk):
+		return redirect('media-detail', pk=pk)
+
+	def post(self, request, pk):
+		return queue_translation_encode_dub(request, pk, self.subtitle_type)
+
+
+class EncodeQueueTranslationMultiSubDubView(LoginRequiredMixin, View):
+	""" Encode video with subtitles and dubs from multiple languages and dubs. """
+	def get(self, request, pk):
+		return redirect('media-detail', pk=pk)
+
+	def post(self, request, pk):
+		return queue_translation_encode_multisub_dub(request, pk)
+
+
+###
 
 
 class EncodeListView(OwnerListView):
@@ -209,7 +306,7 @@ class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
 	""" Return encode status as JSON. """
 	def get(self, request, pk):
 	# For a real app???, you can store progress events in Redis keyed by media id.
-	# Change this to use Redis cache instead of database queries
+	# Change this to use Redis cache instead of database queries!
 
 		try:
 			encode = Encode.objects.get(pk=pk, owner=request.user)

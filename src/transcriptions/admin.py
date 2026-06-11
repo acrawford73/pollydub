@@ -4,7 +4,7 @@ from .models import Transcription, AlignmentModel
 
 @admin.register(Transcription)
 class TranscriptionAdmin(admin.ModelAdmin):
-	list_display = ['media__title', 'owner__email', 'original_language', 'created_at', 'status']
+	list_display = ['media__title', 'status', 'original_language', 'owner__email', 'created_at']
 	search_fields = ['media__title', 'owner__email', 'last_error']
 	list_filter = ['status', 'original_language']
 	readonly_fields = ['id', 'media', 'owner', 'original_language', 'created_at', 
