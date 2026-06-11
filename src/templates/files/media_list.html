@@ -56,7 +56,7 @@
                   {% if asset.media_type == "video" %}
                     {{ asset.media_type|capfirst }} 🎬
                   {% else %}
-                    >{{ asset.media_type|capfirst }} 🔊
+                    {{ asset.media_type|capfirst }} 🔊
                   {% endif %}
                 </td>
                 <td align="left">{{ asset.metadata.duration|duration_format }}</td>
