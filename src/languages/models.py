@@ -100,7 +100,7 @@ class LanguageFontUser(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='language_fonts')
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='user_fonts')
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, related_name='language_font_users')
-	font_style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='language_font_users')
+	font_style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='language_font_style_users')
 	font_size = models.IntegerField(default=24, null=False, blank=False, help_text='The subtitle font size in points.')
 
 	class Meta:
