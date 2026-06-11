@@ -31,7 +31,7 @@
     <div class="row">
 
       <!-- Transcriptions -->
-      <div class="col-md-4">
+      <div class="col-md-6">
         <h5>Transcription</h5>
         {% for c in asset.captions.all %}
           <strong>Language: </strong>{{ c.original_language }}<br />
@@ -66,7 +66,7 @@
       <!-- Translations -->
       <!-- If media is transcribed, show the translation section -->
       {% if asset.captions.all.count > 0 %}
-      <div class="col-md-4">
+      <div class="col-md-6">
         <h5>Translation</h5>
 
         {% for t in asset.translations.all %}
@@ -114,7 +114,7 @@
       <!-- Only show the video encode section for transcribed media -->
       <!-- Subtitling video options are shown whether media is transcribed or translated -->
       {% if asset.media_type == "video" and asset.captions.all.count > 0 %}
-      <div class="col-md-4">
+      <div class="col-md-6">
         <h5>Videos</h5>
           {% for e in asset.encodes.all %}
             <strong>Language: </strong>{{ e.target_language }}<br />
@@ -144,7 +144,7 @@
           {% endif %}
       </div>
       {% else %}
-        <div class="col-md-4">&nbsp;</div>
+        <div class="col-md-6">&nbsp;</div>
       {% endif %}
     <!-- end row -->
     </div>
