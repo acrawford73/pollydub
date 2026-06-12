@@ -9,11 +9,10 @@ import asyncio
 
 from django.conf import settings
 
-# from ollama import generate, GenerateResponse, GenerateResponseFormat
 import ollama as ollama_api
 
 
-logger = logging.getLogger('ollama')
+logger = logging.getLogger('ollamaai')
 
 
 OLLAMA_MODEL = settings.OLLAMA_MODEL

@@ -18,7 +18,7 @@ from .models import Summary, Keyword
 from .utils import generate_summary, combine_text
 
 
-logger = logging.getLogger('ollama')
+logger = logging.getLogger('ollamaai')
 
 
 

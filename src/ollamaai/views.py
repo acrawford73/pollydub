@@ -19,7 +19,7 @@ from .tasks import ollama_summary_task
 
 from .forms import OllamaSummarySelectLanguageForm
 
-logger = logging.getLogger('dubs')
+logger = logging.getLogger('ollamai')
 
 
 class OllamaSummaryCreateView(OwnerCreateView):
