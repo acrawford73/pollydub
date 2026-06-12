@@ -14,10 +14,13 @@ User = get_user_model()
 def get_profanity_filter_for_user(user_id):
 	if user_id is None:
 		return None
-	try:
-		user = User.objects.select_related('profile', 'profile__profanity_filter').get(pk=user_id)
-	except User.DoesNotExist:
-		return None
+	if isinstance(user_id, User):
+		user = user_id
+	else:
+		try:
+			user = User.objects.select_related('profile', 'profile__profanity_filter').get(pk=user_id)
+		except User.DoesNotExist:
+			return None
 	try:
 		profile = user.profile
 	except ObjectDoesNotExist:
@@ -176,7 +179,7 @@ def apply_profanity_filter_to_text(text, language, user_id):
 	Args:
 		text: Text to filter
 		language: Language instance or id for profanity phrase lookup
-		user_id: User id for profanity filter settings
+		user_id: User instance or id for profanity filter settings
 	"""
 	profanity_filter = get_profanity_filter_for_user(user_id)
 	
