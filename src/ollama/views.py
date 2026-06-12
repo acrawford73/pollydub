@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 
-from custom_auth.owner import OwnerCreateView, OwnerDeleteView, OwnerFormView
+from custom_auth.owner import OwnerCreateView, OwnerDetailView, OwnerDeleteView, OwnerFormView
 
 from .models import Summary
 
@@ -32,7 +32,7 @@ class OllamaSummaryCreateView(OwnerCreateView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related('owner', 'media', 'language')
+		qs = qs.select_related('owner', 'transcription', 'language')
 		return qs
 
 	def form_valid(self, form):
@@ -59,7 +59,7 @@ class OllamaSummaryDetailView(OwnerDetailView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related('owner', 'media', 'language')
+		qs = qs.select_related('owner', 'transcription', 'language')
 		return qs
 	
 	def get_context_data(self, **kwargs):
@@ -80,7 +80,7 @@ class OllamaSummaryStatusView(LoginRequiredMixin, View):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related('owner', 'media', 'language')
+		qs = qs.select_related('owner', 'transcription', 'language')
 		return qs
 
 	def get_context_data(self, **kwargs):
@@ -101,7 +101,7 @@ class OllamaSummaryDeleteView(OwnerDeleteView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		qs = qs.select_related('owner', 'media', 'language')
+		qs = qs.select_related('owner', 'transcription', 'language')
 		return qs
 	
 	def get_context_data(self, **kwargs):
