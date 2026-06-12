@@ -75,3 +75,11 @@ def generate_summary(text):
 
 	return summary, keywords
 
+
+
+def combine_text(transcription_text):
+	""" Combine the transcription text into a single string. """
+	text = ""
+	for segment in transcription_text:
+		text += segment.text
+	return text
