@@ -155,7 +155,7 @@ INSTALLED_APPS = [
 	'transcriptions',
 	'translations',
 	'uploads',
-	'ollama',
+	'ollamaai',
 ]
 
 

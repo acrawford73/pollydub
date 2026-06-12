@@ -12,6 +12,7 @@ from django.conf import settings
 # from ollama import generate, GenerateResponse, GenerateResponseFormat
 import ollama as ollama_api
 
+
 logger = logging.getLogger('ollama')
 
 

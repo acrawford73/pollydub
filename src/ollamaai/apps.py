@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class OllamaConfig(AppConfig):
+class OllamaAIConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'ollama'
+    name = 'ollamaai'
