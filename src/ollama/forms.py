@@ -1,7 +1,6 @@
 from django import forms
 
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Submit
 
 from .models import Summary
 from languages.models import Language
@@ -35,7 +34,6 @@ class OllamaSummarySelectLanguageForm(forms.ModelForm):
 		super().__init__(*args, **kwargs)
 		self.helper = FormHelper()
 		self.helper.form_method = "post"
-		self.helper.add_input(Submit("submit", "Start Summary"))
 		self.fields['language'].queryset = Language.objects.filter(enabled=True).order_by('language_name')
 		self.fields['language'].widget.attrs.update({'class': 'form-select'})
 		if not self.is_bound:
