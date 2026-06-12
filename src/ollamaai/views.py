@@ -56,6 +56,7 @@ class OllamaSummaryCreateView(OwnerCreateView):
 		summary.save()
 
 		ollama_summary_task.delay(self.media.id, self.request.user.id, transcription.id)
+		messages.success(self.request, "Summary task queued. Please check back later.")
 		logger.debug(f"OllamaSummaryCreateView, summary task queued: media={self.media.id}, transcription={transcription.id}, user={self.request.user.id}")
 		return redirect('media-detail', pk=self.media.pk)
 

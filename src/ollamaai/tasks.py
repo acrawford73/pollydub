@@ -48,15 +48,17 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 	started_at = timezone.now()
 
 	summary, keywords = generate_summary(combined_text)
-	
+	summary_text = summary.get('summary')
+	keywords = keywords.get('keywords')
+
 	finished_at = timezone.now()
 	runtime = (finished_at - started_at).total_seconds()
 
-	if not summary:
+	if not summary_text:
 		logger.error(f"Ollama summary not returned for media: media={media_id}, user={user_id}")
 		last_error = f"Ollama summary not returned for media: media={media_id}, user={user_id}"
 	else:
-		logger.debug(f"Summary: {summary}")
+		logger.debug(f"Summary: {summary_text}")
 
 	if not keywords:
 		logger.error(f"Ollama keywords not returned for media: media={media_id}, user={user_id}")
@@ -64,10 +66,13 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 	else:
 		logger.debug(f"Keywords: {keywords}")
 
-	if not summary and not keywords:
+	if not summary_text and not keywords:
 		logger.error(f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}")
 		last_error = f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}"
 		return RuntimeError(f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}")
+
+	logger.debug(f"Summary: {summary_text}, media={media_id}, user={user_id}")
+	logger.debug(f"Keywords: {keywords}, media={media_id}, user={user_id}")
 
 	# using atomic transaction save the summary and keywords records
 	try:
@@ -79,7 +84,7 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 				.first()
 			)
 			if summary:
-				summary.summary_text = summary
+				summary.summary_text = summary_text
 				summary.language = transcription.original_language
 				summary.owner = transcription.owner
 				summary.started_at = started_at
@@ -101,7 +106,7 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 				summary = Summary.objects.create(
 					transcription=transcription,
 					owner=transcription.owner,
-					summary_text=summary.summary_text,
+					summary_text=summary_text,
 					language=transcription.original_language,
 					started_at=started_at,
 					finished_at=finished_at,
