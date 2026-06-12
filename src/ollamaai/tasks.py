@@ -80,7 +80,7 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 			)
 			if summary:
 				summary.summary_text = summary
-				summary.language = language
+				summary.language = transcription.original_language
 				summary.owner = transcription.owner
 				summary.started_at = started_at
 				summary.finished_at = finished_at
@@ -102,7 +102,7 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 					transcription=transcription,
 					owner=transcription.owner,
 					summary_text=summary.summary_text,
-					language=language,
+					language=transcription.original_language,
 					started_at=started_at,
 					finished_at=finished_at,
 					runtime=runtime,
