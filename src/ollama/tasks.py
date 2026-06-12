@@ -15,7 +15,7 @@ from files.models import Media
 from transcriptions.models import Transcription
 from .models import Summary, Keyword
 
-from .import utils
+from .utils import generate_summary, combine_text
 
 
 logger = logging.getLogger('ollama')
@@ -42,12 +42,12 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 		return RuntimeError(f"No transcription text found for media: media={media_id}, user={user_id}")
 	
 	# join all the segments so that they form sentences
-	combined_text = utils.combine_text(transcription_text)
+	combined_text = combine_text(transcription_text)
 	
 	# Generate a summary for the combined text
 	started_at = timezone.now()
 
-	summary, keywords = utils.generate_summary(combined_text)
+	summary, keywords = generate_summary(combined_text)
 	
 	finished_at = timezone.now()
 	runtime = (finished_at - started_at).total_seconds()
