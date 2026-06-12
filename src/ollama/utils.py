@@ -9,8 +9,7 @@ import asyncio
 
 from django.conf import settings
 
-from ollama import AsyncClient
-from ollama import generate, chat, GenerateResponse, GenerateResponseFormat
+from ollama import generate, GenerateResponse, GenerateResponseFormat
 
 logger = logging.getLogger('ollama')
 
