@@ -12,7 +12,9 @@ from django.core.files import File
 from django.db import transaction
 
 from files.models import Media
+from transcriptions.models import Transcription
 from .models import Summary, Keyword, SummaryKeyword
+
 from .import utils
 
 logger = logging.getLogger('ollama')
@@ -27,22 +29,22 @@ class BaseTaskWithRetry(Task):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def ollama_summary_task(self, media_id, user_id):
+def ollama_summary_task(self, media_id, user_id, transcription_id):
 	""" Generate a summary for transcription text using Ollama. """
 
 	# Get the transcription text for the media
-	transcription = Transcription.objects.select_related('owner', 'original_language').get(media=media_id, owner=user_id)
-	transcription_text = transcription.transcription_segments.all()
+	transcription = Transcription.objects.select_related('owner', 'original_language').get(pk=transcription_id)
+	transcription_text = transcription.transcription_segments.all().values_list('text', flat=True)
 	
 	# join all the segments so that they form sentences
 	sentence_groups = group_segments_into_sentences(transcription_text)
 	transcription_text = " ".join([group["text"] for group in sentence_groups if group["text"].strip()])
-	if not transcription_text.strip():
+	if not transcription_text:
 		logger.error(f"No transcription text found for media: media={media_id}, user={user_id}")
 		return None
 	
 	# Generate a summary for the transcription text
-	summary, keywords = ollama.generate_summary(transcription_text)
+	summary, keywords = utils.generate_summary(transcription_text)
 
 	if not summary.strip():
 		logger.error(f"No summary found for media: media={media_id}, user={user_id}")
@@ -53,7 +55,7 @@ def ollama_summary_task(self, media_id, user_id):
 		with transaction.atomic():
 			summary = (
 				Summary.objects.select_for_update()
-				.filter(media=media_id, owner=user_id)
+				.filter(transcription=transcription, owner=user_id)
 				.order_by("-updated_at")
 				.first()
 			)
@@ -63,13 +65,13 @@ def ollama_summary_task(self, media_id, user_id):
 				summary.save()
 			else:
 				summary = Summary.objects.create(
-					media=media_id,
+					transcription=transcription,
 					owner=user_id,
-					summary_text=summary,
+					summary_text=summary.summary_text,
 					language=language,
 				)
 			
-			Summary.objects.filter(media=media).exclude(pk=summary.pk).delete()
+			Summary.objects.filter(transcription=transcription).exclude(pk=summary.pk).delete()
 
 			Keyword.objects.filter(summary=summary).delete()
 

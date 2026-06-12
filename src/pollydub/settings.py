@@ -83,8 +83,7 @@ else:
 	X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 
-### EMAIL
-
+### TODO: EMAIL
 # EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 # EMAIL_HOST = 'email-host.com'
 # EMAIL_PORT = 587
@@ -93,7 +92,7 @@ else:
 # EMAIL_HOST_PASSWORD = 'email-password'
 
 
-### USER AUTHENTICATION
+### USER AUTHENTICATIONS
 SITE_ID = int(config('SITE_ID'))
 AUTH_USER_MODEL = 'custom_auth.User'
 ACCOUNT_ACTIVATION_DAYS = None
@@ -178,7 +177,7 @@ MIDDLEWARE = [
 ROOT_URLCONF = 'pollydub.urls'
 
 ### Default primary key field type
-# https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
+# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
@@ -204,7 +203,7 @@ WSGI_APPLICATION = 'pollydub.wsgi.application'
 
 
 ### DATABASE
-# https://docs.djangoproject.com/en/4.2/ref/settings/#databases
+# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 DATABASES = {
 	'default': {
 		'ENGINE': config('DB_ENGINE'),
@@ -223,7 +222,7 @@ DATABASES = {
 
 
 ### Password Validation
-# https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
+# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 AUTH_PASSWORD_VALIDATORS = [
 	{'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',},
 	{'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
@@ -243,7 +242,7 @@ PASSWORD_HASHERS = [
 
 
 ### INTERNATIONALIZATION
-# https://docs.djangoproject.com/en/4.2/topics/i18n/
+# https://docs.djangoproject.com/en/5.2/topics/i18n/
 LANGUAGE_CODE = 'en-us'
 USE_THOUSAND_SEPARATOR = False
 THOUSAND_SEPARATOR = ','
@@ -273,7 +272,7 @@ TIME_ZONE = config('DB_TIME_ZONE')
 USE_TZ = True
 
 
-# DigitalOcean Spaces configuration
+### CDN & DigitalOcean Spaces
 CDN_PROVIDER=config('CDN_PROVIDER')
 CDN_DOMAIN = config('DO_SPACES_CDN_ENDPOINT_URL', default=None)
 AWS_STORAGE_BUCKET_NAME = config('DO_SPACES_BUCKET')
@@ -290,7 +289,6 @@ UPLOAD_CLEANUP_HOURS = int(config('UPLOAD_CLEANUP_HOURS', default=24))
 CF_ZONE_ID=config('CF_ZONE_ID')
 CF_API_TOKEN=config('CF_API_TOKEN')
 
-# CDN & DigitalOcean Spaces
 if PRODUCTION_ENABLED == True:
 	from . import backends
 	CDN_CUSTOM_DOMAIN = config('CDN_CUSTOM_DOMAIN', default=None)
@@ -403,6 +401,11 @@ KOKORO_CONFIG_PATH = KOKORO_MODELS_PATH / config('KOKORO_CONFIG_FILE', default='
 KOKORO_WEIGHTS_PATH = KOKORO_MODELS_PATH / config('KOKORO_WEIGHTS_FILE', default='kokoro-v1_0.pth')
 KOKORO_SPEED = float(config('KOKORO_SPEED', default=1.0))
 
+### OLLAMA
+OLLAMA_MODEL = config('OLLAMA_MODEL', default='dolphin-llama3:8b')
+OLLAMA_HOST = config('OLLAMA_HOST', default='127.0.0.1')
+OLLAMA_API_URL = config('OLLAMA_API_URL', default='http://127.0.0.1:11434/api/generate')
+OLLAMA_API_KEY = config('OLLAMA_API_KEY', default='')
 
 ### STRIPE PAYMENTS
 STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY')

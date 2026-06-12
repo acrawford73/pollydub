@@ -1,5 +1,4 @@
 pushit
-.env
 .gitignore
 .git/
 logs/

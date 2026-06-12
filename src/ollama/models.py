@@ -8,9 +8,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
 
-
 from custom_auth.models import User
-from files.models import Media
+from transcriptions.models import Transcription
 from languages.models import Language
 
 
@@ -40,7 +39,7 @@ class Summary(models.Model):
 		FAILED = 'Failed'
 
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='ollama_summaries')
-	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='ollama_summaries')
+	transcription = models.ForeignKey(Transcription, on_delete=models.CASCADE, related_name='ollama_summaries')
 
 	summary_text = models.TextField(null=False, blank=False, help_text='The text to summarize.')
 	language = models.ForeignKey(Language, on_delete=models.CASCADE, null=True, blank=True)

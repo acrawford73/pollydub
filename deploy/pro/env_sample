@@ -121,6 +121,12 @@ WHISPER_MAX_AUDIO_SEGMENTS=20
 WHISPERX_ALIGN_MODELS_PATH=/home/ubuntu/models/whisperx
 ARGOS_MODELS_PATH=/home/django/models/argos
 
+# Ollama
+OLLAMA_MODEL=dolphin-llama3:8b
+OLLAMA_HOST=http://127.0.0.1:11434
+OLLAMA_API_URL=http://127.0.0.1:11434/api/generate
+OLLAMA_API_KEY=
+
 # Kokoro
 KOKORO_REPO_ID=hexgrad/Kokoro-82M
 KOKORO_MODELS_PATH=/home/django/models/kokoro

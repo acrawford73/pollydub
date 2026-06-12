@@ -71,16 +71,15 @@ Verify any of the installed models with a short translation.
 
 ```bash
 argos-translate --from en --to fr "Hello friend!"
-```
-
-The translation should be:
-
-```bash
 Bonjour ami!
 ```
 
 # IMPORTANT!
 
-Italian and Spanish models are newer, so download these from Google Drive.
+There are newer Italian and Spanish models available, so download these from Google Drive.
 
 [Argos Models on Google Drive](https://drive.google.com/drive/folders/11wxM3Ze7NCgOk_tdtRjwet10DmtvFu3i)
+
+# WARNING
+
+Argos Translate for Spanish to English is completely broken. Whisper translation must be used instead.
