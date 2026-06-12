@@ -41,15 +41,33 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 	transcription_text = " ".join([group["text"] for group in sentence_groups if group["text"].strip()])
 	if not transcription_text:
 		logger.error(f"No transcription text found for media: media={media_id}, user={user_id}")
-		return None
+		return RuntimeError(f"No transcription text found for media: media={media_id}, user={user_id}")
 	
 	# Generate a summary for the transcription text
-	summary, keywords = utils.generate_summary(transcription_text)
+	started_at = timezone.now()
 
-	if not summary.strip():
-		logger.error(f"No summary found for media: media={media_id}, user={user_id}")
-		return None
+	summary, keywords = utils.generate_summary(transcription_text)
 	
+	finished_at = timezone.now()
+	runtime = (finished_at - started_at).total_seconds()
+
+	if not summary:
+		logger.error(f"Ollama summary not returned for media: media={media_id}, user={user_id}")
+		last_error = f"Ollama summary not returned for media: media={media_id}, user={user_id}"
+	else:
+		logger.debug(f"Summary: {summary}")
+
+	if not keywords:
+		logger.error(f"Ollama keywords not returned for media: media={media_id}, user={user_id}")
+		last_error = f"Ollama keywords not returned for media: media={media_id}, user={user_id}"
+	else:
+		logger.debug(f"Keywords: {keywords}")
+
+	if not summary and not keywords:
+		logger.error(f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}")
+		last_error = f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}"
+		return RuntimeError(f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}")
+
 	# using atomic transaction save the summary and keywords records
 	try:
 		with transaction.atomic():
@@ -62,15 +80,34 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 			if summary:
 				summary.summary_text = summary
 				summary.language = language
-				summary.save()
+				summary.owner = transcription.owner
+				summary.started_at = started_at
+				summary.finished_at = finished_at
+				summary.runtime = runtime
+				summary.status = Summary.Status.SUMMARIZING
+				#summary.last_error = last_error
+				summary.save(update_fields=[
+					"summary_text",
+					"language",
+					"owner",
+					"started_at",
+					"finished_at",
+					"runtime",
+					"status",
+				#	"last_error",
+				])
 			else:
 				summary = Summary.objects.create(
 					transcription=transcription,
-					owner=user_id,
+					owner=transcription.owner,
 					summary_text=summary.summary_text,
 					language=language,
+					started_at=started_at,
+					finished_at=finished_at,
+					runtime=runtime,
+					status=Summary.Status.SUMMARIZING,
 				)
-			
+
 			Summary.objects.filter(transcription=transcription).exclude(pk=summary.pk).delete()
 
 			Keyword.objects.filter(summary=summary).delete()
