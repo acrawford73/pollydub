@@ -47,9 +47,7 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 	# Generate a summary for the combined text
 	started_at = timezone.now()
 
-	summary, keywords = generate_summary(combined_text)
-	summary_text = summary.get('summary')
-	keywords = keywords.get('keywords')
+	summary_text, keywords = generate_summary(combined_text)
 
 	finished_at = timezone.now()
 	runtime = (finished_at - started_at).total_seconds()
@@ -77,22 +75,21 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 	# using atomic transaction save the summary and keywords records
 	try:
 		with transaction.atomic():
-			summary = (
+			summary_record = (
 				Summary.objects.select_for_update()
-				.filter(transcription=transcription, owner=user_id)
+				.filter(transcription=transcription, owner_id=user_id)
 				.order_by("-updated_at")
 				.first()
 			)
-			if summary:
-				summary.summary_text = summary_text
-				summary.language = transcription.original_language
-				summary.owner = transcription.owner
-				summary.started_at = started_at
-				summary.finished_at = finished_at
-				summary.runtime = runtime
-				summary.status = Summary.Status.SUMMARIZING
-				#summary.last_error = last_error
-				summary.save(update_fields=[
+			if summary_record:
+				summary_record.summary_text = summary_text
+				summary_record.language = transcription.original_language
+				summary_record.owner = transcription.owner
+				summary_record.started_at = started_at
+				summary_record.finished_at = finished_at
+				summary_record.runtime = runtime
+				summary_record.status = Summary.Status.SUMMARIZING
+				summary_record.save(update_fields=[
 					"summary_text",
 					"language",
 					"owner",
@@ -100,10 +97,9 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 					"finished_at",
 					"runtime",
 					"status",
-				#	"last_error",
 				])
 			else:
-				summary = Summary.objects.create(
+				summary_record = Summary.objects.create(
 					transcription=transcription,
 					owner=transcription.owner,
 					summary_text=summary_text,
@@ -114,28 +110,27 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 					status=Summary.Status.SUMMARIZING,
 				)
 
-			Summary.objects.filter(transcription=transcription).exclude(pk=summary.pk).delete()
+			Summary.objects.filter(transcription=transcription).exclude(pk=summary_record.pk).delete()
 
-			Keyword.objects.filter(summary=summary).delete()
+			Keyword.objects.filter(summary=summary_record).delete()
 
 			Keyword.objects.bulk_create(
 				[
 					Keyword(
-						summary=summary, 
+						summary=summary_record,
 						keyword=keyword,
-						# weight=weight,
 					)
 					for keyword in keywords
 				]
 			)
 
-		summary.status = Summary.Status.COMPLETE
-		summary.save(update_fields=['status'])
-		logger.debug("Summary status updated: status=%s, task=ollama_summary_task, summary=%s, media=%s, user=%s", summary.status, summary.id, media.id, user_id)
+		summary_record.status = Summary.Status.COMPLETE
+		summary_record.save(update_fields=['status'])
+		logger.debug("Summary status updated: status=%s, task=ollama_summary_task, summary=%s, media=%s, user=%s", summary_record.status, summary_record.id, media_id, user_id)
 
 	except Exception as e:
 		logger.error(f"Error generating Ollama summary for media: task=ollama_summary_task, media={media_id}, user={user_id}, error={e}")
 		raise RuntimeError(f"Error generating Ollama summary for media: task=ollama_summary_task, media={media_id}, user={user_id}, error={e}") from e
 
-	logger.info(f"Ollama summary generated successfully: summary={summary.id}, task=ollama_summary_task, media={media_id}, user={user_id}")
-	return summary.id
+	logger.info(f"Ollama summary generated successfully: summary={summary_record.id}, task=ollama_summary_task, media={media_id}, user={user_id}")
+	return summary_record.id
