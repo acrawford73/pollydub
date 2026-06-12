@@ -80,7 +80,7 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 					Keyword(
 						summary=summary, 
 						keyword=keyword,
-						weight=weight,
+						# weight=weight,
 					)
 					for keyword in keywords
 				]
