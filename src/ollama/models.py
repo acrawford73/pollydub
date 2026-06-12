@@ -10,8 +10,6 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
-#from django.contrib.postgres.indexes import GinIndex
-
 
 from transcriptions.models import Transcription
 from languages.models import Language
@@ -40,7 +38,6 @@ class Summary(models.Model):
 
 	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)
 	last_error = models.TextField(null=True, blank=True)
-	summary = models.TextField(null=True, blank=True)
 
 	def get_absolute_url(self):
 		return reverse('ollama-summary-detail', args=[self.id])
@@ -53,7 +50,6 @@ class Summary(models.Model):
 		indexes = [
 			Index(fields=['status']),
 			Index(fields=['-created_at']),
-			#GinIndex(fields=['summary_text']),
 		]
 
 
