@@ -27,6 +27,7 @@ from translations.models import Translation
 from dubs.models import Dub
 from encodes.models import Encode, EncodeMultiSubLanguage
 from languages.models import Language
+from ollama.models import Summary
 
 from transcriptions.tasks import transcribe_captions_task
 
@@ -74,7 +75,12 @@ class MediaDetailView(OwnerDetailView):
 		qs = super().get_queryset()
 		qs = qs.select_related('original_language')
 		qs = qs.prefetch_related(
-			Prefetch('captions', queryset=Transcription.objects.select_related('original_language').order_by('-created_at')),
+			Prefetch(
+				'captions',
+				queryset=Transcription.objects.select_related('original_language').prefetch_related(
+					Prefetch('ollama_summaries', queryset=Summary.objects.order_by('-created_at'))
+				).order_by('-created_at')
+			),
 			Prefetch('translations', queryset=Translation.objects.select_related('target_language').order_by('-created_at')),
 			Prefetch('dubs', queryset=Dub.objects.select_related('target_language', 'voice').order_by('-created_at')),
 			Prefetch('encodes',

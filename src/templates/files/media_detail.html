@@ -22,12 +22,17 @@
       <p><strong>Error: </strong>{{ asset.last_error }}</p>
     {% endif %}
 
-    <!-- if there is a summary for this media, show the summary -->
-    {% if asset.ollama_summaries.all.count > 0 %}
-      <p><strong>Summary: </strong>{{ asset.ollama_summaries.all.first.summary }}</p>
-    {% else %}
-      <p><strong>Summary: </strong>No summary available. <a href="{% url 'ollama-summary-create' asset.id %}">Generate Summary</a></p>
-    {% endif %}
+    {% with caption=asset.captions.all|first %}
+      {% if caption and caption.status == "Complete" %}
+        {% with summary=caption.ollama_summaries.all|first %}
+          {% if summary and summary.status == "Complete" and summary.summary_text and summary.summary_text != "Pending" %}
+            <p><strong>Summary: </strong>{{ summary.summary_text }}</p>
+          {% else %}
+            <p><strong>Summary: </strong>No summary available. <a class="btn btn-primary btn-sm" href="{% url 'ollama-summary-create' asset.id %}">Generate Summary</a></p>
+          {% endif %}
+        {% endwith %}
+      {% endif %}
+    {% endwith %}
 
     <div class="mb-3">
       <a class="btn btn-outline-primary" href="{% url 'media-update' asset.id %}">Edit</a>&nbsp;&nbsp;<a class="btn btn-outline-info" href="{{ asset.media_file.url }}" download>Download Original Media</a>
