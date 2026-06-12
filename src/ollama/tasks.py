@@ -16,6 +16,8 @@ from transcriptions.models import Transcription
 from .models import Summary, Keyword
 
 from .import utils
+from translations.utils.translate_local import group_segments_into_sentences
+
 
 logger = logging.getLogger('ollama')
 
