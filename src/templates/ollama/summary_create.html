@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<main class="flex-shrink-0">
+  <div class="container">
+
+    <h4>{{ page_title }}</h4>
+
+    {% if media %}
+    <h5 class="mt-5"><strong>Title: </strong>{{ media.title }}</h5>
+    <p><strong>Original Language: </strong>{{ media.original_language }}</p>
+    {% endif %}
+
+    <p>Summaries are generated from the completed transcription. Select the language to write the summary; English is selected by default.</p>
+
+    <div class="row">
+      <div class="col-md-6">
+        <form method="post">
+          {% csrf_token %}
+          {{ form|crispy }}
+          {% if media %}
+          <a href="{% url 'media-detail' media.id %}" class="btn btn-secondary mt-2">Cancel</a>
+          {% endif %}
+        </form>
+      </div>
+      <div class="col-md-6">&nbsp;</div>
+    </div>
+
+  </div>
+</main>
+
+{% endblock %}

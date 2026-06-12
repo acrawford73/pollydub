@@ -13,7 +13,7 @@ from django.db import transaction
 
 from files.models import Media
 from transcriptions.models import Transcription
-from .models import Summary, Keyword, SummaryKeyword
+from .models import Summary, Keyword
 
 from .import utils
 
