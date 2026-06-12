@@ -78,8 +78,8 @@ def generate_summary(text):
 
 
 def combine_text(transcription_text):
-	""" Combine the transcription text into a single string. """
-	text = ""
-	for segment in transcription_text:
-		text += segment.text
-	return text
+	"""Combine ordered transcription segment text into a single string."""
+	return " ".join(
+		text for segment in transcription_text
+		if (text := segment.text.strip())
+	)

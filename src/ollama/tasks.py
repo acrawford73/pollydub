@@ -36,7 +36,7 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 
 	# Get the transcription text for the media
 	transcription = Transcription.objects.select_related('owner', 'original_language').get(pk=transcription_id)
-	transcription_text = transcription.transcription_segments.all().values_list('text', flat=True)
+	transcription_text = transcription.transcription_segments.all()
 	if not transcription_text:
 		logger.error(f"No transcription text found for media: media={media_id}, user={user_id}")
 		return RuntimeError(f"No transcription text found for media: media={media_id}, user={user_id}")
