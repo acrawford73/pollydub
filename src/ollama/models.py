@@ -1,14 +1,18 @@
+import datetime
+
 from django.db import models
 from django.db.models import Index
-from django.db.models import GinIndex
 from django.conf import settings
 from django.urls import reverse
+from django.utils import timezone
+from django.contrib.auth.models import User
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 
-from custom_auth.models import User
+
 from transcriptions.models import Transcription
 from languages.models import Language
 
@@ -58,7 +62,7 @@ class Summary(models.Model):
 		return reverse('ollama-summary-detail', args=[self.id])
 
 	def __str__(self):
-		return f"{self.media.title}"
+		return f"{self.transcription.media.title}"
 
 	class Meta:
 		ordering = ['-created_at']
