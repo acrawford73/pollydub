@@ -17,22 +17,6 @@ from transcriptions.models import Transcription
 from languages.models import Language
 
 
-class Keyword(models.Model):
-	""" Model for storing Ollama keywords results. """
-	summary = models.ForeignKey(Summary, on_delete=models.CASCADE, related_name='keywords')
-	keyword = models.TextField(null=False, blank=False, help_text='The text to extract keywords from.')
-	weight = models.FloatField(null=True, blank=True, help_text='The weight of the keyword in the summary.')
-
-	def get_absolute_url(self):
-		return reverse('ollama-keywords-detail', args=[self.id])
-
-	def __str__(self):
-		return f"{self.keyword}"
-
-	class Meta:
-		ordering = ['keyword']
-
-
 class Summary(models.Model):
 	""" Model for storing Ollama summary results. """
 	class Status(models.TextChoices):
@@ -71,3 +55,19 @@ class Summary(models.Model):
 			Index(fields=['-created_at']),
 			GinIndex(fields=['summary_text']),
 		]
+
+
+class Keyword(models.Model):
+	""" Model for storing Ollama keywords results. """
+	summary = models.ForeignKey(Summary, on_delete=models.CASCADE, related_name='keywords')
+	keyword = models.TextField(null=False, blank=False, help_text='The text to extract keywords from.')
+	weight = models.FloatField(null=True, blank=True, help_text='The weight of the keyword in the summary.')
+
+	def get_absolute_url(self):
+		return reverse('ollama-keywords-detail', args=[self.id])
+
+	def __str__(self):
+		return f"{self.keyword}"
+
+	class Meta:
+		ordering = ['keyword']
