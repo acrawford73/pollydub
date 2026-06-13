@@ -78,7 +78,12 @@ class MediaDetailView(OwnerDetailView):
 			Prefetch(
 				'captions',
 				queryset=Transcription.objects.select_related('original_language').prefetch_related(
-					Prefetch('ollama_summaries', queryset=Summary.objects.order_by('-created_at'))
+					Prefetch(
+						'ollama_summaries',
+						queryset=Summary.objects.prefetch_related(
+							Prefetch('keywords', queryset=Keyword.objects.order_by('keyword'))
+						).order_by('-created_at'),
+					)
 				).order_by('-created_at')
 			),
 			Prefetch('translations', queryset=Translation.objects.select_related('target_language').order_by('-created_at')),

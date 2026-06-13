@@ -56,21 +56,18 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 		logger.error(f"Ollama summary not returned for media: media={media_id}, user={user_id}")
 		last_error = f"Ollama summary not returned for media: media={media_id}, user={user_id}"
 	else:
-		logger.debug(f"Summary: {summary_text}")
+		logger.debug(f"Summary: {summary_text}, media={media_id}, user={user_id}")
 
 	if not keywords:
 		logger.error(f"Ollama keywords not returned for media: media={media_id}, user={user_id}")
 		last_error = f"Ollama keywords not returned for media: media={media_id}, user={user_id}"
 	else:
-		logger.debug(f"Keywords: {keywords}")
+		logger.debug(f"Keywords: {keywords}, media={media_id}, user={user_id}")
 
 	if not summary_text and not keywords:
 		logger.error(f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}")
 		last_error = f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}"
 		return RuntimeError(f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}")
-
-	logger.debug(f"Summary: {summary_text}, media={media_id}, user={user_id}")
-	logger.debug(f"Keywords: {keywords}, media={media_id}, user={user_id}")
 
 	# using atomic transaction save the summary and keywords records
 	try:

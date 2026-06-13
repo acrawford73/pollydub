@@ -26,8 +26,16 @@
 	{% with caption=captions|first %}
 	  {% if caption and caption.status == "Complete" %}
 	    {% with summary=caption.ollama_summaries.all|first %}
-	      {% if summary and summary.status == "Complete" and summary.summary_text and summary.summary_text != "Pending" %}
+	      {% if summary and summary.status == "Complete" and summary.summary_text %}
 	        <p><strong>Summary: </strong>{{ summary.summary_text }}</p>
+	        {% if summary.keywords.all %}
+	          <p>
+	            <strong>Keywords: </strong>
+	            {% for keyword in summary.keywords.all %}
+	              <span class="badge text-bg-secondary me-1">{{ keyword.keyword }}</span>
+	            {% endfor %}
+	          </p>
+	        {% endif %}
 	      {% else %}
 	        <p><strong>Summary: </strong>No summary available. <a class="btn btn-primary btn-sm" href="{% url 'ollama-summary-create' asset.id %}">Generate Summary</a></p>
 	      {% endif %}
