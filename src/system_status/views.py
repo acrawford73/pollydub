@@ -7,7 +7,7 @@ from files.models import Media
 # Return media objects and counts across all users
 def system_status(request):
 	try:
-		assets = Media.objects.exclude(status__in=[Media.Status.COMPLETE, Media.Status.READY, Media.Status.FAILED])
+		assets = Media.objects.exclude(status__in=[Media.Status.READY, Media.Status.FAILED])
 
 		videos_active = assets.filter(media_type=Media.MediaType.VIDEO)
 		videos_count = videos_active.count()

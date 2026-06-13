@@ -48,7 +48,6 @@ class Media(models.Model):
 		TRANSLATING = 'Translating'
 		ENCODING = 'Encoding'
 		DUBBING = 'Dubbing'
-		COMPLETE = 'Complete'
 		FAILED = 'Failed'
 
 	class MediaType(models.TextChoices):

@@ -38,7 +38,7 @@ class OllamaSummaryCreateView(LoginRequiredMixin, View):
 			status=Summary.Status.QUEUED,
 		)
 		ollama_summary_task.delay(media.id, request.user.id, transcription.id)
-		messages.success(request, "Summary task queued. Please check back later.")
+		messages.success(request, "Summary generation has been queued. Please check back later.")
 		logger.debug(f"OllamaSummaryCreateView, summary task queued: media={media.id}, transcription={transcription.id}, user={request.user.id}")
 		return redirect('media-detail', pk=media.pk)
 
