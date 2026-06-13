@@ -34,6 +34,8 @@ class BaseTaskWithRetry(Task):
 def ollama_summary_task(self, media_id, user_id, transcription_id):
 	""" Generate a summary for transcription text using Ollama. """
 
+	logger.info(f"Ollama summary generation started: media={media_id}, user={user_id}")
+
 	# Get the transcription text for the media
 	transcription = Transcription.objects.select_related('owner', 'original_language').get(pk=transcription_id)
 	transcription_text = transcription.transcription_segments.all()

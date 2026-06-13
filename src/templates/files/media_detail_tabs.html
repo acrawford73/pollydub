@@ -12,6 +12,10 @@
 <main class="flex-shrink-0">
   <div class="container">
 
+	<div class="mb-3">
+		<a class="btn btn-outline-primary" href="{% url 'media-update' asset.id %}">Edit</a>&nbsp;&nbsp;<a class="btn btn-outline-info" href="{{ asset.media_file.url }}" download>Download Original Media</a>
+	</div>
+	
 	<h5 class="mt-5"><strong>Title: </strong>{{ asset.title }}</h5>
 
 	<p>
@@ -42,10 +46,6 @@
 	    {% endwith %}
 	  {% endif %}
 	{% endwith %}
-
-	<div class="mb-3">
-		<a class="btn btn-outline-primary" href="{% url 'media-update' asset.id %}">Edit</a>&nbsp;&nbsp;<a class="btn btn-outline-info" href="{{ asset.media_file.url }}" download>Download Original Media</a>
-	</div>
 
 	<hr />
 
