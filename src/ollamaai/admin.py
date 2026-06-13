@@ -7,7 +7,7 @@ from transcriptions.models import Transcription
 @admin.register(Summary)
 class SummaryAdmin(admin.ModelAdmin):
 	list_display = ['transcription__media__title', 'owner', 'runtime', 'status', 'created_at']
-	list_filter = ['status', 'owner']
+	list_filter = ['status', 'owner__email']
 	readonly_fields = ['id', 'transcription', 'owner', 'status', 'created_at', 'updated_at', 'runtime', 'last_error']
 	class Meta:
 		model = Summary
@@ -16,5 +16,5 @@ class SummaryAdmin(admin.ModelAdmin):
 @admin.register(Keyword)
 class KeywordAdmin(admin.ModelAdmin):
 	list_display = ['summary__transcription__media__title', 'keyword']
-	list_filter = ['summary__owner']
-	readonly_fields = ['id', 'keyword']
+	list_filter = ['summary__owner__email']
+	readonly_fields = ['id', 'summary', 'keyword']
