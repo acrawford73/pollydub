@@ -41,11 +41,21 @@
 				</p>
 				{% if request.user.is_staff %}
 					<p><strong>Runtime: </strong>{{ summary.runtime|duration_format }}</p>
-					<p><a class="btn btn-primary" href="{% url 'ollama-summary-create' asset.id %}">Re-Generate Summary</a></p>
+					<p>
+						<form method="post" action="{% url 'ollama-summary-create' asset.id %}" class="d-inline">
+							{% csrf_token %}
+							<button type="submit" class="btn btn-primary">Re-Generate Summary</button>
+						</form>
+					</p>
 				{% endif %}
 	        {% endif %}
 	      {% else %}
-	        <p><strong>Summary: </strong><a class="btn btn-primary" href="{% url 'ollama-summary-create' asset.id %}">Generate Summary</a></p>
+	        <p><strong>Summary: </strong>
+				<form method="post" action="{% url 'ollama-summary-create' asset.id %}" class="d-inline">
+					{% csrf_token %}
+					<button type="submit" class="btn btn-primary">Generate Summary</button>
+				</form>
+			</p>
 	      {% endif %}
 	    {% endwith %}
 	  {% endif %}
