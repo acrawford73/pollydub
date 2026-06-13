@@ -19,4 +19,4 @@ class KeywordAdmin(admin.ModelAdmin):
 	list_display = ['summary__transcription__media__title', 'keyword']
 	list_filter = ['summary__owner__email']
 	readonly_fields = ['id', 'summary']
-	exclude_fields = ['weight']
+	exclude = ['weight']
