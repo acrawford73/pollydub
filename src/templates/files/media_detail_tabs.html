@@ -36,16 +36,16 @@
 				<p>
 					<strong>Keywords: </strong>
 					{% for keyword in summary.keywords.all %}
-					<span class="badge text-bg-secondary me-1">{{ keyword.keyword }}</span>
+					<span class="badge text-bg-secondary me-1 mb-1">{{ keyword.keyword }}</span>
 					{% endfor %}
 				</p>
 				{% if request.user.is_staff %}
 					<p><strong>Runtime: </strong>{{ summary.runtime|duration_format }}</p>
-					<p><a class="btn btn-primary btn-sm" href="{% url 'ollama-summary-create' asset.id %}">Re-Generate Summary</a></p>
+					<p><a class="btn btn-primary" href="{% url 'ollama-summary-create' asset.id %}">Re-Generate Summary</a></p>
 				{% endif %}
 	        {% endif %}
 	      {% else %}
-	        <p><strong>Summary: </strong>No summary available. <a class="btn btn-primary btn-sm" href="{% url 'ollama-summary-create' asset.id %}">Generate Summary</a></p>
+	        <p><strong>Summary: </strong><a class="btn btn-primary" href="{% url 'ollama-summary-create' asset.id %}">Generate Summary</a></p>
 	      {% endif %}
 	    {% endwith %}
 	  {% endif %}
