@@ -38,7 +38,7 @@
 	            {% for keyword in summary.keywords.all %}
 	              <span class="badge text-bg-secondary me-1">{{ keyword.keyword }}</span>
 	            {% endfor %}
-				{% request.user.is_staff %}
+				{% if request.user.is_staff %}
 					<br />
 					<p><strong>Runtime: </strong>{{ summary.runtime|duration_format }}</p>
 					<p><a class="btn btn-primary btn-sm" href="{% url 'ollama-summary-create' asset.id %}">Re-Generate Summary</a></p>
