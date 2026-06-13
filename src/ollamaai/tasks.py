@@ -17,6 +17,7 @@ from .models import Summary, Keyword
 
 from .utils import generate_summary, combine_text
 
+OLLAMA_MODEL = settings.OLLAMA_MODEL
 
 logger = logging.getLogger('ollamaai')
 
@@ -34,14 +35,16 @@ class BaseTaskWithRetry(Task):
 def ollama_summary_task(self, media_id, user_id, transcription_id):
 	""" Generate a summary for transcription text using Ollama. """
 
-	logger.info(f"Ollama summary generation started: media={media_id}, user={user_id}")
+	logger.info(f"Ollama summary generation started: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
 
 	# Get the transcription text for the media
 	transcription = Transcription.objects.select_related('owner', 'original_language').get(pk=transcription_id)
 	transcription_text = transcription.transcription_segments.all()
 	if not transcription_text:
-		logger.error(f"No transcription text found for media: media={media_id}, user={user_id}")
-		return RuntimeError(f"No transcription text found for media: media={media_id}, user={user_id}")
+		error = f"No transcription text found for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}"
+		logger.error(error)
+		last_error = error
+		return RuntimeError(error)
 	
 	# join all the segments so that they form sentences
 	combined_text = combine_text(transcription_text)
@@ -52,24 +55,27 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 	summary_text, keywords = generate_summary(combined_text)
 
 	finished_at = timezone.now()
-	runtime = (finished_at - started_at).total_seconds()
+	runtime = round((finished_at - started_at).total_seconds(), 3)
 
 	if not summary_text:
-		logger.error(f"Ollama summary not returned for media: media={media_id}, user={user_id}")
-		last_error = f"Ollama summary not returned for media: media={media_id}, user={user_id}"
+		error = f"Ollama summary not returned for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}"
+		logger.error(error)
+		last_error = error
 	else:
-		logger.debug(f"Summary: {summary_text}, media={media_id}, user={user_id}")
+		logger.debug(f"Summary: {summary_text}, task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
 
 	if not keywords:
-		logger.error(f"Ollama keywords not returned for media: media={media_id}, user={user_id}")
-		last_error = f"Ollama keywords not returned for media: media={media_id}, user={user_id}"
+		error = f"Ollama keywords not returned for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}"
+		logger.error(error)
+		last_error = error
 	else:
-		logger.debug(f"Keywords: {keywords}, media={media_id}, user={user_id}")
+		logger.debug(f"Keywords: {keywords}, task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
 
 	if not summary_text and not keywords:
-		logger.error(f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}")
-		last_error = f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}"
-		return RuntimeError(f"Ollama summary and keywords not returned for media: media={media_id}, user={user_id}")
+		error = f"Ollama summary and keywords not returned for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}"
+		logger.error(error)
+		last_error = error
+		return RuntimeError(error)
 
 	# using atomic transaction save the summary and keywords records
 	try:
@@ -128,8 +134,9 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 		logger.debug("Summary status updated: status=%s, task=ollama_summary_task, summary=%s, media=%s, user=%s", summary_record.status, summary_record.id, media_id, user_id)
 
 	except Exception as e:
-		logger.error(f"Error generating Ollama summary for media: task=ollama_summary_task, media={media_id}, user={user_id}, error={e}")
-		raise RuntimeError(f"Error generating Ollama summary for media: task=ollama_summary_task, media={media_id}, user={user_id}, error={e}") from e
+		logger.error(f"Error generating Ollama summary for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}, error={e}")
+		raise RuntimeError(f"Error generating Ollama summary for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}, error={e}") from e
 
-	logger.info(f"Ollama summary generated successfully: summary={summary_record.id}, task=ollama_summary_task, media={media_id}, user={user_id}")
+	logger.info(f"Ollama summary generated successfully: summary={summary_record.id}, runtime={runtime}, task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
 	return summary_record.id
+
