@@ -15,6 +15,6 @@ class SummaryAdmin(admin.ModelAdmin):
 
 @admin.register(Keyword)
 class KeywordAdmin(admin.ModelAdmin):
-	list_display = ['summary__transcription__media__title', 'keyword', 'created_at']
-	list_filter = ['summary__status', 'summary__owner']
-	readonly_fields = ['id', 'keyword', 'created_at', 'updated_at']
+	list_display = ['summary__transcription__media__title', 'keyword']
+	list_filter = ['summary__owner']
+	readonly_fields = ['id', 'keyword']
