@@ -40,7 +40,6 @@
 					{% endfor %}
 				</p>
 				{% if request.user.is_staff %}
-					<br />
 					<p><strong>Runtime: </strong>{{ summary.runtime|duration_format }}</p>
 					<p><a class="btn btn-primary btn-sm" href="{% url 'ollama-summary-create' asset.id %}">Re-Generate Summary</a></p>
 				{% endif %}
