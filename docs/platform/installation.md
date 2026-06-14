@@ -66,7 +66,7 @@ exit
 
 ```bash
 cp .ssh/authorized_keys /home/django/.ssh/
-chown django:django /home/django/.ssh/authorized_keys
+chown -R django:django /home/django/.ssh/authorized_keys
 ```
 
 3. Configure the SSHD service to only accept logins from the `django` user.
@@ -101,7 +101,7 @@ systemctl restart sshd
 
 ## Set system passwords
 
-1. As root, set the password.
+1. Set the password for the root user.
 
 ```bash
 passwd
@@ -143,7 +143,7 @@ sudo passwd postgres
 su - postgres
 ```
 
-2. Create database and assign user `pollydub` to it. Use database name that represents your project. THese commands relate to PostgreSQL 14. If a newer version of PostgreSQL is used, additional commands are required.
+2. Create database and assign user `pollydub` to it. Use database name that represents your project. These commands relate to PostgreSQL 14. If a newer version of PostgreSQL is used, additional privilege commands are required.
 
 ```bash
 createdb pollydub
@@ -189,10 +189,11 @@ sudo timedatectl set-timezone America/New_York
 
 1. TBD
 
+2. Ensure TLS certificates are used to secure database traffic.
 
 ## Deploy Django project source.
 
-- Navigate to `/home/django` and get the project source from Github.
+- At the `django` home directory, clone the project source from Github.
 
 ```bash
 cd /home/django
@@ -204,7 +205,7 @@ git clone git@github.com:acrawford73/pollydub.git
 1. Copy the sample environment file to `.env`.
 
 ```bash
-cp /home/django/pollydub/deploy/env_example /home/django/pollydub/.env
+cp /home/django/pollydub/deploy/pro/env_example /home/django/pollydub/.env
 chmod 640 /home/django/pollydub/.env
 ```
 
@@ -218,6 +219,8 @@ chmod 640 /home/django/pollydub/.env
 - Modify the file according to this env_example. Do not remove any subdomain or period characters from the domain.
 
 ## Install Pip Packages
+
+TODO: review how this is done for production like DigitalOcean.
 
 The Python binary is at `/usr/bin/python3`, so Pip packages are installed right on the server, not in a virtual environment.
 
@@ -237,7 +240,7 @@ pip install -r requirements.txt
 
 ## Prepare Redis Configuration
 
-The Redis cache configurations are already prepared in `settings.py`, for a single Redis instance. Redis cache configurations can point to a cluster of Redis hosts instead.
+The Redis cache configurations are already prepared in `settings.py`, for a single Redis instance. Redis cache configurations should point to a cluster of Redis hosts instead.
 
 - For Redis local:
 
@@ -300,6 +303,22 @@ CACHES = {
 	},
 }
 ```
+
+There are Redis databases setup by application purpose. These must be changed when using Redis in a clustered configuration. Up to 16 separate databases can be created.
+
+```ini
+REDIS_DEFAULT='redis://127.0.0.1:6379/0'
+REDIS_CELERY_RESULT_BACKEND='redis://127.0.0.1:6379/1'
+REDIS_CELERY='redis://127.0.0.1:6379/2'
+REDIS_CELERY_LONG='redis://127.0.0.1:6379/3'
+REDIS_SESSION='redis://127.0.0.1:6379/4'
+REDIS_UPLOADS='redis://127.0.0.1:6379/5'
+REDIS_DOWNLOADS='redis://127.0.0.1:6379/6'
+```
+
+## Celery
+
+Installation and configuration instructions are provided in the [celery.md](celery.md) file.
 
 ## Prepare Django Project
 

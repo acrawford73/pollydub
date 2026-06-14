@@ -44,7 +44,48 @@ Environment="OLLAMA_LLM_LIBRARY=cpu"
 Environment="CUDA_VISIBLE_DEVICES=-1"
 ```
 
-3. Inside the project environment, install the Ollama Python package.
+3. Reload and restart the Ollama service.
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart ollama
+```
+
+4. Verify that Ollama is running.
+
+```bash
+sudo systemctl status ollama
+```
+
+The output should look similar to this:
+
+```bash
+● ollama.service - Ollama Service
+     Loaded: loaded (/etc/systemd/system/ollama.service; enabled; vendor preset: enabled)
+    Drop-In: /etc/systemd/system/ollama.service.d
+             └─environment.conf
+     Active: active (running) since Sun 2026-06-14 23:00:48 UTC; 2s ago
+   Main PID: 159649 (ollama)
+      Tasks: 11 (limit: 19043)
+     Memory: 11.4M
+        CPU: 44ms
+     CGroup: /system.slice/ollama.service
+             └─159649 /usr/local/bin/ollama serve
+
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.909Z level=INFO source=images.go:864 msg="total blobs: 18"
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.910Z level=INFO source=images.go:871 msg="total unused blobs removed: 0"
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.910Z level=INFO source=routes.go:1981 msg="Listening on 127.0.0.1:11434 (version 0.30.8)"
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.911Z level=INFO source=model_recommendations.go:177 msg="model recommendations cache sleep scheduled" wait=4h19m10.787503851s consecutive_failures=0
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.911Z level=INFO source=runner.go:60 msg="discovering available GPUs..."
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.911Z level=WARN source=runner.go:713 msg="user overrode visible devices" CUDA_VISIBLE_DEVICES=-1
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.911Z level=WARN source=runner.go:717 msg="if GPUs are not correctly discovered, unset and try again"
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.911Z level=INFO source=types.go:50 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="15.6 GiB" available="12.5 GiB"
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.911Z level=INFO source=routes.go:2031 msg="vram-based default context" total_vram="0 B" default_num_ctx=4096
+Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.913Z level=INFO source=model_list_cache.go:111 msg="model list cache hydration complete" models=4 failures=0 elapsed=2.652436ms
+lines 1-22/22 (END)
+```
+
+5. Inside the PollyDub project environment, install the Ollama Python package.
 
 ```bash
 pip install ollama
@@ -54,10 +95,24 @@ pip install ollama
 
 Set the following parameters in the project `~/pollydub/.env` environment file.
 
+Local:
+
 ```ini
 # Ollama
 OLLAMA_MODEL=dolphin-llama3:8b
-OLLAMA_API_URL=http://127.0.0.1:11434/api/generate
+OLLAMA_HOST=http://127.0.0.1:11434
+OLLAMA_API_KEY=
+```
+
+External Ollama server:
+
+Note: An API key is only needed if using an external Ollama instance.
+
+```ini
+# Ollama
+OLLAMA_MODEL=dolphin-llama3:8b
+OLLAMA_HOST=http://{ollama-server-ip-domain}:11434
+OLLAMA_API_KEY={API_KEY}
 ```
 
 ### Logging
@@ -69,12 +124,13 @@ OLLAMA_API_URL=http://127.0.0.1:11434/api/generate
 In CLI, run Ollama with the preferred AI model. Ollama will download the model for you and run it. The list of available models that Ollama supports are on the Ollama [models page](https://www.ollama.com/search).
 
 ```bash
-ollama run dolphin-llama3:8b
+ollama pull dolphin-llama3:8b
 ```
 
 ## Prompt via CLI
 
 ```bash
+ollama run dolphin-llama3:8b
 >>> how are you today?
 As an AI, I don't experience emotions like humans do, so I can't really express how 'I am' today. However, I'm here and ready to assist you with any
 questions or concerns you may have!
@@ -82,7 +138,7 @@ questions or concerns you may have!
 
 ## Prompt via API
 
-API calls made to Ollama are at the `/api/generate` endpoint. This is where individual prompts are sent.
+PollyDub's API calls to Ollama are made to the `/api/generate` endpoint.
 
 [Ollama API Reference](https://docs.ollama.com/api/introduction)
 
@@ -106,7 +162,7 @@ curl -X POST -H "Content-Type: application/json" -d '{"model":"qwen3:1.7b", "thi
 
 ## Recommended Models for Summarizing Text
 
-Possible models (testing is needed)
+Possible models (more testing is needed)
 
 - dolphin-llama3:8b
 - qwen2.5:4b

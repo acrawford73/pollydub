@@ -104,10 +104,6 @@ drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 20:22 whisper-small
 drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 20:22 whisper-small-ct2
 drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 20:21 whisper-small.en
 drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 20:22 whisper-small.en-ct2
-drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 21:38 whisper-tiny
-drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 21:38 whisper-tiny-ct2
-drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 21:38 whisper-tiny.en
-drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 21:39 whisper-tiny.en-ct2
 ```
 
 Check the contents of the directories: `ls -lh whisper-base-ct2`. Output:
@@ -186,38 +182,7 @@ There should be no packets shown.
 
 ## Additional Info
 
-### Sample Transcription Code
-
-Here is a minimal example using faster-whisper loading the local ct2 model directory, running on CPU only.
-
-```python
-from faster_whisper import WhisperModel
-
-# point this to the converted ct2 model dir you copied to the server
-MODEL_PATH = "/path/to/models/whisper/whisper-small-ct2-int8f32"
-
-# device "cpu" and compute_type tuned for CPU. Try "int8" or "float32" or "float16"
-# compute_type must match what the converted model supports
-model = WhisperModel(MODEL_PATH, device="cpu", compute_type="int8_float32")
-
-audio_path = "/path/to/audio.wav"
-
-# task="transcribe" or task="translate"
-segments, info = model.transcribe(audio_path, beam_size=5, language="en", task="transcribe")
-
-print("Detected language:", info.language)
-for segment in segments:
-    # each segment has start, end, text
-    print(f"[{segment.start:.2f} - {segment.end:.2f}] {segment.text}")
-```
-
-To run transcription directly:
-
-```python
-segments, info = model.transcribe(audio_path, task="translate", language="en")
-```
-
-**Important**: Always pass the `MODEL_PATH` to WhisperModel. Do not pass a Hugging Face model name because that triggers hub resolution which makes network calls unless offline mode environment variables are set.
+Dev Note: **Important** Always pass the `MODEL_PATH` to WhisperModel. Do not pass a Hugging Face model name because that triggers hub resolution which makes network calls unless offline mode environment variables are set.
 
 ### Keep it fully offline
 

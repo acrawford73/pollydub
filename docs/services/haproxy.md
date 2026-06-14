@@ -1,6 +1,6 @@
 # Haproxy Installation
 
-Haproxy is used as the load balancer for the Django webservers. 
+Haproxy is used as the load balancer for the Django web servers. 
 
 [Haproxy.com](https://www.haproxy.com/solutions/load-balancing)
 
@@ -16,6 +16,6 @@ Direct
 
 ## Configuration
 
-Copy the configuration template [haproxy.conf](../deploy/pro/haproxy/haproxy.conf).
+Copy the configuration template [haproxy.conf](../deploy/pro/haproxy/haproxy.conf) to `/etc/haproxy/haproxy.conf`.
 
-Adjust the configuration based on the number of webservers.
+Adjust the configuration based on the number of web servers.
