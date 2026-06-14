@@ -11,21 +11,160 @@
     <h2 class="mt-5"><strong>FAQ</strong></h2><br />
 
     <h4>What does this website do?</h4>
-    <p>The main purpose is to convert spoken audio to text, called transcription.</p>
-    <p>The transcribed speech is converted to text captions.</p>
-    <p>The text captions can be translated into difference languages.</p>
-    <p>The translated captions are then embedded into the original video as subtitles. This allows people to listen to the original language, while reading the subtitles in their native language.</p>
-    <p>The ultimate goal is to translate the spoken audio into dubbed speech. The translation will replace the original speech, so that people can listen to a video in their native language.</p>
+    <ul>
+      <li>The main purpose is to prepare transcripts of media content, also known as speech-to-text (STT). The transcribed speech is converted to subtitles.</li>
+      <li>The transcriptions can be exported in SRT, VTT, TXT, DOCX formats. The transcriptions can be embedded into the original video as subtitles.</li>
+      <li>The transcriptions can be translated into difference languages.</li>
+      <li>The translated text can be embedded into the original video as subtitles. This allows people to listen to the original language, while reading the subtitles in their native language.</li>
+      <li>The translated text can be converted into dubbed speech. The dubbed audio can replace the original speech, so that people can listen to a video in their native language.</li>
+    </ul>
+
+    <h3>Features</h3>
 
     <h4>What software is being used for transcription?</h4>
-    <p>Whisper, an open-source model from OpenAI. It is a state-of-the-art speech recognition model that can transcribe speech to text. It is installed locally on the server and is not connected back to OpenAI.</p>
+    <p><a href="https://github.com/SYSTRAN/faster-whisper" target="_blank">Faster-Whisper</a>, an open-source model from OpenAI. It is a state-of-the-art speech recognition model that can transcribe speech to text. It is installed locally on the server and is not connected back to any third-party online service.</p>
 
     <h4>What software is being used for translation?</h4>
-    <p>Argos Translate, an open-source translation model from LibreTranslate.</p>
+    <p><a href="https://www.argosopentech.com/" target="_blank">Argos Translate</a>, with open-source translation models from LibreTranslate.</p>
 
     <h4>What software is being used for voice dubbing?</h4>
-    <p>TBD</p>
+    <p><a href="https://github.com/hexgrad/kokoro" target="_blank">Kokoro TTS</a>, an open-source text-to-speech (TTS) model from Hexgrad. They have state-of-the-art TTS models that can convert text to speech. It is installed locally on the server and is not connected back to any third-party online service. Kokoro supports the following voice languages: English, Spanish, French, Italian, Brazilian Portuguese, Simplified Chinese, and Japanese. For English, they have both American and British voices.</p>
+
+    <h4>What software is being used for video processing?</h4>
+    <p><a href="https://ffmpeg.org/" target="_blank">FFmpeg</a>, an open-source video processing library. It is used to extract the audio from the original video. It converts the original video to different formats, such as MP4, MKV, MOV. It adds subtitles to the original video file.</p>
+
+    <h4>What software is used for generating content summaries and keywords?</h4>
+    <p><a href="https://ollama.com/" target="_blank">Ollama</a> is used as an interface to the AI model. It is used to generate content summaries and keywords. It is installed locally on the server and is not connected back to any third-party online service.</p>
+
+    <h4>What languages are supported for transcription, translation, and voice dubbing?</h4>
+    <p>The supported languages by features are listed in the <a href="{% url 'language-list' %}">Languages</a> page. Support for transcription, translation, and voice dubbing varies slightly, so please check the Languages page for the latest implementation info.</p>
+
+    <h4>What is the difference between a HardSub, SoftSub, and MultiSub?</h4>
+    <p>A HardSub is a subtitle that is "burned" into the original video. A HardSub is permanent and cannot be removed from the exported video.</p>
+    <p>A SoftSub is a subtitle that added to the original video as subtitle data. To display SoftSub subtitles, they are enabled in the video player.</p>
+    <p>A MultiSub is a subtitle that is a combination of multiple SoftSubs. To display MultiSub subtitles, select the language in the video player.</p>
+
+    <h4>How long does it take to transcribe a video or audio?</h4>
+    <p>The transcription process is relatively quick. Faster-Whisper is able to transcribe at about a 60% efficiency. So for a 10 minute video, it will take about 4 minutes to transcribe, maybe less. The transcription processsing is dependent on the length of the video and the complexity of the speech. It can also be dependent on the original language.</p>
+
+    <h4>How fast is the translation process?</h4>
+    <p>The translation process is really fast. Argos Translate is able to translate at about a 90% efficiency. So for a 10 minute video, it will take about 1 minute to translate or less. The translation processing is dependent on the length of the video and the complexity of the speech. It can also be dependent on the original language.</p>
     
+    <h4>How fast is the voice dubbing process?</h4>
+    <p>The voice dubbing process is somewhat slow. Kokoro TTS is able to dub at about a 50% efficiency. So for a 10 minute video, it will take about 5 minutes to dub, maybe longer. The voice dubbing processing is dependent on the length of the video and the complexity of the speech. It can also be dependent on the original language.</p>
+
+    <h4>How fast is the video processing process?</h4>
+    <p>The video processing duration for HardSubs is dependent on the length of the video. The longer the video the longer the processing time. The video processing duration for SoftSubs and MultiSubs is almost instant (1-2 seconds).</p>
+
+    <h4>How fast is the content summary and keyword generation process?</h4>
+    <p>The content summary and keyword generation process can take several minutes, averaging 2-5 minutes. The processing time is dependent on the length of the transcription and the complexity of the speech. It can also be dependent on the original language.</p>
+
+    <h4>What are the usage limit expectations for each plan?</h4>
+    <p>The usage limits are as follows:</p>
+    <ul>
+      <li>Free: Light usage, for testing and personal use</li>
+      <li>Pro: Medium usage, for small businesses and content creators</li>
+      <li>Max: Heavy usage, for medium to large businesses and content creators</li>
+    </ul>
+
+    <h4>How many features can I run in parallel?</h4>
+    <p>The number of features that can be run in parallel is dependent on the plan. The free plan allows 1 feature at a time. The pro plan allows 3 features to be run in parallel. The max plan allows 5 features to be run in parallel.</p>
+    <ul>
+      <li>Transcription are run once after upload.</li>
+      <li>Translations are run one at a time.</li>
+      <li>Audio dubs are run in parallel. Multiple languages can be selected for dubbing, and they process in parallel.</li>
+      <li>HardSubs, SoftSubs, and MultiSubs can all be run in parallel.</li>
+    </ul>
+    
+    <h4>Can you explain the workflow process?</h4>
+    <ul>
+      <li>Transcription must be run first before other features. It is the first step in processing your media. It can be re-transcribed if the detected language is incorrect.</li>
+      <li>Once transcription is complete, the first translation can be made, or the first HardSub or SoftSub videos can be exported.</li>
+      <li>After the first translation, the first audio dub can be made. Multiple audio dubs can be made for multiple translations, based on the selected language and voice.</li>
+      <li>After more than one translations have been made, MultiSub videos can be exported. Select the languages to add to the MultiSub video.</li>
+    </ul>
+
+    <h3>Plans and Pricing</h3>
+
+    <h4>What if I reach the usage limit for my plan?</h4>
+    <p>If you reach the usage limit within a month, you can upgrade to a higher plan. Usage is pro-rated for the remaining days of the month.</p>
+
+    <h4>What is the refund policy?</h4>
+    <p>There is no refund policy. All sales are final.</p>
+
+    <h4>What is the cancellation policy?</h4>
+    <p>You can cancel your subscription at any time. There is no refund for the remaining days of the month.</p>
+
+    <h4>What is the billing cycle?</h4>
+    <p>The billing cycle is monthly. You will be charged the full amount at the beginning of the month.</p>
+
+    <h4>Who provides the payment processing?</h4>
+    <p>We use a third-party payment processor to handle payments and subscription plans, called <a href="https://www.stripe.com/" target="_blank">Stripe</a>. They are a reputable and trusted payment processor used worldwide.</p>
+
+    <h3>Privacy</h3>
+
+    <h4>What data is collected?</h4>
+    <p>The only data collected is the email address you shared to sign up. No other personal information is collected. All passwords are stored encrypted in the database.</p>
+
+    <h4>How is the data used?</h4>
+    <p>The subtitle data is only used to provide these services to you. It is not used for any other purpose.</p>
+  
+    <h4>How is the data stored?</h4>
+    <ul>
+      <li>The original media file is stored locally on the server.</li>
+      <li>The extracted audio file is stored locally on the server.</li>
+      <li>The processed / exported audio and video files are stored on a third-party CDN / cloud storage service.</li>
+      <li>Subtitle data is only stored locally on the server, encrypted in the database.</li>
+    </ul>
+    
+    <h4>How is the data protected?</h4>
+    <p>The subtitle data is protected by AES-256 encryption.</p>
+
+    <h3>AI/ML Services</h3>
+
+    <h4>What AI/ML services are used?</h4>
+    <ul>
+      <li><a href="https://github.com/SYSTRAN/faster-whisper" target="_blank">Faster-Whisper</a></li>
+      <li><a href="https://www.argosopentech.com/" target="_blank">Argos Translate</a></li>
+      <li><a href="https://github.com/hexgrad/kokoro" target="_blank">Kokoro TTS</a></li>
+      <li><a href="https://ollama.com/" target="_blank">Ollama</a></li>
+    </ul>
+
+    <h4>Where are the models stored?</h4>
+    <p>The models are stored locally on the server. They are not stored on any third-party service. All AI/ML features are run in offline mode.</p>
+
+    <h4>Why run all AI/ML features in offline mode?</h4>
+    <ul>
+      <li>So that third-party service cannot collect data metrics / analytics on your model usage.</li>
+      <li>To protect your privacy and data security.</li>
+      <li>Helps keep your data local and secure.</li>
+      <li>Prevents excessive data usage and costs.</li>
+    </ul>
+
+    <h4>How do I know if my data is secure?</h4>
+    <p>Come and audit the code if you like.</p>
+
+    <h3>Responsiblity</h3>
+
+    <h4>What is your responsibility?</h4>
+    <p>You must use the service responsibly.</p>
+    <ul>
+      <li>You are responsible for the content you upload.</li>
+      <li>You are responsible for the content you create.</li>
+      <li>You are responsible for the content you share.</li>
+    </ul>
+
+    <h4>What can I NOT do on this website?</h4>
+    <ul>
+      <li>You cannot upload videos that are "adult", political, offensive, malicious, or defamatory.</li>
+      <li>You cannot use the service to promote crypto-currency.</li>
+      <li>You cannot use the service to shill fraudulent products or fake information.</li>
+      <li>You cannot use the service to promote any illegal or fraudulent activities.</li>
+      <li>You cannot use the service to violate any laws or regulations in your country or region.</li>
+      <li>You cannot use the service to violate any copyright, trademark, patent, intellectual property, or privacy laws.</li>
+      <li>You cannot cause harm to this service, to its owners, users, or non-users.</li>
+      <li>If any of the above rules are violated: If you are on the free plan, your account will be disabled without mercy. If you are on a paid plan, we will send warning emails. If the rules are violated again 3x, your account will be suspended/disabled and not renewed.</li>
+    </ul>
 
   <!-- container end -->
   </div>
