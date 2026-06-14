@@ -1,0 +1,12 @@
+# /etc/systemd/system/ollama.service.d/environment.conf
+
+[Service]
+Environment="OLLAMA_GPU=0"
+Environment="OLLAMA_NO_CLOUD=1"
+Environment="OLLAMA_MAX_LOADED_MODELS=1"
+Environment="OLLAMA_NUM_PARALLEL=2"
+Environment="OLLAMA_MAX_QUEUE=50"
+Environment="OLLAMA_DEBUG=0"
+Environment="OLLAMA_LOG_LEVEL=info"
+Environment="OLLAMA_LLM_LIBRARY=cpu"
+Environment="CUDA_VISIBLE_DEVICES=''"
