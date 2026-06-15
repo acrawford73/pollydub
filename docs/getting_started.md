@@ -106,22 +106,12 @@ PollyDub integrates with several third-party services which are installed and ru
 
 ## Features
 
-Word/Phrase Replacements
-
-[dictionary.md](features/dictionary.md)
-
-Redact Text with Filters
-
-[profanity.md](features/profanity.md)
-
-Supported Languages
-
-[languages.md](features/languages.md)
-
-Subtitle Font Selection
-
-[subtitle_fonts.md](features/subtitle_fonts.md)
-
-API
-
-[api.md](features/api.md)
+- [Transcription](features/transcription.md)
+- [Translation](features/translation.md)
+- [Voice Dubbing](features/dubbing.md)
+- [Subtitle Insertion to Video](encoding.md)
+- [Word/Phrase Replacements](features/dictionary.md)
+- [Redact Text with Filters](features/profanity.md)
+- [Supported Languages](features/languages.md)
+- [Subtitle Font Selection](features/subtitle_fonts.md)
+- [API](features/api.md)

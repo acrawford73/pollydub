@@ -1,3 +1,3 @@
 # System Architecture
 
-tbd
+closure tbd
