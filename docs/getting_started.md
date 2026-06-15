@@ -16,7 +16,7 @@ PollyDub is a [Django](https://www.djangoproject.com) based web application, wri
 
 Review the [system architecture](architecture.md) and [user workflow](workflow.md).
 
-## Services
+## Integrated Services
 
 - PostgreSQL: database.
 - Nginx: web server. It provides reverse proxy connection to Django.

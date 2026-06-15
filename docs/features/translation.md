@@ -8,4 +8,4 @@ The majority of language pairs use Argos for translation.
 
 At this time, the only Foreign to Foreign language pairs that Argos can translate are Spanish to Portuguese, and Portuguese to Spanish.
 
-IMPORTANT: Spanish to English is currently broken. As a workaround, the Whisper 'Base' model is used to translate from Spanish to English.
+**IMPORTANT:** Spanish to English is currently broken. As a workaround, the Whisper 'Base' model is used to translate from Spanish to English.
