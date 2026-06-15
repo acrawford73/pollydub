@@ -14,6 +14,8 @@ All services that leverage AI/ML language models are run in CPU-only mode. No GP
 
 PollyDub is a [Django](https://www.djangoproject.com) based web application, written in Python.
 
+## Services
+
 - PostgreSQL: database.
 - Nginx: web server. It provides reverse proxy connection to Django.
 - Gunicorn: for Nginx and Django, running Django as a Systemd service.
