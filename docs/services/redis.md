@@ -73,13 +73,14 @@ In the `~/pollydub/.env` file, configure the proper Redis databases and hosts. R
 Single host:
 
 ```ini
-REDIS_DEFAULT='redis://127.0.0.1:6379/0'
-REDIS_CELERY_RESULT_BACKEND='redis://127.0.0.1:6379/1'
-REDIS_CELERY='redis://127.0.0.1:6379/2'
-REDIS_CELERY_LONG='redis://127.0.0.1:6379/3'
-REDIS_SESSION='redis://127.0.0.1:6379/4'
-REDIS_UPLOADS='redis://127.0.0.1:6379/5'
-REDIS_DOWNLOADS='redis://127.0.0.1:6379/6'
+REDIS_HOST=127.0.0.1
+REDIS_DEFAULT='redis://REDIS_HOST:6379/0'
+REDIS_CELERY_RESULT_BACKEND='redis://REDIS_HOST:6379/1'
+REDIS_CELERY='redis://REDIS_HOST:6379/2'
+REDIS_CELERY_LONG='redis://REDIS_HOST:6379/3'
+REDIS_SESSION='redis://REDIS_HOST:6379/4'
+REDIS_UPLOADS='redis://REDIS_HOST:6379/5'
+REDIS_DOWNLOADS='redis://REDIS_HOST:6379/6'
 ```
 
 Cluster:
@@ -87,13 +88,16 @@ Cluster:
 Note: Redis might require a single host configured for `REDIS_DEFAULT` and `REDIS_CELERY_RESULT_BACKEND` parameters. Check Redis documentation for the correct configuration for these parameters.
 
 ```ini
-REDIS_DEFAULT='[redis://host1:6379/0, redis://host2:6379/0, redis://host3:6379/0]'
-REDIS_CELERY_RESULT_BACKEND='[redis://host1:6379/1, redis://host2:6379/1, redis://host3:6379/1]'
-REDIS_CELERY='[redis://host1:6379/2, redis://host2:6379/2, redis://host3:6379/2]'
-REDIS_CELERY_LONG='[redis://host1:6379/3, redis://host2:6379/3, redis://host3:6379/3]'
-REDIS_SESSION='[redis://host1:6379/4, redis://host2:6379/4, redis://host3:6379/4]'
-REDIS_UPLOADS='[redis://host1:6379/5, redis://host2:6379/5, redis://host3:6379/5]'
-REDIS_DOWNLOADS='[redis://host1:6379/6, redis://host2:6379/6, redis://host3:6379/6]'
+REDIS_HOST1={ip/domain}
+REDIS_HOST2={ip/domain}
+REDIS_HOST3={ip/domain}
+REDIS_DEFAULT='[redis://REDIS_HOST1:6379/0, redis://REDIS_HOST2:6379/0, redis://REDIS_HOST3:6379/0]'
+REDIS_CELERY_RESULT_BACKEND='[redis://REDIS_HOST1:6379/1, redis://REDIS_HOST2:6379/1, redis://REDIS_HOST3:6379/1]'
+REDIS_CELERY='[redis://REDIS_HOST1:6379/2, redis://REDIS_HOST2:6379/2, redis://REDIS_HOST3:6379/2]'
+REDIS_CELERY_LONG='[redis://REDIS_HOST1:6379/3, redis://REDIS_HOST2:6379/3, redis://REDIS_HOST3:6379/3]'
+REDIS_SESSION='[redis://REDIS_HOST1:6379/4, redis://REDIS_HOST2:6379/4, redis://REDIS_HOST3:6379/4]'
+REDIS_UPLOADS='[redis://REDIS_HOST1:6379/5, redis://REDIS_HOST2:6379/5, redis://REDIS_HOST3:6379/5]'
+REDIS_DOWNLOADS='[redis://REDIS_HOST1:6379/6, redis://REDIS_HOST2:6379/6, redis://REDIS_HOST3:6379/6]'
 ```
 
 The Redis cache configurations are already prepared in the project `settings.py` file.

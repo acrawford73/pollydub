@@ -1,5 +1,9 @@
 # Cloudflare DNS
 
-Cloudflare may be optionally setup to handle DNS requests to PollyDub. Cloudflare is the only third-party service that sits outside PollyDub server infrastructure. It offers exceptional DNS routing, security, and DDOS protection features.
+For improved DNS handling, Cloudflare can be used to handle DNS requests to PollyDub.
 
-tbd
+Cloudflare is the only third-party service that sits outside PollyDub server infrastructure. They offer exceptional DNS routing, security, and DDOS protection features.
+
+## Cloudflare Setup
+
+info tbd

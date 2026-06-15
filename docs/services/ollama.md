@@ -104,7 +104,7 @@ OLLAMA_HOST=http://127.0.0.1:11434
 OLLAMA_API_KEY=
 ```
 
-External Ollama server:
+Separate Ollama server:
 
 Note: An API key is only needed if using an external Ollama instance.
 
@@ -136,7 +136,7 @@ As an AI, I don't experience emotions like humans do, so I can't really express 
 questions or concerns you may have!
 ```
 
-## Prompt via API
+## Prompt via API Examples
 
 PollyDub's API calls to Ollama are made to the `/api/generate` endpoint.
 

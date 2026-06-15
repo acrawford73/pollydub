@@ -19,3 +19,5 @@ Direct
 Copy the configuration template [haproxy.conf](../deploy/pro/haproxy/haproxy.conf) to `/etc/haproxy/haproxy.conf`.
 
 Adjust the configuration based on the number of web servers.
+
+Final configuration TBD.

@@ -186,3 +186,5 @@ Currently a fixed number of concurrent workers are set for the project. The auto
 ## Development Note
 
 Any time there are code changes in an apps' `task.py` file, the Celery service MUST be restarted.
+
+Any changes to Celery's periodic tasks, the Celery Beat service MUST be restarted.
