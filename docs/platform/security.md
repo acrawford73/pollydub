@@ -11,7 +11,7 @@ AllowAgentForwarding no
 AllowTcpForwarding no
 X11Forwarding no
 PermitRootLogin no
-AllowUsers user1 user2
+AllowUsers django
 MaxAuthTries 5
 MaxSessions 5
 TCPKeepAlive no

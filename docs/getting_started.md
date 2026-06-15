@@ -1,6 +1,6 @@
 # PollyDub - Getting Started
 
-This is the main page to begin setting up the PollyDub system.
+This is the official page to begin setting up the PollyDub system.
 
 ## System Setup
 

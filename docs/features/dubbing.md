@@ -20,3 +20,7 @@ The following languages have voices for dubbing:
 - Simplified Chinese
 
 When creating audio dubs, multiple languages may be selected to create multiple dubs simultaneously. The dubs are queued and processed as system resources become available.
+
+## Processing Expectations
+
+Due to the high CPU resources needed for doing speech-to-text, the processing time to create a dubbed audio is almost the same duration as the original media file.

@@ -13,3 +13,9 @@ PollyDub uses the Whisper `Base` model for transcriptions in all supported langu
 When a media file is uploaded, the spoken language is detected then the transcription is performed automatically.
 
 Many languages transcribe better than others. A few languages have been disabled because of poor transcription quality.
+
+## Processing Expectations
+
+The processing time to perform a transcription is about 35% of the media duration. So if a media file is 10 minutes, it will take approximately 3.5 minutes to transcribe.
+
+We are trying to find ways to speed up the transcription time.

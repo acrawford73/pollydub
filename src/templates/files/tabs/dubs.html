@@ -3,7 +3,7 @@
 <br />
 <h5>Audio Dubs</h5>
 <p>Dubbing creates spoken audio dialogue from translated text. One or more dubbed audio tracks are prepared with the selected language and voice.</p>
-<p>The languages that support dubbing are: English, Spanish, French, Italian, Japanese, Hindi, Brazilian Portuguese, and Simplified Chinese (Mandarin). <br />See the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page for more information.<br />File formats: WAV, MP3.</p>
+<p>The languages that support dubbing are: English, Spanish, French, Italian, Japanese, Hindi, Brazilian Portuguese, and Simplified Chinese. <br />See the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page for more information.<br />File formats: WAV, MP3.</p>
 
 <hr style="width:100%;margin-left:0">
 
@@ -75,5 +75,5 @@
 	</div>
 	{% endfor %}
 {% else %}
-	<p>&nbsp;</p>
+	<p>Audio Dub creation is available after the first Translation is completed.</p>
 {% endif %}

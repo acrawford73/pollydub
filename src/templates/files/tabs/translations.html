@@ -63,6 +63,8 @@ File formats: SRT, VTT, Text, Word.</p>
 		{% else %}
 			<a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
 		{% endif %}
+	{% else %}
+		<p>Translations can be created after the transcription is completed.</p>
 	{% endif %}
 	<br />
 {% endfor %}

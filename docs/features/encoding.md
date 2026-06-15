@@ -27,3 +27,7 @@ Multisub videos contain multiple SoftSubs. If two or more translations have been
 ## Videos with Audio Dubs (Voiceovers)
 
 TBD
+
+## Processing Expectations
+
+The processing time to create a video is roughly 25-35% of the original video file duration. So if a video is 10 minutes, it will take about 2.5 to 3.5 minutes to be generated.
