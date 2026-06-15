@@ -8,6 +8,8 @@ Celery is a simple, flexible, and reliable distributed system to process vast am
 
 [Using Celery with Django](https://docs.celeryq.dev/en/stable/django/first-steps-with-django.html)
 
+[Flower](https://flower.readthedocs.io/en/latest/)
+
 ## Installation
 
 Celery is installed with Pip packages included in the `requirements.txt` file.

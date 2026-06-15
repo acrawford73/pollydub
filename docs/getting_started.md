@@ -104,6 +104,10 @@ PollyDub integrates with several third-party services which are installed and ru
 
 [haproxy.md](services/haproxy.md)
 
+### Cloudflare
+
+[cloudflare.md](services/cloudflare.md)
+
 ## Features
 
 - [Transcription](features/transcription.md)
