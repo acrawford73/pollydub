@@ -153,6 +153,10 @@ sudo systemctl enable flower
 
 Connect to the server through an SSH tunnel. Open a browser and navigate to localhost:5555 to verify the Flower UI is available.
 
+[![Celery Workers](img/celery_workers.jpg)](img/celery_workers.jpg)
+
+[![Celery Tasks](img/celery_tasks.jpg)](img/celery_tasks.jpg)
+
 ## Optimization
 
 Celery provides many flexible configurations for a scalable environment.

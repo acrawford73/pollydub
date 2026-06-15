@@ -17,4 +17,4 @@
 
 6. Now that Translations have been created, video encodes may also be created from the translated languages. HardSub, SoftSub, and MultiSub videos can all be created.
 
-[![](img/PollyDub_Workflow.png)](img/PollyDub_Workflow.png)
+[![Workflow Diagram](img/PollyDub_Workflow.png)](img/PollyDub_Workflow.png)
