@@ -26,7 +26,8 @@
 			<div class="card-body">
 				<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
 					<div>
-						<strong>Language: </strong>{{ asset.original_language }}<br />
+						<strong>{{ asset.original_language }}</strong><br />
+						<hr style="width:100%;margin-left:0">
 						<strong>Status: </strong>
 						{% if e.status == "Queued" %}
 							Queued ⏳
