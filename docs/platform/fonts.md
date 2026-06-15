@@ -1,6 +1,6 @@
 # Font Packages
 
-These fonts are used for presenting subtitles in HardSub videos.
+These fonts are used in presenting subtitles in HardSub videos.
 
 ## Install System Fonts
 
@@ -39,7 +39,7 @@ Source_Sans_Pro
 Vazirmatn
 ```
 
-## URLs
+## Download Locations
 
 | Font                     | Source                                                                                                                            |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,7 +64,7 @@ Vazirmatn
 | **Noto Nastaliq Urdu**   | [https://fonts.google.com/noto/specimen/Noto+Nastaliq+Urdu](https://fonts.google.com/noto/specimen/Noto+Nastaliq+Urdu)            |
 
 
-## Language to Font Map
+## Language to Fonts
 
 
 | Language / Script                                                                                                                                                                                              | Font Variant                            |

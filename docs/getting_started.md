@@ -18,7 +18,7 @@ PollyDub is a [Django](https://www.djangoproject.com) based web application, wri
 
 - PostgreSQL: database.
 - Nginx: web server. It provides reverse proxy connection to Django.
-- Gunicorn: for Nginx and Django, running Django as a Systemd service.
+- Gunicorn: runs Django as a Systemd service for Nginx reverse proxy.
 - Celery: task processor for background tasks. Celery handles the transcription, translation, dubbing, and video encoding tasks.
 - Redis: website cache, message broker for Celery task processing.
 - FFmpeg: audio extraction, subtitle insertion, and video export functions.
@@ -32,8 +32,6 @@ PollyDub is a [Django](https://www.djangoproject.com) based web application, wri
 
 [installation.md](platform/installation.md)
 
-[configuration.md](platform/configuration.md)
-
 ### Environment
 
 Environment variables for system optimization.
@@ -42,9 +40,11 @@ Environment variables for system optimization.
 
 ### Fonts
 
-Fonts are used for subtitled videos as HardSubs.
-
 [fonts.md](platform/fonts.md)
+
+### Networking
+
+[networking.md](platform/networking.md)
 
 ### Security
 
@@ -60,9 +60,9 @@ Fonts are used for subtitled videos as HardSubs.
 
 ## Third-Party Services
 
-PollyDub integrates with several third-party services which are installed locally. The following documentation files describe how to setup these services.
+PollyDub integrates with several third-party services which are installed and run locally. The following documentation files describe how to setup these services.
 
-### Nginx Web Server
+### Nginx
 
 [nginx.md](services/nginx.md)
 
@@ -70,7 +70,7 @@ PollyDub integrates with several third-party services which are installed locall
 
 [gunicorn.md](services/gunicorn.md)
 
-### PostgreSQL Database
+### PostgreSQL
 
 [postgresql.md](services/postgresql.md)
 

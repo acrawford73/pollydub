@@ -1,8 +1,8 @@
-# API Documentation
+# API Endpoints
 
 The PollyDub API only supports GET, OPTION, HEAD methods. All API calls are read-only. 
 
-Authentication is by API Key enabled per-user. Administrator/Staff accounts can access all API data.
+Authentication is by API Key enabled per-user. Admin/Staff accounts can access all API data for downstream migrations.
 
 Path: /api/{app}
 

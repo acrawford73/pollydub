@@ -1,0 +1,26 @@
+# Networking
+
+## Internal Network (10.0.0.0)
+
+PollyDub needs an internal network for locally accessible service hosts.
+
+The following services should be accessible to the local network only:
+
+1. PostgreSQL
+2. Redis
+3. Celery
+4. Ollama
+
+## Public Network
+
+The single Django host install may be publicly accessible.
+
+For redundant Django install, only the Haproxy load balancer is publicly accesssible.
+
+The Django webservers will be on an internal network and serve HTTPS requests on a different port than 443.
+
+If geo-redundancy is implemented, Cloudflare DNS points to the load balancer IPs.
+
+## Cloudflare DNS
+
+Cloudflare will be used for DNS request handling and security protections.

@@ -1,5 +1,7 @@
 # Security
 
+Add these configurations for increased securitay.
+
 ## SSH
 
 Designate the SSH user(s) and place them in the AllowUsers field. Tunneling is enabled in order to access Flower UI at localhost:5555.
@@ -28,7 +30,9 @@ sudo chmod 600 /etc/postgresql/15/main/postgresql.conf
 
 ## UFW Firewall
 
-Make sure UFW firewall is active and has SSH enabled. Always open the SSH port prior to enabling the firewall, otherwise you may be permanently locked out, unless console access is available.
+Make sure UFW firewall is active and has SSH enabled. 
+
+Always open the SSH port prior to enabling the firewall, otherwise you may be permanently locked out, unless server console access is available.
 
 ```bash
 sudo systemctl enable ufw
@@ -36,12 +40,13 @@ sudo systemctl restart ufw
 sudo systemctl status ufw
 
 sudo ufw allow ssh
-sudo ufw enable
+
+-sudo ufw enable
 ```
 
 ## Fail2Ban
 
-Protect the server from anonymous login attempts.
+Protect the server from repeated anonymous login attempts.
 
 Install the Fail2Ban package.
 
