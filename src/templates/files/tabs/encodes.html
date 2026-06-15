@@ -128,8 +128,9 @@
 						{% if e.subtitle_type == "MultiSub" %}
 							<strong>Languages: </strong>{% for ms in e.encode_multisub_languages.all %}{{ ms.target_language.language_name }} ({{ ms.target_language.language_code|upper }}){% if not forloop.last %}, {% endif %}{% endfor %}<br />
 						{% else %}
-							<strong>Language: </strong>{{ e.target_language.language_name }} ({{ e.target_language.language_code|upper }})<br />
+							<strong>{{ e.target_language.language_name }} ({{ e.target_language.language_code|upper }})</strong><br />
 						{% endif %}
+						<hr style="width:100%;margin-left:0">
 						<strong>Status: </strong>
 						{% if e.status == "Queued" %}
 							Queued 🕖
