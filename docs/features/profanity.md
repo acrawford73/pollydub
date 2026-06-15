@@ -20,7 +20,7 @@ The profanity filter format is set in the user's profile. The default is disable
 
 There are five filter formats to choose from:
 
-- ****
+- /****
 - f***
 - f**k
 - [****]
