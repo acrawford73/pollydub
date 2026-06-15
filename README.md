@@ -63,18 +63,7 @@ The goal is to run the service self-contained (offline), meaning it is not depen
 
 Located in the `docs` folder.
 
-- [api.md](docs/api.md)
-- [argos_translate.md](docs/argos_translate.md)
-- [celery.md](docs/celery.md)
-- [configuration.md](docs/configuration.md)
-- [develop.md](docs/develop.md)
-- [environment.md](docs/environment.md)
-- [fonts.md](docs/fonts.md)
-- [gunicorn.md](docs/gunicorn.md)
-- [installation.md](docs/installation.md)
-- [kokoro.md](docs/kokoro.md)
-- [security.md](docs/security.md)
-- [whisper.md](docs/whisper.md)
+Begin here: [Getting Started](docs/getting_started.md)
 
 ## Configuration Defaults
 
@@ -128,8 +117,10 @@ PostgreSQL (Database)
 - 4 GB RAM
 - 50 GB Storage
 
-## Translation Disclaimer
+## Transcription and Translation Disclaimer
 
-The translations performed by Whisper or Argos models may not be accurate. Please review all translated text.
+The transcriptions performed by Whisper models may not be accurate. Please review all transcribed text. 
 
-Whisper and Argos Translate are free open-source software integrated into this project. We are not responsible for mis-translations.
+The translations performed by Whisper or Argos models may not be accurate. Please review all translated text. 
+
+Whisper and Argos Translate are free open-source software integrated into this project. We are not responsible for transcription or translation errors.

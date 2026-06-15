@@ -119,4 +119,3 @@ Supported Languages
 Subtitle Font Selection
 
 [subtitle_fonts.md](features/subtitle_fonts.md)
-
