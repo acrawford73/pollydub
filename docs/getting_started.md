@@ -14,6 +14,8 @@ All services that leverage AI/ML language models are run in CPU-only mode. No GP
 
 PollyDub is a [Django](https://www.djangoproject.com) based web application, written in Python.
 
+Review the [system architecture](architecture.md) and [user workflow](workflow.md).
+
 ## Services
 
 - PostgreSQL: database.
@@ -119,3 +121,7 @@ Supported Languages
 Subtitle Font Selection
 
 [subtitle_fonts.md](features/subtitle_fonts.md)
+
+API
+
+[api.md](features/api.md)
