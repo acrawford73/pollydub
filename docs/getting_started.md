@@ -14,17 +14,17 @@ All services that leverage AI/ML language models are run in CPU-only mode. No GP
 
 PollyDub is a [Django](https://www.djangoproject.com) based web application, written in Python.
 
-- PostgreSQL is the database.
-- Nginx is the web server for Django. It provides reverse proxy connection to Django.
-- Gunicorn is used between Nginx and Django, running Django as a Systemd service.
-- Celery is the task processor for background tasks. Celery handles the transcription, translation, dubbing, and video encoding tasks.
-- Redis provides the website cache, and message broker for Celery task processing.
-- FFmpeg provides audio extraction, subtitle insertion, and video export functions.
-- Faster-Whisper performs the transcription of audio speech-to-text (STT). It can also translate a few specific languages directly from audio.
-- Kokoro TTS prepares audio dubbing text-to-speech (TTS).
-- Argos Translate provides English to Foreign and Foreign to English text translations.
-- Ollama provides transcript summaries and keyword identification.
-- Haproxy provides load balancing for the Django web servers.
+- PostgreSQL: database.
+- Nginx: web server. It provides reverse proxy connection to Django.
+- Gunicorn: for Nginx and Django, running Django as a Systemd service.
+- Celery: task processor for background tasks. Celery handles the transcription, translation, dubbing, and video encoding tasks.
+- Redis: website cache, message broker for Celery task processing.
+- FFmpeg: audio extraction, subtitle insertion, and video export functions.
+- Faster-Whisper: transcription of audio speech-to-text (STT). It can also translate a few specific languages directly from audio.
+- Kokoro TTS: audio dubbing text-to-speech (TTS).
+- Argos Translate: English to Foreign and Foreign to English text translations.
+- Ollama: transcript summaries and keyword identification.
+- Haproxy: load balancing for the Django web servers.
 
 ### Initial Server Setup
 
