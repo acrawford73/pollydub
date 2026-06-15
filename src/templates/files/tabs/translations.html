@@ -56,10 +56,12 @@ File formats: SRT, VTT, Text, Word.</p>
 	<!-- If the original language is a foreign language, only translate to English. -->
 	<!-- Otherwise, prompt to select the foreign target language. -->
 	<!-- Foreign to Foreign translations may be supported later on. -->
-	{% if asset.original_language.language_code == "en" %}
-		<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a>
-	{% else %}
-		<a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
+	{% if asset.transcriptions_count > 0 %}
+		{% if asset.original_language.language_code == "en" %}
+			<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to Foreign Language</a>
+		{% else %}
+			<a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
+		{% endif %}
 	{% endif %}
 	<br />
 {% endfor %}

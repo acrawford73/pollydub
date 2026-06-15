@@ -19,7 +19,7 @@ Django Python files follow this basic file structure.
 - Two spaces between classes and functions
 - Three spaces under imports
 - Keep logger commands on the same line
-- Databased commands may cross multiple lines
+- Database queries may cross multiple lines
 
 ## Naming
 
