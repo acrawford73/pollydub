@@ -431,6 +431,7 @@ SESSION_CACHE_ALIAS = config('SESSION_CACHE_ALIAS')
 # CACHE_MIDDLEWARE_KEY_PREFIX = 'pollydub'  # name of site if multiple sites are used
 
 ### REDIS Server(s)
+# Number of Redis databases available: 0-15
 REDIS_CLUSTER = config('REDIS_CLUSTER', default=False, cast=bool)
 if REDIS_CLUSTER == True:
 	REDIS_HOST1 = config('REDIS_HOST1')
@@ -454,6 +455,7 @@ else:
 	REDIS_SESSION = f'redis://{REDIS_HOST1}:6379/4'
 	REDIS_UPLOADS = f'redis://{REDIS_HOST1}:6379/5'
 	REDIS_DOWNLOADS = f'redis://{REDIS_HOST1}:6379/6'
+
 
 ### CACHING
 CACHES = {
@@ -573,7 +575,6 @@ CACHES = {
 
 ### CELERY
 from celery.schedules import crontab
-# from kombu import Queue
 
 CELERY_BROKER_URL = REDIS_CELERY_BROKER
 CELERY_RESULT_BACKEND = 'django-db'
@@ -814,7 +815,7 @@ YTDLP_COOKIES_FROM_BROWSER = config('YTDLP_COOKIES_FROM_BROWSER', default='chrom
 YTDLP_COOKIE_FILE = config('YTDLP_COOKIE_FILE', default=None)
 
 
-# DJANO DEBUG TOOLBAR
+### DJANGO DEBUG TOOLBAR
 # DO NOT CHANGE!!!
 if DEBUG:
 	import mimetypes

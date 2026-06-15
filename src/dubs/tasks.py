@@ -100,7 +100,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		logger.error(f"Translation has no text for dubbing: translation={translation.id}, task=dub_task, segments={segment_count}, target_language={language_code}, media={media_id}, user={user_id}")
 		raise RuntimeError(f"Translation has no text for dubbing. Re-run translation for {language_code} before creating a voiceover. task=dub_task, language={language_code}, media={media_id}, user={user_id}")
 
-	media.status = Media.Status.ENCODING
+	media.status = Media.Status.DUBBING
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
 
