@@ -46,11 +46,14 @@ urlpatterns = [
 	path('', include('ollamaai.urls')),
 ]
 
+
+# Admin site configuration
 admin.site.site_header = "PollyDub Administration"
 admin.site.site_title = "PollyDub"
 admin.site.index_title = "Admin"
 
 
+# Static and Media files are locally stored in DEBUG mode
 if settings.DEBUG:
 	import debug_toolbar
 	from django.conf.urls.static import static

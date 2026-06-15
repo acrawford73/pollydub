@@ -43,25 +43,25 @@ class OllamaSummaryCreateView(LoginRequiredMixin, View):
 		return redirect('media-detail', pk=media.pk)
 
 
-class OllamaSummaryDetailView(OwnerDetailView):
-	"""
-	Detail a summary for a media using Ollama.
-	GET /summary/<int:pk>/
-	"""
-	model = Summary
-	template_name = 'ollama/summary_detail.html'
-	context_object_name = 'summary'
-	ordering = ['-created_at']
+# class OllamaSummaryDetailView(OwnerDetailView):
+# 	"""
+# 	Detail a summary for a media using Ollama.
+# 	GET /summary/<int:pk>/
+# 	"""
+# 	model = Summary
+# 	template_name = 'ollama/summary_detail.html'
+# 	context_object_name = 'summary'
+# 	ordering = ['-created_at']
 
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related('owner', 'transcription', 'language')
-		return qs
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related('owner', 'transcription', 'language')
+# 		return qs
 	
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Summary Detail'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Summary Detail'
+# 		return context
 
 
 class OllamaSummaryStatusView(LoginRequiredMixin, View):
@@ -85,22 +85,22 @@ class OllamaSummaryStatusView(LoginRequiredMixin, View):
 		return context
 
 
-class OllamaSummaryDeleteView(OwnerDeleteView):
-	"""
-	Delete a summary for a media using Ollama.
-	GET /summary/<int:pk>/delete/
-	"""
-	model = Summary
-	template_name = 'ollama/summary_delete.html'
-	context_object_name = 'summary'
-	success_url = reverse_lazy('ollama-summary-list')
+# class OllamaSummaryDeleteView(OwnerDeleteView):
+# 	"""
+# 	Delete a summary for a media using Ollama.
+# 	GET /summary/<int:pk>/delete/
+# 	"""
+# 	model = Summary
+# 	template_name = 'ollama/summary_delete.html'
+# 	context_object_name = 'summary'
+# 	success_url = reverse_lazy('ollama-summary-list')
 
-	def get_queryset(self):
-		qs = super().get_queryset()
-		qs = qs.select_related('owner', 'transcription', 'language')
-		return qs
+# 	def get_queryset(self):
+# 		qs = super().get_queryset()
+# 		qs = qs.select_related('owner', 'transcription', 'language')
+# 		return qs
 	
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		context['page_title'] = 'Summary Delete'
-		return context
+# 	def get_context_data(self, **kwargs):
+# 		context = super().get_context_data(**kwargs)
+# 		context['page_title'] = 'Summary Delete'
+# 		return context

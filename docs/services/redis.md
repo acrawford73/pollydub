@@ -73,14 +73,8 @@ In the `~/pollydub/.env` file, configure the proper Redis databases and hosts. R
 Single host:
 
 ```ini
-REDIS_HOST=127.0.0.1
-REDIS_DEFAULT='redis://REDIS_HOST:6379/0'
-REDIS_CELERY_RESULT_BACKEND='redis://REDIS_HOST:6379/1'
-REDIS_CELERY='redis://REDIS_HOST:6379/2'
-REDIS_CELERY_LONG='redis://REDIS_HOST:6379/3'
-REDIS_SESSION='redis://REDIS_HOST:6379/4'
-REDIS_UPLOADS='redis://REDIS_HOST:6379/5'
-REDIS_DOWNLOADS='redis://REDIS_HOST:6379/6'
+REDIS_CLUSTER=False
+REDIS_HOST1=127.0.0.1
 ```
 
 Cluster:
@@ -88,16 +82,36 @@ Cluster:
 Note: Redis might require a single host configured for `REDIS_DEFAULT` and `REDIS_CELERY_RESULT_BACKEND` parameters. Check Redis documentation for the correct configuration for these parameters.
 
 ```ini
+REDIS_CLUSTER=True
 REDIS_HOST1={ip/domain}
 REDIS_HOST2={ip/domain}
 REDIS_HOST3={ip/domain}
-REDIS_DEFAULT='[redis://REDIS_HOST1:6379/0, redis://REDIS_HOST2:6379/0, redis://REDIS_HOST3:6379/0]'
-REDIS_CELERY_RESULT_BACKEND='[redis://REDIS_HOST1:6379/1, redis://REDIS_HOST2:6379/1, redis://REDIS_HOST3:6379/1]'
-REDIS_CELERY='[redis://REDIS_HOST1:6379/2, redis://REDIS_HOST2:6379/2, redis://REDIS_HOST3:6379/2]'
-REDIS_CELERY_LONG='[redis://REDIS_HOST1:6379/3, redis://REDIS_HOST2:6379/3, redis://REDIS_HOST3:6379/3]'
-REDIS_SESSION='[redis://REDIS_HOST1:6379/4, redis://REDIS_HOST2:6379/4, redis://REDIS_HOST3:6379/4]'
-REDIS_UPLOADS='[redis://REDIS_HOST1:6379/5, redis://REDIS_HOST2:6379/5, redis://REDIS_HOST3:6379/5]'
-REDIS_DOWNLOADS='[redis://REDIS_HOST1:6379/6, redis://REDIS_HOST2:6379/6, redis://REDIS_HOST3:6379/6]'
 ```
 
 The Redis cache configurations are already prepared in the project `settings.py` file.
+
+```python
+REDIS_CLUSTER = config('REDIS_CLUSTER', default=False, cast=bool)
+if REDIS_CLUSTER == True:
+	REDIS_HOST1 = config('REDIS_HOST1')
+	REDIS_HOST2 = config('REDIS_HOST2')
+	REDIS_HOST3 = config('REDIS_HOST3')
+	REDIS_DEFAULT = f'[redis://{REDIS_HOST1}:6379/0, redis://{REDIS_HOST2}:6379/0, redis://{REDIS_HOST3}:6379/0]'
+	REDIS_CELERY_BROKER = REDIS_DEFAULT
+	REDIS_CELERY_RESULT_BACKEND = f'[redis://{REDIS_HOST1}:6379/1, redis://{REDIS_HOST2}:6379/1, redis://{REDIS_HOST3}:6379/1]'
+	REDIS_CELERY = f'[redis://{REDIS_HOST1}:6379/2, redis://{REDIS_HOST2}:6379/2, redis://{REDIS_HOST3}:6379/2]'
+	REDIS_CELERY_LONG = f'[redis://{REDIS_HOST1}:6379/3, redis://{REDIS_HOST2}:6379/3, redis://{REDIS_HOST3}:6379/3]'
+	REDIS_SESSION = f'[redis://{REDIS_HOST1}:6379/4, redis://{REDIS_HOST2}:6379/4, redis://{REDIS_HOST3}:6379/4]'
+	REDIS_UPLOADS = f'[redis://{REDIS_HOST1}:6379/5, redis://{REDIS_HOST2}:6379/5, redis://{REDIS_HOST3}:6379/5]'
+	REDIS_DOWNLOADS = f'[redis://{REDIS_HOST1}:6379/6, redis://{REDIS_HOST2}:6379/6, redis://{REDIS_HOST3}:6379/6]'
+else:
+	REDIS_HOST1 = config('REDIS_HOST1')
+	REDIS_DEFAULT = f'redis://{REDIS_HOST1}:6379/0'
+	REDIS_CELERY_BROKER = REDIS_DEFAULT
+	REDIS_CELERY_RESULT_BACKEND = f'redis://{REDIS_HOST1}:6379/0'
+	REDIS_CELERY = f'redis://{REDIS_HOST1}:6379/2'
+	REDIS_CELERY_LONG = f'redis://{REDIS_HOST1}:6379/3'
+	REDIS_SESSION = f'redis://{REDIS_HOST1}:6379/4'
+	REDIS_UPLOADS = f'redis://{REDIS_HOST1}:6379/5'
+	REDIS_DOWNLOADS = f'redis://{REDIS_HOST1}:6379/6'
+```
