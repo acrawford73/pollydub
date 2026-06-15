@@ -1,0 +1,15 @@
+# Subtitle Fonts
+
+Every language has a default font assigned to it. The text based on that font is rendered into HardSub videos.
+
+You may select a different font for a given language on the `Subtitle Fonts` menu.
+
+Select the Language and the overriding font you'd like to use.
+
+## Adding additional fonts
+
+More fonts may be added to the system. The font name, style, and size is configured in the Django administration site. The font name must be the same name as the font filename, but without spaces, and without the file extension.
+
+Font packages are usually *.zip files. The zip file must be extracted, then the extracted folder is uploaded to the `~/.fonts` directory.
+
+If the font is a single file, the create a new folder in `~/.fonts`, using the font name as the folder name. Then copy the font file into that folder.

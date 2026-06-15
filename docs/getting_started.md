@@ -101,3 +101,22 @@ PollyDub integrates with several third-party services which are installed and ru
 ### Haproxy
 
 [haproxy.md](services/haproxy.md)
+
+## Features
+
+Word/Phrase Replacements
+
+[dictionary.md](features/dictionary.md)
+
+Redact Text with Filters
+
+[profanity.md](features/profanity.md)
+
+Supported Languages
+
+[languages.md](features/languages.md)
+
+Subtitle Font Selection
+
+[subtitle_fonts.md](features/subtitle_fonts.md)
+
