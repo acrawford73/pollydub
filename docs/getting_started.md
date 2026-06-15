@@ -12,10 +12,10 @@ All services that leverage AI/ML language models are run in CPU-only mode. No GP
 
 ## Platform
 
-PollyDub is a Django based web application. [Django website](https://www.djangoproject.com)
+PollyDub is a [Django](https://www.djangoproject.com) based web application, written in Python.
 
-- PostgreSQL is used for the database.
-- Nginx is web server for Django. It provides reverse proxy connection to Django.
+- PostgreSQL is the database.
+- Nginx is the web server for Django. It provides reverse proxy connection to Django.
 - Gunicorn is used between Nginx and Django, running Django as a Systemd service.
 - Celery is the task processor for background tasks. Celery handles the transcription, translation, dubbing, and video encoding tasks.
 - Redis provides the website cache, and message broker for Celery task processing.
@@ -29,6 +29,8 @@ PollyDub is a Django based web application. [Django website](https://www.djangop
 ### Initial Server Setup
 
 [installation.md](platform/installation.md)
+
+[configuration.md](platform/configuration.md)
 
 ### Environment
 
@@ -46,9 +48,17 @@ Fonts are used for subtitled videos as HardSubs.
 
 [security.md](platform/security.md)
 
+### Storage
+
+[storage.md](platform/storage.md)
+
+### Backup
+
+[backup.md](platform/backup.md)
+
 ## Third-Party Services
 
-PollyDub integrates with several third-party services which are installed locally. The following documentation files describe how to setup these services. Ideally, these services should be setup in the same order.
+PollyDub integrates with several third-party services which are installed locally. The following documentation files describe how to setup these services.
 
 ### Nginx Web Server
 
@@ -82,10 +92,10 @@ PollyDub integrates with several third-party services which are installed locall
 
 [kokoro.md](services/kokoro.md)
 
-### Haproxy
-
-[haproxy.md](services/haproxy.md)
-
 ### Ollama
 
 [ollama.md](services/ollama.md)
+
+### Haproxy
+
+[haproxy.md](services/haproxy.md)

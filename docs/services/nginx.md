@@ -1,15 +1,27 @@
-# Configuration Guide
+# Nginx
 
-## Summary
+Nginx is a high performance web server and a reverse proxy server.
+
+## Installation
+
+Nginx is installed as a Ubuntu / Debian package.
+
+```bash
+sudo apt install nginx
+```
+
+Nginx will be running, but we'll verify later.
+
+## Configuration
+
+This document assumes that `pollydub.com` is the deployed domain. Substitute this domain with yours.
 
 1. Update DNS records
 2. Configure Nginx
 3. Create LetsEncrypt Certificates
 4. Final Test
-5. Backup Cron
 
-
-## Update DNS records
+### Update DNS records
 
 1. The domain you purchased at the domain registrar must point to Digital Ocean nameservers.
 
@@ -19,7 +31,7 @@ ns2.digitalocean.com
 ns3.digitalocean.com
 ```
 
-2. In the Network section of your Digital Ocean account, add the domain.
+2. In the Network section of your Digital Ocean account, add the domain `pollydub.com`.
 
 3. Three DNS records are added: A, CNAME, and CAA.
 
@@ -66,11 +78,13 @@ pollydub.com.     3600    IN  A   45.55.137.34
 ;; MSG SIZE  rcvd: 59
 ```
 
-## Configure NGINX
+### Configure NGINX
 
-1. Add a new website configuration.
+1. Add a new website configuration at `/etc/nginx/nginx.conf`.
 
-#### /etc/nginx/nginx.conf
+Copy the prepared file from `~/pollydub/deploy/pro/nginx/nginx.conf` to `/etc/nginx/nginx.conf`.
+
+Example:
 
 ```
 user www-data;
@@ -143,7 +157,9 @@ sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/pollydub.c
 ln -s /etc/nginx/sites-available/pollydub.com /etc/nginx/sites-enabled/pollydub.com
 ```
 
-3. Configure /etc/nginx/sites-available/pollydub.com
+3. Configure `/etc/nginx/sites-available/pollydub.com`.
+
+Compare this file with the prepared configuration at `~/pollydub/deploy/pro/nginx/pollydub.com`.
 
 The SSL configurations will be missing from the configuration file. The SSL configurations are added by the Certbot installer. Do not add the SSL configurations mentioned here.
 
@@ -219,11 +235,11 @@ sudo systemctl reload nginx
 sudo systemctl restart nginx
 ```
 
-## Create LetsEncrypt Certificates
+### Create LetsEncrypt Certificates
 
 [Certbot Commands](https://eff-certbot.readthedocs.io/en/stable/using.html#certbot-commands)
 
-### Create LetsEncrypt Certificates with Certbot
+Create LetsEncrypt Certificates with Certbot
 
 The **--nginx** parameter installs certificate, key, and configures Nginx configuration files.
 
@@ -276,55 +292,44 @@ ssl_prefer_server_ciphers on;
 ...
 ```
 
-If the configuration appears okay then run:
+If the configuration appears okay then reload and restart Nginx.
 
 ```bash
 sudo nginx -t
 
-# Reload configuration files
 sudo systemctl reload nginx
-
-# Full restart
 sudo systemctl restart nginx
 ```
 
-## Final Test
+Verify that Nginx is running.
+
+```bash
+sudo systemctl status nginx
+```
+
+The output should appear similar to this:
+
+```bash
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/lib/systemd/system/nginx.service; disabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-06-15 01:20:19 UTC; 4s ago
+       Docs: man:nginx(8)
+    Process: 161882 ExecStartPre=/usr/sbin/nginx -t -q -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+    Process: 161883 ExecStart=/usr/sbin/nginx -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+   Main PID: 161884 (nginx)
+      Tasks: 17 (limit: 19043)
+     Memory: 17.7M
+        CPU: 65ms
+     CGroup: /system.slice/nginx.service
+             ├─161884 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+             ├─161885 "nginx: worker process" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" ""
+...
+Jun 15 01:20:19 pollydubdev systemd[1]: Starting A high performance web server and a reverse proxy server...
+Jun 15 01:20:19 pollydubdev systemd[1]: Started A high performance web server and a reverse proxy server.
+```
+
+### Final Test
 
 Using your browser, navigate to your custom domain `https://pollydub.com`.
 
-The website should appear successfully. Login with the admin user that was created during the installation guide.
-
-## Backup Cron
-
-1. Update the backup script `scripts/backupdb.sh` for your setup.
-
-```bash
-#!/bin/bash
-DB_NAME="pollydub"
-DB_USER="django"
-BACKUP_DIR="/home/django/backups"
-TIMESTAMP=$(date +"%Y%m%d%H%M")
-
-export PGPASSFILE=/home/django/.pgpass
-export PGDATA=/var/lib/postgresql/14/main
-
-# Dump the database with pg_dump and compress the output
-pg_dump -U $DB_USER $DB_NAME -F c -b | gzip > "$BACKUP_DIR/${DB_NAME}_${TIMESTAMP}.sql.gz"
-
-# Delete backup files older than 15 days
-find $BACKUP_DIR -type f -name "${DB_NAME}_*.sql.gz" -mtime +15 -exec rm {} \;
-```
-
-2. Set the script permissions.
-
-```bash
-chmod 750 backupdb.sh
-```
-
-3. Add configuration to crontab. Adjust the cron timing as required.
-
-```bash
-crontab -e
-
-0 6 * * * /home/user/project_folder/scripts/backupdb.sh >> /home/user/backups/backup.log 2>&1
-```
+The website should appear successfully. Login with the admin user that was created during the installation.

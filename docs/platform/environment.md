@@ -27,38 +27,6 @@ These parameters are set based on the web domain and hosting environment:
 - CSRF_TRUSTED_ORIGINS
 - CORS_ALLOWED_ORIGIN
 
-### Redis Cache
-
-The Redis section includes parameters for a single Redis instance on the local machine. For a Redis cluster configuration, these parameters must be updated to use a list of IPs or hostnames. 
-
-For example, this single Redis host
-
-```bash
-REDIS_DEFAULT='redis://127.0.0.1:6379/0'
-```
-
-will change to:
-
-```bash
-REDIS_DEFAULT=['redis://172.16.1.1:6379/0', 'redis://172.16.1.2:6379/0', 'redis://172.16.1.3:6379/0']
-```
-
-All parameters must use the same list of Redis cluster hosts.
-
-Ideally, the Redis cluster IPs should be on an internal network.
-
-### Celery Queue
-
-The Celery section will remain as-is except these parameters:
-
-- CELERY_WORKER_CONCURRENCY
-- CELERY_WORKER_AUTOSCALE_MIN
-- CELERY_WORKER_AUTOSCALE_MAX
-
-These parameters are defined based on the system architecture for the Celery workers per host node.
-
-Currently a fixed number of concurrent workers are set for the project. The autoscaling feature will be looked at for future production configurations.
-
 ### Database
 
 Customize the PostgreSQL database credentials accordingly.
@@ -130,8 +98,6 @@ LOG_SIZE_MB sets the maximum size for log files.
 
 LOG_FILES sets the maximum number of log files. Older files are deleted when this number is reached.
 
-
-
 ---
 
 ## System environment file: `/etc/environment`
@@ -165,8 +131,6 @@ If any changes are made to these Whisper related configurations, the Celery serv
 ```bash
 sudo systemctl restart celery celerybeat flower
 ```
-
-
 
 ---
 

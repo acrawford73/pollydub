@@ -1,9 +1,45 @@
 # Font Packages
 
-These fonts are used for presenting closed captions (subtitles).
+These fonts are used for presenting subtitles in HardSub videos.
+
+## Install System Fonts
+
+Create a folder called `.fonts` in the `django` user's home directory.
+
+```bash
+mkdir ~/.fonts
+```
+
+Upload each unzipped font package folders into the `.fonts` folder.
+
+```bash
+Amiri
+Lato
+Noto_Naskh_Arabic
+Noto_Nastaliq_Urdu
+Noto_Sans
+Noto_Sans_Arabic
+Noto_Sans_Armenian
+Noto_Sans_Bengali
+Noto_Sans_Caucasian_Albanian
+Noto_Sans_Devanagari
+Noto_Sans_Hebrew
+Noto_Sans_JP
+Noto_Sans_KR
+Noto_Sans_SC
+Noto_Sans_Tagalog
+Noto_Sans_TC
+Noto_Sans_Thai
+Open_Sans
+PT_Sans
+Roboto
+Roboto_Mono
+Roboto_Slab
+Source_Sans_Pro
+Vazirmatn
+```
 
 ## URLs
-
 
 | Font                     | Source                                                                                                                            |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -45,5 +81,3 @@ These fonts are used for presenting closed captions (subtitles).
 | **Korean**                                                                                                                                                                                                     | Noto Sans CJK KR                        |
 | **Thai**                                                                                                                                                                                                       | Noto Sans Thai                          |
 | **Urdu**                                                                                                                                                                                                       | Noto Nastaliq Urdu                      |
-
-

@@ -1,5 +1,13 @@
 # Celery Installation and Configuration
 
+Celery is the background task processor for Django.
+
+Celery is a simple, flexible, and reliable distributed system to process vast amounts of messages, while providing operations with the tools required to maintain such a system. It’s a task queue with focus on real-time processing, while also supporting task scheduling.
+
+[Celery website](https://docs.celeryq.dev/en/stable/index.html)
+
+[Using Celery with Django](https://docs.celeryq.dev/en/stable/django/first-steps-with-django.html)
+
 ## Installation
 
 Celery is installed with Pip packages included in the `requirements.txt` file.
@@ -16,7 +24,7 @@ Create the log folder for Celery, and set ownership as the same `django` user.
 
 ```bash
 sudo mkdir -p /var/log/celery
-sudo chown -R ubuntu:ubuntu /var/log/celery
+sudo chown -R django:django /var/log/celery
 ```
 
 From the `deploy/pro/celery` folder, copy the following Celery files for systemd.
@@ -141,4 +149,28 @@ If flower is running, enable the service.
 sudo systemctl enable flower
 ```
 
-Connect to the server through an SSH tunnel. Open a browser and navigate to localhost:5555 to verify the flower service UI is running.
+Connect to the server through an SSH tunnel. Open a browser and navigate to localhost:5555 to verify the Flower UI is available.
+
+## Optimization
+
+Celery provides many flexible configurations for a scalable environment.
+
+Depending on the architecture scale, there can be multiple Celery hosts with multiple task workers, each with CPU core usage limits.
+
+More research needs to be done to optimize Celery's task worker configurations for optimal performance.
+
+### Celery Queue
+
+The Celery section in `~/pollydub/.env` will remain as-is except these parameters:
+
+- CELERY_WORKER_CONCURRENCY
+- CELERY_WORKER_AUTOSCALE_MIN
+- CELERY_WORKER_AUTOSCALE_MAX
+
+These parameters are defined based on the system architecture for the Celery workers per host node.
+
+Currently a fixed number of concurrent workers are set for the project. The autoscaling feature will be looked at for future production configurations.
+
+## Development Note
+
+Any time there are code changes in an apps' `task.py` file, the Celery service MUST be restarted.
