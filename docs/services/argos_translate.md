@@ -57,12 +57,24 @@ argospm install translate-en_es
 
 The model files are stored in `~/.local/share/argos-translate/`
 
-## Argos Device
+## Argos Environment Variables
 
-Set the `ARGOS_DEVICE_TYPE` for the environment at `/etc/environment`. Options are: `cpu`, `cuda`, or `auto`.
+Set the following parameters in the `/etc/environment` file.
 
-```bash
+Set the `ARGOS_DEVICE_TYPE`. Options are: `cpu`, `cuda`, or `auto`.
+
+```ini
 export ARGOS_DEVICE_TYPE=cpu
+```
+
+Set CPU threading parameters. These values should be customized based on a standalone vs. dedicated Argos hosts.
+
+- INTER threads: how many translation jobs can run at the same time
+- INTRA threads: how many CPU threads are used to process one translation job
+
+```ini
+export ARGOS_INTER_THREADS=4
+export ARGOS_INTRA_THREADS=2
 ```
 
 ## Verify Install
