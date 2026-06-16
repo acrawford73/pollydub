@@ -28,8 +28,8 @@ class LanguageFontUserForm(forms.ModelForm):
 		font_size = cleaned_data.get('font_size')
 		owner = self.owner or getattr(self.instance, 'owner_id', None)
 
-		if font_size and (font_size < 15 or font_size > 30):
-			raise forms.ValidationError('Font size must be between 15 and 30 points.')
+		if font_size and (font_size < 15 or font_size > 40):
+			raise forms.ValidationError('Font size must be between 15 and 40 points.')
 
 		if owner and language:
 			qs = LanguageFontUser.objects.filter(owner=owner, language=language)
