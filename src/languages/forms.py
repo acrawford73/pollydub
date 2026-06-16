@@ -14,9 +14,10 @@ class LanguageFontUserForm(forms.ModelForm):
 		self.fields['language'].queryset = Language.objects.filter(enabled=True)
 		self.fields['font'].queryset = Font.objects.filter(enabled=True)
 		self.fields['font_style'].queryset = FontStyle.objects.all()
-		self.fields['font_size'].widget = forms.NumberInput(attrs={'min': 15, 'max': 30, 'step': 1})
+		self.fields['font_style'].label = 'Font Style'
+		self.fields['font_size'].widget = forms.NumberInput(attrs={'min': 15, 'max': 40, 'step': 1})
 		self.fields['font_size'].initial = 22
-		self.fields['font_size'].help_text = 'The subtitle font size in points.'
+		self.fields['font_size'].help_text = 'The subtitle font size in points. Min 15, Max 40.'
 		self.fields['font_size'].label = 'Font Size'
 
 	def clean(self):
