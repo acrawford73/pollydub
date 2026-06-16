@@ -31,14 +31,25 @@ class OllamaSummaryCreateView(LoginRequiredMixin, View):
 			messages.error(request, "Transcription must be complete before generating a summary.")
 			return redirect('media-detail', pk=media.pk)
 
+		# Check if summary status is already pending/queued/summarizing, if so then skip the generation
+		summary_record = Summary.objects.filter(
+			transcription_id=transcription.id,
+			owner_id=request.user.id,
+			status__in=[Summary.Status.PENDING, Summary.Status.QUEUED, Summary.Status.SUMMARIZING]).first()
+		if summary_record:
+			messages.info(request, "Summary generation already in progress. Please check back in a few minutes.")
+			return redirect('media-detail', pk=media.pk)
+
 		Summary.objects.create(
 			owner=request.user,
 			transcription=transcription,
 			summary_text='Pending',
 			status=Summary.Status.QUEUED,
 		)
+		
 		ollama_summary_task.delay(media.id, request.user.id, transcription.id)
-		messages.success(request, "Summary generation has been queued. Please check back later.")
+
+		messages.success(request, "Summary generation has been queued. Please check back in a few minutes.")
 		logger.debug(f"OllamaSummaryCreateView, summary task queued: media={media.id}, transcription={transcription.id}, user={request.user.id}")
 		return redirect('media-detail', pk=media.pk)
 

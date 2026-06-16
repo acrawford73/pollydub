@@ -36,22 +36,6 @@ class BaseTaskWithRetry(Task):
 def ollama_summary_task(self, media_id, user_id, transcription_id):
 	""" Generate a summary for transcription text using Ollama. """
 
-	# Check if summary status is already pending/queued/summarizing, if so then skip the generation.
-	summary_record = Summary.objects.filter(
-		transcription_id=transcription_id, 
-		owner_id=user_id, 
-		status__in=[
-			Summary.Status.PENDING, 
-			Summary.Status.QUEUED, 
-			Summary.Status.SUMMARIZING,
-		]).first()
-	
-	if summary_record:
-		logger.info(f"Ollama summary generation already in progress: status={summary_record.status}, summary={summary_record.id}, task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
-		messages.info(request, "Summary generation already in progress. Please check back in a few minutes.")
-		logger.info(f"Ollama summary task skipped: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
-		return None
-
 	logger.info(f"Ollama summary generation started: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
 
 	# Get the transcription text for the media
