@@ -28,7 +28,7 @@ class OllamaSummaryCreateView(LoginRequiredMixin, View):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		transcription = media.captions.filter(status=Transcription.Status.COMPLETE).first()
 		if not transcription:
-			messages.error(request, "Transcription must be complete before generating a summary.")
+			messages.warning(request, "Transcription must be complete before generating a summary.")
 			return redirect('media-detail', pk=media.pk)
 
 		# Check if summary status is already pending/queued/summarizing, if so then skip the generation
@@ -37,7 +37,7 @@ class OllamaSummaryCreateView(LoginRequiredMixin, View):
 			owner_id=request.user.id,
 			status__in=[Summary.Status.PENDING, Summary.Status.QUEUED, Summary.Status.SUMMARIZING]).first()
 		if summary_record:
-			messages.info(request, "Summary generation already in progress. Please check back in a few minutes.")
+			messages.warning(request, "Summary generation is already in progress. Please check back in a few minutes.")
 			return redirect('media-detail', pk=media.pk)
 
 		Summary.objects.create(

@@ -9,7 +9,7 @@ class EncodeAdmin(admin.ModelAdmin):
 	list_filter = ['status', 'stt_type', 'subtitle_type']
 	readonly_fields = ['id', 'owner', 'media', 'target_language', 'stt_type', 'subtitle_type', 'dub_type',
 		'encode_file', 'encode_profile', 'metadata', 'checksum_sha256', 'started_at', 'finished_at',
-		'runtime', 'created_at', 'updated_at', 'status', 'last_error']
+		'runtime', 'created_at', 'updated_at', 'last_error']
 	class Meta:
 		model = Encode
 

@@ -8,7 +8,7 @@ class TranscriptionAdmin(admin.ModelAdmin):
 	search_fields = ['media__title', 'owner__email', 'last_error']
 	list_filter = ['status', 'original_language']
 	readonly_fields = ['id', 'media', 'owner', 'original_language', 'created_at', 
-		'updated_at', 'started_at', 'finished_at', 'runtime', 'status', 'last_error']
+		'updated_at', 'started_at', 'finished_at', 'runtime', 'last_error']
 	class Meta:
 		model = Transcription
 		ordering = ['-created_at']

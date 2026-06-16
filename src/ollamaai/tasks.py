@@ -10,7 +10,6 @@ from django.conf import settings
 from django.utils import timezone
 from django.core.files import File
 from django.db import transaction
-from django.contrib import messages
 
 from files.models import Media
 from transcriptions.models import Transcription

@@ -9,7 +9,7 @@ class TranslationAdmin(admin.ModelAdmin):
 	search_fields = ['media__title', 'owner__email', 'last_error']
 	list_filter = ['status', 'target_language']
 	readonly_fields = ['id', 'owner', 'media', 'target_language', 'started_at', 'finished_at', 
-		'created_at', 'updated_at', 'runtime', 'status', 'last_error']
+		'created_at', 'updated_at', 'runtime', 'last_error']
 	class Meta:
 		model = Translation
 
