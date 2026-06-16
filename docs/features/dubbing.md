@@ -23,4 +23,4 @@ When creating audio dubs, multiple languages may be selected to create multiple 
 
 ## Processing Expectations
 
-Due to the high CPU resources needed for doing speech-to-text, the processing time to create a dubbed audio is almost the same duration as the original media file.
+Due to the high CPU resources needed for performing speech-to-text, the processing time to create a dubbed audio is almost the same duration as the original media file, or less.
