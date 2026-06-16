@@ -22,7 +22,7 @@ class LanguageFontUserForm(forms.ModelForm):
 	def clean(self):
 		cleaned_data = super().clean()
 		language = cleaned_data.get('language')
-		font = cleaned_data.get('font')
+		font = cleaned_data.get('font__font_name')
 		font_style = cleaned_data.get('font_style')
 		font_size = cleaned_data.get('font_size')
 		owner = self.owner or getattr(self.instance, 'owner_id', None)
