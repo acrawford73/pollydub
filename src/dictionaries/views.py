@@ -448,7 +448,7 @@ class ProfanityPhraseListView(LoginRequiredMixin, ListView):
 		language_id = self.request.GET.get('language')
 		if language_id:
 			try:
-				return Language.objects.get(pk=language_id)
+				return Language.objects.get(pk=language_id).filter(enabled=True)
 			except (Language.DoesNotExist, ValueError, TypeError):
 				pass
 		try:

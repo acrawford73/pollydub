@@ -73,9 +73,25 @@ Set CPU threading parameters. These values should be customized based on a stand
 - INTRA threads: how many CPU threads are used to process one translation job
 
 ```ini
-export ARGOS_INTER_THREADS=4
+export ARGOS_INTER_THREADS=1
 export ARGOS_INTRA_THREADS=2
 ```
+
+Because of Celery concurrency, it already provides parallelism.
+
+Otherwise, you accidentally create: (assuming `celery worker --concurrency=8`)
+
+- 8 Celery workers
+- x8 Argos threads
+- = 64 active CPU threads
+
+For a Django/Celery video localization pipeline, a common production setup is:
+
+```ini
+ARGOS_INTER_THREADS=1
+ARGOS_INTRA_THREADS=2-4
+```
+Then let Celery scale horizontally by running multiple translation jobs. That usually gives better overall throughput than allowing each translation to consume all available CPU cores.
 
 ## Verify Install
 

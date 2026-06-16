@@ -2,7 +2,7 @@
 
 Prototype web application for transcription, translation, dubbing, and subtitling into video.
 
-The goal is to run the service self-contained (offline), meaning it is not dependent on any remote online third-party service or API. 
+The goal is to run the service self-contained ("offline"), meaning it is not dependent on any remote online third-party service or API.
 
 ## Main Functions
 
@@ -11,13 +11,14 @@ The goal is to run the service self-contained (offline), meaning it is not depen
 - Detect spoken language
 - Transcribe audio to text (STT)
 - Translate audio to text (STT)
-- Translate Foreign to English
-- Translate English to Foreign
-- Download captions in SRT, TXT, DOCX formats
+- Translate Foreign language to English
+- Translate English to Foreign language
+- Download subtitles in SRT and VTT format
+- Download transcripts/translations in TEXT (TXT) and Word (DOCX) formats
 - Export original video with hardsub
 - Export original video with softsub
 - Export original video with multisubs (multiple softsubs)
-- Voice dubbing (TTS)
+- Voice dubbing, text-to-speech (TTS)
 - Export original video with hardsub and dub
 - Export original video with softsub and dub
 - Export original video with multisubs (multiple softsubs and dubs)
@@ -28,6 +29,9 @@ The goal is to run the service self-contained (offline), meaning it is not depen
 - TTS: Text-To-Speech
 - Dub: Fully replaced audio dialogue
 - Voiceover: Dub audio added, original speech still faintly audible
+- HardSub: Subtitles burned on top of video.
+- SoftSub: Subtitles added as data to the video.
+- MultiSub: Multiple SoftSubs added to a video.
 - M&E: Track Music and effects without dialogue
 - ADR: Re-recorded dialogue
 - Ducking: Lowering one audio source while another plays
@@ -97,7 +101,7 @@ Django (Web)
 
 - 4 Core CPU
 - 8 GB RAM
-- 50 GB Storage
+- 200 GB Storage
 
 Redis (Cache, Queue)
 
@@ -115,7 +119,7 @@ PostgreSQL (Database)
 
 - 2 Core CPU
 - 4 GB RAM
-- 50 GB Storage
+- 100 GB Storage
 
 ## Transcription and Translation Disclaimer
 

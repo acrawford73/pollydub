@@ -15,7 +15,7 @@
 	<div class="mb-3">
 		<a class="btn btn-outline-primary" href="{% url 'media-update' asset.id %}">Edit</a>&nbsp;&nbsp;<a class="btn btn-outline-info" href="{{ asset.media_file.url }}" download>Download Original Media</a>
 	</div>
-	
+
 	<h5 class="mt-5"><strong>Title: </strong>{{ asset.title }}</h5>
 
 	<p>
@@ -23,6 +23,7 @@
 		<strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}<br />
 		<strong>Status: </strong><span id="mstatus">{{ asset.status }}</span><br />
 	</p>
+
 	{% if asset.status == "Failed" %}
 	  	<p><strong>Error: </strong>{{ asset.last_error }}</p>
 	{% endif %}
