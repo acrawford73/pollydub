@@ -27,11 +27,6 @@ class LanguageFontUserForm(forms.ModelForm):
 		font_size = cleaned_data.get('font_size')
 		owner = self.owner or getattr(self.instance, 'owner_id', None)
 
-		if font and font_style:
-			qs = Font.objects.filter(font_name=font.font_name, font_style=font_style, enabled=True)
-			if not qs.exists():
-				raise forms.ValidationError('Invalid font or font style.')
-
 		if font_size and (font_size < 15 or font_size > 30):
 			raise forms.ValidationError('Font size must be between 15 and 30 points.')
 
