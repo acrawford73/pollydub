@@ -451,10 +451,7 @@ class ProfanityPhraseListView(LoginRequiredMixin, ListView):
 				return Language.objects.filter(pk=language_id, enabled=True).first()
 			except (Language.DoesNotExist, ValueError, TypeError):
 				pass
-		try:
-			return Language.objects.get(language_code='en')
-		except Language.DoesNotExist:
-			return None
+		return Language.objects.filter(language_code='en', enabled=True).first()
 
 	def get_queryset(self):
 		qs = super().get_queryset()
@@ -469,17 +466,14 @@ class ProfanityPhraseListView(LoginRequiredMixin, ListView):
 		context['page_title'] = 'Profanity Phrase List'
 		selected_language = self.get_selected_language()
 		context['selected_language'] = selected_language
-		try:
-			default_language = Language.objects.get(language_code='en')
-		except Language.DoesNotExist:
-			default_language = None
+		default_language = Language.objects.filter(language_code='en', enabled=True).first()
 		context['default_language'] = default_language
 		language_ids = set(
 			ProfanityPhrase.objects.exclude(language__isnull=True).values_list('language_id', flat=True).distinct()
 		)
 		if default_language:
 			language_ids.add(default_language.pk)
-		context['languages'] = Language.objects.filter(pk__in=language_ids).order_by('language_name')
+		context['languages'] = Language.objects.filter(pk__in=language_ids, enabled=True).order_by('language_name')
 		return context
 
 
