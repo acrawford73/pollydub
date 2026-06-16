@@ -1,8 +1,10 @@
 # Argos Translate
 
+Argos Translate enables the translation of English to Foreign languages. It also supports most of the same foreign languages to English.
+
 [Argos Translate on Github](https://github.com/argosopentech/argos-translate)
 
-Argos Translate enables the translation of English to Foreign languages. It also supports the translation of some Foreign languages to English.
+[Command Line Interface](https://argos-translate.readthedocs.io/en/latest/source/cli.html)
 
 ## Argos Translate Installation
 

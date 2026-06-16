@@ -1,8 +1,6 @@
 # Gunicorn WSGI Server for Django
 
-## Installation and Configuration
-
-### Installation
+## Installation
 
 Gunicorn is installed as a Pip package, included in the `requirements.txt` file.
 
@@ -10,7 +8,7 @@ Gunicorn is installed as a Pip package, included in the `requirements.txt` file.
 pip install gunicorn
 ```
 
-### Configuration
+## Configuration
 
 Copy the WSGI server configuration to Gunicorn config folder.
 
@@ -36,7 +34,7 @@ sudo systemctl status gunicorn
 The expected status output:
 
 ```bash
-
+tbd
 ```
 
 NOTE: May need to install gevent Pip package on system.

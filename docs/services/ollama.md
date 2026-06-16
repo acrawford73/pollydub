@@ -102,6 +102,7 @@ Local:
 OLLAMA_MODEL=dolphin-llama3:8b
 OLLAMA_HOST=http://127.0.0.1:11434
 OLLAMA_API_KEY=
+OLLAMA_API_TIMEOUT=900
 ```
 
 Separate Ollama server:
@@ -113,6 +114,7 @@ Note: An API key is only needed if using an external Ollama instance.
 OLLAMA_MODEL=dolphin-llama3:8b
 OLLAMA_HOST=http://{ollama-server-ip-domain}:11434
 OLLAMA_API_KEY={API_KEY}
+OLLAMA_API_TIMEOUT=900
 ```
 
 ### Logging

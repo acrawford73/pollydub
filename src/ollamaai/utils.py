@@ -5,7 +5,6 @@
 
 import json
 import logging
-import asyncio
 
 from django.conf import settings
 
@@ -19,6 +18,7 @@ OLLAMA_MODEL = settings.OLLAMA_MODEL
 OLLAMA_HOST = settings.OLLAMA_HOST
 OLLAMA_API_URL = settings.OLLAMA_API_URL
 OLLAMA_API_KEY = settings.OLLAMA_API_KEY
+OLLAMA_API_TIMEOUT = settings.OLLAMA_API_TIMEOUT
 
 
 def generate_summary(text):
@@ -49,21 +49,30 @@ def generate_summary(text):
 	prompt = f"{pre_prompt} {text} {post_prompt}"
 
 	# Remote Ollama host
-	client = ollama_api.Client(host=OLLAMA_HOST)
+	client = ollama_api.Client(host=OLLAMA_HOST, timeout=OLLAMA_API_TIMEOUT)
 
-	response = client.generate(
-		model=OLLAMA_MODEL,
-		prompt=prompt,
-		think=False,
-		stream=False,
-		format=schema,
-		options={
-			'temperature': 0.1,
-			'num_predict': 300,
-		}
-	)
-	
-	# Parse the response
+	try:
+		response = client.generate(
+			model=OLLAMA_MODEL,
+			prompt=prompt,
+			think=False,
+			stream=False,
+			format=schema,
+			options={
+				'temperature': 0.1,
+				'num_predict': 300,
+			}
+		)
+	except ConnectionError as exc:
+		logger.exception("Failed to connect to Ollama host=%s", OLLAMA_HOST)
+		raise RuntimeError("Failed to connect to Ollama") from exc
+	except ollama_api.ResponseError as exc:
+		logger.exception("Ollama API returned an error: %s", exc)
+		raise RuntimeError(f"Ollama API request failed: {exc}") from exc
+	except Exception as exc:
+		logger.exception("Ollama API request failed after %s seconds: %s", OLLAMA_API_TIMEOUT, exc)
+		raise RuntimeError(f"Ollama API request failed: {exc}") from exc
+
 	try:
 		response_data = json.loads(response.response)
 	except json.JSONDecodeError as exc:

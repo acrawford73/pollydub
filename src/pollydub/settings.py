@@ -407,6 +407,8 @@ OLLAMA_MODEL = config('OLLAMA_MODEL', default='dolphin-llama3:8b')
 OLLAMA_HOST = config('OLLAMA_HOST', default='127.0.0.1')
 OLLAMA_API_URL = config('OLLAMA_API_URL', default='http://127.0.0.1:11434/api/generate')
 OLLAMA_API_KEY = config('OLLAMA_API_KEY', default='')
+OLLAMA_API_TIMEOUT = config('OLLAMA_API_TIMEOUT', default=1200, cast=int)
+
 
 ### STRIPE PAYMENTS
 STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY')

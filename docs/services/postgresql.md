@@ -1,5 +1,7 @@
 # PostgreSQL Database
 
+For production, consider using a managed PostgreSQL database with automated backups.
+
 ## Installation
 
 ```bash
@@ -58,3 +60,7 @@ ALTER ROLE pollydub SET timezone TO 'UTC';
 \q
 exit
 ```
+
+## Encryption
+
+Transcription and Translation text is not encrypted at this time. We intend to support this in a future release.

@@ -86,7 +86,7 @@ Copy the prepared file from `~/pollydub/deploy/pro/nginx/nginx.conf` to `/etc/ng
 
 Example:
 
-```
+```text
 user www-data;
 worker_processes auto;
 pid /run/nginx.pid;
@@ -161,9 +161,11 @@ ln -s /etc/nginx/sites-available/pollydub.com /etc/nginx/sites-enabled/pollydub.
 
 Compare this file with the prepared configuration at `~/pollydub/deploy/pro/nginx/pollydub.com`.
 
-The SSL configurations will be missing from the configuration file. The SSL configurations are added by the Certbot installer. Do not add the SSL configurations mentioned here.
+The secure configurations will be missing from the configuration file. The SSL configurations are added by the Certbot installer.
 
-```
+Do not manually add the secure configurations mentioned here.
+
+```text
 upstream app_server {
     server unix:/home/django/gunicorn.socket fail_timeout=0;
 }
@@ -279,7 +281,7 @@ sudo certbot -v --nginx -d pollydub.com
 
 2. Certbot adds a few lines to the Nginx configuration. Review the sites-enabled/pollydub.com file. 
 
-```
+```text
 listen 443 ssl;
 ...
 ssl_certificate /etc/letsencrypt/live/pollydub.com/fullchain.pem;
@@ -332,4 +334,4 @@ Jun 15 01:20:19 pollydubdev systemd[1]: Started A high performance web server an
 
 Using your browser, navigate to your custom domain `https://pollydub.com`.
 
-The website should appear successfully. Login with the admin user that was created during the installation.
+The website should appear successfully. Login with the admin user that was created during the Django installation.

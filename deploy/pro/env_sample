@@ -123,6 +123,7 @@ OLLAMA_MODEL=dolphin-llama3:8b
 OLLAMA_HOST=http://127.0.0.1:11434
 OLLAMA_API_URL=http://127.0.0.1:11434/api/generate
 OLLAMA_API_KEY=
+OLLAMA_API_TIMEOUT=900
 
 # Kokoro
 KOKORO_REPO_ID=hexgrad/Kokoro-82M
