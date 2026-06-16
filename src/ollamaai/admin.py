@@ -9,7 +9,8 @@ from languages.models import Language
 class SummaryAdmin(admin.ModelAdmin):
 	list_display = ['transcription__media__title', 'owner', 'runtime', 'status', 'created_at']
 	list_filter = ['status', 'owner__email']
-	readonly_fields = ['id', 'transcription', 'owner', 'language', 'status', 'started_at', 'finished_at', 'created_at', 'updated_at', 'runtime', 'last_error']
+	readonly_fields = ['id', 'transcription', 'owner', 'language', 'started_at', 'finished_at', 
+		'created_at', 'updated_at', 'runtime', 'last_error']
 	class Meta:
 		model = Summary
 
