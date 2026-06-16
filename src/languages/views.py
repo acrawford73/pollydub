@@ -51,7 +51,7 @@ class LanguageFontUserListView(OwnerListView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		return qs.select_related('language', 'font', 'font_style')
+		return qs.select_related('language', 'font', 'font__font_style', 'font_style')
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)

@@ -22,13 +22,13 @@ class LanguageFontUserForm(forms.ModelForm):
 	def clean(self):
 		cleaned_data = super().clean()
 		language = cleaned_data.get('language')
-		font = cleaned_data.get('font__font_name')
+		font = cleaned_data.get('font')
 		font_style = cleaned_data.get('font_style')
 		font_size = cleaned_data.get('font_size')
 		owner = self.owner or getattr(self.instance, 'owner_id', None)
 
 		if font and font_style:
-			qs = Font.objects.filter(font_name=font, font_style=font_style, enabled=True)
+			qs = Font.objects.filter(font_name=font.font_name, font_style=font_style, enabled=True)
 			if not qs.exists():
 				raise forms.ValidationError('Invalid font or font style.')
 

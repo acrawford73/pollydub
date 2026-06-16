@@ -30,7 +30,7 @@
               {% for asset in assets %}
               <tr align="center">
                 <td align="left"><a href="{% url 'language-font-user-update' asset.id %}">{{ asset.language }}</a></td>
-                <td>{{ asset.font }} {{ asset.font_style.style }} {{ asset.font_size }}pt</td>
+                <td>{{ asset.font }}{% if asset.font_style %} {{ asset.font_style.style }}{% elif asset.font.font_style %} {{ asset.font.font_style.style }}{% endif %} {{ asset.font_size }}pt</td>
                 <td><a href="{% url 'language-font-user-delete' asset.id %}">Remove</a></td>
               </tr>
               {% empty %}
