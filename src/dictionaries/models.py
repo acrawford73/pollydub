@@ -10,7 +10,7 @@ from languages.models import Language
 
 class Dictionary(models.Model):
 	""" 
-	The Dictionary model stores replacement text for mis-transcribed words & phrases. 
+	The Dictionary model stores replacement text for repeat mis-transcribed words & phrases. 
 	If a word or phrase is transcribed incorrectly, it will likely do it again, unless there it's corrected.
 	The system will use this model to replace text from a transcription or translation, for any user.
 	As words & phrases are added, the model fixture (dictionary.json) should be updated often and added to the project.

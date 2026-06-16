@@ -468,9 +468,7 @@ class ProfanityPhraseListView(LoginRequiredMixin, ListView):
 		context['selected_language'] = selected_language
 		default_language = Language.objects.filter(language_code='en', enabled=True).first()
 		context['default_language'] = default_language
-		language_ids = set(
-			ProfanityPhrase.objects.exclude(language__isnull=True).values_list('language_id', flat=True).distinct()
-		)
+		language_ids = set(ProfanityPhrase.objects.exclude(language__isnull=True).values_list('language_id', flat=True).distinct())
 		if default_language:
 			language_ids.add(default_language.pk)
 		context['languages'] = Language.objects.filter(pk__in=language_ids, enabled=True).order_by('language_name')

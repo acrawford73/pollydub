@@ -40,4 +40,4 @@ python manage.py loaddata dictionaries/fixtures/dictionaries/conjunction.json
 python manage.py loaddata dictionaries/fixtures/dictionaries/profanityphrase.json
 python manage.py loaddata dictionaries/fixtures/dictionaries/profanityfilter.json
 
-python manage.py loaddata metrics/fixtures/metrics/metricapp.json
+# python manage.py loaddata metrics/fixtures/metrics/metricapp.json
