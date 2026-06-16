@@ -6,13 +6,13 @@ from .models import Font, FontStyle, Language, LanguageFontUser
 class LanguageFontUserForm(forms.ModelForm):
 	class Meta:
 		model = LanguageFontUser
-		fields = ['language', 'font', 'font_style', 'font_size']
+		fields = ['language', 'font__font_name', 'font_style', 'font_size']
 
 	def __init__(self, *args, **kwargs):
 		self.owner = kwargs.pop('owner', None)
 		super().__init__(*args, **kwargs)
 		self.fields['language'].queryset = Language.objects.filter(enabled=True)
-		self.fields['font'].queryset = Font.objects.filter(enabled=True)
+		self.fields['font__font_name'].queryset = Font.objects.filter(enabled=True)
 		self.fields['font_style'].queryset = FontStyle.objects.all()
 		self.fields['font_size'].widget = forms.NumberInput(attrs={'min': 15, 'max': 30, 'step': 1})
 		self.fields['font_size'].initial = 22
