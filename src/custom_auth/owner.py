@@ -6,6 +6,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 class OwnerListView(LoginRequiredMixin, ListView):
 	"""
 	Sub-class the ListView to pass the request to the form.
+	Owner's ListView is used to list the objects owned by the user.
 	"""
 	def get_queryset(self):
 		qs = super(OwnerListView, self).get_queryset()
@@ -19,6 +20,7 @@ class OwnerListView(LoginRequiredMixin, ListView):
 class OwnerDetailView(LoginRequiredMixin, DetailView):
 	"""
 	Sub-class the DetailView to pass the request to the form.
+	Owner's DetailView is used to view the details of an object owned by the user.
 	"""
 	def get_queryset(self):
 		qs = super(OwnerDetailView, self).get_queryset()
@@ -32,6 +34,7 @@ class OwnerCreateView(LoginRequiredMixin, CreateView):
 	"""
 	Sub-class of the CreateView to automatically pass the Request to the Form
 	and add the owner to the saved object.
+	Owner's CreateView is used to create a new object owned by the user.
 	"""
 
 	# Saves the form instance, sets the current object for the view, and redirects to get_success_url().
@@ -47,6 +50,7 @@ class OwnerUpdateView(LoginRequiredMixin, UpdateView):
 	"""
 	Sub-class the UpdateView to pass the request to the form and limit the
 	queryset to the requesting user.
+	Owner's UpdateView is used to update an object owned by the user.
 	"""
 
 	def get_queryset(self):
@@ -61,8 +65,8 @@ class OwnerUpdateView(LoginRequiredMixin, UpdateView):
 
 class OwnerDeleteView(LoginRequiredMixin, DeleteView):
 	"""
-	Sub-class the DeleteView to restrict a User from deleting other
-	user's data.
+	Sub-class the DeleteView to restrict a User from deleting other user's data.
+	Owner's DeleteView is used to delete an object owned by the user.
 	"""
 
 	def get_queryset(self):
@@ -76,7 +80,8 @@ class OwnerDeleteView(LoginRequiredMixin, DeleteView):
 
 class OwnerTemplateView(LoginRequiredMixin, TemplateView):
 	"""
-	Sub-class the ListView to pass the request to the template.
+	Sub-class the TemplateView to pass the request to the template.
+	Owner's TemplateView is used to view a template owned by the user.
 	"""
 	def get_queryset(self):
 		qs = super(OwnerTemplateView, self).get_queryset()
@@ -86,6 +91,7 @@ class OwnerTemplateView(LoginRequiredMixin, TemplateView):
 class OwnerFormView(LoginRequiredMixin, FormView):
 	"""
 	Sub-class the ListView to pass the request to the form.
+	Owner's FormView is used to view a form owned by the user.
 	"""
 	def get_queryset(self):
 		qs = super(OwnerFormView, self).get_queryset()
@@ -95,6 +101,7 @@ class OwnerFormView(LoginRequiredMixin, FormView):
 class OwnerView(LoginRequiredMixin, View):
 	"""
 	Sub-class the View to pass the request.
+	Owner's View is used to view a view owned by the user.
 	"""
 	def get_queryset(self):
 		qs = super(OwnerView, self).get_queryset()
