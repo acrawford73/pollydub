@@ -71,6 +71,8 @@ class DubSelectTranslationForm(forms.Form):
 			)
 			self._rows.append({
 				'language': lang,
+				'lang_field': self[lang_field_name],
+				'voice_field': self[voice_field_name],
 				'lang_field_name': lang_field_name,
 				'voice_field_name': voice_field_name,
 			})

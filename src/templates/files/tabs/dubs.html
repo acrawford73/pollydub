@@ -15,17 +15,17 @@
 			{% for row in dub_form.translation_rows %}
 				<div class="mb-3 d-flex align-items-center gap-3 flex-wrap">
 					<div class="form-check mb-0">
-						{{ dub_form[row.lang_field_name] }}
-						<label class="form-check-label" for="{{ dub_form[row.lang_field_name].id_for_label }}">
-							{{ dub_form[row.lang_field_name].label }}
+						{{ row.lang_field }}
+						<label class="form-check-label" for="{{ row.lang_field.id_for_label }}">
+							{{ row.lang_field.label }}
 						</label>
 					</div>
 					<div>
-						<label class="form-label visually-hidden" for="{{ dub_form[row.voice_field_name].id_for_label }}">Voice for {{ dub_form[row.lang_field_name].label }}</label>
-						{{ dub_form[row.voice_field_name] }}
+						<label class="form-label visually-hidden" for="{{ row.voice_field.id_for_label }}">Voice for {{ row.lang_field.label }}</label>
+						{{ row.voice_field }}
 					</div>
-					{% if dub_form[row.voice_field_name].errors %}
-						<div class="text-danger small w-100">{{ dub_form[row.voice_field_name].errors|join:", " }}</div>
+					{% if row.voice_field.errors %}
+						<div class="text-danger small w-100">{{ row.voice_field.errors|join:", " }}</div>
 					{% endif %}
 				</div>
 			{% endfor %}
