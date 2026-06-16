@@ -27,7 +27,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 # Encode subtitles only.
 
-def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font):
+def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font, font_style='', font_size=24):
 	"""
 	Burns captions into video file using FFmpeg.
 	Args:
@@ -37,7 +37,9 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		srt_path: Temporary SRT file path
 		encode_path: Final output encode_file path
 		language_code: Target language code
-		language_font: Font and style
+		language_font: Font name
+		font_style: Font style name (e.g. Bold, Regular)
+		font_size: Subtitle font size in points
 	"""
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
@@ -58,13 +60,15 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 	# Backslashes need to be escaped as \\, and the path should be in single quotes
 	srt_path_escaped = (str(srt_path).replace('\\', '\\\\').replace(':', '\\:'))
 
+	font_name = f"{language_font} {font_style}".strip() if font_style else language_font
+
 	filter_expr = (
 		"subtitles="
 		f"'{srt_path_escaped}':"
 		"charenc=UTF-8:"
 		"force_style="
-		f"'FontName={language_font},"
-		"FontSize=24,"
+		f"'FontName={font_name},"
+		f"FontSize={font_size},"
 		"PrimaryColour=&HFFFFFF&,"
 		"OutlineColour=&H000000&,"
 		"BorderStyle=1,"

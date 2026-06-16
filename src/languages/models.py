@@ -104,4 +104,4 @@ class LanguageFontUser(models.Model):
 		]
 
 	def __str__(self):
-		return f"{self.owner}, {self.language}, {self.font}, {self.font_size}"
+		return f"{self.language}, {self.font}, {self.font_size}"

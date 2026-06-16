@@ -18,7 +18,7 @@ from files.models import Media
 from dubs.models import Dub
 from encodes.models import Encode, EncodeMultiSubLanguage
 from languages.models import Language, Font
-from languages.utils import get_font_name_for_user
+from languages.utils import get_font_settings_for_user
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 
@@ -101,7 +101,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	translations = None
 	if stt_type == Encode.SttType.TRANSCRIPTION:
 		try:
-			transcription = Transcription.objects.select_related('owner', 'original_language__font').get(media=media)
+			transcription = Transcription.objects.select_related('owner', 'original_language__font', 'original_language__font__font_style').get(media=media)
 			segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
 			language = transcription.original_language
 			language_code = language.language_code
@@ -119,7 +119,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			raise RuntimeError(f"HardSub and SoftSub require exactly one target language: task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}")
 
 		translation_records = list(
-			Translation.objects.select_related('owner', 'target_language__font').filter(
+			Translation.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').filter(
 				media=media,
 				status=Translation.Status.COMPLETE,
 				target_language_id__in=target_language_ids,
@@ -216,8 +216,8 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 				if subtitle_type == Encode.SubtitleType.HARDSUB:
 					logger.info(f"Creating HardSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
-					language_font = get_font_name_for_user(media.owner, language)
-					encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font)
+					language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
+					encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
 
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.info(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
@@ -381,7 +381,7 @@ def encode_caption_dub_task(self, media_id, dub_id, stt_type, subtitle_type, tar
 
 	if stt_type == Encode.SttType.TRANSCRIPTION:
 		try:
-			transcription = Transcription.objects.select_related('owner', 'original_language__font').get(media=media)
+			transcription = Transcription.objects.select_related('owner', 'original_language__font', 'original_language__font__font_style').get(media=media)
 			segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
 			language = transcription.original_language
 			language_code = language.language_code
@@ -394,7 +394,7 @@ def encode_caption_dub_task(self, media_id, dub_id, stt_type, subtitle_type, tar
 			translation_filter = {'media': media, 'status': Translation.Status.COMPLETE}
 			if target_language_id:
 				translation_filter['target_language_id'] = target_language_id
-			translation = Translation.objects.select_related('owner', 'target_language__font').get(**translation_filter)
+			translation = Translation.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').get(**translation_filter)
 			segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 			language = translation.target_language
 			language_code = language.language_code
@@ -455,8 +455,8 @@ def encode_caption_dub_task(self, media_id, dub_id, stt_type, subtitle_type, tar
 
 			if subtitle_type == Encode.SubtitleType.HARDSUB:
 				logger.debug(f"Creating HardSub video: from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
-				language_font = get_font_name_for_user(media.owner, language)
-				encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font)
+				language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
+				encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
 			
 			elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 				logger.debug(f"Creating SoftSub video: from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
