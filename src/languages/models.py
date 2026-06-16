@@ -29,7 +29,7 @@ class Font(models.Model):
 	class Meta:
 		ordering = ['font_name']
 	def __str__(self):
-		return f"{self.font_name} {self.font_style.style if self.font_style else ''}"
+		return f"{self.font_name} {self.font_style.style if self.font_style else ''} {self.font_size}pt"
 
 
 # class FontMap(models.Model):
