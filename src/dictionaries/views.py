@@ -11,6 +11,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
+from .forms import DictionaryForm, DictionaryUserForm, ConjunctionForm, NoBreakAfterForm, InterjectionForm, ProfanityPhraseForm
+
 from .models import Dictionary, DictionaryUser, NoBreakAfter, Interjection, Conjunction, ProfanityPhrase, ProfanityFilter
 from languages.models import Language
 
@@ -59,8 +61,8 @@ class DictionaryDetailView(LoginRequiredMixin, DetailView):
 
 class DictionaryCreateView(LoginRequiredMixin, CreateView):
 	model = Dictionary
+	form_class = DictionaryForm
 	template_name = 'dictionaries/dictionary_form.html'
-	fields = ['phrase', 'replacement', 'language']
 
 	def get_initial(self):
 		initial = super().get_initial()
@@ -78,9 +80,9 @@ class DictionaryCreateView(LoginRequiredMixin, CreateView):
 
 class DictionaryUpdateView(LoginRequiredMixin, UpdateView):
 	model = Dictionary
+	form_class = DictionaryForm
 	template_name = 'dictionaries/dictionary_form.html'
 	context_object_name = 'asset'
-	fields = ['phrase', 'replacement', 'language']
 	
 	def get_success_url(self):
 		return reverse_lazy('dictionary-list')
@@ -142,8 +144,8 @@ class DictionaryUserDetailView(OwnerDetailView):
 
 class DictionaryUserCreateView(OwnerCreateView):
 	model = DictionaryUser
+	form_class = DictionaryUserForm
 	template_name = 'dictionaries/dictionaryuser_form.html'
-	fields = ['phrase', 'replacement', 'language']
 
 	def get_initial(self):
 		initial = super().get_initial()
@@ -161,9 +163,9 @@ class DictionaryUserCreateView(OwnerCreateView):
 
 class DictionaryUserUpdateView(OwnerUpdateView):
 	model = DictionaryUser
+	form_class = DictionaryUserForm
 	template_name = 'dictionaries/dictionaryuser_form.html'
 	context_object_name = 'asset'
-	fields = ['phrase', 'replacement', 'language']
 	
 	def get_success_url(self):
 		return reverse_lazy('dictionary-user-list')
@@ -225,8 +227,8 @@ class ConjunctionDetailView(LoginRequiredMixin, DetailView):
 
 class ConjunctionCreateView(LoginRequiredMixin, CreateView):
 	model = Conjunction
+	form_class = ConjunctionForm
 	template = 'dictionaries/conjunction_form.html'
-	fields = ['item', 'language']
 
 	def get_initial(self):
 		initial = super().get_initial()
@@ -244,9 +246,9 @@ class ConjunctionCreateView(LoginRequiredMixin, CreateView):
 
 class ConjunctionUpdateView(LoginRequiredMixin, UpdateView):
 	model = Conjunction
+	form_class = ConjunctionForm
 	template = 'dictionaries/conjunction_form.html'
 	context_object_name = 'asset'
-	fields = ['item', 'language']
 	
 	def get_success_url(self):
 		return reverse_lazy('conjunction-list')
@@ -307,8 +309,8 @@ class NoBreakAfterDetailView(LoginRequiredMixin, DetailView):
 
 class NoBreakAfterCreateView(LoginRequiredMixin, CreateView):
 	model = NoBreakAfter
+	form_class = NoBreakAfterForm
 	template = 'dictionaries/nobreakafter_form.html'
-	fields = ['item', 'language']
 
 	def get_initial(self):
 		initial = super().get_initial()
@@ -326,9 +328,9 @@ class NoBreakAfterCreateView(LoginRequiredMixin, CreateView):
 
 class NoBreakAfterUpdateView(LoginRequiredMixin, UpdateView):
 	model = NoBreakAfter
+	form_class = NoBreakAfterForm
 	template = 'dictionaries/nobreakafter_form.html'
 	context_object_name = 'asset'
-	fields = ['item', 'language']
 	
 	def get_success_url(self):
 		return reverse_lazy('nobreakafter-list')
@@ -390,8 +392,8 @@ class InterjectionDetailView(LoginRequiredMixin, DetailView):
 
 class InterjectionCreateView(LoginRequiredMixin, CreateView):
 	model = Interjection
+	form_class = InterjectionForm
 	template = 'dictionaries/interjection_form.html'
-	fields = ['item', 'language']
 
 	def get_initial(self):
 		initial = super().get_initial()
@@ -409,9 +411,9 @@ class InterjectionCreateView(LoginRequiredMixin, CreateView):
 
 class InterjectionUpdateView(LoginRequiredMixin, UpdateView):
 	model = Interjection
+	form_class = InterjectionForm
 	template = 'dictionaries/interjection_form.html'
 	context_object_name = 'asset'
-	fields = ['item', 'language']
 	
 	def get_success_url(self):
 		return reverse_lazy('interjection-list')
@@ -493,8 +495,8 @@ class ProfanityPhraseDetailView(LoginRequiredMixin, DetailView):
 
 class ProfanityPhraseCreateView(LoginRequiredMixin, CreateView):
 	model = ProfanityPhrase
+	form_class = ProfanityPhraseForm
 	template_name = 'dictionaries/profanityphrase_form.html'
-	fields = ['phrase', 'language']
 	
 	def get_initial(self):
 		initial = super().get_initial()
@@ -512,9 +514,9 @@ class ProfanityPhraseCreateView(LoginRequiredMixin, CreateView):
 
 class ProfanityPhraseUpdateView(LoginRequiredMixin, UpdateView):
 	model = ProfanityPhrase
+	form_class = ProfanityPhraseForm
 	template_name = 'dictionaries/profanityphrase_form.html'
 	context_object_name = 'asset'
-	fields = ['phrase', 'language']
 	
 	def get_success_url(self):
 		return reverse_lazy('profanityphrase-list')
