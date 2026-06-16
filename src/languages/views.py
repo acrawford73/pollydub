@@ -51,7 +51,7 @@ class LanguageFontUserListView(OwnerListView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		return qs.select_related('language', 'font')
+		return qs.select_related('language', 'font', 'font_style')
 
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
@@ -66,8 +66,8 @@ class LanguageFontUserCreateView(OwnerCreateView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		return qs.select_related('language', 'font')
-		
+		return qs.select_related('language', 'font', 'font_style')
+
 	def get_initial(self):
 		initial = super().get_initial()
 		initial.update(initial_language_english())
@@ -95,7 +95,7 @@ class LanguageFontUserUpdateView(OwnerUpdateView):
 
 	def get_queryset(self):
 		qs = super().get_queryset()
-		return qs.select_related('language', 'font')
+		return qs.select_related('language', 'font', 'font_style')
 
 	def get_form_kwargs(self):
 		kwargs = super().get_form_kwargs()
