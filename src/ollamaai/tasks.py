@@ -48,7 +48,7 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 	if summary_record:
 		logger.info(f"Ollama summary generation already in progress: status={summary_record.status}, summary={summary_record.id}, task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
 		messages.info(request, "Summary generation already in progress. Please check back in a few minutes.")
-		logger.info(f"Ollama summary task skipped: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}"")
+		logger.info(f"Ollama summary task skipped: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
 		return None
 
 	logger.info(f"Ollama summary generation started: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
