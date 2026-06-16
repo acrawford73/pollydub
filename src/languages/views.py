@@ -64,6 +64,10 @@ class LanguageFontUserCreateView(OwnerCreateView):
 	form_class = LanguageFontUserForm
 	template_name = 'languages/languagefontuser_form.html'
 
+	def get_queryset(self):
+		qs = super().get_queryset()
+		return qs.select_related('language', 'font')
+		
 	def get_initial(self):
 		initial = super().get_initial()
 		initial.update(initial_language_english())
@@ -88,6 +92,10 @@ class LanguageFontUserUpdateView(OwnerUpdateView):
 	form_class = LanguageFontUserForm
 	template_name = 'languages/languagefontuser_form.html'
 	context_object_name = 'asset'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		return qs.select_related('language', 'font')
 
 	def get_form_kwargs(self):
 		kwargs = super().get_form_kwargs()
