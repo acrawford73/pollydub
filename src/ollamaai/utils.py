@@ -61,6 +61,7 @@ def generate_summary(text):
 			options={
 				'temperature': 0.1,
 				'num_predict': 300,
+				'num_thread': 8, # 32 cores / 8 threads = 4x parallel processing
 			}
 		)
 	except ConnectionError as exc:
