@@ -325,7 +325,7 @@ class TranslationTextView(OwnerFormView):
 			translated_text = result.get(timeout=60)
 			if translated_text is None or translated_text == "":
 				logger.error(f"Translation text is missing or unknown: task=translate_text_task, original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
-				messages.error(self.request, "Translation for that phrase is unknown. Please try again.")
+				messages.warning(self.request, "Translation for that phrase is unknown.")
 				return self.form_invalid(form)
 		except Exception:
 			logger.error(f"Translation failed: task=translate_text_task, text={text}, original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
