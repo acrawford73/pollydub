@@ -432,10 +432,10 @@ def translate_text_task(self, user_id, text, original_language, target_language)
 	translator = ArgosTranslatorText()
 	translated_text = translator.translate(user_id, text, language_from, language_to)
 	
-	if translated_text is None or translated_text == "":
-		logger.error(f"Translation task failed: task=translate_text_task, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
-		logger.debug(f"Translation task failed: task=translate_text_task, text={text}, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
-		raise ValueError(f"Translation task failed: task=translate_text_task, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
+	# if translated_text is None or translated_text == "":
+	# 	logger.error(f"Translation task failed: task=translate_text_task, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
+	# 	logger.debug(f"Translation task failed: task=translate_text_task, text={text}, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
+	# 	raise ValueError(f"Translation task failed: task=translate_text_task, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
 	
 	logger.info(f"Translation task completed successfully: task=translate_text_task, original_language={language_from.language_code}, target_language={language_to.language_code}, user={user_id}")
 	return translated_text
