@@ -130,6 +130,6 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 		logger.error(f"Error generating Ollama summary for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}, error={e}")
 		raise RuntimeError(f"Error generating Ollama summary for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}, error={e}") from e
 
-	logger.info(f"Ollama summary generated successfully: summary={summary_record.id}, runtime={runtime}, task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
+	logger.info(f"Ollama summary generated successfully: runtime={runtime}, task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
 	return summary_record.id
 

@@ -321,13 +321,13 @@ class TranslationTextView(OwnerFormView):
 		target_language = form.cleaned_data['target_language']
 		text = form.cleaned_data['text']
 		try:
-			translated_text = translate_text_task.delay(
-				self.request.user.id,
-				text,
-				original_language.id,
-				target_language.id,
-			).get(timeout=60) # Timeout in a minute
+			translated_text = translate_text_task.delay(self.request.user.id, text, original_language.id, target_language.id)
+			if translated_text is None or translated_text == "":
+				logger.error(f"Translation text is empty: task=translate_text_task, original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
+				messages.error(self.request, "Translation for that phrase is unknown. Please try again.")
+				return self.form_invalid(form)
 		except Exception:
+			logger.error(f"Translation failed: task=translate_text_task, text={text}, original_language={original_language.language_code}, target_language={target_language.language_code}, user={self.request.user.id}")
 			messages.error(self.request, "Translation failed. Please try again.")
 			return self.form_invalid(form)
 		context = self.get_context_data(form=form, translated_text=translated_text)
