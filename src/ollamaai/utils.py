@@ -43,7 +43,7 @@ def generate_summary(text):
 		"required": ["summary", "keywords"]
 	}
 
-	pre_prompt = "Summarize the following text in 1-3 paragraphs and extract between 10-20 keywords. Text:"
+	pre_prompt = "Summarize the following text in 1-3 paragraphs and extract between 10-20 keywords. Prioritize shorter keywords. Text:"
 	post_prompt = "Return only JSON matching the provided schema."
 	prompt = f"{pre_prompt} {text} {post_prompt}"
 

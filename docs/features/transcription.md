@@ -1,6 +1,6 @@
 # Transcription
 
-Transcription, also known as speech-to-text (STT) is performed by an integrated third-party service called [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper).
+Transcription, also known as speech-to-text (STT) is performed through an integration of an open-source project called [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper).
 
 Faster-Whisper is a reimplementation of OpenAI's Whisper model using CTranslate2, which is a fast inference engine for Transformer models.
 
@@ -8,11 +8,29 @@ This implementation is up to 4 times faster than openai/whisper for the same acc
 
 ---
 
-PollyDub uses the Whisper `Base` model for transcriptions in all supported languages.
+PollyDub uses the Whisper `Base` model for transcriptions in all supported languages. Its performance is acceptable, and the accuracy is very good. Most of the time there are only minor edits needed to the transcription.
+
+We could have used the `Small` model which is significantly larger and higher quality, but the performance is about 20-30% slower than the `Base` model on CPU-only hardware. To run the `Small` model, ideally GPUs hardware should be used instead to greatly increase performance (reduce transcription time). However, this comes at a very high cost.
 
 When a media file is uploaded, the spoken language is detected then the transcription is performed automatically.
 
-Many languages transcribe better than others. A few languages have been disabled because of poor transcription quality.
+### Transcript Quality
+
+Several languages transcribe better than others. A few languages have been disabled because of poor transcription quality.
+
+The quality of converting spoken audio to text is dependant on several factors.
+
+- Whisper language model training
+- Speaker clarity
+- Speaker speed
+- Multiple speakers
+- Background noise or music
+
+Sometimes the Whisper model just doesn't know what the spoken word is - so it quesses phoenetically.
+
+### Known Transcription Issues
+
+
 
 ## Processing Expectations
 
