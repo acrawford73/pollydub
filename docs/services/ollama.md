@@ -107,7 +107,7 @@ OLLAMA_API_TIMEOUT=900
 
 Separate Ollama server:
 
-Note: An API key is only needed if using an external Ollama instance.
+Note: An API key is only needed if running a public Ollama instance outside the Django environment, or the account-based public Ollama API.
 
 ```ini
 # Ollama
@@ -115,11 +115,14 @@ OLLAMA_MODEL=dolphin-llama3:8b
 OLLAMA_HOST=http://{ollama-server-ip-domain}:11434
 OLLAMA_API_KEY={API_KEY}
 OLLAMA_API_TIMEOUT=900
+OLLAMA_NUM_THREADS=8
 ```
 
 ### Logging
 
 [Ollama Logging Configuration: Advanced Debugging Tutorial](https://markaicode.com/ollama-logging-configuration-advanced-debugging/)
+
+TBD
 
 ## Model Installation
 

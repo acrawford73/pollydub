@@ -1,4 +1,4 @@
-# Interface to Ollama API
+# Interface to local Ollama API
 
 # Build Your Own UNCENSORED AI Running Completely Offline
 # https://www.youtube.com/watch?v=SkEUXfv9sEo
@@ -19,12 +19,11 @@ OLLAMA_HOST = settings.OLLAMA_HOST
 OLLAMA_API_URL = settings.OLLAMA_API_URL
 OLLAMA_API_KEY = settings.OLLAMA_API_KEY
 OLLAMA_API_TIMEOUT = settings.OLLAMA_API_TIMEOUT
+OLLAMA_NUM_THREADS = settings.OLLAMA_NUM_THREADS
 
 
 def generate_summary(text):
-	"""
-	Generate a summary and keywords for the given text using Ollama.
-	"""
+	""" Generate a summary and keywords for the given text using local Ollama API. """
 	summary = None
 	keywords = []
 
@@ -61,7 +60,7 @@ def generate_summary(text):
 			options={
 				'temperature': 0.1,
 				'num_predict': 300,
-				'num_thread': 8, # 32 cores / 8 threads = 4x parallel processing
+				'num_thread': OLLAMA_NUM_THREADS, # Ex: 32 cores / 8 threads = 4x parallel processing
 			}
 		)
 	except ConnectionError as exc:

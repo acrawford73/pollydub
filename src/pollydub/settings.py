@@ -408,6 +408,7 @@ OLLAMA_HOST = config('OLLAMA_HOST', default='127.0.0.1')
 OLLAMA_API_URL = config('OLLAMA_API_URL', default='http://127.0.0.1:11434/api/generate')
 OLLAMA_API_KEY = config('OLLAMA_API_KEY', default='')
 OLLAMA_API_TIMEOUT = config('OLLAMA_API_TIMEOUT', default=1200, cast=int)
+OLLAMA_NUM_THREADS = config('OLLAMA_NUM_THREADS', default=8, cast=int)
 
 
 ### STRIPE PAYMENTS
