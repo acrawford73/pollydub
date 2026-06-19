@@ -22,17 +22,17 @@
 		<strong>Language: </strong>{{ asset.original_language }}<br />
 		<strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}<br />
 		<strong>Status: </strong>{% if asset.status == "Ready" %}
-			<span id="mstatus" class="badge text-bg-success">{{ asset.status }} ✅</span>
+			<span id="mstatus" class="badge text-bg-success">{{ asset.status }}</span> ✅
 		  {% elif asset.status == "Pending" %}
-			<span id="mstatus" class="badge text-bg-secondary">{{ asset.status }} ⏳</span>
+			<span id="mstatus" class="badge text-bg-secondary">{{ asset.status }}</span> ⏳
 		  {% elif asset.status == "Queued" %}
-			<span id="mstatus" class="badge text-bg-secondary">{{ asset.status }} 🕖</span>
+			<span id="mstatus" class="badge text-bg-secondary">{{ asset.status }}</span> 🕖
 		  {% elif asset.status == "Processing" or asset.status == "Transcribing" or asset.status == "Translating" or asset.status == "Encoding" or asset.status == "Dubbing" %}
-			<span id="mstatus" class="badge text-bg-warning">{{ asset.status }} 🔄</span>
+			<span id="mstatus" class="badge text-bg-warning">{{ asset.status }}</span> 🔄
 		  {% elif asset.status == "Failed" %}
-			<span id="mstatus" class="badge text-bg-danger">{{ asset.status }} ❌</span>
+			<span id="mstatus" class="badge text-bg-danger">{{ asset.status }}</span> ❌
 		  {% else %}
-			<span id="mstatus" class="badge text-bg-light">{{ asset.status }} ⏳</span>
+			<span id="mstatus" class="badge text-bg-light">{{ asset.status }}</span> ⏳
 		  {% endif %}
 		<br />
 		<strong>Type: </strong>
