@@ -43,9 +43,8 @@ def generate_summary(text):
 		"required": ["summary", "keywords"]
 	}
 
-	pre_prompt = "Summarize the following text in 1-3 paragraphs and extract between 10-20 keywords. Prioritize shorter keywords. Text:"
-	post_prompt = "Return only JSON matching the provided schema."
-	prompt = f"{pre_prompt} {text} {post_prompt}"
+	pre_prompt = "Summarize the following TEXT in 1-3 paragraphs and extract between 10-20 keywords. Prioritize shorter keywords. Return only JSON matching the provided schema. TEXT:"
+	prompt = f"{pre_prompt} {text}"
 
 	# Remote Ollama host
 	client = ollama_api.Client(host=OLLAMA_HOST, timeout=OLLAMA_API_TIMEOUT)

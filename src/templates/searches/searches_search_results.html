@@ -147,9 +147,9 @@
                 <td>{{ result.type }}</td>
                 <td>
                   {% if result.media_type == "video" %}
-                    <span class="badge text-bg-primary">{{ result.media_type|capfirst }}</span>
+                    {{ result.media_type|capfirst }} 🎬
                   {% else %}
-                    <span class="badge text-bg-info">{{ result.media_type|capfirst }}</span>
+                    {{ result.media_type|capfirst }} 🔊
                   {% endif %}
                 </td>
               </tr>
