@@ -4,9 +4,9 @@
 <h5>Transcribe</h5>
 <p>Only one Transcription is prepared in its original language.</p>
 
-<hr style="width:100%;margin-left:0">
-
 <!-- Only ONE transcription per media -->
+
+{% if asset.transcriptions_count > 0 %}<hr style="width:100%;margin-left:0">{% endif %}
 
 {% for c in captions %}
 <div class="card mb-4">

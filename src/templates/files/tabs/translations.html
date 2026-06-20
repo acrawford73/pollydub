@@ -5,9 +5,8 @@
 <p>Many Translations can be made from the original transcription. The translation can be from English to Foreign, or Foreign to English.<br />
 For the list of supported languages, see the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page.</p>
 
-<hr style="width:100%;margin-left:0">
-
 {% if asset.translations_count > 0 %}
+	<hr style="width:100%;margin-left:0">
 	<!-- If the original language is English, prompt to translate to a foreign language -->
 	<!-- User can translate to more than one language -->
 	{% if asset.original_language.language_code == "en" %}
@@ -58,6 +57,7 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 	<!-- Otherwise, prompt to select the foreign target language. -->
 	<!-- Foreign to Foreign translations may be supported later on. -->
 	{% if asset.transcriptions_count > 0 %}
+		<hr style="width:100%;margin-left:0">
 		{% if asset.original_language.language_code == "en" %}
 			<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Translate to a Foreign Language</a>
 		{% else %}

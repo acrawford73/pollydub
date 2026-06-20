@@ -22,19 +22,19 @@
 		<strong>Language: </strong>{{ asset.original_language }}<br />
 		<strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}<br />
 		<strong>Status: </strong><span id="mstatus">{{ asset.status }}</span>&nbsp;
-		  {% if asset.status == "Ready" %}
-			✅
-		  {% elif asset.status == "Pending" %}
-			⏳
-		  {% elif asset.status == "Queued" %}
-			🕖
-		  {% elif asset.status == "Processing" or asset.status == "Transcribing" or asset.status == "Translating" or asset.status == "Encoding" or asset.status == "Dubbing" %}
-			🔄
-		  {% elif asset.status == "Failed" %}
-			❌
-		  {% else %}
-			⏳
-		  {% endif %}
+		{% if asset.status == "Ready" %}
+		✅
+		{% elif asset.status == "Pending" %}
+		⏳
+		{% elif asset.status == "Queued" %}
+		🕖
+		{% elif asset.status == "Processing" or asset.status == "Transcribing" or asset.status == "Translating" or asset.status == "Encoding" or asset.status == "Dubbing" %}
+		🔄
+		{% elif asset.status == "Failed" %}
+		❌
+		{% else %}
+		⏳
+		{% endif %}
 		<br />
 		<strong>Type: </strong>
 		  {% if asset.media_type == "video" %}

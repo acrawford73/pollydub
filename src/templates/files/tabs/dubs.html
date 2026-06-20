@@ -5,9 +5,8 @@
 <p>Dubbing creates spoken audio dialogue from translated text. One or more dubbed audio tracks are prepared with the selected language and voice.</p>
 <p>The languages that support dubbing are: English, Spanish, French, Italian, Japanese, Hindi, Brazilian Portuguese, and Simplified Chinese. <br />See the <a href="{% url 'language-list' %}" target="_blank">Languages</a> page for more information.</p>
 
-<hr style="width:100%;margin-left:0">
-
 {% if asset.translations_count > 0 %}
+	<hr style="width:100%;margin-left:0">	
 	{% if dub_form.has_rows %}
 		<p><strong>Select one or more languages:</strong></p>
 		<form method="post" action="{% url 'dub-queue' asset.id %}">
