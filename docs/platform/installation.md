@@ -1,6 +1,6 @@
-# Installation Guide
+# Initial Installation
 
-This document describes the installation steps to deploy the PollyDub platform. The guide is based on Digital Ocean's Marketplace Django pre-installed image {insert version}. The image uses Django v5.0, but we'll upgrade to the latest 5.2.x version. It includes Nginx, PostgreSQL, Certbot, and Gunicorn.
+This document describes the initial installation steps to deploy the PollyDub platform. The guide is based on Digital Ocean's Marketplace Django pre-installed image {insert version}. The image uses Django v5.0, but we'll upgrade to the latest 5.2.x version. It includes Nginx, PostgreSQL, Certbot, and Gunicorn.
 
 This guide will use "pollydub.com" as the example domain.
 
@@ -145,11 +145,9 @@ timedatectl list-timezones
 sudo timedatectl set-timezone America/New_York
 ```
 
-### Prepare new **PostgreSQL** managed database on Digital Ocean.
+## Database and Redis
 
-1. TBD
-
-2. Ensure TLS certificates are used to secure database traffic.
+Perform the [PostgreSQL](../services/postgresql.md) and [Redis](../services/redis.md) instructions.
 
 ## Deploy Django project source.
 
@@ -162,7 +160,7 @@ git clone git@github.com:acrawford73/pollydub.git
 
 ### Configure Environment File
 
-1. Jumpstart the project environment configurations by copying the sample environment file `.env`.
+1. Prepare the project environment configurations by copying the template environment file `.env`.
 
 ```bash
 cp /home/django/pollydub/deploy/pro/env_example /home/django/pollydub/.env
@@ -180,7 +178,7 @@ chmod 640 /home/django/pollydub/.env
 
 ## Install Pip Packages
 
-TODO: Review how this is done for production on DigitalOcean's Django droplet.
+TODO: Review how this is done for production on DigitalOcean's Django droplet. They have since moved on from Django version 5 to 6.
 
 The Python binary is at `/usr/bin/python3`, so Pip packages are installed right on the server, not in a virtual environment.
 
@@ -243,3 +241,5 @@ The fixtures setup script can be removed after all fixtures have successfully lo
 ```bash
 rm ~/pollydub/src/fixtures_setup.sh
 ```
+
+Continue with the rest of the installation guides.

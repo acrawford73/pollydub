@@ -6,7 +6,7 @@
 
 2. Media is transcribed and summarized automatically.
 
-3. Review tje Transcription and correct any texts not matching the original speech.
+3. Review the Transcription and correct any texts not matching the original speech.
 
 4. Two options: Translate or Encode.
 

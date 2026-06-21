@@ -1,8 +1,10 @@
 # Networking
 
+The standalone single server instance can run all services on localhost (127.0.0.1). However, it is recommended to setup a local network on the Proxmox or use the internal network of the cloud provider.
+
 ## Internal Network (10.0.0.0)
 
-PollyDub needs an internal network for locally accessible service hosts.
+For multiple instances of PollyDub hosts, the platform needs an internal network for locally accessible service hosts.
 
 The following services should be accessible to the local network only:
 

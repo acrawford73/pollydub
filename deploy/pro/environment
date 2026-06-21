@@ -1,11 +1,11 @@
 # Add these lines to /etc/environment
 
-export HF_HUB_DISABLE_TELEMETRY=1
-export DO_NOT_TRACK=1
 export HF_HUB_OFFLINE=1
-export TRANSFORMERS_OFFLINE=1
+export HF_HUB_DISABLE_TELEMETRY=1
 export HF_HOME=/home/ubuntu/.cache/huggingface
 export HF_TOKEN_PATH=/home/ubuntu/.cache/huggingface/token
+export DO_NOT_TRACK=1
+export TRANSFORMERS_OFFLINE=1
 
 export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
