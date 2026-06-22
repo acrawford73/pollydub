@@ -125,9 +125,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		raise RuntimeError(error) from e
 
 	# Create the final combined preview dub audio file
-	dub_dir_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / voice_language_code / voice.voice_name_kokoro
+	dub_dir_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
 	try:
-		dub_media_path_preview = create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_dir_temp, voice_name_kokoro)
+		dub_media_path_preview = create_dub_audio_file_preview(media_id, user_id, language_code, dub_dir_temp, voice.voice_name_kokoro)
 		if dub_media_path_preview:
 			logger.info(f"Successfully created preview dub audio MP3 file: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}")
 	except Exception as e:
