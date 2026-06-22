@@ -149,7 +149,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 					'started_at': started_at,
 					'finished_at': finished_at,
 					'runtime': runtime,
-					"status": Translation.Status.DUBBING,
+					"status": Dub.Status.DUBBING,
 				}
 			)
 
@@ -166,7 +166,6 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 					for item in dub_playlist
 				]
 			)
-
 
 		# File that will be saved to the database
 		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs' / str(dub.id)
