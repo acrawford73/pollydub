@@ -11,11 +11,11 @@
     <h2 class="mt-5"><strong>FAQ</strong></h2><br />
 
     <h5>What does this website do?</h5>
-    <p>This website is a tool for creating transcripts, translations, and videos with subtitles. It is not intended to be a content manangement system. It is intended to be a tool for creating content, not managing content. If you wish to share the content you prepare using this website, please download then share as you want.</p>
+    <p>This website is a tool for creating transcripts, translations, and videos with subtitles. It is intended to be a tool for creating content, not managing content. If you wish to share the files that you prepared using this website, please download them then share as you wish.</p>
     <ul>
       <li>The main purpose is to prepare transcripts of media content, also known as speech-to-text (STT). The transcribed speech is converted to subtitles.</li>
-      <li>The transcriptions can be exported in SRT, VTT, TXT, DOCX formats. The transcriptions can be embedded into the original video as subtitles.</li>
-      <li>The transcriptions can be translated into difference languages.</li>
+      <li>The transcriptions can be exported as SRT, VTT, TXT, DOCX formats. The transcriptions can be embedded into the original video as subtitles.</li>
+      <li>The transcriptions can be translated into different languages.</li>
       <li>The translated text can be added to the original video as subtitles. This allows people to listen to the original language, while reading the subtitles in their native language.</li>
       <li>The translated text can be converted into dubbed speech. The dubbed audio can replace the original speech, so that people can listen to a video in their native language.</li>
     </ul>
@@ -23,7 +23,7 @@
     <h3>Features</h3>
 
     <h5>What software is being used for transcription?</h5>
-    <p><a href="https://github.com/SYSTRAN/faster-whisper" target="_blank">Faster-Whisper</a>, an open-source model from OpenAI. It is a state-of-the-art speech recognition model that can transcribe speech to text. It is installed locally on the server and is not connected back to any third-party online service.</p>
+    <p><a href="https://github.com/SYSTRAN/faster-whisper" target="_blank">Faster-Whisper</a>, an open-source reimplementation of OpenAI's Whisper model using CTranslate2. It is a speech recognition model that can transcribe speech-to-text (STT). It is installed locally on the server and is not connected back to any third-party online service ("offline mode").</p>
 
     <h5>What software is being used for translation?</h5>
     <p><a href="https://www.argosopentech.com/" target="_blank">Argos Translate</a>, with open-source translation models from LibreTranslate.</p>
@@ -60,7 +60,7 @@
     <p>The video encoding duration for HardSubs is dependent on the length of the video. The longer the video the longer the encoding time. The video encoding duration for SoftSubs and MultiSubs is almost instant (1-2 seconds).</p>
 
     <h5>How fast is the content summary and keyword generation process?</h5>
-    <p>The content summary and keyword generation process can take several minutes, averaging 2-5 minutes. The processing time is dependent on the length of the transcription and the complexity of the speech. It can also be dependent on the original language.</p>
+    <p>The content summary and keyword generation process can take several minutes, averaging 2-7 minutes. The processing time is dependent on the length of the transcription and the complexity of the speech. It can also be dependent on the original language.</p>
 
     <h5>What are the usage limit expectations for each plan?</h5>
     <p>The usage limits are as follows:</p>
@@ -109,10 +109,10 @@
     <h5>What data is collected?</h5>
     <p>The only personal data collected is the email address you shared to sign up. All passwords are stored encrypted in the database. No other personal information is collected.</p>
 
-    <h5>How is the media and subtitle data used?</h5>
+    <h5>How are the media and subtitle data used?</h5>
     <p>The media and subtitle data is only used to provide these services to you. It is not used for any other purpose.</p>
   
-    <h5>How is the media and subtitle data stored?</h5>
+    <h5>How are the media and subtitle data stored?</h5>
     <ul>
       <li>The original media file is stored locally on the server.</li>
       <li>The extracted audio file is stored locally on the server.</li>
@@ -121,7 +121,7 @@
     </ul>
     
     <h5>How is the data protected?</h5>
-    <p>The subtitle data is protected by AES-256 encryption.</p>
+    <p>The subtitle data is protected by AES-256 encryption. Keys are stored outside the project files. The keys are only accessible by the project owner.</p>
 
     <h3>AI/ML Services</h3>
 
@@ -145,7 +145,7 @@
     </ul>
 
     <h5>Why does the generating a summary take so long?</h5>
-    <p>The speed is based three major factors. 1) The platform only uses CPU to run the Ollama model. No GPUs are used. 2) The selected AI model for Ollama. The quality of the summaries are very good with `dolphin-llama3:8b`. 3) The length of the text to summarize. <br />Expect a summary generation time between 4-7 minutes on average.</p>
+    <p>The speed is based three major factors. 1) The platform only uses CPU to run the Ollama model. No GPUs are used. 2) The selected AI model for Ollama. The quality of the summaries are very good with `dolphin-llama3:8b`. Better models take longer. 3) The length of the text to summarize. <br />Expect a summary generation time between 2-7 minutes on average.</p>
 
     <h5>How do I know if my data is secure?</h5>
     <p>Come and audit the code if you like. The project may be available on Github soon.</p>
@@ -164,7 +164,7 @@
       <li>You cannot use the service to violate any laws or regulations in your country or region.</li>
       <li>You cannot use the service to violate any copyright, trademark, patent, intellectual property, or privacy laws.</li>
       <li>You cannot cause harm to this service, to its owners, users, or non-users.</li>
-      <li>If any of the above rules are violated: If you are on the free plan, your account will be disabled without mercy. If you are on a paid plan, we will send warning emails. If the rules are violated again 3x, your account will be suspended/disabled and not renewed.</li>
+      <li>If any of the above rules are violated: If you are on the free plan, your account will be disabled. If you are on a paid plan, we will send warning emails. If the rules are violated again 3x, your account will be suspended/disabled and not renewed. There will be no refunds.</li>
     </ul>
 
   <!-- container end -->

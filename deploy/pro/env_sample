@@ -131,7 +131,7 @@ KOKORO_REPO_ID=hexgrad/Kokoro-82M
 KOKORO_MODELS_PATH=/home/django/models/kokoro
 KOKORO_CONFIG_FILE=config.json
 KOKORO_WEIGHTS_FILE=kokoro-v1_0.pth
-KOKORO_SPEED=0.7
+KOKORO_SPEED=0.75
 
 # Temp
 UPLOADS_TEMP_PATH=/var/tmp/uploads/

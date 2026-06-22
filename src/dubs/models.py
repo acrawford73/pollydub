@@ -107,3 +107,29 @@ class DubType(models.Model):
 		ordering = ['name']
 	def __str__(self):
 		return self.name
+
+
+class DubPlaylist(models.Model):
+	""" 
+	Model for storing dub playlists.
+	Stores sentence index, start_time, and dub audio file path. 
+	This info is used to create a playlist of dub audio files for encoding dubs into a video.
+	The start_time sets the starting point when the speech begins. It helps keep the dubbed audio from drifting out of sync with the original audio.
+	The audio_path is the location of the dub audio files in the user's media_files/media/{user_id}/dubs/{media_id} folder.
+	"""
+	dub = models.ForeignKey(Dub, on_delete=models.CASCADE, related_name='dub_playlists')
+	idx = models.PositiveIntegerField(default=1, null=False, blank=False)
+	start_time = models.FloatField(default=0.0, null=False, blank=False)
+	dub_file = models.CharField(max_length=255, default='', null=False, blank=False)
+
+	class Meta:
+		ordering = ['idx']
+		indexes = [
+			Index(fields=['dub', 'idx']),
+		]
+		constraints = [
+			models.UniqueConstraint(fields=['dub', 'idx'], name='unique_dub_playlist_item'),
+		]
+	def __str__(self):
+		return f"{self.idx}, {self.start_time}, {self.dub_file}"
+

@@ -112,3 +112,62 @@ def translate_segments_preserving_timing(segments, target_language):
 			split_translation_by_duration(group)
 		)
 	return translated_segments
+
+
+# Sentence grouping from segments
+# Used for dubbing to group translated segments into sentences.
+# Returns: list of dicts with keys: idx, start_time, end_time, text
+def group_segments_into_sentences_for_dubbing(segments, pause_threshold=0.7, max_chars=500):
+	"""
+	segments: iterable of Segment objects ordered by idx
+	returns: list of dicts with keys:
+		- idx (1-based sentence index)
+		- start_time (start of first segment in the sentence)
+		- end_time (end of last segment in the sentence)
+		- text (combined segment text)
+	"""
+	segments = list(segments)
+	groups = []
+	current_text = []
+	sentence_start_time = None
+	sentence_end_time = None
+	sentence_idx = 0
+
+	for i, seg in enumerate(segments):
+		if not current_text:
+			sentence_start_time = seg.start
+
+		current_text.append(seg.text.strip())
+		sentence_end_time = seg.end
+		sentence_text = " ".join(current_text)
+
+		is_sentence_end = SENTENCE_END_RE.search(seg.text.strip()) is not None
+		is_too_long = len(sentence_text) >= max_chars
+
+		has_long_pause = False
+		if i + 1 < len(segments):
+			next_seg = segments[i + 1]
+			has_long_pause = (next_seg.start - seg.end) >= pause_threshold
+
+		if is_sentence_end or is_too_long or has_long_pause:
+			sentence_idx += 1
+			groups.append({
+				"idx": sentence_idx,
+				"start_time": sentence_start_time,
+				"end_time": sentence_end_time,
+				"text": sentence_text,
+			})
+			current_text.clear()
+			sentence_start_time = None
+			sentence_end_time = None
+
+	if current_text:
+		sentence_idx += 1
+		groups.append({
+			"idx": sentence_idx,
+			"start_time": sentence_start_time,
+			"end_time": sentence_end_time,
+			"text": " ".join(current_text),
+		})
+
+	return groups

@@ -17,10 +17,10 @@ from files.models import Media
 from languages.models import Language
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
-from dubs.models import Dub, Voice
+from dubs.models import Dub, Voice, DubPlaylist
 
 from files.utils.ffmpeg import run_cmd, validate_audio_file
-from dubs.utils.kokoro import create_dub, cleanup_dub_temp_folder
+from dubs.utils.kokoro import create_dub, create_dub_audio_file_preview, cleanup_dub_temp_folder
 
 
 logger = logging.getLogger('dubs')
@@ -61,8 +61,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		media_id = media.id
 		user_id = media.owner.id
 	except Media.DoesNotExist:
-		logger.error(f"Media not found: media={media_id}, task=dub_task")
-		raise RuntimeError(f"Media not found: media={media_id}, task=dub_task")
+		error = f"Media not found: media={media_id}, task=dub_task"
+		logger.error(error)
+		raise RuntimeError(error)
 
 	# Ignore if already running a dub task for this media, language, and voice
 	dub = Dub.objects.filter(media=media.id, target_language=target_language_id, voice=voice_id).only('id', 'status').first()
@@ -74,12 +75,14 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	try:
 		voice = Voice.objects.get(pk=voice_id, enabled=True)
 	except Voice.DoesNotExist:
-		logger.error(f"Voice not found or disabled: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Voice not found or disabled: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}")
-
-	logger.info(f"Starting dub task: task=dub_task, target_language={target_language_code}, voice={voice.voice_name_kokoro}, media={media_id}, user={user_id}")
+		error = f"Voice not found or disabled: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}"
+		logger.error(error)
+		logger.warning(f"Contact the sysadmin to enable this voice, or install the voice model: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}")
+		raise RuntimeError(error)
 
 	### Dubs are for translations only.
+
+	logger.info(f"Starting dub task: task=dub_task, target_language={target_language_code}, voice={voice.voice_name_kokoro}, media={media_id}, user={user_id}")
 
 	try:
 		translation = Translation.objects.select_related('target_language').get(
@@ -90,15 +93,17 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		language_code = translation.target_language.language_code
 		logger.debug(f"Translation found: translation={translation.id}, language={language_code}, media={media_id}, user={user_id}")
 	except Translation.DoesNotExist:
-		logger.error(f"Translation not found for language: task=dub_task, language={language_code}, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Translation not found for requested language: task=dub_task, language={language_code}, media={media_id}, user={user_id}")
+		error = f"Translation not found for language: task=dub_task, language={language_code}, media={media_id}, user={user_id}"
+		logger.error(error)
+		raise RuntimeError(error)
 
-	segment_texts = TranslationSegment.objects.filter(translation=translation).order_by('idx').values_list('text', flat=True)
-	segment_count = len(segment_texts)
-	dub_text = " ".join(text or "" for text in segment_texts).strip()
-	if not dub_text:
-		logger.error(f"Translation has no text for dubbing: translation={translation.id}, task=dub_task, segments={segment_count}, target_language={language_code}, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Translation has no text for dubbing. Re-run translation for {language_code} before creating a voiceover. task=dub_task, language={language_code}, media={media_id}, user={user_id}")
+	# segment_texts = TranslationSegment.objects.filter(translation=translation).order_by('idx').values_list('text', flat=True)
+	# segment_count = len(segment_texts)
+	# #dub_text = " ".join(text or "" for text in segment_texts).strip()
+	# if segment_count == 0:
+	# 	error = f"Translation has no text for dubbing: translation={translation.id}, task=dub_task, segments={segment_count}, target_language={language_code}, media={media_id}, user={user_id}"
+	# 	logger.error(error)
+	# 	raise RuntimeError(error)
 
 	media.status = Media.Status.DUBBING
 	media.save(update_fields=['status'])
@@ -109,87 +114,79 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	try:
 		started_at = timezone.now()
 
-		dub_media_path, dub_media_path_preview = create_dub(media.id, user_id, target_language_id, language_code, voice.voice_name_kokoro)
+		dub_playlist = create_dub(media.id, user_id, target_language_id, language_code, voice.voice_name_kokoro)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
-		logger.info(f"Successfully generated dubbed audio: runtime={runtime}s, path={dub_media_path}, path_preview={dub_media_path_preview}, task=dub_task, target_language={language_code}, media={media.id}, user={user_id}")
+		logger.info(f"Successfully generated dubbed audio: runtime={runtime}s, task=dub_task, target_language={language_code}, media={media.id}, user={user_id}")
 	except Exception as e:
-		logger.exception(f"Error generating dubbed audio: task=dub_task, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Error generating dubbed audio: task=dub_task, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
+		error = f"Error generating dubbed audio: task=dub_task, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'"
+		logger.exception(error)
+		raise RuntimeError(error) from e
+
+	# Create the final combined preview dub audio file
+	try:
+		dub_media_path_preview = create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_dir_temp, metadata, voice_name_kokoro)
+		if dub_media_path_preview:
+			logger.info(f"Successfully created preview dub audio MP3 file: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}")
+	except Exception as e:
+		error = f"Error creating preview dub audio file: task=dub_task, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'"
+		logger.exception(error)
+		raise RuntimeError(error) from e
 
 	# Database: Persist results (update_or_create, save file, metadata, statuses)
 	dub = None
 
 	try:
-		dub, created = Dub.objects.update_or_create(
-			media=media,
-			target_language=translation.target_language,
-			voice=voice,
-			defaults={
-				'owner': media.owner,
-				'started_at': started_at,
-				'finished_at': finished_at,
-				'runtime': runtime,
-			}
-		)
-		if created:
-			logger.info(f"Created new Dub record: dub={dub.id}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
-		else:
-			logger.debug(f"Updated existing Dub record: dub={dub.id}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
+		with transaction.atomic():
+			dub, _ = Dub.objects.select_for_update().update_or_create(
+				media=media,
+				target_language=translation.target_language,
+				voice=voice,
+				defaults={
+					'owner': media.owner,
+					'started_at': started_at,
+					'finished_at': finished_at,
+					'runtime': runtime,
+					"status": Translation.Status.DUBBING,
+				}
+			)
+
+			DubPlaylist.objects.filter(dub=dub).delete()
+			
+			DubPlaylist.objects.bulk_create(
+				[
+					DubPlaylist(
+						dub=dub, 
+						idx=item['idx'], 
+						start_time=round(float(item["start_time"]), 3), 
+						dub_file=str(item["dub_file"]),
+					)
+					for item in dub_playlist
+				]
+			)
+
 
 		# File that will be saved to the database
-		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
+		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs' / str(dub.id)
 		dub_dir.mkdir(parents=True, exist_ok=True)
-
-		dub_file = f"{media_id}_{language_code}_{voice.voice_name_kokoro}.wav"
-		dub_path = dub_dir / dub_file
-		dub_filename = dub_path.name
 		
 		dub_file_preview = f"{media_id}_{language_code}_{voice.voice_name_kokoro}.mp3"
 		dub_path_preview = dub_dir / dub_file_preview
 		dub_filename_preview = dub_path_preview.name
 
-		# Save the dub audio file to database
+		# Save the dub audio files to database
+
 		# Gets a new filename: *_aaaaaaa.wav
-		try:
-			with open(dub_media_path, 'rb') as f:
-				dub.dub_file.save(dub_filename, File(f), save=False)  # Copies file, SQL Update not done yet
-				dub.save(update_fields=['dub_file'])  # SQL Update with new file path
-			logger.debug(f"Dub audio file reference saved to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={language_code}, media={media_id}, user={user_id}")
-		except Exception as e:
-			logger.exception(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
-		
 		try:
 			with open(dub_media_path_preview, 'rb') as f:
 				dub.dub_file_preview.save(dub_filename_preview, File(f), save=False)  # Copies file, SQL Update not done yet
 				dub.save(update_fields=['dub_file_preview'])  # SQL Update with new file path
 			logger.debug(f"Dub audio file preview reference saved to database: dub={dub.id}, task=dub_task, path={dub_media_path_preview}, target_language={language_code}, media={media_id}, user={user_id}")
 		except Exception as e:
-			logger.exception(f"Error saving dub audio file preview reference to database: dub={dub.id}, task=dub_task, path={dub_media_path_preview}, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error saving dub audio file preview reference to database: dub={dub.id}, task=dub_task, path={dub_media_path_preview}, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
-
-		# Grab WAV file metadata
-		is_valid, error_message, metadata = validate_audio_file(dub_media_path)
-		if is_valid:
-			dub.metadata = metadata or {}
-			dub.save(update_fields=['metadata'])
-			logger.debug(f"Dub audio WAV file metadata saved to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={language_code}, media={media_id}, user={user_id}")
-		else:
-			logger.error(f"Error getting dub audio WAV file metadata: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={language_code}, media={media_id}, user={user_id}, error='{error_message}'")
-			raise RuntimeError(f"Error getting dub audio WAV file metadata: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={language_code}, media={media_id}, user={user_id}, error='{error_message}'")
-
-		# Remove the temporary dub audio file
-		try:
-			if Path(dub_media_path).exists():
-				Path(dub_media_path).unlink(missing_ok=True)
-				logger.debug(f"Temporary dub audio file deleted: path={dub_media_path}, task=dub_task, media={media_id}, user={user_id}")
-			else:
-				logger.debug(f"Temporary dub audio file not found: path={dub_media_path}, task=dub_task, media={media_id}, user={user_id}")
-		except Exception as e:
-			logger.exception(f"Error deleting temporary dub audio file: path={dub_media_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error deleting temporary dub audio file: path={dub_media_path}, task=dub_task, media={media_id}, user={user_id}, error='{str(e)}'") from e
+			error = f"Error saving dub audio file preview reference to database: dub={dub.id}, task=dub_task, path={dub_media_path_preview}, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error)
+			raise RuntimeError(error) from e
 
 		# Remove the temporary dub audio file preview
 		try:
@@ -199,25 +196,39 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			else:
 				logger.debug(f"Temporary dub audio file preview not found: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}")
 		except Exception as e:
-			logger.exception(f"Error deleting temporary dub audio file preview: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error deleting temporary dub audio file preview: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}, error='{str(e)}'") from e
+			error = f"Error deleting temporary dub audio file preview: path={dub_media_path_preview}, task=dub_task, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error)
+			raise RuntimeError(error) from e
+
+		# Copy the dub audio files to the user's media_files/media/{user_id}/dubs/{dub_id} folder
+		# These are preserved for subsequent encoding tasks
+		try:
+			for item in dub_playlist:
+				shutil.copy(Path(item["dub_file"]), dub_dir / Path(item["dub_file"]).name)
+				logger.debug(f"Dub temp audio files copied to user's media folder: path={dub_dir / str(dub.id) / item["dub_file"]}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+		except Exception as e:
+			error = f"Error copying dub audio files to user's media folder: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error)
+			raise RuntimeError(error) from e
 
 		# Update the completed dub record
 		media.status = Media.Status.READY
 		media.save(update_fields=['status'])
 		logger.debug(f"Media status updated: status={media.status}, task=dub_task, media={media_id}, user={user_id}")
+		
 		dub.status = Dub.Status.COMPLETE
 		dub.started_at = started_at
 		dub.finished_at = finished_at
 		dub.runtime = runtime
 		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
 		logger.debug(f"Dub record updated: dub={dub.id}, task=dub_task, media={media_id}, user={user_id}")
-
+		
 		logger.info(f"Dub task completed successfully: runtime={runtime}s, task=dub_task, target_language={language_code}, dub={dub.id}, media={media_id}, user={user_id}")
 		return str(dub.id)
 
 	except Exception as e:
-		logger.exception(f"Error processing dub task: task=dub_task, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'")
+		error = f"Error processing dub task results: task=dub_task, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'"
+		logger.exception(error)
 		if dub is not None:
 			media.status = Media.Status.FAILED
 			media.last_error = str(e)
@@ -227,12 +238,12 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			dub.last_error = str(e)
 			dub.save(update_fields=['status', 'last_error'])
 			logger.debug(f"Dub status updated: task=dub_task, status={dub.status}, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Error processing dub task results: task=dub_task, target_language={language_code}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		raise RuntimeError(error) from e
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
 def calculate_checksum_task(self, dub_id):
-	"""Calculate SHA256 checksum for dub file and update checksum_sha256 field"""
+	""" Calculate SHA256 checksum for dub file and update checksum_sha256 field. """
 	try:
 		dub = Dub.objects.select_related('owner', 'media').get(pk=dub_id)
 		user_id = dub.owner.id
@@ -240,8 +251,9 @@ def calculate_checksum_task(self, dub_id):
 		logger.info(f"Starting checksum calculation: dub={dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
 		logger.debug(f"Dub record retrieved: dub{dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
 	except Dub.DoesNotExist:
-		logger.error(f"Dub record not found: dub={dub_id}, task=calculate_checksum_task")
-		raise
+		error = f"Dub record not found: dub={dub_id}, task=calculate_checksum_task"
+		logger.error(error)
+		raise RuntimeError(error)
 
 	# Get file path: check if dub_file field has a value and the file exists
 	dub_file = None
@@ -250,11 +262,13 @@ def calculate_checksum_task(self, dub_id):
 		if os.path.exists(dub.dub_file.path):
 			dub_file = dub.dub_file.path
 		else:
-			logger.error(f"Dub file not found on disk: dub={dub.id}, task=calculate_checksum_task, path={dub.dub_file.path}, media={media_id}, user={user_id}")
-			raise ValueError(f"Dub file not found on disk: dub={dub.id}, task=calculate_checksum_task, path={dub.dub_file.path}, media={media_id}, user={user_id}")
+			error = f"Dub file not found on disk: dub={dub.id}, task=calculate_checksum_task, path={dub.dub_file.path}, media={media_id}, user={user_id}"
+			logger.error(error)
+			raise RuntimeError(error)
 	else:
-		logger.error(f"No dub file found: dub={dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
-		raise ValueError(f"No dub file found: dub={dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+		error = f"No dub file found: dub={dub.id}, task=calculate_checksum_task, media={media_id}, user={user_id}"
+		logger.error(error)
+		raise RuntimeError(error)
 
 	logger.debug(f"Calculating SHA256 checksum: dub={dub.id}, task=calculate_checksum_task, path={dub_file}, media={media_id}, user={user_id}")
 	try:
@@ -269,8 +283,9 @@ def calculate_checksum_task(self, dub_id):
 			logger.debug(f"Dub checksum updated: checksum={checksum}, task=calculate_checksum_task, dub={dub.id}, path={dub_file}, media={media_id}, user={user_id}")
 			return checksum
 		else:
-			logger.error(f"No checksum calculated: dub={dub.id}, task=calculate_checksum_task, path={dub_file}, media={media_id}, user={user_id}")
-			raise Exception(f"No checksum calculated: dub={dub.id}, task=calculate_checksum_task, path={dub_file}, media={media_id}, user={user_id}")
+			error = f"No checksum calculated: dub={dub.id}, task=calculate_checksum_task, path={dub_file}, media={media_id}, user={user_id}"
+			logger.error(error)
+			raise RuntimeError(error)
 	except Exception as e:
 		logger.exception(f"Error calculating checksum: dub{dub.id}, task=calculate_checksum_task, path={dub_file}, media={media_id}, user={user_id}, error='{e}'")
 		dub.status = Dub.Status.FAILED
