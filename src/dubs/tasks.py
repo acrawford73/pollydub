@@ -204,8 +204,10 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# These are preserved for subsequent encoding tasks
 		try:
 			for item in dub_playlist:
-				shutil.copy(Path(item["dub_file"]), dub_dir / Path(item["dub_file"]).name)
-				logger.debug(f"Dub temp audio files copied to user's media folder: path={dub_dir / str(dub.id) / item["dub_file"]}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+				src = Path(item["dub_file"])
+				dest = dub_dir / src.name
+				shutil.copy(src, dest)
+				logger.debug(f"Dub temp audio files copied to user's media folder: src_path={src}, dest_path={dest}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
 			error = f"Error copying dub audio files to user's media folder: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error)
