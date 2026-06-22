@@ -21,6 +21,13 @@
 	<p>
 		<strong>Language: </strong>{{ asset.original_language }}<br />
 		<strong>Duration: </strong>{{ asset.metadata.duration|duration_format }}<br />
+		<strong>Type: </strong>
+		  {% if asset.media_type == "video" %}
+			{{ asset.media_type|capfirst }} 🎬
+		  {% else %}
+			{{ asset.media_type|capfirst }} 🔊
+		  {% endif %}
+		<br />
 		<strong>Status: </strong><span id="mstatus">{{ asset.status }}</span>&nbsp;
 		{% if asset.status == "Ready" %}
 		✅
@@ -35,13 +42,6 @@
 		{% else %}
 		⏳
 		{% endif %}
-		<br />
-		<strong>Type: </strong>
-		  {% if asset.media_type == "video" %}
-			{{ asset.media_type|capfirst }} 🎬
-		  {% else %}
-			{{ asset.media_type|capfirst }} 🔊
-		  {% endif %}
 		<br />
 	</p>
 
@@ -72,7 +72,7 @@
 				{% endif %}
 	        {% endif %}
 	      {% else %}
-	        <p><strong>Summary: </strong>
+	        <p>
 				<form method="post" action="{% url 'ollama-summary-create' asset.id %}" class="d-inline">
 					{% csrf_token %}
 					<button type="submit" class="btn btn-primary">Generate Summary</button>
