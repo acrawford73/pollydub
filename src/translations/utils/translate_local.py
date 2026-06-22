@@ -153,8 +153,8 @@ def group_segments_into_sentences_for_dubbing(segments, pause_threshold=0.7, max
 			sentence_idx += 1
 			groups.append({
 				"idx": sentence_idx,
-				"start_time": sentence_start_time,
-				"end_time": sentence_end_time,
+				"start_time": round(float(sentence_start_time), 3),
+				"end_time": round(float(sentence_end_time), 3),
 				"text": sentence_text,
 			})
 			current_text.clear()
@@ -165,8 +165,8 @@ def group_segments_into_sentences_for_dubbing(segments, pause_threshold=0.7, max
 		sentence_idx += 1
 		groups.append({
 			"idx": sentence_idx,
-			"start_time": sentence_start_time,
-			"end_time": sentence_end_time,
+			"start_time": round(float(sentence_start_time), 3),
+			"end_time": round(float(sentence_end_time), 3),
 			"text": " ".join(current_text),
 		})
 

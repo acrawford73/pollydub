@@ -168,11 +168,11 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			)
 
 		# File that will be saved to the database
-		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs' / str(dub.id)
-		dub_dir.mkdir(parents=True, exist_ok=True)
-		
+		dub_dir_media= BASE_MEDIA_ROOT / str(user_id) / 'dubs' / str(dub.id)
+		dub_dir_media.mkdir(parents=True, exist_ok=True)
+
 		dub_file_preview = f"{media_id}_{language_code}_{voice.voice_name_kokoro}.mp3"
-		dub_path_preview = dub_dir / dub_file_preview
+		dub_path_preview = dub_dir_media / dub_file_preview
 		dub_filename_preview = dub_path_preview.name
 
 		# Save the dub audio files to database
@@ -204,8 +204,8 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# These are preserved for subsequent encoding tasks
 		try:
 			for item in dub_playlist:
-				src = Path(item["dub_file"])
-				dest = dub_dir / src.name
+				src = Path(dub_dir_temp) / Path(item["dub_file"])
+				dest = dub_dir_media / src.name
 				shutil.copy(src, dest)
 				logger.debug(f"Dub temp audio files copied to user's media folder: src_path={src}, dest_path={dest}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
