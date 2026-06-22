@@ -262,7 +262,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 				dub_playlist.append({
 					"idx": wav_index,
 					"start_time": chunk_start_time,
-					"dub_file": wav_filename),
+					"dub_file": wav_filename,
 					# the dub_file path will be referenced appropriately later
 				})
 				sf.write(str(dub_dir_temp / wav_filename), chunk_audio, kokoro_sample_rate)
