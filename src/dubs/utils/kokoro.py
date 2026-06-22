@@ -227,8 +227,8 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	try:
 		for sentence_group in sentence_groups:
 			sentence_idx = sentence_group["idx"]
-			chunk_start_time = sentence_group["start_time"]
-			target_duration = sentence_group["end_time"] - sentence_group["start_time"]
+			chunk_start_time = round(float(sentence_group["start_time"]), 3)
+			target_duration = round(float(sentence_group["end_time"]) - float(sentence_group["start_time"]), 3)
 			sentence_text = sentence_group["text"]
 
 			chunk_infos = []
