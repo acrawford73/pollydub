@@ -161,6 +161,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		try:
 			dub_file_temp_preview = create_dub_audio_file_preview(media_id, user_id, language_code, dub_files_temp, voice.voice_name_kokoro)
 			if dub_file_temp_preview:
+				logger.debug(f"Dub file preview temp path: path={dub_file_temp_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 				logger.info(f"Successfully created preview dub audio MP3 file: path={dub_file_temp_preview}, target_language={language_code}, voice={voice.voice_name_kokoro}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
 			error = f"Error creating preview dub audio file: target_language={language_code}, voice={voice.voice_name_kokoro}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
@@ -181,10 +182,10 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub_path_preview = dub_dir / dub_file_preview
 		dub_filename_preview = dub_path_preview.name
 
-		logger.debug(f"Dub dir:              {dub_dir}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-		logger.debug(f"Dub file preview:     {dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-		logger.debug(f"Dub path preview:     {dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-		logger.debug(f"Dub filename preview: {dub_filename_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.debug(f"Dub dir:              {dub_dir}")
+		logger.debug(f"Dub file preview:     {dub_file_preview}")
+		logger.debug(f"Dub path preview:     {dub_path_preview}")
+		logger.debug(f"Dub filename preview: {dub_filename_preview}")
 
 		# Move the preview audio file to the user's dubs folder
 		# try:

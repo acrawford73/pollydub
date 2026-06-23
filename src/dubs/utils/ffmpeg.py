@@ -15,6 +15,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_files_temp, voice_name_kokoro):
 	"""
 	Generates the preview dub audio file for media_detail_tabs > dubs page.
+	This function saves the preview dub audio file to the /var/tmp/... folder.
 	Returns: dub_path_preview
 	"""
 	# Get the original bit rate from the media file metadata
