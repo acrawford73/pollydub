@@ -20,7 +20,8 @@ from translations.models import Translation, TranslationSegment
 from dubs.models import Dub, Voice, DubPlaylist
 
 from files.utils.ffmpeg import run_cmd, validate_audio_file
-from dubs.utils.kokoro import create_dub, create_dub_audio_file_preview, cleanup_dub_temp_folder
+from dubs.utils.kokoro import create_dub, cleanup_dub_temp_folder
+from dubs.utils.ffmpeg import create_dub_audio_from_dub_playlist, create_dub_audio_file_preview
 
 
 logger = logging.getLogger('dubs')

@@ -13,8 +13,6 @@ from translations.models import Translation, TranslationSegment
 from translations.utils.translate_local import group_segments_into_sentences_for_dubbing
 from dubs.models import Voice
 
-from dubs.utils.ffmpeg import create_dub_audio_file_preview, create_dub_audio_files
-
 from kokoro import KPipeline
 from kokoro.model import KModel
 import soundfile as sf
@@ -137,7 +135,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 	# Check that the voice language is supported for dubbing
 	if voice.language.language_code != target_language_code:
-		error = f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}"
+		error = f"Unsupported dubbing language: language={target_language_code}, media={media_id}, user={user_id}"
 		logger.error(error)
 		logger.warning("Acceptable Kokoro languages for dubbing: English (EN), Spanish (ES), French (FR), Hindi (HI), Italian (IT), Japanese (JA), Portuguese (PB), Chinese (ZH)")
 		raise RuntimeError(error)
@@ -145,7 +143,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	voice_language_code = target_language_code.lower()
 	lang_code = KOKORO_LANG_CODES.get(voice_language_code)
 	if not lang_code:
-		error = f"Unsupported dubbing language: language={target_language_code}, task=create_dub, media={media_id}, user={user_id}"
+		error = f"Unsupported dubbing language: language={target_language_code}, media={media_id}, user={user_id}"
 		logger.error(error)
 		logger.warning("Acceptable Kokoro languages for dubbing: English (EN), Spanish (ES), French (FR), Hindi (HI), Italian (IT), Japanese (JA), Portuguese (PB), Chinese (ZH)")
 		raise RuntimeError(error)
@@ -159,10 +157,10 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	sentence_groups = group_segments_into_sentences_for_dubbing(segments)
 	if not sentence_groups:
 		segment_count = len(segments)
-		error = f"No translation text for dubbing: segments={segment_count}, target_language={target_language_code}, task=create_dub, media={media_id}, user={user_id}"
+		error = f"No translation text for dubbing: segments={segment_count}, target_language={target_language_code}, media={media_id}, user={user_id}"
 		logger.error(error)
 		raise RuntimeError(error)
-	logger.debug(f"Translation text found: sentences={len(sentence_groups)}, subtitle_segments={len(segments)}, target_language={target_language_code}, task=create_dub, media={media_id}, user={user_id}")
+	logger.debug(f"Translation text found: sentences={len(sentence_groups)}, subtitle_segments={len(segments)}, target_language={target_language_code}, media={media_id}, user={user_id}")
 
 	# Set temporary directory for the wav files
 	# Multiple voices can be used for the same language
@@ -173,9 +171,9 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	validate_kokoro_models_path(media_id=media_id, user_id=user_id)
 	voice_path = KOKORO_MODELS_PATH / 'voices' / f'{voice_name_kokoro}.pt'
 	if voice_path.exists():
-		logger.debug(f"Kokoro local voice model found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}")
+		logger.debug(f"Kokoro local voice model found: path={voice_path}, media={media_id}, user={user_id}")
 	else:
-		error = f"Kokoro local voice model not found: path={voice_path}, task=create_dub, media={media_id}, user={user_id}"
+		error = f"Kokoro local voice model not found: path={voice_path}, media={media_id}, user={user_id}"
 		logger.error(error)
 		raise RuntimeError(error)
 
@@ -203,8 +201,8 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 				sentence_had_audio = True
 				wav_filename = f'{wav_index}.wav'
 				if chunk_idx > 0:
-					logger.debug(f"Kokoro sentence={sentence_idx} split into multiple audio chunks: chunk={chunk_idx + 1}, wav_index={wav_index}, task=create_dub, media={media_id}, user={user_id}")
-				logger.debug(f"Kokoro sentence={sentence_idx}, start_time={chunk_start_time}, wav_index={wav_index}, gs={gs}, ps={ps}, task=create_dub, media={media_id}, user={user_id}")
+					logger.debug(f"Kokoro sentence={sentence_idx} split into multiple audio chunks: chunk={chunk_idx + 1}, wav_index={wav_index}, media={media_id}, user={user_id}")
+				logger.debug(f"Kokoro sentence={sentence_idx}, start_time={chunk_start_time}, wav_index={wav_index}, gs={gs}, ps={ps}, media={media_id}, user={user_id}")
 				dub_playlist.append({
 					"idx": wav_index,
 					"start_time": chunk_start_time,
@@ -215,18 +213,18 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 				wav_index += 1
 
 			if not sentence_had_audio:
-				logger.warning(f"Kokoro produced no audio for sentence: sentence={sentence_idx}, task=create_dub, media={media_id}, user={user_id}")
+				logger.warning(f"Kokoro produced no audio for sentence: sentence={sentence_idx}, media={media_id}, user={user_id}")
 	
 		# If no audio files were created, raise an error.
 		if wav_index == 1:
-			error = f"Kokoro produced no audio dub files: target_language={target_language_code}, task=create_dub, media={media_id}, user={user_id}"
+			error = f"Kokoro produced no audio dub files: target_language={target_language_code}, media={media_id}, user={user_id}"
 			logger.error(error)
 			raise RuntimeError(error)
 		
 		return dub_playlist
 
 	except Exception as e:
-		error = f"Kokoro error generating dubbed audio: task=create_dub, target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'"
+		error = f"Kokoro error generating dubbed audio: target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'"
 		logger.exception(error)
 		raise RuntimeError(error) from e
 	
