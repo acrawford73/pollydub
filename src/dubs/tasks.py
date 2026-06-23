@@ -180,13 +180,13 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub_filename_preview = dub_path_preview.name
 
 		# Move the preview audio file to the user's dubs folder
-		try:
-			shutil.move(dub_file_temp_preview, dub_path_preview)
-			logger.debug(f"Preview dub audio file moved to user's dubs folder: src_path={dub_file_temp_preview}, dest_path={dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-		except Exception as e:
-			error = f"Error moving preview dub audio file to user's dubs folder: src_path={dub_file_temp_preview}, dest_path={dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-			logger.exception(error)
-			raise RuntimeError(error) from e
+		# try:
+		# 	shutil.move(dub_file_temp_preview, dub_path_preview)
+		# 	logger.debug(f"Preview dub audio file moved to user's dubs folder: src_path={dub_file_temp_preview}, dest_path={dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+		# except Exception as e:
+		# 	error = f"Error moving preview dub audio file to user's dubs folder: src_path={dub_file_temp_preview}, dest_path={dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		# 	logger.exception(error)
+		# 	raise RuntimeError(error) from e
 
 		### Save the dub audio files to database
 
@@ -202,7 +202,6 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		
 		try:
 			with open(dub_file_temp_preview, 'rb') as f:
-			#with open(dub_file_temp_preview, 'rb') as f:
 				dub.dub_file_preview.save(dub_filename_preview, File(f), save=False)  # Copies file, SQL Update not done yet
 				dub.save(update_fields=['dub_file_preview'])  # SQL Update with new file path
 			logger.debug(f"Dub audio file preview reference saved to database: dub={dub.id}, task=dub_task, path={dub_filename_preview}, target_language={language_code}, dub={dub.id}, media={media_id}, user={user_id}")
