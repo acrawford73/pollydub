@@ -70,6 +70,10 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 	else:
 		logger.info(f"Dub audio files found: {len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
 
+	# Here we attempt to determine the duration of the media content, in order to create the silent base track with the same duration.
+	# If the media duration is found in the media metadata, we use it, otherwise we use the translation segment timing.
+	# If the translation segment timing is used, we need to ensure that the translation segments are complete and valid.
+
 	# Get the media duration from the media metadata, if exists and is not 0, use it, otherwise use the translation segment timing instead
 	media_duration = dub.media.metadata.get('duration', 0)
 	
@@ -111,7 +115,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
 
-	logger.debug(f"Silent base track duration: duration={silent_duration}s, translation_start={translation_start}, translation_end={translation_end}, dub={dub.id}, media={media_id}, user={user_id}")
+	logger.debug(f"Silent base track duration: duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}")
 	
 	silent_wav_path = dub_media / "_silent_base.wav"
 	try:
@@ -124,7 +128,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 			str(silent_wav_path),
 		]
 		run_cmd(cmd)
-		logger.debug(f"Silent base WAV created: path={silent_wav_path}, duration={silent_duration}s, translation_start={translation_start}, translation_end={translation_end}, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.debug(f"Silent base WAV created: path={silent_wav_path}, duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}")
 	except RuntimeError as e:
 		error = f"Failed to create silent base WAV: path={silent_wav_path}, duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error)
@@ -144,7 +148,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 			input_idx = i + 1
 			offset_sec = round(float(item['start_time']) - float(translation_start), 3)
 			if offset_sec < 0:
-				error = f"Dub playlist start_time precedes translation start: idx={item['idx']}, start_time={item['start_time']}, translation_start={translation_start}, dub={dub.id}, media={media_id}, user={user_id}"
+				error = f"Dub playlist start_time precedes translation start: idx={item['idx']}, start_time={item['start_time']}, dub={dub.id}, media={media_id}, user={user_id}"
 				logger.error(error)
 				raise RuntimeError(error)
 			delay_ms = int(round(offset_sec * 1000))
