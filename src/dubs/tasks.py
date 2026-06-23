@@ -167,6 +167,8 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.exception(error)
 			raise RuntimeError(error) from e
 
+		logger.debug(f"Dub ID: dub={dub.id}, task=dub_task, media={media_id}, user={user_id}")
+
 		# File path that will be saved to the database and media folder
 		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs' / str(dub.id)
 		dub_dir.mkdir(parents=True, exist_ok=True)
@@ -178,6 +180,11 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub_file_preview = f"{language_code}_{voice.voice_name_kokoro}.mp3"
 		dub_path_preview = dub_dir / dub_file_preview
 		dub_filename_preview = dub_path_preview.name
+
+		logger.debug(f"Dub dir:              {dub_dir}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.debug(f"Dub file preview:     {dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.debug(f"Dub path preview:     {dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.debug(f"Dub filename preview: {dub_filename_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 
 		# Move the preview audio file to the user's dubs folder
 		# try:
@@ -217,7 +224,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# dest is the path to the user's media folder, such as '/media/{user}/dubs/{dub}/1.wav'
 		try:
 			for item in dub_playlist:
-				src = Path(dub_file_temp_preview / item["dub_file"])
+				src = dub_file_temp_preview / item["dub_file"]
 				dest = dub_dir / src.name
 				shutil.copy(src, dest)
 				logger.debug(f"Dub temp audio files copied to user's media folder: src_path={src}, dest_path={dest}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
