@@ -72,6 +72,7 @@ def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_d
 			concat_list_path.unlink(missing_ok=True)
 
 
+# Deprecated: only saving dub preview MP3
 def create_dub_audio_files(media_id, user_id, target_language_code, dub_dir_temp, metadata, voice_name_kokoro):
 	"""
 	Generates the dub audio file used for inserting into the original video.

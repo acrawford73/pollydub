@@ -35,8 +35,6 @@ def collect_dub_files(sender, instance, **kwargs):
 	dub_files = []
 	dubs = Dub.objects.filter(media=instance)
 	for dub in dubs:
-		if dub.dub_file:
-			dub_files.append(dub.dub_file)
 		if dub.dub_file_preview:
 			dub_files.append(dub.dub_file_preview)
 	
