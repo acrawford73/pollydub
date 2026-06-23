@@ -20,9 +20,9 @@ from kokoro.model import KModel
 import soundfile as sf
 
 import torch
-# make sure torch is 4 core CPU only
-torch.set_num_threads(settings.TORCH_NUM_THREADS)
-torch.set_num_interop_threads(settings.TORCH_NUM_INTEROP_THREADS)
+# make sure torch is 4 cpu cores only
+torch.set_num_threads=8 #(settings.TORCH_NUM_THREADS)
+torch.set_num_interop_threads=8 #(settings.TORCH_NUM_INTEROP_THREADS)
 torch.set_grad_enabled(False)
 
 

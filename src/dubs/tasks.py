@@ -224,8 +224,8 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# dest is the path to the user's media folder, such as '/media/{user}/dubs/{dub}/1.wav'
 		try:
 			for item in dub_playlist:
-				src = dub_file_temp_preview / item["dub_file"]
-				dest = dub_dir / src.name
+				src = dub_files_temp / item["dub_file"]
+				dest = dub_dir / item["dub_file"]
 				shutil.copy(src, dest)
 				logger.debug(f"Dub temp audio files copied to user's media folder: src_path={src}, dest_path={dest}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
