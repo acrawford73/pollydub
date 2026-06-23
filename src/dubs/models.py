@@ -91,7 +91,6 @@ class Dub(models.Model):
 			Index(fields=['media', 'dub_file_preview']),
 			Index(fields=['status']),
 			Index(fields=['-created_at']),
-			GinIndex(fields=['metadata']),
 		]
 
 	def __str__(self):
