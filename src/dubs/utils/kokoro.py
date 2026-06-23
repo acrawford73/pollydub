@@ -4,7 +4,6 @@ import shutil
 from pathlib import Path
 from threading import Lock
 
-import numpy as np
 from django.conf import settings
 
 logger = logging.getLogger('dubs')
@@ -56,9 +55,6 @@ KOKORO_MODELS_PATH = settings.KOKORO_MODELS_PATH
 KOKORO_CONFIG_PATH = settings.KOKORO_CONFIG_PATH
 KOKORO_WEIGHTS_PATH = settings.KOKORO_WEIGHTS_PATH
 KOKORO_SPEED = settings.KOKORO_SPEED
-DUB_SYNC_TOLERANCE_SECONDS = 0.05
-DUB_MIN_DURATION_RATIO = 0.5
-DUB_MAX_DURATION_RATIO = 2.0
 KOKORO_LANG_CODES = {
 	'en': 'a',
 	'es': 'e',
@@ -128,40 +124,11 @@ def cleanup_dub_temp_folder(dub_dir_temp, media_id, user_id):
 		raise RuntimeError(error) from e
 
 
-def fit_audio_chunks_to_duration(chunks, sample_rate, target_duration, tolerance=DUB_SYNC_TOLERANCE_SECONDS, min_ratio=DUB_MIN_DURATION_RATIO, max_ratio=DUB_MAX_DURATION_RATIO):
-	"""
-	Time-stretch Kokoro chunks so the combined audio matches the subtitle window.
-	Returns adjusted chunks and the resulting total duration in seconds.
-	"""
-	if not chunks:
-		return [], 0.0
-
-	chunks = [np.asarray(chunk, dtype=np.float32) for chunk in chunks]
-	actual_duration = sum(len(chunk) for chunk in chunks) / sample_rate
-	if target_duration <= 0 or abs(actual_duration - target_duration) <= tolerance:
-		return chunks, actual_duration
-
-	ratio = target_duration / actual_duration
-	clamped_ratio = max(min_ratio, min(max_ratio, ratio))
-	adjusted = []
-	for chunk in chunks:
-		target_samples = max(1, int(round(len(chunk) * clamped_ratio)))
-		if target_samples == len(chunk):
-			adjusted.append(chunk)
-			continue
-		source_positions = np.arange(len(chunk), dtype=np.float32)
-		target_positions = np.linspace(0, len(chunk) - 1, target_samples, dtype=np.float32)
-		adjusted.append(np.interp(target_positions, source_positions, chunk).astype(np.float32))
-
-	return adjusted, sum(len(chunk) for chunk in adjusted) / sample_rate
-
-
 def create_dub(media_id, user_id, target_language_id, target_language_code, voice_name_kokoro):
 	"""
 	Generate the dub audio files using Kokoro TTS.
 	Creates wav files in the temporary folder.
-	Combines them into a single mp3 file.
-	Returns the path to the finished dub audio MP3 file.
+	Returns the dub playlist (idx, start_time, dub_file per wav).
 	"""
 	media = Media.objects.get(pk=media_id)
 	metadata = media.metadata
@@ -228,53 +195,27 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		for sentence_group in sentence_groups:
 			sentence_idx = sentence_group["idx"]
 			chunk_start_time = round(float(sentence_group["start_time"]), 3)
-			target_duration = round(float(sentence_group["end_time"]) - float(sentence_group["start_time"]), 3)
 			sentence_text = sentence_group["text"]
 
-			chunk_infos = []
 			generator = pipeline(sentence_text, voice=voice_tensor, speed=KOKORO_SPEED)
+			sentence_had_audio = False
 			for chunk_idx, (gs, ps, audio) in enumerate(generator):
-				chunk_infos.append({"chunk_idx": chunk_idx, "gs": gs, "ps": ps, "audio": audio})
-
-			if not chunk_infos:
-				logger.warning(f"Kokoro produced no audio for sentence: sentence={sentence_idx}, task=create_dub, media={media_id}, user={user_id}")
-				continue
-
-			raw_chunks = [info["audio"] for info in chunk_infos]
-			raw_duration = sum(len(chunk) for chunk in raw_chunks) / kokoro_sample_rate
-			if target_duration > 0 and raw_duration > 0:
-				required_ratio = target_duration / raw_duration
-				clamped_ratio = max(DUB_MIN_DURATION_RATIO, min(DUB_MAX_DURATION_RATIO, required_ratio))
-				if clamped_ratio != required_ratio:
-					logger.warning(f"Kokoro sentence duration adjustment clamped: sentence={sentence_idx}, required_ratio={required_ratio:.3f}, clamped_ratio={clamped_ratio:.3f}, raw={raw_duration:.3f}s, target={target_duration:.3f}s, task=create_dub, media={media_id}, user={user_id}")
-			
-			fitted_chunks, synced_duration = fit_audio_chunks_to_duration(raw_chunks, kokoro_sample_rate, target_duration)
-			
-			if abs(raw_duration - synced_duration) > DUB_SYNC_TOLERANCE_SECONDS:
-				logger.debug(f"Kokoro adjusted sentence duration: sentence={sentence_idx}, raw={raw_duration:.3f}s, target={target_duration:.3f}s, synced={synced_duration:.3f}s, task=create_dub, media={media_id}, user={user_id}")
-
-			for chunk_idx, chunk_audio in enumerate(fitted_chunks):
-				info = chunk_infos[chunk_idx]
+				sentence_had_audio = True
 				wav_filename = f'{wav_index}.wav'
-				if info["chunk_idx"] > 0:
-					logger.debug(f"Kokoro sentence={sentence_idx} split into multiple audio chunks: chunk={info['chunk_idx'] + 1}, wav_index={wav_index}, task=create_dub, media={media_id}, user={user_id}")
-				logger.debug(f"Kokoro sentence={sentence_idx}, start_time={chunk_start_time}, wav_index={wav_index}, gs={info['gs']}, ps={info['ps']}, task=create_dub, media={media_id}, user={user_id}")
+				if chunk_idx > 0:
+					logger.debug(f"Kokoro sentence={sentence_idx} split into multiple audio chunks: chunk={chunk_idx + 1}, wav_index={wav_index}, task=create_dub, media={media_id}, user={user_id}")
+				logger.debug(f"Kokoro sentence={sentence_idx}, start_time={chunk_start_time}, wav_index={wav_index}, gs={gs}, ps={ps}, task=create_dub, media={media_id}, user={user_id}")
 				dub_playlist.append({
 					"idx": wav_index,
 					"start_time": chunk_start_time,
 					"dub_file": wav_filename,
-					# the dub_file path will be referenced appropriately later
 				})
-				sf.write(str(dub_dir_temp / wav_filename), chunk_audio, kokoro_sample_rate)
-				chunk_start_time += len(chunk_audio) / kokoro_sample_rate
+				sf.write(str(dub_dir_temp / wav_filename), audio, kokoro_sample_rate)
+				chunk_start_time += len(audio) / kokoro_sample_rate
 				wav_index += 1
 
-			# for sentence_idx, sentence_text in enumerate(sentence_texts, start=1):
-			# 	generator = pipeline(sentence_text, voice=voice_tensor, speed=KOKORO_SPEED)
-			# 	for chunk_idx, (gs, ps, audio) in enumerate(generator):
-			# 		logger.debug(f"Kokoro: sentence={sentence_idx}, wav_index={wav_index}, gs={gs}, ps={ps}, task=create_dub, media={media_id}, user={user_id}")
-			# 		sf.write(str(dub_dir_temp / f'{wav_index}.wav'), audio, kokoro_sample_rate)
-			# 		wav_index += 1
+			if not sentence_had_audio:
+				logger.warning(f"Kokoro produced no audio for sentence: sentence={sentence_idx}, task=create_dub, media={media_id}, user={user_id}")
 	
 		# If no audio files were created, raise an error.
 		if wav_index == 1:
