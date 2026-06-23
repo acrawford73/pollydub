@@ -157,9 +157,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			)
 
 		# Create the combined preview dub audio file
-		dub_temp_path = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
+		dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
 		try:
-			dub_file_temp_preview = create_dub_audio_file_preview(media_id, user_id, language_code, dub_temp_path, voice.voice_name_kokoro)
+			dub_file_temp_preview = create_dub_audio_file_preview(media_id, user_id, language_code, dub_files_temp, voice.voice_name_kokoro)
 			if dub_file_temp_preview:
 				logger.info(f"Successfully created preview dub audio MP3 file: path={dub_file_temp_preview}, target_language={language_code}, voice={voice.voice_name_kokoro}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
@@ -226,7 +226,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.exception(error)
 			raise RuntimeError(error) from e
 
-		# Remove the temporary dub audio file preview
+		# Remove the temporary dub audio file preview in /var/tmp/...
 		try:
 			if Path(dub_file_temp_preview).exists():
 				Path(dub_file_temp_preview).unlink(missing_ok=True)
@@ -238,7 +238,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.exception(error)
 			raise RuntimeError(error) from e
 
-		# Clean out the temporary dub audio files for this language
+		# Clean out the temporary dub audio files for this language in /var/tmp/...
 		dub_temp_path = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code
 		try:
 			shutil.rmtree(dub_temp_path, ignore_errors=True)

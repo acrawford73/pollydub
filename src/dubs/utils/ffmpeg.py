@@ -12,7 +12,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 
-def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_dir_temp, voice_name_kokoro):
+def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_files_temp, voice_name_kokoro):
 	"""
 	Generates the preview dub audio file for media_detail_tabs > dubs page.
 	Returns: dub_path_preview
@@ -23,15 +23,16 @@ def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_d
 	# if audio_bitrate < 64000:
 	# 	logger.warning(f"Audio bitrate is too low for dubbing: bitrate={audio_bitrate}, media={media_id}, user={user_id}")
 
-	dub_dir_temp = Path(dub_dir_temp)
-	wav_files = sorted(dub_dir_temp.glob('*.wav'), key=lambda p: int(p.stem))
+	dub_files_temp = Path(dub_dir_temp)
+	wav_files = sorted(dub_files_temp.glob('*.wav'), key=lambda p: int(p.stem))
 	if not wav_files:
-		error = f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}"
+		error = f"No dub wav files found: path={dub_files_temp}, media={media_id}, user={user_id}"
 		logger.error(error)
 		raise RuntimeError(error)
 
-	# Final location of the generated dub audio wav file in media_files/media
-	dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
+	# Final location of the generated dub audio wav file in media_files/media{user}/dubs
+	# dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
+	dub_dir = dub_files_temp
 	dub_dir.mkdir(parents=True, exist_ok=True)
 
 	dub_file_preview = f"{media_id}_{target_language_code}_{voice_name_kokoro}.mp3"
@@ -42,7 +43,7 @@ def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_d
 		with tempfile.NamedTemporaryFile(
 			mode='w',
 			suffix='.txt',
-			dir=dub_dir_temp,
+			dir=dub_files_temp,
 			delete=False,
 		) as concat_file:
 			concat_list_path = Path(concat_file.name)
