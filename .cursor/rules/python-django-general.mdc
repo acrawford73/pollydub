@@ -12,3 +12,4 @@ globs: **/*.py
 - Structure your projects in a modular way using Django apps to promote reusability and separation of concerns.
 - Follow Django's "Convention Over Configuration" principle for reducing boilerplate code.
 - Keep logger commands on the same line. Do not split logger commands into multiple lines.
+- DO NOT remove comments and commented out code without confirmation.

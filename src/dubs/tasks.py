@@ -125,7 +125,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		logger.exception(error)
 		raise RuntimeError(error) from e
 
-	# Database: Persist results (update_or_create, save file, metadata, statuses)
+	# Database: Persist results (update_or_create, save file, statuses)
 	dub = None
 
 	try:
@@ -139,7 +139,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 					'started_at': started_at,
 					'finished_at': finished_at,
 					'runtime': runtime,
-					"status": Dub.Status.DUBBING,
+					'status': Dub.Status.DUBBING,
 				}
 			)
 
@@ -149,9 +149,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 				[
 					DubPlaylist(
 						dub=dub, 
-						idx=item['idx'], 
-						start_time=round(float(item["start_time"]), 3), 
-						dub_file=str(item["dub_file"]),
+						idx=int(item['idx']), 
+						start_time=round(float(item['start_time']), 3), 
+						dub_file=str(item['dub_file']),
 					)
 					for item in dub_playlist
 				]
@@ -175,9 +175,13 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 		try:
 			with open(dub_file_temp_preview, 'rb') as f:
+				# dub.dub_file_preview is the field in the database
+				# dub_filename_preview is the filename of the file that is getting saved to the database
+				# In the Dub model, the dub media path is automatically added to the dub_filename_preview using the dub_path function.
 				dub.dub_file_preview.save(dub_filename_preview, File(f), save=False)
+				# This writes the file to the database, and copies the new file to the media folder.
 				dub.save(update_fields=['dub_file_preview'])
-			logger.debug(f"Dub audio file preview saved to media folder: path={dub.dub_file_preview}, task=dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
+			logger.info(f"Dub audio file preview saved to media folder: path={dub.dub_file_preview}, task=dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
 			error = f"Error saving dub audio file preview to media folder: task=dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error)
@@ -192,12 +196,12 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# dest is the path to the user's media folder, such as '/media/{user}/dubs/{dub}/1.wav'
 		try:
 			for item in dub_playlist:
-				src = dub_files_temp / item["dub_file"]
-				dest = dub_dir / item["dub_file"]
+				src = dub_files_temp / item['dub_file']
+				dest = dub_dir / item['dub_file']
 				shutil.copy(src, dest)
-				logger.debug(f"Dub temp audio files copied to user's media folder: src_path={src}, dest_path={dest}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+				logger.debug(f"Dub temp audio file copied to media folder: src_path={src}, dest_path={dest}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
-			error = f"Error copying dub audio files to user's media folder: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+			error = f"Error copying temp dub audio files to media folder: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error)
 			raise RuntimeError(error) from e
 

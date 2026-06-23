@@ -64,34 +64,45 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 			logger.debug(f"Dub audio file found: idx={item['idx']}, path={dub_audio_file}, start_time={item['start_time']}, dub={dub.id}, media={media_id}, user={user_id}")
 	logger.debug(f"Dub audio files found: {len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
 
-	# Silent base track spans the translation timeline (first segment start through final segment end).
-	try:
-		translation = Translation.objects.get(
-			media=dub.media,
-			target_language=dub.target_language,
-			status=Translation.Status.COMPLETE,
+	# Get the media duration from the media metadata, if exists and is not 0, use it, otherwise use the translation segment timing instead
+	media_duration = dub.media.metadata.get('duration', 0)
+	
+	if media_duration is not None and media_duration > 0:
+		silent_duration = media_duration
+		logger.debug(f"Media duration found: duration={media_duration}, media={media_id}, user={user_id}")
+	else:
+		error = f"Media duration not found: media={media_id}, user={user_id}"
+		logger.error(error)	
+		logger.debug("Using translation segment timing instead")
+
+		# Silent base track spans the translation timeline (first segment start through final segment end).
+		try:
+			translation = Translation.objects.get(
+				media=dub.media,
+				target_language=dub.target_language,
+				status=Translation.Status.COMPLETE,
+			)
+		except Translation.DoesNotExist:
+			error = f"Translation not found: dub={dub.id}, media={media_id}, user={user_id}, target_language={target_language_code}"
+			logger.error(error)
+			raise RuntimeError(error)
+
+		segment_bounds = TranslationSegment.objects.filter(translation=translation).aggregate(
+			min_start=Min('start'),
+			max_end=Max('end'),
 		)
-	except Translation.DoesNotExist:
-		error = f"Translation not found: dub={dub.id}, media={media_id}, user={user_id}, target_language={target_language_code}"
-		logger.error(error)
-		raise RuntimeError(error)
+		translation_start = segment_bounds['min_start']
+		translation_end = segment_bounds['max_end']
+		if translation_start is None or translation_end is None:
+			error = f"No translation segments found: translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
+			logger.error(error)
+			raise RuntimeError(error)
 
-	segment_bounds = TranslationSegment.objects.filter(translation=translation).aggregate(
-		min_start=Min('start'),
-		max_end=Max('end'),
-	)
-	translation_start = segment_bounds['min_start']
-	translation_end = segment_bounds['max_end']
-	if translation_start is None or translation_end is None:
-		error = f"No translation segments found: translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
-		logger.error(error)
-		raise RuntimeError(error)
-
-	silent_duration = round(float(translation_end) - float(translation_start), 3)
-	if silent_duration <= 0:
-		error = f"Invalid translation duration: start={translation_start}, end={translation_end}, translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
-		logger.error(error)
-		raise RuntimeError(error)
+		silent_duration = round(float(translation_end) - float(translation_start), 3)
+		if silent_duration <= 0:
+			error = f"Invalid translation duration: start={translation_start}, end={translation_end}, translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
+			logger.error(error)
+			raise RuntimeError(error)
 
 	silent_wav_path = dub_media / "_silent_base.wav"
 	try:

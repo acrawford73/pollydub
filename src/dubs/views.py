@@ -48,8 +48,6 @@ class DubQueueView(OwnerFormView):
 	def form_valid(self, form):
 		queued = 0
 		for lang, voice in form.cleaned_data['selections']:
-			# checksum not needed anymore
-			#chain(dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id), calculate_checksum_task.s()).apply_async()
 			dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id)
 			queued += 1
 			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
