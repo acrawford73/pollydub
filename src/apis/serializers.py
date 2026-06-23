@@ -167,8 +167,8 @@ class DubSerializerList(serializers.ModelSerializer):
 	voice = serializers.CharField(source='voice.voice_name_kokoro', read_only=True)
 	class Meta:
 		model = Dub
-		fields = ['id', 'media', 'dub_file', 'target_language', 'voice',
-			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
+		fields = ['id', 'media', 'dub_file_preview', 'target_language', 'voice',
+			'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status']
 
 
@@ -187,8 +187,8 @@ class DubSerializerDetail(serializers.ModelSerializer):
 	voice = serializers.CharField(source='voice.voice_name_kokoro', read_only=True)
 	class Meta:
 		model = Dub
-		fields = ['id', 'media', 'dub_file', 'target_language', 'voice',
-			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
+		fields = ['id', 'media', 'dub_file_preview', 'target_language', 'voice',
+			'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status', 'last_error']
 
 

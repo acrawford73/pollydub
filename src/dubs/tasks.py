@@ -201,16 +201,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.exception(error)
 			raise RuntimeError(error) from e
 
-		# Copy the preview audio file to the user's media folder
-		try:
-			shutil.copy(dub_file_temp_preview, dub_dir / dub_filename_preview)
-			logger.debug(f"Dub audio file preview copied to user's media folder: src_path={dub_file_temp_preview}, dest_path={dub_dir / dub_filename_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-		except Exception as e:
-			error = f"Error copying dub audio file preview to user's media folder: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-			logger.exception(error)
-			raise RuntimeError(error) from e
-
-		### Copy the dubbed audio files to the user's media folder.
+		### Copy the dubbed audio files to the user's dubs folder.
 		# These are preserved for subsequent encoding tasks
 		# item["dub_file"] is a filename, such as '1.wav', '2.wav', etc.
 		# src is the path to the temporary dub audio file, such as '/var/tmp/dubs/{user}/{media}/{language_code}/{voice_name_kokoro}/1.wav'
