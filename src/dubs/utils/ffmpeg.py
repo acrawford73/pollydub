@@ -28,18 +28,18 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		dub = Dub.objects.get(pk=dub_id)
 		logger.debug(f"Dub record found: dub={dub.id}, media={media_id}, user={user_id}")
 	except Dub.DoesNotExist:
-		error = f"Dub record not found: dub={dub_id}, media={media_id}, user={user_id}"
-		logger.error(error)
-		raise RuntimeError(error)
+		error_msg = f"Dub record not found: dub={dub_id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	dub_media = Path(dub_media_path)
 
 	# Get the related dub playlist
 	dub_playlist = DubPlaylist.objects.filter(dub=dub).order_by('idx')
 	if not dub_playlist:
-		error = f"No dub playlist found: dub={dub.id}, media={media_id}, user={user_id}"
-		logger.error(error)
-		raise RuntimeError(error)
+		error_msg = f"No dub playlist found: dub={dub.id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 	else:
 		logger.debug(f"Dub playlist found: dub={dub.id}, media={media_id}, user={user_id}")
 
@@ -54,26 +54,33 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 	]
 
 	# Verify the existence of all audio files in the playlist
+	missing = 0
 	for item in dub_audio_list:
 		dub_audio_file = dub_media / item["dub_file"]
 		if not dub_audio_file.exists():
-			error = f"Dub audio file missing: path={dub_audio_file}, dub={dub.id}, media={media_id}, user={user_id}"
-			logger.error(error)
-			raise RuntimeError(error)
+			error_msg = f"Dub audio file missing: path={dub_audio_file}, dub={dub.id}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			missing += 1
 		else:
 			logger.debug(f"Dub audio file found: idx={item['idx']}, path={dub_audio_file}, start_time={item['start_time']}, dub={dub.id}, media={media_id}, user={user_id}")
-	logger.debug(f"Dub audio files found: {len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
+	if missing > 0:
+		error_msg = f"Dub audio files missing: {missing}, dub={dub.id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+	else:
+		logger.info(f"Dub audio files found: {len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
 
 	# Get the media duration from the media metadata, if exists and is not 0, use it, otherwise use the translation segment timing instead
 	media_duration = dub.media.metadata.get('duration', 0)
 	
 	if media_duration is not None and media_duration > 0:
 		silent_duration = media_duration
-		logger.debug(f"Media duration found: duration={media_duration}, media={media_id}, user={user_id}")
+		logger.debug(f"Media duration: duration={media_duration}s, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.debug(f"Using media duration for silent base track: duration={media_duration}s, dub={dub.id}, media={media_id}, user={user_id}")
 	else:
-		error = f"Media duration not found: media={media_id}, user={user_id}"
-		logger.error(error)	
-		logger.debug("Using translation segment timing instead")
+		error_msg = f"Media duration not found: dub={dub.id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)	
+		logger.debug(f"Using translation segment timing for silent base track instead: dub={dub.id}, media={media_id}, user={user_id}")
 
 		# Silent base track spans the translation timeline (first segment start through final segment end).
 		try:
@@ -83,9 +90,9 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 				status=Translation.Status.COMPLETE,
 			)
 		except Translation.DoesNotExist:
-			error = f"Translation not found: dub={dub.id}, media={media_id}, user={user_id}, target_language={target_language_code}"
-			logger.error(error)
-			raise RuntimeError(error)
+			error_msg = f"Translation not found: dub={dub.id}, media={media_id}, user={user_id}, target_language={target_language_code}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 
 		segment_bounds = TranslationSegment.objects.filter(translation=translation).aggregate(
 			min_start=Min('start'),
@@ -94,16 +101,18 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		translation_start = segment_bounds['min_start']
 		translation_end = segment_bounds['max_end']
 		if translation_start is None or translation_end is None:
-			error = f"No translation segments found: translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
-			logger.error(error)
-			raise RuntimeError(error)
+			error_msg = f"No translation segments found: translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 
 		silent_duration = round(float(translation_end) - float(translation_start), 3)
 		if silent_duration <= 0:
-			error = f"Invalid translation duration: start={translation_start}, end={translation_end}, translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
-			logger.error(error)
-			raise RuntimeError(error)
+			error_msg = f"Invalid translation duration: start={translation_start}, end={translation_end}, translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 
+	logger.debug(f"Silent base track duration: duration={silent_duration}s, translation_start={translation_start}, translation_end={translation_end}, dub={dub.id}, media={media_id}, user={user_id}")
+	
 	silent_wav_path = dub_media / "_silent_base.wav"
 	try:
 		cmd = [
