@@ -217,7 +217,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# dest is the path to the user's media folder, such as '/media/{user}/dubs/{dub}/1.wav'
 		try:
 			for item in dub_playlist:
-				src = Path(dub_temp_path / item["dub_file"])
+				src = Path(dub_file_temp_preview / item["dub_file"])
 				dest = dub_dir / src.name
 				shutil.copy(src, dest)
 				logger.debug(f"Dub temp audio files copied to user's media folder: src_path={src}, dest_path={dest}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
@@ -238,7 +238,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.exception(error)
 			raise RuntimeError(error) from e
 
-		# Clean out the temporary dub audio files for this language in /var/tmp/...
+		# Clean out the temporary dub audio files folder for this language in /var/tmp/...
 		dub_temp_path = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code
 		try:
 			shutil.rmtree(dub_temp_path, ignore_errors=True)
