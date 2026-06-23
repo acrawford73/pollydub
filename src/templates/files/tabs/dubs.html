@@ -34,42 +34,44 @@
 	{% endif %}
 
 	{% for d in dubs %}
-	<div class="card mb-3">
-		<div class="card-body">
-			<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
-				<div>
-					<strong>{{ d.target_language }}</strong><br />
-					<hr style="width:100%;margin-left:0">
-					<strong>Voice: </strong>{{ d.voice }}<br />
-					<strong>Status: </strong>
-					{% if d.status == "Queued" %}
-						Queued 🕖
-					{% elif d.status == "Dubbing" %}
-						Dubbing 🔄
-					{% elif d.status == "Complete" %}
-						Complete ✅
-					{% elif d.status == "Failed" %}
-						Failed ❌
-					{% else %}
-						Pending ⏳
-					{% endif %}
+		{% if d.status == "Complete" or d.status == "Failed" %}
+		<div class="card mb-3">
+			<div class="card-body">
+				<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+					<div>
+						<strong>{{ d.target_language }}</strong><br />
+						<hr style="width:100%;margin-left:0">
+						<strong>Voice: </strong>{{ d.voice }}<br />
+						<strong>Status: </strong>
+						{% if d.status == "Queued" %}
+							Queued 🕖
+						{% elif d.status == "Dubbing" %}
+							Dubbing 🔄
+						{% elif d.status == "Complete" %}
+							Complete ✅
+						{% elif d.status == "Failed" %}
+							Failed ❌
+						{% else %}
+							Pending ⏳
+						{% endif %}
+						<br />
+						{% if request.user.is_staff %}
+							<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
+						{% endif %}
+					</div>
+					<div>
+						{% if d.dub_file_preview %}
+							Audio (MP3): <a href="{{ d.dub_file_preview.url }}" download>Download</a>
+						{% endif %}
+					</div>
+				</div>
+				{% if d.dub_file_preview %}
 					<br />
-					{% if request.user.is_staff %}
-						<strong>Runtime: </strong>{{ d.runtime|duration_format }}<br />
-					{% endif %}
-				</div>
-				<div>
-					{% if d.dub_file_preview %}
-						Audio (MP3): <a href="{{ d.dub_file_preview.url }}" download>Download</a>
-					{% endif %}
-				</div>
+					<audio src="{{ d.dub_file_preview.url }}" controls></audio>
+				{% endif %}
 			</div>
-			{% if d.dub_file_preview %}
-				<br />
-				<audio src="{{ d.dub_file_preview.url }}" controls></audio>
-			{% endif %}
 		</div>
-	</div>
+		{% endif %}
 	{% endfor %}
 {% else %}
 	<p>Audio Dubs can be created after the first Translation is completed.</p>

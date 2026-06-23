@@ -175,7 +175,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# dub_path = dub_dir / dub_file
 		# dub_filename = dub_path.name
 
-		dub_file_preview = f"{media_id}_{language_code}_{voice.voice_name_kokoro}.mp3"
+		dub_file_preview = f"{language_code}_{voice.voice_name_kokoro}.mp3"
 		dub_path_preview = dub_dir / dub_file_preview
 		dub_filename_preview = dub_path_preview.name
 
