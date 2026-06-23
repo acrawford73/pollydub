@@ -229,13 +229,13 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 		# Remove the temporary dub audio file preview
 		try:
-			if Path(dub_path_preview).exists():
-				Path(dub_path_preview).unlink(missing_ok=True)
-				logger.debug(f"Temporary dub audio file preview deleted: path={dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+			if Path(dub_file_temp_preview).exists():
+				Path(dub_file_temp_preview).unlink(missing_ok=True)
+				logger.debug(f"Temporary dub audio file preview deleted: path={dub_file_temp_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 			else:
-				logger.debug(f"Temporary dub audio file preview not found: path={dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+				logger.debug(f"Temporary dub audio file preview not found: path={dub_file_temp_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
-			error = f"Error deleting temporary dub audio file preview: path={dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+			error = f"Error deleting temporary dub audio file preview: path={dub_file_temp_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error)
 			raise RuntimeError(error) from e
 
