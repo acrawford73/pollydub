@@ -61,7 +61,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 			logger.error(error)
 			raise RuntimeError(error)
 		else:
-			logger.debug(f"Dub audio file found: idx={item["idx"]}, path={dub_audio_file}, start_time={item["start_time"]}, dub={dub.id}, media={media_id}, user={user_id}")
+			logger.debug(f"Dub audio file found: idx={item['idx']}, path={dub_audio_file}, start_time={item['start_time']}, dub={dub.id}, media={media_id}, user={user_id}")
 	logger.debug(f"Dub audio files found: {len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
 
 	# Silent base track spans the translation timeline (first segment start through final segment end).
