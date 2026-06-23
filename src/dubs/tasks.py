@@ -156,67 +156,32 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 				]
 			)
 
-		# Create the combined preview dub audio file
+		# Create the combined preview dub audio file in /var/tmp/..., then save to media storage.
 		dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
 		try:
 			dub_file_temp_preview = create_dub_audio_file_preview(media_id, user_id, language_code, dub_files_temp, voice.voice_name_kokoro)
 			if dub_file_temp_preview:
-				logger.debug(f"Dub file preview temp path: path={dub_file_temp_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 				logger.info(f"Successfully created preview dub audio MP3 file: path={dub_file_temp_preview}, target_language={language_code}, voice={voice.voice_name_kokoro}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
 			error = f"Error creating preview dub audio file: target_language={language_code}, voice={voice.voice_name_kokoro}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error)
 			raise RuntimeError(error) from e
 
-		logger.debug(f"Dub ID: dub={dub.id}, task=dub_task, media={media_id}, user={user_id}")
-
-		# File path that will be saved to the database and media folder
 		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs' / str(dub.id)
 		dub_dir.mkdir(parents=True, exist_ok=True)
+		dub_filename_preview = f"{media_id}_{language_code}_{voice.voice_name_kokoro}.mp3"
 
-		# dub_file = f"{media_id}_{language_code}_{voice.voice_name_kokoro}.wav"
-		# dub_path = dub_dir / dub_file
-		# dub_filename = dub_path.name
-
-		dub_file_preview = f"{language_code}_{voice.voice_name_kokoro}.mp3"
-		dub_path_preview = dub_dir / dub_file_preview
-		dub_filename_preview = dub_path_preview.name
-
-		logger.debug(f"Dub dir:              {dub_dir}")
-		logger.debug(f"Dub file preview:     {dub_file_preview}")
-		logger.debug(f"Dub path preview:     {dub_path_preview}")
-		logger.debug(f"Dub filename preview: {dub_filename_preview}")
-
-		# Move the preview audio file to the user's dubs folder
-		# try:
-		# 	shutil.move(dub_file_temp_preview, dub_path_preview)
-		# 	logger.debug(f"Preview dub audio file moved to user's dubs folder: src_path={dub_file_temp_preview}, dest_path={dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-		# except Exception as e:
-		# 	error = f"Error moving preview dub audio file to user's dubs folder: src_path={dub_file_temp_preview}, dest_path={dub_path_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-		# 	logger.exception(error)
-		# 	raise RuntimeError(error) from e
-
-		### Save the dub audio files to database
-
-		# Gets a new filename: *_aaaaaaa.wav
-		# try:
-		# 	with open(dub_media_path, 'rb') as f:
-		# 		dub.dub_file.save(dub_filename, File(f), save=False)  # Copies file, SQL Update not done yet
-		# 		dub.save(update_fields=['dub_file'])  # SQL Update with new file path
-		# 	logger.debug(f"Dub audio file reference saved to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={language_code}, media={media_id}, user={user_id}")
-		# except Exception as e:
-		# 	logger.exception(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'")
-		# 	raise RuntimeError(f"Error saving dub audio file reference to database: dub={dub.id}, task=dub_task, path={dub_media_path}, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
-		
 		try:
 			with open(dub_file_temp_preview, 'rb') as f:
-				dub.dub_file_preview.save(dub_filename_preview, File(f), save=False)  # Copies file, SQL Update not done yet
-				dub.save(update_fields=['dub_file_preview'])  # SQL Update with new file path
-			logger.debug(f"Dub audio file preview reference saved to database: dub={dub.id}, task=dub_task, path={dub_filename_preview}, target_language={language_code}, dub={dub.id}, media={media_id}, user={user_id}")
+				dub.dub_file_preview.save(dub_filename_preview, File(f), save=False)
+				dub.save(update_fields=['dub_file_preview'])
+			logger.debug(f"Dub audio file preview saved to media folder: path={dub.dub_file_preview}, task=dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
-			error = f"Error saving dub audio file preview reference to database: dub={dub.id}, task=dub_task, path={dub_filename_preview}, target_language={language_code}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+			error = f"Error saving dub audio file preview to media folder: task=dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error)
 			raise RuntimeError(error) from e
+		finally:
+			Path(dub_file_temp_preview).unlink(missing_ok=True)
 
 		### Copy the dubbed audio files to the user's dubs folder.
 		# These are preserved for subsequent encoding tasks
@@ -231,18 +196,6 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 				logger.debug(f"Dub temp audio files copied to user's media folder: src_path={src}, dest_path={dest}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
 			error = f"Error copying dub audio files to user's media folder: task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-			logger.exception(error)
-			raise RuntimeError(error) from e
-
-		# Remove the temporary dub audio file preview in /var/tmp/...
-		try:
-			if Path(dub_file_temp_preview).exists():
-				Path(dub_file_temp_preview).unlink(missing_ok=True)
-				logger.debug(f"Temporary dub audio file preview deleted: path={dub_file_temp_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-			else:
-				logger.debug(f"Temporary dub audio file preview not found: path={dub_file_temp_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-		except Exception as e:
-			error = f"Error deleting temporary dub audio file preview: path={dub_file_temp_preview}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error)
 			raise RuntimeError(error) from e
 
