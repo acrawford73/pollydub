@@ -57,7 +57,8 @@ class EncodeProfile(models.Model):
 
 def encode_path(instance, filename):
 	user_id = instance.owner.id
-	return f"{user_id}/encodes/{instance.id}/{filename}"
+	media_id = instance.media.id
+	return f"{user_id}/{media_id}/encodes/{filename}"
 
 
 class Encode(models.Model):
@@ -92,7 +93,7 @@ class Encode(models.Model):
 	dub_type = models.ForeignKey(DubType, on_delete=models.PROTECT, related_name='encode_dub_types', null=True, blank=True, help_text='User selects the dub type for the encoded video.')
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
-	encode_file = models.FileField(upload_to=encode_path, null=True, blank=True)
+	encode_file = models.FileField(upload_to=encode_path, max_length=255, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
 

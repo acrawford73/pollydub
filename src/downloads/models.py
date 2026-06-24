@@ -42,7 +42,7 @@ class Download(models.Model):
 	download_url = models.URLField(max_length=2048)
 
 	title = models.CharField(max_length=512, default="", null=True, blank=True)
-	media_file = models.FileField(upload_to=media_path, null=True, blank=True)
+	media_file = models.FileField(upload_to=media_path, max_length=255, null=True, blank=True)
 	media_type = models.CharField(max_length=32, choices=MediaType.choices, default=MediaType.VIDEO)
 	metadata = models.JSONField(default=dict, blank=True, null=True)
 

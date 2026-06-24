@@ -25,7 +25,7 @@ class VoiceAdmin(admin.ModelAdmin):
 
 @admin.register(DubType)
 class DubTypeAdmin(admin.ModelAdmin):
-	list_display = ['name']
+	list_display = ['name', 'description']
 	search_fields = ['name']
 	list_filter = ['name']
 	class Meta:

@@ -169,7 +169,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.exception(error)
 			raise RuntimeError(error) from e
 
-		dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
+		dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs'
 		dub_dir.mkdir(parents=True, exist_ok=True)
 		dub_filename_preview = f"{media_id}_{language_code}_{voice.voice_name_kokoro}.mp3"
 

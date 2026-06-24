@@ -546,6 +546,11 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 					upload_session.validation_error = f'Failed to create Media record: {str(e)}'
 					upload_session.save()
 					return JsonResponse({'error': f'Failed to create Media record: {str(e)}'}, status=500)
+				finally:
+					final_file_path = Path(final_file_path)
+					if final_file_path.exists():
+						final_file_path.unlink(missing_ok=True)
+						logger.debug(f"Deleted upload file after Media record creation: path={final_file_path}, upload_id={upload_id}, user={user_id}")
 
 			logger.debug(f"Media record created: media={media_id}, upload_id={upload_id}, user={user_id}")
 
@@ -556,7 +561,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, View):
 			new_file_path = final_dir / new_file
 			
 			# Update media record with new file path and file name
-			# NOTE: This isn't necessary
+			# TODO: This isn't necessary
 			media_record.file_path = str(new_file_path)
 			media_record.file_name = str(new_file_path).split('/')[-1]
 			media_record.save(update_fields=['file_path', 'file_name'])

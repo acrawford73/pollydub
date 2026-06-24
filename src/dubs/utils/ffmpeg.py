@@ -179,8 +179,8 @@ def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_f
 		logger.error(error)
 		raise RuntimeError(error)
 
-	# Final location of the generated dub audio wav file in media_files/media{user}/dubs
-	# dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
+	# Final location of the generated dub audio wav file
+	# dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs'
 	dub_dir = dub_dir_temp
 	dub_dir.mkdir(parents=True, exist_ok=True)
 
@@ -245,7 +245,7 @@ def create_dub_audio_files(media_id, user_id, target_language_code, dub_dir_temp
 		raise RuntimeError(error)
 
 	# Location of the generated dub audio wav file in media_files/media
-	dub_dir = BASE_MEDIA_ROOT / str(user_id) / 'dubs'
+	dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs'
 	dub_dir.mkdir(parents=True, exist_ok=True)
 
 	dub_file = f"{media_id}_{target_language_code}_{voice_name_kokoro}.wav"

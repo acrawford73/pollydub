@@ -142,7 +142,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.debug(f"Translation found: translation={translation.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
 
 	# Save encoded video in user's video folder
-	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
+	encode_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
 
 	sub_type = 'hs' if subtitle_type == Encode.SubtitleType.HARDSUB else 'ss' if subtitle_type == Encode.SubtitleType.SOFTSUB else 'ms'
@@ -404,7 +404,7 @@ def encode_caption_dub_task(self, media_id, dub_id, stt_type, subtitle_type, tar
 			raise RuntimeError(f"Translation not found: language={language_code}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 
 	# Save encoded video in user's video folder
-	encode_dir = BASE_MEDIA_ROOT / str(user_id) / 'encodes'
+	encode_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
 
 	sub_type = 'hs' if subtitle_type == Encode.SubtitleType.HARDSUB else 'ss' if subtitle_type == Encode.SubtitleType.SOFTSUB else 'ms'

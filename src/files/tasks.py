@@ -82,7 +82,7 @@ def extract_audio_task(self, media_id, user_id):
 			raise ValueError(f"No audio file found: task=extract_audio_task, media={media_id}, user={user_id}")
 		
 		# Setup destination path for extracted audio file
-		audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / 'audio'
+		audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / str(media_id) / 'audio'
 		audio_tmp.mkdir(parents=True, exist_ok=True)
 		audio_file = str(media_id) + '.wav'
 		audio_dir = audio_tmp / audio_file
