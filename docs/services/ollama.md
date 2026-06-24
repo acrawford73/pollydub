@@ -27,8 +27,8 @@ References:
 2. Copy the environment file for Ollama, from `deploy/pro/ollama/environment.conf` to `/etc/systemsd/system/ollams.service.d/environment.conf`.
 
 ```bash
-sudo mkdir /etc/systemsd/system/ollams.service.d
-cp ~/pollydub/deploy/pro/ollama/environment.conf /etc/systemsd/system/ollams.service.d/
+sudo mkdir /etc/systemd/system/ollama.service.d
+sudo cp ~/pollydub/deploy/pro/ollama/environment.conf /etc/systemd/system/ollama.service.d/
 ```
 - environment.conf
 
@@ -103,6 +103,7 @@ OLLAMA_MODEL=dolphin-llama3:8b
 OLLAMA_HOST=http://127.0.0.1:11434
 OLLAMA_API_KEY=
 OLLAMA_API_TIMEOUT=900
+OLLAMA_NUM_THREADS=4
 ```
 
 Separate Ollama server:
@@ -115,7 +116,7 @@ OLLAMA_MODEL=dolphin-llama3:8b
 OLLAMA_HOST=http://{ollama-server-ip-domain}:11434
 OLLAMA_API_KEY={API_KEY}
 OLLAMA_API_TIMEOUT=900
-OLLAMA_NUM_THREADS=8
+OLLAMA_NUM_THREADS=16
 ```
 
 ### Logging

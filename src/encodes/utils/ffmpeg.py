@@ -25,7 +25,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 # https://trac.ffmpeg.org/wiki/Encode/H.264
 
 
-# Encode subtitles only.
+# Encode video with subtitles only.
 
 def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
 	"""
@@ -243,11 +243,11 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 
 
 # ------------------------------------------------------------
-# Encoding with 'Dubbed Audio'
+# Encode video with 'Dubbed Audio'
 # Three options:
-# 1. Voiceover - attenuate original language volume, merge dub audio with media audio stream. (Documentaries)
-# 2. Dub - replace audio stream with dub audio.
-# 3. Tracks - insert dubbed audio into secondary audio stream(s).
+# 1. 'Voiceover' - attenuate original language volume, merge dub audio with media audio stream. (Documentaries)
+# 2. 'Replace' - replace audio stream with dub audio.
+# 3. 'Track' - insert dubbed audio into secondary audio stream(s).
 # ------------------------------------------------------------
 
 def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
@@ -268,7 +268,7 @@ def encode_multisub_dub(media_id, user_id, dub_id, dub_type, src_media_path, srt
 	return None
 
 
-# Encode with Dubbed Audio, Voiceover
+# Encode video with Dubbed Audio, Voiceover
 
 def dub_voiceover(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
 	"""

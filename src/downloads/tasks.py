@@ -158,7 +158,7 @@ def download_task_ytdlp(self, download_id, user_id):
 		'title': '',
 	}, CACHE_TTL)
 
-	temp_dir = BASE_MEDIA_ROOT / str(user_id) / 'downloads'
+	temp_dir = BASE_MEDIA_ROOT / str(user_id) / 'downloads' / str(download_id)
 	temp_dir.mkdir(parents=True, exist_ok=True)
 
 	started = timezone.now()

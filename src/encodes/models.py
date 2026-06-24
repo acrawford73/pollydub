@@ -57,7 +57,7 @@ class EncodeProfile(models.Model):
 
 def encode_path(instance, filename):
 	user_id = instance.owner.id
-	return f"{user_id}/encodes/{filename}"
+	return f"{user_id}/encodes/{instance.id}/{filename}"
 
 
 class Encode(models.Model):

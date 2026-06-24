@@ -27,11 +27,11 @@ class ContentType(models.Model):
 
 def media_path(instance, filename):
 	user_id = instance.owner.id
-	return f"{user_id}/original/{filename}"
+	return f"{user_id}/original/{instance.id}/{filename}"
 
 def audio_path(instance, filename):
 	user_id = instance.owner.id
-	return f"{user_id}/audio/{filename}"
+	return f"{user_id}/audio/{instance.id}/{filename}"
 
 
 class Media(models.Model):
