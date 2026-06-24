@@ -1,6 +1,6 @@
 # Nginx
 
-Nginx is a high performance web server and a reverse proxy server.
+Nginx is a high performance web server and reverse proxy.
 
 ## Installation
 

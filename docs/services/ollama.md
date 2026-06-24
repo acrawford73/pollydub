@@ -1,6 +1,6 @@
 # Ollama AI Setup
 
-Ollama provides a CLI and API interfaces to AI models.
+Ollama provides CLI and API interfaces to AI models. For this project, it is being used to generate summaries and keywords from transcriptions.
 
 [Ollama website](https://www.ollama.com)
 
