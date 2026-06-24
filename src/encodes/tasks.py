@@ -269,7 +269,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.debug(f"Saved MultiSub languages: encode={encode.id}, task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}")
 
 		try:
-			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4
+			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/encodes/*.mp4
 			encoded_filename = encode_path.name
 			with open(encoded_abs_path, 'rb') as f:
 				encode.encode_file.save(encoded_filename, File(f), save=False)
@@ -278,7 +278,9 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		except Exception as e:
 			logger.exception(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
 			raise RuntimeError(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
-
+		finally:
+			cleanup_encode_file(encode_path, media_id, user_id, "Cleanup old encode file post DB save")
+		
 		# TODO: Add video metadata validation
 		# Validate the encoded video file
 		is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
