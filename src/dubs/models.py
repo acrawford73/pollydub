@@ -51,7 +51,7 @@ def dub_path(instance, filename):
 
 
 class Dub(models.Model):
-	""" Model for storing audio dubs of media content """
+	""" Model for storing audio dubs. """
 	class Status(models.TextChoices):
 		PENDING = 'Pending'
 		QUEUED = 'Queued'
@@ -98,7 +98,10 @@ class Dub(models.Model):
 
 
 class DubType(models.Model):
-	""" Model for storing dub type. """
+	""" 
+	Model for storing dub type. 
+	Used when encoding dubs into a video.
+	"""
 	name = models.CharField(max_length=50, default='', null=False, blank=False)
 	description = models.TextField(default='', null=True, blank=True)
 

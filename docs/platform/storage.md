@@ -2,13 +2,17 @@
 
 Media files and the Django website static files are stored on a S3 compatible CDN.
 
+CDN storage is provided to paid users.
+
+Free users will have their media files removed after 72 hours (3 days).
+
 ## Installation
 
 Python Pip packages are already listed in the `requirements.txt` file.
 
 ## Configuration
 
-The storages configurations are at the project environment `~/pollydub/.env` file. These values will depend on the S3 compatible storage service you've chosen.
+The storages configurations are at the project environment `~/pollydub/.env` file. These values will depend on the S3 compatible storage vendor.
 
 For example:
 

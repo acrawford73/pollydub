@@ -27,7 +27,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 # Encode subtitles only.
 
-def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font, font_style='', font_size=24):
+def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
 	"""
 	Burns captions into video file using FFmpeg.
 	Args:
@@ -250,7 +250,7 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 # 3. Tracks - insert dubbed audio into secondary audio stream(s).
 # ------------------------------------------------------------
 
-def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, src_media_path, srt_path, encode_path, language_code, language_font):
+def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
 	""" Encode video with hardsub subtitles and dubbed audio. """
 
 	return None
