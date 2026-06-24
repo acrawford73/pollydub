@@ -148,6 +148,16 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		logger.warning("Acceptable Kokoro languages for dubbing: English (EN), Spanish (ES), French (FR), Hindi (HI), Italian (IT), Japanese (JA), Portuguese (PB), Chinese (ZH)")
 		raise RuntimeError(error)
 
+	# Validate voice model exists locally
+	validate_kokoro_models_path(media_id=media_id, user_id=user_id)
+	voice_path = KOKORO_MODELS_PATH / 'voices' / f'{voice_name_kokoro}.pt'
+	if voice_path.exists():
+		logger.debug(f"Kokoro local voice model found: path={voice_path}, media={media_id}, user={user_id}")
+	else:
+		error = f"Kokoro local voice model not found: path={voice_path}, media={media_id}, user={user_id}"
+		logger.error(error)
+		raise RuntimeError(error)
+
 	# Get the translation text for the target language
 	translation = Translation.objects.get(media=media, target_language_id=target_language_id, status=Translation.Status.COMPLETE)
 	segments = list(TranslationSegment.objects.filter(translation=translation).order_by('idx'))
@@ -166,16 +176,6 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	# Multiple voices can be used for the same language
 	dub_dir_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / voice_language_code / voice.voice_name_kokoro
 	dub_dir_temp.mkdir(parents=True, exist_ok=True)
-
-	# Validate voice model exists locally
-	validate_kokoro_models_path(media_id=media_id, user_id=user_id)
-	voice_path = KOKORO_MODELS_PATH / 'voices' / f'{voice_name_kokoro}.pt'
-	if voice_path.exists():
-		logger.debug(f"Kokoro local voice model found: path={voice_path}, media={media_id}, user={user_id}")
-	else:
-		error = f"Kokoro local voice model not found: path={voice_path}, media={media_id}, user={user_id}"
-		logger.error(error)
-		raise RuntimeError(error)
 
 	# Dubbing process starts here.
 	# Synthesize per sentence (subtitle segments merged) for natural prosody and bounded memory.
