@@ -529,6 +529,7 @@ def encode_caption_dub_task(self, media_id, dub_id, stt_type, subtitle_type, tar
 			media.status = Media.Status.READY
 			media.save(update_fields=['status'])
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
+			cleanup_encode_file(encode_path, media_id, user_id, "Cleanup old encode file post DB save")
 			
 			# Encoding task completed successfully
 			logger.info(f"Encoding completed successfully: runtime={runtime}s, path={encoded_abs_path}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
