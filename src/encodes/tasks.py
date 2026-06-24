@@ -278,8 +278,6 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		except Exception as e:
 			logger.exception(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
 			raise RuntimeError(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
-		finally:
-			cleanup_encode_file(encode_path, media_id, user_id, "Cleanup old encode file post DB save")
 		
 		# TODO: Add video metadata validation
 		# Validate the encoded video file
@@ -293,7 +291,8 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			media.status = Media.Status.READY
 			media.save(update_fields=['status'])
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-			
+			cleanup_encode_file(encode_path, media_id, user_id, "Cleanup old encode file post DB save")
+
 			# Encoding task completed successfully
 			logger.info(f"Encoding completed successfully: runtime={runtime}s, task=encode_caption_task, path={encoded_abs_path}, media={media_id}, user={user_id}")
 			return encode.id
