@@ -29,7 +29,7 @@ Due to the high CPU resources needed for performing speech-to-text, the processi
 
 Here is the basic flow of creating an audio dub.
 
-- User triggers Dub creation, selecting language and voice.
+- User triggers Dub creation, having selected language and voice.
 - View triggers `create_dub_task()`.
 - Task grabs the translation text from `TranslationSegment` table.
 - Task uses `translate_local` to convert segments to sentences.
