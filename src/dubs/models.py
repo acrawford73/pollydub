@@ -59,17 +59,17 @@ class Dub(models.Model):
 		DUBBING = 'Dubbing'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
+	class DubType(models.TextChoices):
+		VOICEOVER = 'Voiceover'
+		REPLACE = 'Replace'
+		TRACKS = 'Tracks'
 
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
-	# dub_file = models.FileField(upload_to=dub_path, null=True, blank=True, help_text='WAV format.')
 	dub_file_preview = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='MP3 format.')
 	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, related_name='dub_voices')
-
-	# metadata = models.JSONField(default=dict, blank=True)
-	# checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
 
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
@@ -100,8 +100,8 @@ class Dub(models.Model):
 
 class DubType(models.Model):
 	""" 
-	Model for storing dub type. 
-	Used when encoding dubs into a video.
+	Model for storing dub types.
+	This model is not used. Dub.DubType is used instead.
 	"""
 	name = models.CharField(max_length=50, default='', null=False, blank=False)
 	description = models.TextField(default='', null=True, blank=True)

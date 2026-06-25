@@ -34,6 +34,7 @@ logger = logging.getLogger('encodes')
 
 
 def redirect_encode_form_errors(request, media, form):
+	""" Redirect to the encode form with error messages. """
 	for error in form.non_field_errors():
 		messages.error(request, error)
 	for errors in form.errors.values():
@@ -42,7 +43,10 @@ def redirect_encode_form_errors(request, media, form):
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 
-#  Functions supporting encoding from translations
+### Functions supporting encoding from translations
+# Because multiple encodes can be kicked off at the same time (for more than one language).
+
+# Encodes with Subtitles Only
 
 def queue_translation_encode(request, pk, subtitle_type):
 	"""Validate language selection and queue a translation encode task."""
@@ -96,6 +100,7 @@ def queue_translation_encode_multisub(request, pk):
 	# messages.success(request, f'Queued {subtitle_type} encode for {language_names}.')
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
+# Encodes with Subtitles and Dubs
 
 def queue_translation_encode_dub(request, pk, subtitle_type, dub, dub_type):
 	"""Validate language selection and queue a translation encode task."""

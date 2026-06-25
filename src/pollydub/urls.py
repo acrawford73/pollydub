@@ -37,13 +37,13 @@ urlpatterns = [
 	path('', include('files.urls')),
 	path('', include('languages.urls')),
 	# path('', include('metrics.urls')),
+	path('', include('ollamaai.urls')),
 	path('', include('searches.urls')),
 	# path('', include('subscriptions.urls')),
 	path('', include('system_status.urls')),
 	path('', include('transcriptions.urls')),
 	path('', include('translations.urls')),
 	path('', include('uploads.urls')),
-	path('', include('ollamaai.urls')),
 ]
 
 

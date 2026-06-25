@@ -148,13 +148,13 @@ INSTALLED_APPS = [
 	'home',
 	'languages',
 	# 'metrics',
+	'ollamaai',
 	'searches',
 	# 'subscriptions',
 	'system_status',
 	'transcriptions',
 	'translations',
 	'uploads',
-	'ollamaai',
 ]
 
 
@@ -303,6 +303,7 @@ if PRODUCTION_ENABLED == True:
 		MEDIA_URL = f"{AWS_S3_ENDPOINT_URL}/{AWS_STORAGE_BUCKET_NAME}/media/"
 
 	STORAGES = {
+		# Django static files
 		'staticfiles': {
 			'BACKEND': 'pollydub.backends.StaticStorage',
 			'OPTIONS': {
@@ -310,13 +311,31 @@ if PRODUCTION_ENABLED == True:
 				'location': 'static',
 			},
 		},
-		'uploads': {
+		# Uploaded media files
+		'media': {
 			'BACKEND': 'pollydub.backends.MediaStorage',
 			'OPTIONS': {
 				'bucket_name': 'pollydub-prod-1',
 				'location': 'media',
 			},
 		},
+		# Extracted audio files
+		'audio': {
+			'BACKEND': 'pollydub.backends.MediaStorage',
+			'OPTIONS': {
+				'bucket_name': 'pollydub-prod-1',
+				'location': 'audio',
+			},
+		},
+		# Dubbed audio files
+		'dubs': {
+			'BACKEND': 'pollydub.backends.MediaStorage',
+			'OPTIONS': {
+				'bucket_name': 'pollydub-prod-1',
+				'location': 'dubs',
+			},
+		},
+		# Encoded video files
 		'encodes': {
 			'BACKEND': 'pollydub.backends.MediaStorage',
 			'OPTIONS': {

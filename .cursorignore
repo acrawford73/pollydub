@@ -1,7 +1,7 @@
-pushit
 .gitignore
 .git/
+pushit
 logs/
-pids/
 media_files/
+pids/
 static_cdn/
