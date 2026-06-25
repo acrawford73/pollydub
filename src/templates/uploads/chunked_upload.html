@@ -130,7 +130,7 @@
   // Initialize uploader
   function initUploader() {
     uploader = new ChunkedUploader({
-      chunkSize: 10 * 1024 * 1024, // 10MB chunks
+      chunkSize: 2 * 1024 * 1024, // 2MB chunks
       maxRetries: 3,
       onProgress: function(data) {
         updateProgress(data);

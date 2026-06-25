@@ -6,7 +6,7 @@
 
 class ChunkedUploader {
 	constructor(options = {}) {
-		this.chunkSize = options.chunkSize || 5 * 1024 * 1024; // 5MB default
+		this.chunkSize = options.chunkSize || 2 * 1024 * 1024; // 2MB default
 		this.maxRetries = options.maxRetries || 3;
 		this.retryDelay = options.retryDelay || 1000; // 1 second
 		this.uploadApi = '/api/chunked-upload/'

@@ -85,7 +85,7 @@ class ChunkedUploadInitView(LoginRequiredMixin, View):
 			file_name = data.get('file_name', '').strip()
 			file_size = int(data.get('file_size', 0))
 			file_type = data.get('file_type', '')
-			chunk_size = int(data.get('chunk_size', 5242880))  # Default 5MB
+			chunk_size = int(data.get('chunk_size', 2097152))  # Default 2MB
 			
 			logger.debug(f"Initializing chunked upload: file='{file_name}', size={file_size}, chunk_size={chunk_size}, user={user_id}")
 			

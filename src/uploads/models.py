@@ -34,7 +34,7 @@ class ChunkedUpload(models.Model):
 	file_extension = models.CharField(max_length=16, default="")  # .mp4, .mov, etc.
 	
 	# Upload tracking
-	chunk_size = models.IntegerField(default=5242880)  # 5MB default chunk size
+	chunk_size = models.IntegerField(default=2097152)  # 2MB default chunk size
 	uploaded_chunks = models.IntegerField(default=0)
 	total_chunks = models.IntegerField(default=0)
 	bytes_uploaded = models.BigIntegerField(default=0)
