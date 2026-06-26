@@ -60,7 +60,7 @@ class CustomUserAdmin(UserAdmin):
 			},
 		),
 	)
-	list_display = ("email", "first_name", "last_name", "is_staff", "is_active", "suspended", "api_key_set_display", "active_sessions_count", "active_sessions")
+	list_display = ("email", "first_name", "last_name", "is_staff", "is_active", "suspension", "api_key_set_display", "active_sessions_count", "active_sessions")
 	search_fields = ("email", "first_name", "last_name")
 	ordering = ("email",)
 
