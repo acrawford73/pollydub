@@ -30,7 +30,7 @@ crispy-bootstrap3==2024.1
 crispy-bootstrap5==2025.6
 cron_descriptor==2.0.6
 cryptography==48.0.1
-ctranslate2==4.6.2
+ctranslate2==4.8.0
 cycler==0.12.1
 cymem==2.0.13
 Django==5.2.14

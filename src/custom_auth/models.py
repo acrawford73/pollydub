@@ -1,11 +1,23 @@
-
-# https://testdriven.io/blog/django-custom-user-model/
-
 import uuid
+
 from django.db import models
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
+
+# https://testdriven.io/blog/django-custom-user-model/
+
+
+
+class SuspensionReason(models.Model):
+	""" User model for listing suspension reasons. """
+	reason = models.CharField(max_length=255, default="", null=False, blank=False, unique=True)
+	description = models.TextField(default="", null=True, blank=True)
+	class Meta:
+		ordering = ['reason']
+	def __str__(self):
+		return self.reason
+
 
 class CustomUserManager(UserManager):
 	"""
@@ -42,9 +54,16 @@ class User(AbstractUser):
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	username = None
 	email = models.EmailField(_("email address"), unique=True,)
+
 	api_key = models.CharField(max_length=128, null=True, blank=True)
 	api_key_created_at = models.DateTimeField(null=True, blank=True)
 	api_key_expires_at = models.DateTimeField(null=True, blank=True)
+
+	suspension = models.BooleanField(default=False, help_text='If enabled, user cannot upload new media. Existing processed files will remain available.')
+	suspension_reason = models.ForeignKey(SuspensionReason, on_delete=models.PROTECT, related_name='users', null=True, blank=True)
+	suspension_start_date = models.DateTimeField(null=True, blank=True, help_text='Date and time when the suspension was applied.')
+	suspension_end_date = models.DateTimeField(null=True, blank=True, help_text='Date and time when the suspension will end.')
+	
 	objects = CustomUserManager()
 	USERNAME_FIELD = "email"
 	REQUIRED_FIELDS = []

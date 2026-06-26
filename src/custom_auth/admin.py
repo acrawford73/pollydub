@@ -10,6 +10,8 @@ from django.core.cache import caches
 from django.utils.timezone import now
 
 from .models import User, UserProfile
+from .models import SuspensionReason
+
 
 User = get_user_model()
 
@@ -36,6 +38,10 @@ class CustomUserAdmin(UserAdmin):
 				"is_active",
 				"is_staff",
 				"is_superuser",
+				"suspension",
+				"suspension_reason",
+				"suspension_start_date",
+				"suspension_end_date",
 				"groups",
 				"user_permissions",
 				)
@@ -54,7 +60,7 @@ class CustomUserAdmin(UserAdmin):
 			},
 		),
 	)
-	list_display = ("email", "first_name", "last_name", "is_staff", "is_active", "api_key_set_display", "active_sessions_count", "active_sessions")
+	list_display = ("email", "first_name", "last_name", "is_staff", "is_active", "suspended", "api_key_set_display", "active_sessions_count", "active_sessions")
 	search_fields = ("email", "first_name", "last_name")
 	ordering = ("email",)
 
@@ -62,13 +68,17 @@ class CustomUserAdmin(UserAdmin):
 		return "Yes" if obj.api_key else "No"
 	api_key_set_display.short_description = "API key set"
 
+	# def suspension(self, obj):
+	# 	return "Yes" if obj.suspension else "No"
+	# suspension.short_description = "Suspended"
+
 	def active_sessions_count(self, obj):
 		sessions = Session.objects.filter(expire_date__gte=now())  # Only get valid sessions
 		session_count = 0
 		for session in sessions:
 			data = session.get_decoded()
 			user_id = data.get('_auth_user_id')
-			if user_id and str(user_id) == str(obj.id):  
+			if user_id and str(user_id) == str(obj.id):
 				session_count+=1
 		return str(session_count)
 
@@ -103,8 +113,6 @@ class CustomUserAdmin(UserAdmin):
 	active_sessions_count.short_description = "Session Count"
 	active_sessions.short_description = "Active Sessions"
 
-
-
 #admin.site.unregister(User)
 admin.site.register(User, CustomUserAdmin)
 
@@ -114,5 +122,13 @@ class UserProfileAdmin(admin.ModelAdmin):
 	search_fields = ['user__email']
 	list_filter = ['profanity_filter']
 
-
 admin.site.register(UserProfile, UserProfileAdmin)
+
+
+class SuspensionReasonAdmin(admin.ModelAdmin):
+	list_display = ['reason', 'description']
+	search_fields = ['reason']
+	class Meta:
+		model = SuspensionReason
+
+admin.site.register(SuspensionReason, SuspensionReasonAdmin)

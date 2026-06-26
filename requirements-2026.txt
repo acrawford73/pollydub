@@ -40,7 +40,7 @@ crispy-bootstrap3==2024.1
 crispy-bootstrap5==2025.6
 cron-descriptor==1.4.5
 cryptography==48.0.1
-ctranslate2==4.6.2
+ctranslate2==4.8.0
 cuda-bindings==12.9.4
 cuda-pathfinder==1.5.2
 cycler==0.12.1

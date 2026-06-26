@@ -43,5 +43,5 @@ class UserProfileSettingsForm(forms.Form):
 		required=False,
 		empty_label='None',
 		label='Profanity filter',
-		help_text='Select None to disable profanity filtering, or choose a filter format.',
+		help_text='Choose a profanity filter format. Select None to disable profanity filtering.',
 	)
