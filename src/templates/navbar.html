@@ -84,6 +84,7 @@
             </li>
             {% endif %}
 
+            {% if not request.user.suspension %}
             <li class="nav-item">
               <a href="{% url 'language-font-user-list' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'language-font-user-list' %}active text-white{% else %}text-white-50{% endif %}"
@@ -92,7 +93,6 @@
               </a>
             </li>
 
-            {% if not request.user.suspension %}
             <li class="nav-item">
               <a href="{% url 'language-list' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'language-list' %}active text-white{% else %}text-white-50{% endif %}"
