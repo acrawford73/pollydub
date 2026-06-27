@@ -32,6 +32,7 @@
 					<div>
 						<strong>{{ asset.original_language }}</strong><br />
 						<hr style="width:100%;margin-left:0">
+						<strong>Type: </strong>{{ e.subtitle_type }}<br />
 						<strong>Status: </strong>
 						{% if e.status == "Queued" %}
 							Queued ⏳
@@ -52,7 +53,7 @@
 					<div>
 						{% if e.status == "Complete" %}
 							{% if e.encode_file %}
-								<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})
+								<a href="{{ e.encode_file.url }}" download>Download</a>
 							{% endif %}
 						{% endif %}
 					</div>
@@ -136,6 +137,7 @@
 							<strong>{{ e.target_language.language_name }} ({{ e.target_language.language_code|upper }})</strong><br />
 						{% endif %}
 						<hr style="width:100%;margin-left:0">
+						<strong>Type: </strong>{{ e.subtitle_type }}<br />
 						<strong>Status: </strong>
 						{% if e.status == "Queued" %}
 							Queued 🕖
@@ -156,7 +158,7 @@
 					<div>
 						{% if e.status == "Complete" %}
 							{% if e.encode_file %}
-								<a href="{{ e.encode_file.url }}" download>Download</a> ({{ e.subtitle_type }})
+								<a href="{{ e.encode_file.url }}" download>Download</a>
 							{% endif %}
 						{% endif %}
 					</div>
