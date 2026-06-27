@@ -59,10 +59,12 @@ class Dub(models.Model):
 		DUBBING = 'Dubbing'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
+	
 	class DubType(models.TextChoices):
 		VOICEOVER = 'Voiceover'
 		REPLACE = 'Replace'
 		TRACK = 'Track'
+	
 	class AudioCodec(models.TextChoices):
 		AAC = 'AAC'
 		MP3 = 'MP3'

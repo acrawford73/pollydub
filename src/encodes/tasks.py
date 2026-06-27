@@ -3,30 +3,30 @@ import uuid
 import datetime
 from datetime import timedelta
 import logging
-import tempfile
 from pathlib import Path
+import tempfile
 
 from django.conf import settings
-from django.utils import timezone
-from django.core.files.base import ContentFile
 from django.core.files import File
+from django.core.files.base import ContentFile
 from django.db import transaction
+from django.utils import timezone
 
 from celery import shared_task, chain, group, Task
 
-from files.models import Media
 from dubs.models import Dub, DubPlaylist
 from encodes.models import Encode, EncodeMultiSubLanguage
+from files.models import Media
 from languages.models import Language, Font
 from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 
-from languages.utils import get_font_settings_for_user
-from transcriptions.utils.srt_tools import format_ts
 from dictionaries.utils import apply_profanity_filter_to_text
 from dubs.utils import ffmpeg as dubs_ffmpeg
 from encodes.utils import ffmpeg as encodes_ffmpeg
 from files.utils.ffmpeg import run_cmd
+from languages.utils import get_font_settings_for_user
+from transcriptions.utils.srt_tools import format_ts
 
 logger = logging.getLogger('encodes')
 
@@ -342,7 +342,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_dub_task(self, media_id, dub_id, stt_type, subtitle_type, target_language_id=None):
+def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle_type, target_language_id=None):
 	"""
 	Encode a video with subtitles and dubbed audio.
 	Input: media_id, target_language_id, dub_id

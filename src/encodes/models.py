@@ -63,9 +63,8 @@ def encode_path(instance, filename):
 
 class Encode(models.Model):
 	"""
-	Model for encoded videos with captions.
+	Model for encoded videos with subtitles.
 	These videos will be available for download by the owner.
-	Available for download on S3 compatible object storage CDN.
 	"""
 	class SttType(models.TextChoices):
 		TRANSCRIPTION = 'Transcription'

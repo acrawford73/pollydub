@@ -320,7 +320,7 @@ class ChunkedUploadView(LoginRequiredMixin, NotSuspendedMixin, View):
 			return JsonResponse({'error': f'Server error: {str(e)}'}, status=500)
 
 
-class ChunkedUploadStatusView(LoginRequiredMixin, View):
+class ChunkedUploadStatusView(LoginRequiredMixin, NotSuspendedMixin, View):
 	"""
 	Get the status of an upload session.
 	Used for resume functionality.

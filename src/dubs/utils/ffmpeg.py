@@ -6,9 +6,9 @@ from pathlib import Path
 from django.conf import settings
 from django.db.models import Max, Min
 
+from dubs.models import Dub, DubPlaylist
 from files.models import Media
 from translations.models import Translation, TranslationSegment
-from dubs.models import Dub, DubPlaylist
 
 from files.utils.ffmpeg import run_cmd, validate_audio_file
 

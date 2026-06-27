@@ -18,14 +18,14 @@ from django.core.cache import caches
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView
 
-from .models import Encode
-from files.models import Media
-from transcriptions.models import Transcription
-from translations.models import Translation
-from languages.models import Language
-
 from celery import chain
 from .tasks import encode_caption_task, encode_caption_dub_task, calculate_checksum_task
+
+from .models import Encode
+from files.models import Media
+from languages.models import Language
+from transcriptions.models import Transcription
+from translations.models import Translation
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 
@@ -65,10 +65,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 
 	chain(encode_caption_task.s(media.id, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
 	
-	logger.debug(
-		f"EncodeQueueTranslationView, encode task queued: subtitle_type={subtitle_type}, "
-		f"target_language={lang.language_code.upper()}, media={media.id}, user={request.user.id}"
-	)
+	logger.debug(f"EncodeQueueTranslationView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code.upper()}, media={media.id}, user={request.user.id}")
 	# messages.success(request, f'Queued {subtitle_type} encode for {lang}.')
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
@@ -146,10 +143,11 @@ def queue_translation_encode_multisub_dub(request, pk, dub, dub_type):
 		messages.error(request, multisub_min_message)
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 	language_ids = [lang.id for lang in languages]
+	
 	stt_type = Encode.SttType.TRANSLATION
 	subtitle_type = Encode.SubtitleType.MULTISUB
 
-	chain(encode_caption_dub_task.s(media.id, dub.id, stt_type, subtitle_type, language_ids), calculate_checksum_task.s()).apply_async()
+	chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, language_ids), calculate_checksum_task.s()).apply_async()
 
 	language_names = ', '.join(str(lang) for lang in languages)
 	logger.debug(f"EncodeQueueTranslationMultiSubDubView, encode task queued: subtitle_type={subtitle_type}, target_languages={language_names}, media={media.id}, user={request.user.id}")
@@ -210,7 +208,7 @@ class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
 	Allows user to select which subtitle language to display.
 	This feature is only available for English to Foreign translations.
 	The user can select which subtitle languages to display in their video player.
-	This is a great way to bundle subtitles for multiple languages into a single video.
+	This allows for multiple languages to be bundled into a single video.
 	Uses ffmpeg.py: encode_multisub()
 	"""
 	def get(self, request, pk):
@@ -254,7 +252,6 @@ class EncodeQueueTranslationMultiSubDubView(LoginRequiredMixin, View):
 
 
 ###
-
 
 class EncodeListView(OwnerListView):
 	""" List all encodes for a media. """
