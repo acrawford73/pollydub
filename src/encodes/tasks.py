@@ -296,7 +296,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		
 		# TODO: Add video metadata validation
 		# Validate the encoded video file
-		is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
+		is_valid, error_message, metadata = encodes_ffmpeg.get_video_metadata(encoded_abs_path)
 		if is_valid:
 			encode.status = Encode.Status.COMPLETE
 			encode.metadata = metadata or {}
@@ -551,7 +551,7 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 
 		# TODO: Add video metadata validation
 		# Validate the encoded video file
-		is_valid, error_message, metadata = ffmpeg.get_video_metadata(encoded_abs_path)
+		is_valid, error_message, metadata = encodes_ffmpeg.get_video_metadata(encoded_abs_path)
 		if is_valid:
 			encode.status = Encode.Status.COMPLETE
 			encode.metadata = metadata or {}
