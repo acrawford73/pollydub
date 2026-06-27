@@ -103,9 +103,10 @@ class Dub(models.Model):
 			models.UniqueConstraint(fields=['media', 'target_language', 'voice'], name='unique_media_target_language_voice_dub')
 		]
 		indexes = [
-			Index(fields=['media', 'dub_file_preview']),
+			Index(fields=['media', 'dub_file', 'dub_file_preview']),
 			Index(fields=['status']),
 			Index(fields=['-created_at']),
+			GinIndex(fields=['metadata']),
 		]
 
 	def __str__(self):
