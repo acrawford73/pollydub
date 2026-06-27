@@ -11,31 +11,31 @@
     <h2 class="mt-5"><strong>FAQ</strong></h2><br />
 
     <h5>What does this website do?</h5>
-    <p>This website is a tool for creating transcripts, translations, and videos with subtitles. It is intended to be a tool for creating content, not managing content. If you wish to share the files that you prepared using this website, please download them then share as you wish.</p>
+    <p>This website is a tool for creating transcripts, translations, and videos with subtitles. It is intended to be a tool for speech-to-text (STT) and text-to-speech (TTS) services. If you wish to share the files that you prepared using this website, please download them then share as you wish.</p>
     <ul>
       <li>The main purpose is to prepare transcripts of media content, also known as speech-to-text (STT). The transcribed speech is converted to subtitles.</li>
-      <li>The transcriptions can be exported as SRT, VTT, TXT, DOCX formats. The transcriptions can be embedded into the original video as subtitles.</li>
-      <li>The transcriptions can be translated into different languages.</li>
+      <li>The transcriptions can be downloaded as SRT, VTT, TXT, and DOCX formats. The transcriptions can be embedded into the original video as subtitles.</li>
+      <li>The transcriptions can be translated into different foreign languages.</li>
       <li>The translated text can be added to the original video as subtitles. This allows people to listen to the original language, while reading the subtitles in their native language.</li>
       <li>The translated text can be converted into dubbed speech. The dubbed audio can replace the original speech, so that people can listen to a video in their native language.</li>
     </ul>
 
     <h3>Features</h3>
 
-    <h5>What software is being used for transcription?</h5>
+    <h5>What software is used for transcription?</h5>
     <p><a href="https://github.com/SYSTRAN/faster-whisper" target="_blank">Faster-Whisper</a>, an open-source reimplementation of OpenAI's Whisper model using CTranslate2. It is a speech recognition model that can transcribe speech-to-text (STT). It is installed locally on the server and is not connected back to any third-party online service ("offline mode").</p>
 
-    <h5>What software is being used for translation?</h5>
+    <h5>What software is used for translation?</h5>
     <p><a href="https://www.argosopentech.com/" target="_blank">Argos Translate</a>, with open-source translation models from LibreTranslate.</p>
 
-    <h5>What software is being used for voice dubbing?</h5>
+    <h5>What software is used for voice dubbing?</h5>
     <p><a href="https://github.com/hexgrad/kokoro" target="_blank">Kokoro TTS</a>, an open-source text-to-speech (TTS) model from Hexgrad. They have state-of-the-art TTS models that can convert text to speech. It is installed locally on the server and is not connected back to any third-party online service. Kokoro supports the following voice languages: English, Spanish, French, Italian, Brazilian Portuguese, Simplified Chinese, Hindi, and Japanese. For English, both American and British voices are available.</p>
 
-    <h5>What software is being used for video processing?</h5>
+    <h5>What software is used for video processing?</h5>
     <p><a href="https://ffmpeg.org/" target="_blank">FFmpeg</a>, an open-source video processing library. It is used to extract the audio from the original video. It converts the original video to different formats, such as MP4, MKV, MOV. It adds subtitles to the original video file.</p>
 
     <h5>What software is used for generating content summaries and keywords?</h5>
-    <p><a href="https://ollama.com/" target="_blank">Ollama</a> is used as an interface to the AI model. It is used to generate content summaries and keywords. It is installed locally on the server and is not connected back to any third-party online service.</p>
+    <p><a href="https://ollama.com/" target="_blank">Ollama</a> is used as an interface to the chosen AI model. It is used to generate content summaries and keywords. It is installed locally on the server and is not connected back to any third-party online service. No telemetry is gathered.</p>
 
     <h5>What languages are supported for transcription, translation, and voice dubbing?</h5>
     <p>The supported languages by features are listed in the <a href="{% url 'language-list' %}">Languages</a> page. Support for transcription, translation, and voice dubbing varies slightly, so please check the Languages page for the latest implementation info.</p>
@@ -125,7 +125,7 @@
 
     <h3>AI/ML Services</h3>
 
-    <h5>What AI/ML services are being used?</h5>
+    <h5>What AI/ML services have been integrated?</h5>
     <ul>
       <li><a href="https://github.com/SYSTRAN/faster-whisper" target="_blank">Faster-Whisper</a></li>
       <li><a href="https://www.argosopentech.com/" target="_blank">Argos Translate</a></li>

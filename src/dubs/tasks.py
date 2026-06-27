@@ -157,6 +157,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 				]
 			)
 
+		# Generate the combined dub audio file from the DubPlaylist, based on the audio codec detected in media metadata field.
+		# dub_file = create_dub_audio_from_dub_playlist(media_id, user_id, dub.id, language_code, dub_files_temp, voice.voice_name_kokoro)
+
 		# Create the combined preview dub audio file in /var/tmp/..., then save to media storage.
 		dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
 		try:

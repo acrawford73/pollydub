@@ -60,10 +60,10 @@ class User(AbstractUser):
 	api_key_expires_at = models.DateTimeField(null=True, blank=True)
 
 	suspension = models.BooleanField(default=False, help_text='If enabled, user cannot upload new media. Existing processed files will remain available.')
-	suspension_reason = models.ForeignKey(SuspensionReason, on_delete=models.PROTECT, related_name='users', null=True, blank=True)
+	suspension_reason = models.ForeignKey(SuspensionReason, on_delete=models.PROTECT, related_name='users', null=True, blank=True, help_text='Why, oh why, must they persist?')
 	suspension_start_date = models.DateTimeField(null=True, blank=True, help_text='Date and time when the suspension was applied.')
 	suspension_end_date = models.DateTimeField(null=True, blank=True, help_text='Date and time when the suspension will end.')
-	
+
 	objects = CustomUserManager()
 	USERNAME_FIELD = "email"
 	REQUIRED_FIELDS = []

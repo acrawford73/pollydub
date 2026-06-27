@@ -7,7 +7,7 @@ class DubAdmin(admin.ModelAdmin):
 	list_display = ['media__title', 'status', 'target_language', 'voice', 'owner__email', 'created_at']
 	search_fields = ['media__title', 'owner__email', 'last_error']
 	list_filter = ['status']
-	readonly_fields = ['id', 'owner', 'media', 'dub_file_preview', 'target_language', 'voice', 
+	readonly_fields = ['id', 'owner', 'media', 'dub_file', 'dub_file_preview', 'target_language', 'voice', 
 	'started_at', 'finished_at', 'created_at', 'updated_at', 
 		'runtime', 'last_error']
 	class Meta:

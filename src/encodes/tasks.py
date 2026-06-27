@@ -24,7 +24,8 @@ from translations.models import Translation, TranslationSegment
 from languages.utils import get_font_settings_for_user
 from transcriptions.utils.srt_tools import format_ts
 from dictionaries.utils import apply_profanity_filter_to_text
-from encodes.utils import ffmpeg
+from dubs.utils import ffmpeg as dubs_ffmpeg
+from encodes.utils import ffmpeg as encodes_ffmpeg
 from files.utils.ffmpeg import run_cmd
 
 logger = logging.getLogger('encodes')

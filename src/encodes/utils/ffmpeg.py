@@ -21,7 +21,9 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 # https://trac.ffmpeg.org/wiki/Encode/H.264
 
 
-# Encode video with subtitles only.
+# ------------------------------------------------------------
+# Encode video with Subtitles only.
+# ------------------------------------------------------------
 
 def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
 	"""
@@ -243,11 +245,11 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 
 
 # ------------------------------------------------------------
-# Encode video with 'Dubbed Audio'
-# Three options:
-# 1. 'Voiceover' - attenuate original language volume, merge dub audio with media audio stream. (Documentaries)
+# Encode video with Subtitles and Dubbed Audio.
+# Three dub types:
+# 1. 'Voiceover' - attenuate original language volume, merge dub audio with media audio stream.
 # 2. 'Replace' - replace audio stream with dub audio.
-# 3. 'Track' - insert dubbed audio into secondary audio stream(s).
+# 3. 'Track' - insert dubbed audio into secondary audio program stream(s).
 # ------------------------------------------------------------
 
 def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
@@ -326,7 +328,6 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_me
 	except RuntimeError as e:
 		logger.error(f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
-
 
 
 def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_name_native):

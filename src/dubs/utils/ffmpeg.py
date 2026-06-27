@@ -18,6 +18,173 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 KOKORO_SAMPLE_RATE = 24000
 
 
+# ------------------------------------------------------------
+# These functions stitch the dubbed audio WAV files  
+# into the audio of the original media file.
+# ------------------------------------------------------------
+
+def dub_voiceover(media_id, user_id, dub_id):
+	"""
+	Prepares the dub voiceover audio file for 'encode_caption_dub_task'.
+	Grabs the dub audio files from the DubPlaylist.
+	Returns: dub_voiceover_path
+	"""
+	DUB_MEDIA_PATH = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs'
+	DUB_MEDIA_PATH.mkdir(parents=True, exist_ok=True)
+	dub_voiceover_filename = f"{dub_id}_voiceover.wav"
+
+	# Make sure the dub record exists
+	try:
+		dub = Dub.objects.get(pk=dub_id)
+		logger.debug(f"Dub record found: dub={dub.id}, media={media_id}, user={user_id}")
+	except Dub.DoesNotExist:
+		error_msg = f"Dub record not found: dub={dub_id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	dub_media = Path(dub_media_path)
+
+	# Get the related dub playlist
+	dub_playlist = DubPlaylist.objects.filter(dub=dub).order_by('idx')
+	if not dub_playlist:
+		error_msg = f"No dub playlist found: dub={dub.id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+	else:
+		logger.debug(f"Dub playlist found: dub={dub.id}, media={media_id}, user={user_id}")
+
+	# Build a list of dictionaries from the dub playlist query result
+	dub_audio_list = [
+		{
+			"idx": item.idx,
+			"start_time": item.start_time,
+			"dub_file": item.dub_file,
+		}
+		for item in dub_playlist
+	]
+
+	# Silent base track spans the translation timeline (first segment start through final segment end).
+	try:
+		translation = Translation.objects.get(
+			media=dub.media,
+			target_language=dub.target_language,
+			status=Translation.Status.COMPLETE,
+		)
+	except Translation.DoesNotExist:
+		error_msg = f"Translation not found: target_language={translation.target_language.language_code}, dub={dub.id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	segment_bounds = TranslationSegment.objects.filter(translation=translation).aggregate(min_start=Min('start'), max_end=Max('end'))
+
+	translation_start = segment_bounds['min_start']
+	translation_end = segment_bounds['max_end']
+	if translation_start is None or translation_end is None:
+		error_msg = f"No translation segments found: translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	silent_duration = round(float(translation_end) - float(translation_start), 3)
+	if silent_duration <= 0:
+		error_msg = f"Invalid translation duration: start={translation_start}, end={translation_end}, translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	silent_wav_path = dub_media / "_silent_base.wav"
+	try:
+		cmd = [
+			settings.FFMPEG_BIN, '-y',
+			'-f', 'lavfi',
+			'-i', f'anullsrc=r={KOKORO_SAMPLE_RATE}:cl=mono',
+			'-t', str(silent_duration),
+			'-c:a', 'pcm_s16le',
+			str(silent_wav_path),
+		]
+		run_cmd(cmd)
+		logger.debug(f"Silent base WAV file created: path={silent_wav_path}, duration={silent_duration}s, translation_start={translation_start}, translation_end={translation_end}, dub={dub.id}, media={media_id}, user={user_id}")
+	except RuntimeError as e:
+		error = f"Failed to create silent base WAV: path={silent_wav_path}, duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error)
+		raise RuntimeError(error) from e
+
+	dub_media.mkdir(parents=True, exist_ok=True)
+	dub_wav_path = dub_media / f"{media_id}_{target_language_code}_{voice_name_kokoro}.wav"
+
+	try:
+		cmd = [settings.FFMPEG_BIN, '-y', '-i', str(silent_wav_path)]
+		for item in dub_audio_list:
+			cmd.extend(['-i', str(dub_media / item['dub_file'])])
+
+		filter_parts = []
+		mix_labels = ['[0:a]']
+		for i, item in enumerate(dub_audio_list):
+			input_idx = i + 1
+			offset_sec = round(float(item['start_time']) - float(translation_start), 3)
+			if offset_sec < 0:
+				error = f"Dub playlist start_time precedes translation start: idx={item['idx']}, start_time={item['start_time']}, translation_start={translation_start}, dub={dub.id}, media={media_id}, user={user_id}"
+				logger.error(error)
+				raise RuntimeError(error)
+			delay_ms = int(round(offset_sec * 1000))
+			label = f'd{i}'
+			filter_parts.append(f'[{input_idx}:a]adelay={delay_ms}|{delay_ms}[{label}]')
+			mix_labels.append(f'[{label}]')
+			logger.debug(f"Dub audio stitch offset: idx={item['idx']}, start_time={item['start_time']}, offset_sec={offset_sec}, delay_ms={delay_ms}, dub={dub.id}, media={media_id}, user={user_id}")
+
+		mix_input_count = len(mix_labels)
+		filter_parts.append(
+			f'{"".join(mix_labels)}amix=inputs={mix_input_count}:duration=longest:dropout_transition=0:normalize=0[out]'
+		)
+		cmd.extend([
+			'-filter_complex', ';'.join(filter_parts),
+			'-map', '[out]',
+			'-ar', str(KOKORO_SAMPLE_RATE),
+			'-c:a', 'pcm_s16le',
+			str(dub_wav_path),
+		])
+		run_cmd(cmd)
+		logger.info(f"Combined dub audio WAV created: path={dub_wav_path}, clips={len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
+	except RuntimeError as e:
+		error = f"Failed to stitch dub audio into silent base WAV: path={dub_wav_path}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error)
+		raise RuntimeError(error) from e
+
+	return dub_wav_path
+
+
+def dub_replace(media_id, user_id, dub_id):
+	"""
+	Prepares the dub replace audio file for 'encode_caption_dub_task'.
+	Grabs the dub audio files from the DubPlaylist.
+	Returns: dub_path
+	"""
+
+	# Make sure the dub record exists
+	try:
+		dub = Dub.objects.get(pk=dub_id)
+		logger.debug(f"Dub record found: dub={dub.id}, media={media_id}, user={user_id}")
+	
+	return dub_path
+
+
+def dub_track(media_id, user_id, dub_id):
+	"""
+	Prepares the dub tracks audio file for 'encode_caption_dub_task'.
+	Grabs the dub audio files from the DubPlaylist.
+	Returns: dub_wav_path
+	"""
+
+	# Make sure the dub record exists
+	try:
+		dub = Dub.objects.get(pk=dub_id)
+		logger.debug(f"Dub record found: dub={dub.id}, media={media_id}, user={user_id}")
+	
+	return dub_wav_path
+
+
+# ------------------------------------------------------------
+# Preview dubbed audio MP3 file from the DubPlaylist.
+# ------------------------------------------------------------
+
 def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
 	Generates the dub audio file from the dub playlist.
@@ -222,7 +389,8 @@ def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_f
 			concat_list_path.unlink(missing_ok=True)
 
 
-# Deprecated: only saving dub preview MP3
+
+# Deprecated: only saving dub preview MP3 file during a dub_task.
 def create_dub_audio_files(media_id, user_id, target_language_code, dub_dir_temp, metadata, voice_name_kokoro):
 	"""
 	Generates the dub audio file used for inserting into the original video.
