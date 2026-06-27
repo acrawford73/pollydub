@@ -219,7 +219,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 					logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
 				logger.info(f"Creating MultiSub video: task=encode_caption_task, media={media_id}, from path={src_media_path}, to path={encode_path}, languages={language_code}, user={user_id}")
-				encoded_abs_path = ffmpeg.encode_multisub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
+				encoded_abs_path = encodes_ffmpeg.encode_multisub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
 			finally:
 				# cleanup the temporary SRT files
 				for temp_srt_file in temp_srt_files:
@@ -234,10 +234,10 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				if subtitle_type == Encode.SubtitleType.HARDSUB:
 					logger.info(f"Creating HardSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 					language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
-					encoded_abs_path = ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
+					encoded_abs_path = encodes_ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.info(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
-					encoded_abs_path = ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
+					encoded_abs_path = encodes_ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
 				else:
 					logger.error(f"Invalid subtitle type: task=encode_caption_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
 					raise RuntimeError(f"Invalid subtitle type: task=encode_caption_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
@@ -486,18 +486,18 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 			if subtitle_type == Encode.SubtitleType.HARDSUB:
 				logger.debug(f"Creating HardSub video: from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
 				language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
-				encoded_abs_path = ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
+				encoded_abs_path = dubs_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
 			
 			elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 				logger.debug(f"Creating SoftSub video: from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-				encoded_abs_path = ffmpeg.encode_softsub_dub(media.id, user_id, dub_id, dub_type, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
+				encoded_abs_path = dubs_ffmpeg.encode_softsub_dub(media.id, user_id, dub_id, dub_type, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
 			
 			elif subtitle_type == Encode.SubtitleType.MULTISUB:
 				# need a tuple of selected language objects and srt paths from the form submission
 				# Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
 				logger.debug(f"Creating MultiSub video: from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-				encoded_abs_path = ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, src_media_path, str(encode_path), subtitle_inputs)
+				encoded_abs_path = dubs_ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, src_media_path, str(encode_path), subtitle_inputs)
 
 			else:
 				error_msg = f"Invalid subtitle type: subtitle_type={subtitle_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
