@@ -337,7 +337,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 
 def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_files_temp, voice_name_kokoro):
 	"""
-	Generates the preview dub audio file for media_detail_tabs > dubs page.
+	Generates the preview dub audio file for media_detail > dubs page.
 	This function saves the preview dub audio file to the /var/tmp/... folder.
 	Returns: dub_path_preview
 	"""

@@ -68,7 +68,7 @@ class MediaListView(OwnerListView):
 
 class MediaDetailView(OwnerDetailView):
 	model = Media
-	template_name = 'files/media_detail_tabs.html'
+	template_name = 'files/media_detail.html'
 	context_object_name = 'asset'
 	
 	def get_queryset(self):
