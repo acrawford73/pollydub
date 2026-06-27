@@ -13,19 +13,7 @@
     <p>&nbsp;</p>
 
     {% if user.suspension %}
-    <div class="card">
-      <div class="card-body">
-        <div class="alert alert-danger mb-0" role="alert">
-          <p class="mb-2"><strong>Sorry, your account has been suspended.</strong></p>
-          <p class="mb-2">Media uploads have been disabled. You may still view your media and files. Your subscription has been cancelled and will not renew.</p>
-          {% if user.suspension_reason %}
-          <p class="mb-0"><strong>Reason:</strong> {{ user.suspension_reason.reason }}</p>
-          <p class="mb-0"><strong>Description:</strong> {{ user.suspension_reason.description }}</p>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-
+      {% include "custom_auth/user_suspension.html" %}
     {% else %}
     
     <p class="text-muted">Upload a video or audio file, maximum size 2GB.<br />
