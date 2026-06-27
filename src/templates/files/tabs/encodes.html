@@ -32,7 +32,7 @@
 					<div>
 						<strong>{{ asset.original_language }}</strong><br />
 						<hr style="width:100%;margin-left:0">
-						<strong>Type: </strong>{{ e.subtitle_type }}<br />
+						<strong>Subtitles: </strong>{{ e.subtitle_type }}<br />
 						<strong>Status: </strong>
 						{% if e.status == "Queued" %}
 							Queued ⏳
@@ -137,7 +137,7 @@
 							<strong>{{ e.target_language.language_name }} ({{ e.target_language.language_code|upper }})</strong><br />
 						{% endif %}
 						<hr style="width:100%;margin-left:0">
-						<strong>Type: </strong>{{ e.subtitle_type }}<br />
+						<strong>Subtitles: </strong>{{ e.subtitle_type }}<br />
 						<strong>Status: </strong>
 						{% if e.status == "Queued" %}
 							Queued 🕖
