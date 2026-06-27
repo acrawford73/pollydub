@@ -19,6 +19,7 @@ from django.conf import settings
 from django.core.files import File
 
 from files.models import Media, MediaFormat
+from custom_auth.mixins import NotSuspendedMixin
 from .models import ChunkedUpload
 
 from files.tasks import extract_audio_task, calculate_checksum_task
@@ -72,7 +73,7 @@ class ChunkedUploadPageView(LoginRequiredMixin, TemplateView):
 		return ctx
 
 
-class ChunkedUploadInitView(LoginRequiredMixin, View):
+class ChunkedUploadInitView(LoginRequiredMixin, NotSuspendedMixin, View):
 	"""
 	Initialize a new chunked upload session.
 	Returns upload_id and chunk configuration.
@@ -176,7 +177,7 @@ class ChunkedUploadInitView(LoginRequiredMixin, View):
 			return JsonResponse({'error': f'Server error: {str(e)}'}, status=500)
 
 
-class ChunkedUploadView(LoginRequiredMixin, View):
+class ChunkedUploadView(LoginRequiredMixin, NotSuspendedMixin, View):
 	"""
 	Upload a single chunk of the file.
 	Supports resume functionality by checking uploaded bytes.
@@ -390,7 +391,7 @@ class ChunkedUploadStatusView(LoginRequiredMixin, View):
 			return JsonResponse({'error': f'Server error: {str(e)}'}, status=500)
 
 
-class ChunkedUploadCompleteView(LoginRequiredMixin, View):
+class ChunkedUploadCompleteView(LoginRequiredMixin, NotSuspendedMixin, View):
 	"""
 	Complete the upload process:
 	1. Verify file size matches expected size

@@ -9,6 +9,19 @@
 <div class="row justify-content-center">
   <div class="col-md-10 col-lg-8">
     <h3>Upload Media</h3>
+
+    {% if user.suspension %}
+    <div class="card">
+      <div class="card-body">
+        <div class="alert alert-warning mb-0" role="alert">
+          <p class="mb-2">Sorry, your account has been suspended.</p>
+          {% if user.suspension_reason %}
+          <p class="mb-0"><strong>Reason:</strong> {{ user.suspension_reason }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% else %}
     <p class="text-muted">Upload a video or audio file, maximum size 2GB.<br />
     The title is extracted from the file name.<br />
     Please stay on this page until the media upload is complete.</p>
@@ -89,9 +102,11 @@
         </div>
       </div>
     </div>
+    {% endif %}
   </div>
 </div>
 
+{% if not user.suspension %}
 <script src="{% static 'js/chunked_upload.js' %}"></script>
 <script>
 (function() {
@@ -467,5 +482,6 @@
   initUploader();
 })();
 </script>
+{% endif %}
 
 {% endblock %}
