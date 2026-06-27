@@ -10,18 +10,22 @@
   <div class="col-md-10 col-lg-8">
     <h3>Upload Media</h3>
 
+    <p>&nbsp;</p>
+
     {% if user.suspension %}
     <div class="card">
       <div class="card-body">
-        <div class="alert alert-warning mb-0" role="alert">
-          <p class="mb-2">Sorry, your account has been suspended.</p>
+        <div class="alert alert-danger mb-0" role="alert">
+          <p class="mb-2">Sorry, your account has been suspended. Media uploads have been disabled. You may still view your media and files. Your subscription has been cancelled and will not renew.</p>
           {% if user.suspension_reason %}
           <p class="mb-0"><strong>Reason:</strong> {{ user.suspension_reason }}</p>
           {% endif %}
         </div>
       </div>
     </div>
+
     {% else %}
+    
     <p class="text-muted">Upload a video or audio file, maximum size 2GB.<br />
     The title is extracted from the file name.<br />
     Please stay on this page until the media upload is complete.</p>
