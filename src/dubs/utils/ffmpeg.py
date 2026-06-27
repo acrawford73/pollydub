@@ -162,8 +162,12 @@ def dub_replace(media_id, user_id, dub_id):
 	try:
 		dub = Dub.objects.get(pk=dub_id)
 		logger.debug(f"Dub record found: dub={dub.id}, media={media_id}, user={user_id}")
-	
-	return dub_path
+	except Dub.DoesNotExist:
+		error_msg = f"Dub record not found: dub={dub_id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	return dub.id
 
 
 def dub_track(media_id, user_id, dub_id):
@@ -177,8 +181,12 @@ def dub_track(media_id, user_id, dub_id):
 	try:
 		dub = Dub.objects.get(pk=dub_id)
 		logger.debug(f"Dub record found: dub={dub.id}, media={media_id}, user={user_id}")
+	except Dub.DoesNotExist:
+		error_msg = f"Dub record not found: dub={dub_id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 	
-	return dub_wav_path
+	return dub.id
 
 
 # ------------------------------------------------------------
