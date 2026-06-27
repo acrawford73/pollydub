@@ -29,17 +29,6 @@ logger = logging.getLogger('dubs')
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
-def cleanup_dub_temp_files(path, media_id, user_id, context="cleanup"):
-	"""Try to delete an dub file on disk; log warning on failure."""
-	try:
-		p = Path(path)
-		if p.exists():
-			p.unlink(missing_ok=True)
-			logger.info(f"Deleted dub temp files during {context}: path={p}, media={media_id}, user={user_id}")
-	except Exception as e:
-		logger.warning(f"Failed to delete dub temp files during {context}: path={path}, media={media_id}, user={user_id}, error='{e}'")
-
-
 # All tasks use these retry parameters
 class BaseTaskWithRetry(Task):
 	""" Class for retrying tasks with a delay and exponential backoff. """

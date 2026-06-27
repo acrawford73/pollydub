@@ -27,23 +27,12 @@ from languages.models import Language
 from transcriptions.models import Transcription
 from translations.models import Translation
 
-from encodes.utils.queues import queue_transcription_encode, queue_translation_encode, queue_translation_encode_multisub
-from encodes.utils.queues import queue_translation_encode_dub, queue_translation_encode_multisub_dub
+from encodes.utils.queues import queue_transcription_encode, queue_translation_encode, queue_translation_encode_dub
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 
 logger = logging.getLogger('encodes')
 
-
-
-def redirect_encode_form_errors(request, media, form):
-	""" Redirect to the encode form with error messages. """
-	for error in form.non_field_errors():
-		messages.error(request, error)
-	for errors in form.errors.values():
-		for error in errors:
-			messages.error(request, error)
-	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 
 # Transcription: Subtitles only
@@ -73,7 +62,7 @@ class EncodeQueueTranscriptionSoftSubView(LoginRequiredMixin, View):
 # Translations: Subtitles only
 
 class EncodeQueueTranslationHardSubView(LoginRequiredMixin, View):
-	""" Encode video with captions and dubsfrom the selected Translation. """
+	""" Encode HardSubvideo with subtitles from the selected Translation. """
 	subtitle_type = Encode.SubtitleType.HARDSUB
 
 	def get(self, request, pk):
@@ -84,7 +73,7 @@ class EncodeQueueTranslationHardSubView(LoginRequiredMixin, View):
 
 
 class EncodeQueueTranslationSoftSubView(LoginRequiredMixin, View):
-	""" Encode video with subtitles from the selected Translation. """
+	""" Encode SoftSub video with subtitles from the selected Translation. """
 	subtitle_type = Encode.SubtitleType.SOFTSUB
 
 	def get(self, request, pk):
@@ -96,24 +85,26 @@ class EncodeQueueTranslationSoftSubView(LoginRequiredMixin, View):
 
 class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
 	"""
-	Encode video with subtitles from multiple languages.
+	Encode MultiSub video with subtitles from multiple languages.
 	Allows user to select which subtitle language to display.
 	This feature is only available for English to Foreign translations.
 	The user can select which subtitle languages to display in their video player.
 	This allows for multiple languages to be bundled into a single video.
 	Uses ffmpeg.py: encode_multisub()
 	"""
+	subtitle_type = Encode.SubtitleType.MULTISUB
+
 	def get(self, request, pk):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		return queue_translation_encode_multisub(request, pk)
+		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
 # Translations: Subtitles and Dubs - work in progress
 
 class EncodeQueueTranslationHardSubDubView(LoginRequiredMixin, View):
-	""" Encode video with captions from the selected Translation. """
+	""" Encode HardSub video with subtitles and dubs from the selected Translation. """
 	subtitle_type = Encode.SubtitleType.HARDSUB
 
 	def get(self, request, pk):
@@ -124,7 +115,7 @@ class EncodeQueueTranslationHardSubDubView(LoginRequiredMixin, View):
 
 
 class EncodeQueueTranslationSoftSubDubView(LoginRequiredMixin, View):
-	""" Encode video with subtitles and dubs from the selected Translation. """
+	""" Encode SoftSubvideo with subtitles and dubs from the selected Translation. """
 	subtitle_type = Encode.SubtitleType.SOFTSUB
 
 	def get(self, request, pk):
@@ -135,12 +126,14 @@ class EncodeQueueTranslationSoftSubDubView(LoginRequiredMixin, View):
 
 
 class EncodeQueueTranslationMultiSubDubView(LoginRequiredMixin, View):
-	""" Encode video with subtitles and dubs from multiple languages and dubs. """
+	""" Encode MultiSub video with subtitles and dubs from multiple languages. """
+	subtitle_type = Encode.SubtitleType.MULTISUB
+	
 	def get(self, request, pk):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		return queue_translation_encode_multisub_dub(request, pk)
+		return queue_translation_encode_dub(request, pk, self.subtitle_type, self.dub.id, self.dub_type)
 
 
 

@@ -252,6 +252,12 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 # 3. 'Track' - insert dubbed audio into secondary audio program stream(s).
 # ------------------------------------------------------------
 
+
+# ! WORK IN PROGRESS !
+
+
+# these function take the dubbed audio already prepared - Dub.dub_file
+
 def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
 	""" Encode video with hardsub subtitles and dubbed audio. """
 
