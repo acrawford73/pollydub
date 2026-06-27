@@ -22,6 +22,7 @@
         {% if request.user.is_authenticated %}
           <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
 
+            {% if not request.user.suspension %}
             <li class="nav-item">
               <a href="{% url 'chunked-upload-page' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'chunked-upload-page' %}active text-white{% else %}text-white-50{% endif %}"
@@ -29,6 +30,7 @@
                 Upload
               </a>
             </li>
+            {% endif %}
 
             <li class="nav-item">
               <a href="{% url 'media-list' %}"
@@ -46,6 +48,7 @@
               </a>
             </li>
 
+            {% if not request.user.suspension %}
             <li class="nav-item">
               <a href="{% url 'translation-text' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'translation-text' %}active text-white{% else %}text-white-50{% endif %}"
@@ -61,6 +64,7 @@
                 Dictionary
               </a>
             </li>
+            {% endif %}
 
             {% if request.user.is_staff %}
             <li class="nav-item">
@@ -88,6 +92,7 @@
               </a>
             </li>
 
+            {% if not request.user.suspension %}
             <li class="nav-item">
               <a href="{% url 'language-list' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'language-list' %}active text-white{% else %}text-white-50{% endif %}"
@@ -95,7 +100,8 @@
                 Languages
               </a>
             </li>
-            
+            {% endif %}
+
             {% if request.user.is_staff %}
             <li class="nav-item">
               <a href="{% url 'status' %}"

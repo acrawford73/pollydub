@@ -3,7 +3,8 @@
 	<div class="card-body">
 		<div class="alert alert-danger mb-0" role="alert">
 		<p class="mb-2"><strong>Sorry, your account has been suspended.</strong></p>
-		<p class="mb-2">Media uploads have been disabled. You may still view and download your media and files. Your subscription has been cancelled and will not renew.</p>
+		<p class="mb-2">You may still view and download your media and files. Uploads, transcribes, translations, dubbing, and encodes have been disabled.</p>
+		<p class="mb-2">Your subscription has been cancelled and will not renew.</p>
 		{% if user.suspension_reason %}
 			<p class="mb-0"><strong>Reason:</strong> {{ user.suspension_reason.reason }}</p>
 			<p class="mb-0"><strong>Description:</strong> {{ user.suspension_reason.description }}</p>
