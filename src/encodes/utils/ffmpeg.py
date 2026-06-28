@@ -294,9 +294,13 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_me
 		f"FontSize={font_size},"
 		"PrimaryColour=&HFFFFFF&,"
 		"OutlineColour=&H000000&,"
-		"BorderStyle=1,"
-		"Outline=1,"
-		"Shadow=0,"
+		"BackColor=&H80000000&,"
+		"BorderStyle=4,"
+		"Outline=0,"
+		"Shadow=4,"
+		# "BorderStyle=1,"
+		# "Outline=1,"
+		# "Shadow=0,"
 		"Alignment=2'"
 	)
 

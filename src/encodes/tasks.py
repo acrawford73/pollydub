@@ -101,6 +101,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		# for logs
 		media_id = media.id
 		user_id = media.owner.id
+		media_orientation = media.metadata.get('orientation')
 	except Media.DoesNotExist:
 		error_msg = f"Media not found: media={media_id}, task=encode_caption_task"
 		logger.error(error_msg)
@@ -239,6 +240,11 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				if subtitle_type == Encode.SubtitleType.HARDSUB:
 					logger.info(f"Creating HardSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 					language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
+
+					# Adjust the font size based on the portrait orientation
+					if media_orientation == Media.Orientation.PORTRAIT:
+						font_size = int(font_size * 0.8)
+
 					encoded_abs_path = encodes_ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.info(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
