@@ -70,7 +70,7 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		f"FontSize={font_size},"
 		"PrimaryColour=&HFFFFFF&,"
 		"OutlineColour=&H000000&,"
-		"BackColor=&H800000&,"
+		"BackColor=&H80000000&,"
 		"BorderStyle=4,"
 		"Outline=0,"
 		"Shadow=4,"
