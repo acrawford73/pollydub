@@ -243,11 +243,10 @@ PASSWORD_HASHERS = [
 
 ### INTERNATIONALIZATION
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
-LANGUAGE_CODE = 'en-us'
 USE_THOUSAND_SEPARATOR = False
 THOUSAND_SEPARATOR = ','
-USE_I18N = True
-USE_L10N = True
+USE_I18N = False
+USE_L10N = False
 LANGUAGE_CODE = 'en-US'
 LANGUAGES = [
 	('en', 'English'),
@@ -256,12 +255,13 @@ LANGUAGES = [
 	('de', 'Deutsch'),
 	('it', 'Italiano'),
 	('pt', 'Português'),
-	('cs', 'Čeština'),
+	# ('ar', 'العربية'),
+	# ('cs', 'Čeština'),
+	# ('hi', 'हिंदी'),
+	# ('ja', '日本語'),
+	# ('ko', '한국어'),
 	# ('ru', 'Русский'),
 	# ('zh', '汉语'),
-	('ja', '日本語'),
-	# ('ko', '한국어'),
-	# ('ar', 'العربية'),
 ]
 LOCALE_PATHS = [BASE_DIR / 'locale']
 

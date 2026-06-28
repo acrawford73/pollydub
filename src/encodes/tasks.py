@@ -368,6 +368,7 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 		media = Media.objects.get(pk=media_id)
 		media_id = media.id
 		user_id = media.owner.id
+		media_orientation = media.metadata.get('orientation')
 	except Media.DoesNotExist:
 		error_msg = f"Media not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
@@ -499,6 +500,11 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 			if subtitle_type == Encode.SubtitleType.HARDSUB:
 				logger.debug(f"Creating HardSub video: from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
 				language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
+
+				# Adjust the font size based on the portrait orientation
+				if media_orientation == Media.Orientation.PORTRAIT:
+					font_size = int(font_size * 0.8)
+
 				encoded_abs_path = dubs_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
 			
 			elif subtitle_type == Encode.SubtitleType.SOFTSUB:
