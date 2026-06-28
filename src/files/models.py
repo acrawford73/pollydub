@@ -54,6 +54,11 @@ class Media(models.Model):
 		VIDEO = 'video'
 		AUDIO = 'audio'
 
+	class Orientation(models.TextChoices):
+		PORTRAIT = 'portrait'
+		LANDSCAPE = 'landscape'
+		SQUARE = 'square'
+
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	# upload_id = models.UUIDField(null=True, blank=True, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='medias')

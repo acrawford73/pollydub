@@ -236,6 +236,14 @@ def validate_video_file(file_path):
 		if codec_type != 'video':
 			logger.error(f"Primary stream is not a video stream: path={file_path}")
 			return False, "Primary stream is not a video stream", None
+		
+		# Determine video orientation. Used for adjusting HardSub font size.
+		if int(video_stream.get('width', 0)) < int(video_stream.get('height', 0)):
+			orientation = Media.Orientation.PORTRAIT
+		elif int(video_stream.get('width', 0)) > int(video_stream.get('height', 0)):
+			orientation = Media.Orientation.LANDSCAPE
+		else:
+			orientation = Media.Orientation.SQUARE
 
 		# Extract metadata
 		# Must get video and audio bitrates separately
@@ -250,6 +258,7 @@ def validate_video_file(file_path):
 			'width': int(video_stream.get('width', 0)),
 			'height': int(video_stream.get('height', 0)),
 			'has_audio': any(s.get('codec_type') == 'audio' for s in streams),
+			'orientation': orientation,
 		}
 
 		logger.info(f"Video file validated successfully: path={file_path}, format='{metadata['format_name']}', codec={metadata['video_codec']}, duration={metadata['duration']}s)")
