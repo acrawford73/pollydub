@@ -96,8 +96,9 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		logger.info(f"FFmpeg Hardsub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		error_msg = f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native):
@@ -159,8 +160,9 @@ def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		logger.info(f"FFmpeg SoftSub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg SoftSub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg SoftSub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		error_msg = f"FFmpeg SoftSub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inputs):
@@ -240,8 +242,9 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 			logger.info(f"FFmpeg MultiSub encoding successful: language={language.language_code.upper()}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		error_msg = f"FFmpeg MultiSub encoding failed: from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 # ------------------------------------------------------------
@@ -332,8 +335,9 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_me
 		logger.info(f"FFmpeg Hardsub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		error_msg = f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_name_native):
