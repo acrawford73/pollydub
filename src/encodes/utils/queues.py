@@ -90,7 +90,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 			stype = 'Hard'
 		elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 			stype = 'Soft'
-		logger.debug(f"EncodeQueueTranslation{stype}SubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
+		logger.debug(f"EncodeQueueTranslation{stype}SubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, media={media.id}, user={request.user.id}")
 		messages.success(request, f'Queued {subtitle_type} encode for {lang}.')
 		
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
