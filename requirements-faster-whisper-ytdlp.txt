@@ -33,7 +33,7 @@ cryptography==48.0.1
 ctranslate2==4.8.0
 cycler==0.12.1
 cymem==2.0.13
-Django==5.2.14
+Django==5.2.15
 django-admin-honeypot-updated-2021==1.2.0
 django-celery-beat==2.9.0
 django-cors-headers==4.9.0

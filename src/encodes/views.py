@@ -101,7 +101,7 @@ class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
 		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
-# Translations: Subtitles and Dubs - work in progress
+# Translations: Subtitles and Dubs
 
 class EncodeQueueTranslationHardSubDubView(LoginRequiredMixin, View):
 	""" Encode HardSub video with subtitles and dubs from the selected Translation. """

@@ -61,6 +61,10 @@ The platform is able to reduce the time spent doing speech-to-text (STT) by ~90%
 - [Kokoro voice models](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)
 - [Bootstrap](https://getbootstrap.com)
 
+Why this tech stack was selected...
+
+[Django Developers Survey 2025 Results](https://lp.jetbrains.com/django-developer-survey-2025/)
+
 ## Credits
 
 [CREDITS](CREDITS.md)

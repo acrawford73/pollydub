@@ -102,8 +102,9 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		media_id = media.id
 		user_id = media.owner.id
 	except Media.DoesNotExist:
-		logger.error(f"Media not found: media={media_id}, task=encode_caption_task")
-		raise RuntimeError(f"Media not found: media={media_id}, task=encode_caption_task")
+		error_msg = f"Media not found: media={media_id}, task=encode_caption_task"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	# Ignore if already running an encode on this media
 	# TODO: review this status logic
@@ -124,16 +125,19 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			language_code = language.language_code
 			logger.debug(f"Transcription found: transcription={transcription.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
 		except Transcription.DoesNotExist:
-			logger.error(f"Transcription not found: task=encode_caption_task, media={media_id}, user={user_id}")
-			raise RuntimeError(f"Transcription not found: task=encode_caption_task, media={media_id}, user={user_id}")
+			error_msg = f"Transcription not found: task=encode_caption_task, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 	else:
 		if not target_language_ids:
-			logger.error(f"Target language IDs required for translation encode: task=encode_caption_task, media={media_id}, user={user_id}")
-			raise RuntimeError(f"Target language IDs required for translation encodes: task=encode_caption_task, media={media_id}, user={user_id}")
+			error_msg = f"Target language IDs required for translation encode: task=encode_caption_task, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 
 		if subtitle_type in (Encode.SubtitleType.HARDSUB, Encode.SubtitleType.SOFTSUB) and len(target_language_ids) != 1:
-			logger.error(f"HardSub and SoftSub require exactly one target language: task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}")
-			raise RuntimeError(f"HardSub and SoftSub require exactly one target language: task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}")
+			error_msg = f"HardSub and SoftSub require exactly one target language: task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 
 		translation_records = list(
 			Translation.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').filter(
@@ -143,8 +147,9 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			).order_by('target_language__language_name')
 		)
 		if len(translation_records) != len(target_language_ids):
-			logger.error(f"Translation not found for one or more languages: task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id},user={user_id}")
-			raise RuntimeError(f"Translation not found for one or more languages: task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}")
+			error_msg = f"Translation not found for one or more languages: task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 
 		if subtitle_type == Encode.SubtitleType.MULTISUB or len(translation_records) > 1:
 			translations = translation_records
@@ -239,8 +244,9 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 					logger.info(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 					encoded_abs_path = encodes_ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
 				else:
-					logger.error(f"Invalid subtitle type: task=encode_caption_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
-					raise RuntimeError(f"Invalid subtitle type: task=encode_caption_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
+					error_msg = f"Invalid subtitle type: task=encode_caption_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
+					logger.error(error_msg)
+					raise RuntimeError(error_msg)
 
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
@@ -291,8 +297,9 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				encode.save(update_fields=['encode_file'])
 			logger.debug(f"Encode file reference saved in database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
 		except Exception as e:
-			logger.exception(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'") from e
+			error_msg = f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error_msg)
+			raise RuntimeError(error_msg) from e
 		
 		# TODO: Add video metadata validation
 		# Validate the encoded video file
@@ -614,11 +621,13 @@ def calculate_checksum_task(self, encode_id):
 		if os.path.exists(encode.encode_file.path):
 			encode_file = encode.encode_file.path
 		else:
-			logger.error(f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, media={media_id}, user={user_id}")
-			raise ValueError(f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, media={media_id}, user={user_id}")
+			error_msg = f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise ValueError(error_msg)
 	else:
-		logger.error(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
-		raise ValueError(f"No encode file found: encode={encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}")
+		error_msg = f"No encode file found: encode={encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise ValueError(error_msg)
 
 	logger.debug(f"Calculating SHA256 checksum: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}")
 	try:
@@ -633,8 +642,9 @@ def calculate_checksum_task(self, encode_id):
 			logger.debug(f"Encode checksum updated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, media={media_id}, user={user_id}")
 			return checksum
 		else:
-			logger.error(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}")
-			raise Exception(f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}")
+			error_msg = f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise Exception(error_msg)
 	except Exception as e:
 		logger.exception(f"Error calculating checksum: encode{encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}, error='{e}'")
 		encode.status = Encode.Status.FAILED
@@ -672,8 +682,9 @@ def cleanup_encode_temp_files_task(self):
 			logger.error(f"Temporary encode folder not found: task=cleanup_encode_temp_files_task, path={encode_temp_path}")
 			# raise RuntimeError(f"Temporary encode folder not found: task=cleanup_encode_temp_files_task, path={encode_temp_path}")
 	except Exception as e:
-		logger.exception(f"Error cleaning up encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, error='{e}'")
-		raise RuntimeError(f"Error cleaning up encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, error='{e}'") from e
+		error_msg = f"Error cleaning up encode temp files: task=cleanup_encode_temp_files_task, path={encode_temp_path}, error='{e}'"
+		logger.exception(error_msg)
+		raise RuntimeError(error_msg) from e
 	
 	logger.info(f"Cleanup of encode temp files completed: task=cleanup_encode_temp_files_task, path={encode_temp_path}")
 	return None
