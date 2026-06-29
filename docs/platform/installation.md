@@ -188,12 +188,12 @@ The Python binary is at `/usr/bin/python3`, so Pip packages are installed right 
 sudo ln -s /usr/bin/python3 /usr/bin/python
 ```
 
-2. Install project Pip packages, as the `django` user.
+2. Install project Pip packages, as the `django` user. But first, create a tmp directory in the `django` user folder. This is to ensure there is enough space for temp files during Pip installations.
 
 ```bash
+mkdir -p ~/tmp
 cd /home/django/pollydub/
-
-pip install -r requirements.txt
+TMPDIR=$HOME/tmp pip install -r requirements.txt
 ```
 
 ## Prepare Django Project
@@ -203,7 +203,7 @@ Assuming the system services Redis, PostgreSQL, and Celery are already setup...
 1. Migrate database.
 
 ```bash
-cd /home/django/pollydub.com/src
+cd /home/django/pollydub/src
 
 python manage.py makemigrations
 python manage.py migrate
@@ -215,16 +215,16 @@ python manage.py migrate
 python manage.py collectstatic
 ```
 
-3. Create the first hard-to-guess admin user for Django. Choose an email and password that is hard to guess. The default password length is 10.
-
-```bash
-python manage.py createsuperuser
-```
-
-4. Create cache tables for Redis.
+3. Create the cache tables for Redis.
 
 ```bash
 python manage.py createcachetable
+```
+
+4. Create the first hard-to-guess admin user for Django. Choose an email and password that is hard to guess. The default minimum password length is 10.
+
+```bash
+python manage.py createsuperuser
 ```
 
 5. Load the database with system defaults. These are loaded ONCE at the initial system setup.

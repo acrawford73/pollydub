@@ -25,41 +25,41 @@ wget -O pytorch_model_small_en.bin https://huggingface.co/openai/whisper-small.e
 # large-v3-turbo pytorch file is not available on Hugging Face
 # wget -O pytorch_model_turbo.bin https://huggingface.co/openai/whisper-large-v3-turbo/resolve/main/pytorch_model.bin
 
-mkdir -p /home/ubuntu/whisper_models/tiny
-mv tiny.pt /home/ubuntu/whisper_models/tiny/
-mv pytorch_model_tiny.bin /home/ubuntu/whisper_models/tiny/
+mkdir -p /home/django/whisper_models/tiny
+mv tiny.pt /home/django/whisper_models/tiny/
+mv pytorch_model_tiny.bin /home/django/whisper_models/tiny/
 
-mkdir -p /home/ubuntu/whisper_models/tiny_en
-mv tiny.en.pt /home/ubuntu/whisper_models/tiny_en/
-mv pytorch_model_tiny_en.bin /home/ubuntu/whisper_models/tiny_en/
+mkdir -p /home/django/whisper_models/tiny_en
+mv tiny.en.pt /home/django/whisper_models/tiny_en/
+mv pytorch_model_tiny_en.bin /home/django/whisper_models/tiny_en/
 
-mkdir -p /home/ubuntu/whisper_models/base
-mv base.pt /home/ubuntu/whisper_models/base/
-mv pytorch_model_base.bin /home/ubuntu/whisper_models/base/
+mkdir -p /home/django/whisper_models/base
+mv base.pt /home/django/whisper_models/base/
+mv pytorch_model_base.bin /home/django/whisper_models/base/
 
-mkdir -p /home/ubuntu/whisper_models/base_en
-mv base.en.pt /home/ubuntu/whisper_models/base_en/
-mv pytorch_model_base_en.bin /home/ubuntu/whisper_models/base_en/
+mkdir -p /home/django/whisper_models/base_en
+mv base.en.pt /home/django/whisper_models/base_en/
+mv pytorch_model_base_en.bin /home/django/whisper_models/base_en/
 
-mkdir -p /home/ubuntu/whisper_models/small
-mv small.pt /home/ubuntu/whisper_models/small/
-mv pytorch_model_small.bin /home/ubuntu/whisper_models/small/
+mkdir -p /home/django/whisper_models/small
+mv small.pt /home/django/whisper_models/small/
+mv pytorch_model_small.bin /home/django/whisper_models/small/
 
-mkdir -p /home/ubuntu/whisper_models/small_en
-mv small.en.pt /home/ubuntu/whisper_models/small_en/
-mv pytorch_model_small_en.bin /home/ubuntu/whisper_models/small_en/
+mkdir -p /home/django/whisper_models/small_en
+mv small.en.pt /home/django/whisper_models/small_en/
+mv pytorch_model_small_en.bin /home/django/whisper_models/small_en/
 
-# mkdir -p /home/ubuntu/whisper_models/medium
-# mv medium.pt /home/ubuntu/whisper_models/medium/
-# mv pytorch_model_medium.bin /home/ubuntu/whisper_models/medium/
+# mkdir -p /home/django/whisper_models/medium
+# mv medium.pt /home/django/whisper_models/medium/
+# mv pytorch_model_medium.bin /home/django/whisper_models/medium/
 
-# mkdir -p /home/ubuntu/whisper_models/medium_en
-# mv medium.en.pt /home/ubuntu/whisper_models/medium_en/
-# mv pytorch_model_medium_en.bin /home/ubuntu/whisper_models/medium_en/
+# mkdir -p /home/django/whisper_models/medium_en
+# mv medium.en.pt /home/django/whisper_models/medium_en/
+# mv pytorch_model_medium_en.bin /home/django/whisper_models/medium_en/
 
-# mkdir -p /home/ubuntu/whisper_models/large
-# mv large.pt /home/ubuntu/whisper_models/large/
-# mv pytorch_model_large.bin /home/ubuntu/whisper_models/large/
+# mkdir -p /home/django/whisper_models/large
+# mv large.pt /home/django/whisper_models/large/
+# mv pytorch_model_large.bin /home/django/whisper_models/large/
 
-# mkdir -p /home/ubuntu/whisper_models/turbo
-# mv turbo.pt /home/ubuntu/whisper_models/turbo/
+# mkdir -p /home/django/whisper_models/turbo
+# mv turbo.pt /home/django/whisper_models/turbo/

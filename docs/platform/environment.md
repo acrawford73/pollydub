@@ -115,8 +115,8 @@ export HF_HUB_DISABLE_TELEMETRY=1
 export DO_NOT_TRACK=1
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
-export HF_HOME=/home/ubuntu/.cache/huggingface
-export HF_TOKEN_PATH=/home/ubuntu/.cache/huggingface/token
+export HF_HOME=/home/django/.cache/huggingface
+export HF_TOKEN_PATH=/home/django/.cache/huggingface/token
 
 export OMP_NUM_THREADS=4
 export MKL_NUM_THREADS=4

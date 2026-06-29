@@ -8,14 +8,14 @@ Type=simple
 Restart=on-failure
 RestartSec=10
 
-User=ubuntu
-Group=ubuntu
+User=django
+Group=django
 
 EnvironmentFile=/etc/default/celery
 Environment="DJANGO_SETTINGS_MODULE=pollydub.settings"
-WorkingDirectory=/home/ubuntu/pollydub/src
+WorkingDirectory=/home/django/pollydub/src
 
-ExecStart=/home/ubuntu/pollydub/bin/celery -A pollydub beat \
+ExecStart=/home/django/pollydub/bin/celery -A pollydub beat \
 	--loglevel=${CELERYBEAT_LOG_LEVEL} \
 	--logfile=${CELERYBEAT_LOG_FILE} \
 	--pidfile=${CELERYBEAT_PID_FILE}

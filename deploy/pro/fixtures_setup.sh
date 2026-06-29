@@ -11,10 +11,9 @@
 
 python manage.py loaddata core/fixtures/core/loggerconfig.json
 
-python manage.py loaddata downloads/fixtures/downloads/platform.json
+python manage.py loaddata custom_auth/fixtures/custom_auth/suspensionreason.json
 
-python manage.py loaddata dubs/fixtures/dubs/voice.json
-python manage.py loaddata dubs/fixtures/dubs/dubtype.json
+python manage.py loaddata downloads/fixtures/downloads/platform.json
 
 python manage.py loaddata encodes/fixtures/encodes/encodeprofile.json
 
@@ -22,10 +21,13 @@ python manage.py loaddata files/fixtures/files/mediastatus.json
 python manage.py loaddata files/fixtures/files/mediaformat.json
 python manage.py loaddata files/fixtures/files/contenttype.json
 
-python manage.py loaddata languages/fixtures/languages/font.json
 python manage.py loaddata languages/fixtures/languages/fontstyle.json
-python manage.py loaddata languages/fixtures/languages/fontmap.json
+python manage.py loaddata languages/fixtures/languages/font.json
+#python manage.py loaddata languages/fixtures/languages/fontmap.json
 python manage.py loaddata languages/fixtures/languages/language.json
+
+python manage.py loaddata dubs/fixtures/dubs/voice.json
+python manage.py loaddata dubs/fixtures/dubs/dubtype.json
 
 python manage.py loaddata transcriptions/fixtures/transcriptions/alignmentmodel.json
 

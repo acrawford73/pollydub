@@ -16,7 +16,7 @@ CELERYD_NODES="worker"
 #CELERYD_NODES=10
 
 # Absolute or relative path to the 'celery' command:
-CELERY_BIN="/home/ubuntu/pollydub/bin/celery"
+CELERY_BIN="/home/django/pollydub/bin/celery"
 
 # How to call manage.py
 CELERYD_MULTI="multi"
@@ -28,7 +28,7 @@ CELERY_APP="pollydub"
 #CELERY_APP="proj.tasks:app"
 
 # Where to chdir at start.
-CELERYD_CHDIR="/home/ubuntu/pollydub/src"
+CELERYD_CHDIR="/home/django/pollydub/src"
 
 # Extra command-line arguments to the worker
 # concurrency = # of CPU cores
@@ -40,13 +40,13 @@ CELERYD_OPTS="--time-limit=300 --concurrency=4"
 # %n will be replaced with the first part of the nodename.
 CELERYD_LOG_LEVEL="INFO"
 CELERYD_LOG_FILE="/var/log/celery/%n%I.log"
-CELERYD_PID_FILE="/home/ubuntu/pollydub/pids/%n%I.pid"
+CELERYD_PID_FILE="/home/django/pollydub/pids/%n%I.pid"
 
 # Workers should run as an unprivileged user.
 #   You need to create this user manually (or you can choose
 #   a user/group combination that already exists (e.g., nobody).
-CELERYD_USER="ubuntu"
-CELERYD_GROUP="ubuntu"
+CELERYD_USER="django"
+CELERYD_GROUP="django"
 
 # If enabled pid and log directories will be created if missing,
 # and owned by the userid/group configured.
@@ -57,12 +57,12 @@ CELERYD_GROUP="ubuntu"
 # You may add these options for Celery Beat
 CELERYBEAT_LOG_LEVEL="INFO"
 CELERYBEAT_LOG_FILE="/var/log/celery/celerybeat.log"
-CELERYBEAT_PID_FILE="/home/ubuntu/pollydub/pids/beat.pid"
+CELERYBEAT_PID_FILE="/home/django/pollydub/pids/beat.pid"
 
 # Flower
 FLOWER_LOG_LEVEL="INFO"
 FLOWER_LOG_FILE="/var/log/celery/flower_%n%I.log"
-FLOWER_PID_FILE="/home/ubuntu/pollydub/pids/flower_%n.pid"
+FLOWER_PID_FILE="/home/django/pollydub/pids/flower_%n.pid"
 
 # Redis broker URL (needed by flower)
 REDIS_BROKER="redis://127.0.0.1:6379/0"

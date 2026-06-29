@@ -90,8 +90,8 @@ Otherwise, you accidentally create: (assuming `celery worker --concurrency=8`)
 For a Django/Celery video localization pipeline, a common production setup is:
 
 ```ini
-ARGOS_INTER_THREADS=1
-ARGOS_INTRA_THREADS=2-4
+export ARGOS_INTER_THREADS=1
+export ARGOS_INTRA_THREADS=2-4
 ```
 Then let Celery scale horizontally by running multiple translation jobs. That usually gives better overall throughput than allowing each translation to consume all available CPU cores.
 

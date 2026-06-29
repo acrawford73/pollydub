@@ -394,7 +394,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	# }
 
 	### Further additions must be added manually:
-	# /home/ubuntu/pollydub/lib/python3.11/site-packages/whisperx/alignment.py
+	# /home/django/pollydub/lib/python3.11/site-packages/whisperx/alignment.py
 	# 	"bg": "infinitejoy/wav2vec2-large-xls-r-300m-bulgarian",
 	#	"lt": "infinitejoy/wav2vec2-large-xls-r-300m-lithuanian",
 	#	"pb": "lgris/wav2vec2-large-xlsr-open-brazilian-portuguese-v2", # Whisper doesn't transcribe PB, only PT

@@ -5,12 +5,12 @@
 ```bash
 #!/bin/bash
 DB_NAME="pollydub"
-DB_USER="django"
+DB_USER="pollydub"
 BACKUP_DIR="/home/django/backups"
 TIMESTAMP=$(date +"%Y%m%d%H%M")
 
 export PGPASSFILE=/home/django/.pgpass
-export PGDATA=/var/lib/postgresql/14/main
+export PGDATA=/var/lib/postgresql/15/main
 
 # Dump the database with pg_dump and compress the output
 pg_dump -U $DB_USER $DB_NAME -F c -b | gzip > "$BACKUP_DIR/${DB_NAME}_${TIMESTAMP}.sql.gz"

@@ -27,7 +27,7 @@ Kokoro trained voice models can be pre-downloaded from HuggingFace. [Kokoro-82M]
 
 ### All languages
 
-Install the Python dev and `espeak-ng` packages.
+Install the Python3-dev and `espeak-ng` packages.
 
 ```bash
 sudo apt update
@@ -35,9 +35,10 @@ sudo apt install build-essential cmake python3-dev python3.11-dev
 sudo apt install espeak-ng
 ```
 
-Inside the Django environment, install Kokoro and Misaki. Torch (CPU only) must already be installed.
+Inside the Django environment, install Kokoro and Misaki. Torch (CPU only) must already be installed. Kokoro will be compiled during installation.
 
 ```bash
+pip install --upgrade pip setuptools wheel cython
 pip install kokoro soundfile
 pip install misaki[en]
 pip install misaki[zh]
@@ -45,10 +46,9 @@ pip install misaki[zh]
 
 ### Japanese requires additional packages and dictionary
 
-Install these packages for Japanese dubs.
+Install this package for Japanese dubs.
 
 ```bash
-pip install --upgrade pip setuptools wheel cython
 pip install misaki[ja]
 ```
 
@@ -58,7 +58,6 @@ Download UniDic-Lite or UniDic dictionary for Fugashi. UniDic-List is ~90MB, and
 
 ```bash
 pip install fugashi[unidic-lite]
-python -m unidic download
 ```
 
 - Production

@@ -96,24 +96,24 @@ ct2-transformers-converter --model ~/models/whisper/whisper-base --output_dir ~/
 Verify the converted directories exist, run `ls -lh`. Output:
 
 ```bash
-drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 20:13 whisper-base
-drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 20:27 whisper-base-ct2
-drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 20:15 whisper-base.en
-drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 20:16 whisper-base.en-ct2
-drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 20:22 whisper-small
-drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 20:22 whisper-small-ct2
-drwxrwxr-x 3 ubuntu ubuntu 4.0K Dec 16 20:21 whisper-small.en
-drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec 16 20:22 whisper-small.en-ct2
+drwxrwxr-x 3 django django 4.0K Dec 16 20:13 whisper-base
+drwxrwxr-x 2 django django 4.0K Dec 16 20:27 whisper-base-ct2
+drwxrwxr-x 3 django django 4.0K Dec 16 20:15 whisper-base.en
+drwxrwxr-x 2 django django 4.0K Dec 16 20:16 whisper-base.en-ct2
+drwxrwxr-x 3 django django 4.0K Dec 16 20:22 whisper-small
+drwxrwxr-x 2 django django 4.0K Dec 16 20:22 whisper-small-ct2
+drwxrwxr-x 3 django django 4.0K Dec 16 20:21 whisper-small.en
+drwxrwxr-x 2 django django 4.0K Dec 16 20:22 whisper-small.en-ct2
 ```
 
 Check the contents of the directories: `ls -lh whisper-base-ct2`. Output:
 
 ```bash
--rw-rw-r-- 1 ubuntu ubuntu 2.3K Dec 16 20:14 config.json
--rw-rw-r-- 1 ubuntu ubuntu  73M Dec 16 20:14 model.bin
--rw-rw-r-- 1 ubuntu ubuntu 181K Dec 16 20:14 preprocessor_config.json
--rw-rw-r-- 1 ubuntu ubuntu 2.4M Dec 16 20:14 tokenizer.json
--rw-rw-r-- 1 ubuntu ubuntu 1.1M Dec 16 20:14 vocabulary.json
+-rw-rw-r-- 1 django django 2.3K Dec 16 20:14 config.json
+-rw-rw-r-- 1 django django  73M Dec 16 20:14 model.bin
+-rw-rw-r-- 1 django django 181K Dec 16 20:14 preprocessor_config.json
+-rw-rw-r-- 1 django django 2.4M Dec 16 20:14 tokenizer.json
+-rw-rw-r-- 1 django django 1.1M Dec 16 20:14 vocabulary.json
 ```
 
 ## Translation Models
@@ -129,14 +129,14 @@ Based on the translation pairs that will be used, copy all the Argos Translate m
 For example:
 
 ```bash
--rw-r--r-- 1 ubuntu ubuntu  83M Apr  8 06:14 translate-de_en-1_0.argosmodel
--rw-r--r-- 1 ubuntu ubuntu  84M Apr  8 06:14 translate-en_de-1_0.argosmodel
--rw-r--r-- 1 ubuntu ubuntu  84M Apr  8 06:14 translate-en_es-1_0.argosmodel
--rw-r--r-- 1 ubuntu ubuntu  63M Apr  8 06:14 translate-en_fr-1_9.argosmodel
--rw-r--r-- 1 ubuntu ubuntu  84M Apr  8 06:14 translate-en_it-1_0.argosmodel
--rw-r--r-- 1 ubuntu ubuntu 115M Apr  8 06:14 translate-en_ja-1_1.argosmodel
--rw-r--r-- 1 ubuntu ubuntu 272M Apr  8 06:14 translate-es_en-1_9.argosmodel
--rw-r--r-- 1 ubuntu ubuntu  64M Apr  8 06:14 translate-fr_en-1_9.argosmodel
+-rw-r--r-- 1 django django  83M Apr  8 06:14 translate-de_en-1_0.argosmodel
+-rw-r--r-- 1 django django  84M Apr  8 06:14 translate-en_de-1_0.argosmodel
+-rw-r--r-- 1 django django  84M Apr  8 06:14 translate-en_es-1_0.argosmodel
+-rw-r--r-- 1 django django  63M Apr  8 06:14 translate-en_fr-1_9.argosmodel
+-rw-r--r-- 1 django django  84M Apr  8 06:14 translate-en_it-1_0.argosmodel
+-rw-r--r-- 1 django django 115M Apr  8 06:14 translate-en_ja-1_1.argosmodel
+-rw-r--r-- 1 django django 272M Apr  8 06:14 translate-es_en-1_9.argosmodel
+-rw-r--r-- 1 django django  64M Apr  8 06:14 translate-fr_en-1_9.argosmodel
 ...
 ```
 
@@ -147,8 +147,8 @@ Set environment variables to force transformers & huggingface hub into offline m
 ```bash
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
-export HF_HOME=/home/ubuntu/.cache/huggingface
-export HF_TOKEN_PATH=/home/ubuntu/.cache/huggingface/token
+export HF_HOME=/home/django/.cache/huggingface
+export HF_TOKEN_PATH=/home/django/.cache/huggingface/token
 export HF_HUB_DISABLE_TELEMETRY=1
 export DO_NOT_TRACK=1
 

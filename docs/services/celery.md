@@ -69,11 +69,11 @@ The expected status output:
      Memory: 816.7M
         CPU: 9.337s
      CGroup: /system.slice/celery.service
-             ├─415990 /home/ubuntu/pollydub/bin/python /home/ubuntu/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/ubuntu/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
-             ├─416019 /home/ubuntu/pollydub/bin/python /home/ubuntu/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/ubuntu/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
-             ├─416020 /home/ubuntu/pollydub/bin/python /home/ubuntu/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/ubuntu/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
-             ├─416021 /home/ubuntu/pollydub/bin/python /home/ubuntu/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/ubuntu/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
-             └─416022 /home/ubuntu/pollydub/bin/python /home/ubuntu/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/ubuntu/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
+             ├─415990 /home/django/pollydub/bin/python /home/django/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/django/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
+             ├─416019 /home/django/pollydub/bin/python /home/django/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/django/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
+             ├─416020 /home/django/pollydub/bin/python /home/django/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/django/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
+             ├─416021 /home/django/pollydub/bin/python /home/django/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/django/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
+             └─416022 /home/django/pollydub/bin/python /home/django/pollydub/bin/celery -A pollydub worker -c 1 --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/home/django/pollydub/pids/%n%I.pid --time-limit=1800 --concurrency=4 --events
 
 May 03 22:22:30 pollydubdev celery[415990]:   . core.tasks.cleanup_task_results
 May 03 22:22:30 pollydubdev celery[415990]:   . core.tasks.clear_sessions
@@ -111,7 +111,7 @@ The expected status output:
      Memory: 388.8M
         CPU: 7.181s
      CGroup: /system.slice/celerybeat.service
-             └─416082 /home/ubuntu/pollydub/bin/python /home/ubuntu/pollydub/bin/celery -A pollydub beat --loglevel=INFO --logfile=/var/log/celery/celerybeat.log --pidfile=/home/ubuntu/pollydub/pids/beat.pid
+             └─416082 /home/django/pollydub/bin/python /home/django/pollydub/bin/celery -A pollydub beat --loglevel=INFO --logfile=/var/log/celery/celerybeat.log --pidfile=/home/django/pollydub/pids/beat.pid
 
 May 03 22:24:15 pollydubdev systemd[1]: Started Celery Beat Service.
 ```
@@ -140,7 +140,7 @@ The expected status output:
      Memory: 424.5M
         CPU: 7.813s
      CGroup: /system.slice/flower.service
-             └─416149 /home/ubuntu/pollydub/bin/python /home/ubuntu/pollydub/bin/celery -A pollydub --broker=redis://127.0.0.1:6379/0 --result-backend=reedis://127.0.0.1:6379/1 flower --pidfile=/home/ubuntu/pollydub/pids/flower_%n.pid --loglevel=INFO --logfile=/var/log/celery/flower_%n%I.log --address=127.0.0.1 --port=5555
+             └─416149 /home/django/pollydub/bin/python /home/django/pollydub/bin/celery -A pollydub --broker=redis://127.0.0.1:6379/0 --result-backend=reedis://127.0.0.1:6379/1 flower --pidfile=/home/django/pollydub/pids/flower_%n.pid --loglevel=INFO --logfile=/var/log/celery/flower_%n%I.log --address=127.0.0.1 --port=5555
 
 May 03 22:24:51 pollydubdev systemd[1]: Started Flower Celery Monitoring.
 ```
