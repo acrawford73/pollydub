@@ -184,4 +184,4 @@ class DubMap(models.Model):
 			Index(fields=['language', 'engine', 'model', 'voice']),
 		]
 	def __str__(self):
-		return f"{self.language.language_name} ({self.language.language_code.upper()}) - {self.engine} - {self.model} - {self.voice.voice_name}"
+		return f"{self.language.language_name} ({self.language.language_code.upper()}) - {self.engine.name}"
