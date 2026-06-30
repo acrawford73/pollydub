@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Dub, Voice, DubType
+from .models import Dub, Voice, DubType, DubEngine, DubMap
 
 
 @admin.register(Dub)
@@ -30,3 +30,21 @@ class DubTypeAdmin(admin.ModelAdmin):
 	list_filter = ['name']
 	class Meta:
 		model = DubType
+
+
+@admin.register(DubEngine)
+class DubEngineAdmin(admin.ModelAdmin):
+	list_display = ['name', 'description', 'enabled']
+	search_fields = ['name']
+	list_filter = ['enabled']
+	class Meta:
+		model = DubEngine
+
+
+@admin.register(DubMap)
+class DubMapAdmin(admin.ModelAdmin):
+	list_display = ['language', 'engine', 'model', 'voice', 'enabled']
+	search_fields = ['language', 'engine', 'model', 'voice']
+	list_filter = ['language', 'enabled', 'support_ssml', 'support_cloning', 'gpu_required']
+	class Meta:
+		model = DubMap

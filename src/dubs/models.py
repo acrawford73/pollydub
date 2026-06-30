@@ -150,3 +150,39 @@ class DubPlaylist(models.Model):
 	def __str__(self):
 		return f"{self.idx}, {self.start_time}, {self.dub_file}"
 
+
+class DubEngine(models.Model):
+	""" Model for storing TTS engines. """
+	name = models.CharField(max_length=50, default='', null=False, blank=False)
+	description = models.TextField(default='', null=True, blank=True)
+	enabled = models.BooleanField(default=True, null=False, blank=False)
+
+	class Meta:
+		ordering = ['name']
+	def __str__(self):
+		return self.name
+
+
+class DubMap(models.Model):
+	"""
+	Model for storing language to TTS engine, model, and voice mappings.
+	Allows for supporting multiple TTS engines.
+	"""
+	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='dub_map_languages')
+	engine = models.ForeignKey(DubEngine, on_delete=models.PROTECT, related_name='dub_map_engines')
+	model = models.CharField(max_length=50, default='', null=False, blank=False)
+	voice = models.CharField(max_length=50, default='', null=False, blank=False)
+	sample_rate = models.IntegerField(default=0, null=False, blank=False)
+	max_chars = models.IntegerField(default=0, null=False, blank=False)
+	support_ssml = models.BooleanField(default=False, null=False, blank=False)
+	support_cloning = models.BooleanField(default=False, null=False, blank=False)
+	gpu_required = models.BooleanField(default=False, null=False, blank=False)
+	enabled = models.BooleanField(default=True, null=False, blank=False)
+	
+	class Meta:
+		ordering = ['language', 'engine', 'model', 'voice']
+		indexes = [
+			Index(fields=['language', 'engine', 'model', 'voice']),
+		]
+	def __str__(self):
+		return f"{self.language.language_name} ({self.language.language_code.upper()}) - {self.engine} - {self.model} - {self.voice.voice_name}"

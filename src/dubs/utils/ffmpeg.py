@@ -190,13 +190,13 @@ def dub_track(media_id, user_id, dub_id):
 
 
 # ------------------------------------------------------------
-# Preview dubbed audio MP3 file from the DubPlaylist.
+# Dubbed audio files from the DubPlaylist.
 # ------------------------------------------------------------
 
 def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
-	Generates the dub audio file from the dub playlist.
-	Returns: dub_path
+	Generates the dub audio files from the dub playlist.
+	Returns: dub_path, dub_path_preview
 	"""
 	# Make sure the dub record exists
 	try:
@@ -335,6 +335,72 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 	return dub_wav_path
 
 
+# Deprecated
+def create_dub_audio_file(media_id, user_id, target_language_code, dub_files_temp, voice_name_kokoro):
+	"""
+	Generates the dub audio file the three dubbing methods.
+	This function saves the dub audio file to the user's audio folder.
+	Returns: dub_path
+	"""
+	# Get the original bit rate from the media file metadata
+	# Media metadata needs to be updated to include video and audio bitrates separately
+	# audio_bitrate = int(metadata.get('bit_rate', 0))
+	# if audio_bitrate < 64000:
+	# 	logger.warning(f"Audio bitrate is too low for dubbing: bitrate={audio_bitrate}, media={media_id}, user={user_id}")
+
+	dub_dir_temp = Path(dub_files_temp)
+	wav_files = sorted(dub_dir_temp.glob('*.wav'), key=lambda p: int(p.stem))
+	if not wav_files:
+		error = f"No dub wav files found: path={dub_dir_temp}, media={media_id}, user={user_id}"
+		logger.error(error)
+		raise RuntimeError(error)
+
+	# Final location of the generated dub audio wav file
+	# dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs'
+	dub_dir = dub_dir_temp
+	dub_dir.mkdir(parents=True, exist_ok=True)
+
+	dub_file = f"{media_id}_{target_language_code}_{voice_name_kokoro}.aac"
+	dub_path = dub_dir / f"{dub_file}"
+	concat_list_path = None
+
+	try:
+		with tempfile.NamedTemporaryFile(
+			mode='w',
+			suffix='.txt',
+			dir=dub_dir_temp,
+			delete=False,
+		) as concat_file:
+			concat_list_path = Path(concat_file.name)
+			for wav_path in wav_files:
+				path = wav_path.resolve().as_posix()
+				concat_file.write(f"file '{path}'\n")
+
+		cmd = [
+			settings.FFMPEG_BIN, '-y',
+			'-f', 'concat', '-safe', '0',
+			'-i', str(concat_list_path),
+			'-c:a', 'aac', 
+			'-b:a', '128k', 
+			'-af', 'loudnorm',
+			'-threads', str(settings.FFMPEG_THREADS),
+			str(dub_path),
+		]
+	
+		run_cmd(cmd)
+	
+		return str(dub_path)
+	
+	except RuntimeError as e:
+		error = f"Failed to create dub audio file: path={dub_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error)
+		raise RuntimeError(error) from e
+	finally:
+		if concat_list_path is not None and concat_list_path.exists():
+			concat_list_path.unlink(missing_ok=True)
+
+
+# Deprecated
 def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_files_temp, voice_name_kokoro):
 	"""
 	Generates the preview dub audio file for media_detail > dubs page.
@@ -380,7 +446,9 @@ def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_f
 			'-f', 'concat', '-safe', '0',
 			'-i', str(concat_list_path),
 			'-c:a', 'libmp3lame', 
-			'-b:a', '128k', 
+			'-b:a', '128k',
+			'-af', 'loudnorm',
+			'-threads', str(settings.FFMPEG_THREADS),
 			str(dub_path_preview),
 		]
 	
@@ -397,9 +465,8 @@ def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_f
 			concat_list_path.unlink(missing_ok=True)
 
 
-
-# Deprecated: only saving dub preview MP3 file during a dub_task.
-def create_dub_audio_files(media_id, user_id, target_language_code, dub_dir_temp, metadata, voice_name_kokoro):
+# Deprecated
+def create_dub_audio_files(media_id, user_id, target_language_code, dub_dir_temp, voice_name_kokoro):
 	"""
 	Generates the dub audio file used for inserting into the original video.
 	Matches the original audio bitrate from the media file metadata.
@@ -424,7 +491,7 @@ def create_dub_audio_files(media_id, user_id, target_language_code, dub_dir_temp
 	dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs'
 	dub_dir.mkdir(parents=True, exist_ok=True)
 
-	dub_file = f"{media_id}_{target_language_code}_{voice_name_kokoro}.wav"
+	dub_file = f"{media_id}_{target_language_code}_{voice_name_kokoro}.aac"
 	dub_file_preview = f"{media_id}_{target_language_code}_{voice_name_kokoro}.mp3"
 
 	dub_path = dub_dir / f"{dub_file}"
@@ -444,21 +511,27 @@ def create_dub_audio_files(media_id, user_id, target_language_code, dub_dir_temp
 				path = wav_path.resolve().as_posix()
 				concat_file.write(f"file '{path}'\n")
 
+		# Dub MP3 Preview
 		cmd = [
 			settings.FFMPEG_BIN, '-y',
 			'-f', 'concat', '-safe', '0',
 			'-i', str(concat_list_path),
 			'-c:a', 'libmp3lame', 
 			'-b:a', '128k', 
+			'-af', 'loudnorm',
+			'-threads', str(settings.FFMPEG_THREADS),
 			str(dub_path_preview),
 		]
 		run_cmd(cmd)
 
+		# Dub AAC
 		cmd = [
 			settings.FFMPEG_BIN, '-y',
 			'-f', 'concat', '-safe', '0',
 			'-i', str(concat_list_path),
-			'-c:a', 'pcm_s16le', 
+			'-c:a', 'aac', 
+			'-b:a', '128k',
+			'-threads', str(settings.FFMPEG_THREADS),
 			str(dub_path),
 		]
 		run_cmd(cmd)
