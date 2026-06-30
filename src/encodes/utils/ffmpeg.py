@@ -61,6 +61,7 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 
 	font_name = f"{language_font} {font_style}".strip() if font_style else language_font
 
+	# BackColour=&H80000000 is 50% transparent black (ASS format &HAABBGGRR).
 	filter_expr = (
 		"subtitles="
 		f"'{srt_path_escaped}':"
@@ -69,9 +70,9 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		f"'FontName={font_name},"
 		f"FontSize={font_size},"
 		"PrimaryColour=&H00FFFFFF,"
-		"OutlineColour=&H00000000,"
-		"BorderStyle=1,"
-		"Outline=1,"
+		"BackColour=&H80000000,"
+		"BorderStyle=4,"
+		"Outline=0,"
 		"Shadow=0,"
 		"Alignment=2'"
 	)

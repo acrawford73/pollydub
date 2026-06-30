@@ -26,6 +26,8 @@ python manage.py loaddata languages/fixtures/languages/font.json
 #python manage.py loaddata languages/fixtures/languages/fontmap.json
 python manage.py loaddata languages/fixtures/languages/language.json
 
+python manage.py loaddata dubs/fixtures/dubs/dubengine.json
+python manage.py loaddata dubs/fixtures/dubs/dubmap.json
 python manage.py loaddata dubs/fixtures/dubs/voice.json
 python manage.py loaddata dubs/fixtures/dubs/dubtype.json
 
