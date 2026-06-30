@@ -90,7 +90,7 @@ class BaseTaskWithRetry(Task):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_ids):
+def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_ids=None):
 	"""
 	Add Transcribed or Translated Subtitles into the video stream.
 	Returns the new Encode record id.

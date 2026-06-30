@@ -77,6 +77,11 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		"Alignment=2'"
 	)
 
+		# No box around the subtitles
+		# "OutlineColour=&H00000000,"
+		# "BorderStyle=1,"
+		# "Outline=1,"
+
 	ffmpeg_threads = settings.FFMPEG_THREADS  # str
 
 	cmd = [
