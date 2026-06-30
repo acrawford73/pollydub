@@ -170,10 +170,9 @@ class DubMap(models.Model):
 	"""
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='dub_map_languages')
 	engine = models.ForeignKey(DubEngine, on_delete=models.PROTECT, related_name='dub_map_engines')
-	model = models.CharField(max_length=50, default='', null=False, blank=False)
-	voice = models.CharField(max_length=50, default='', null=False, blank=False)
-	sample_rate = models.IntegerField(default=0, null=False, blank=False)
-	max_chars = models.IntegerField(default=0, null=False, blank=False)
+	model = models.CharField(max_length=50, default='', null=True, blank=True)
+	voice = models.CharField(max_length=50, default='', null=True, blank=True)
+	sample_rate = models.IntegerField(default=24000, null=False, blank=False)
 	support_ssml = models.BooleanField(default=False, null=False, blank=False)
 	support_cloning = models.BooleanField(default=False, null=False, blank=False)
 	gpu_required = models.BooleanField(default=False, null=False, blank=False)
