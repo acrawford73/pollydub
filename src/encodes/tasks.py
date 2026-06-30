@@ -94,6 +94,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	"""
 	Add Transcribed or Translated Subtitles into the video stream.
 	Returns the new Encode record id.
+	Keep 'target_language_ids=None' for Transcription encodes.
 	"""
 	# Check that the media exists first
 	try:

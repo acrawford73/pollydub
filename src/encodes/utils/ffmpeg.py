@@ -74,6 +74,8 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		"BorderStyle=4,"
 		"Outline=0,"
 		"Shadow=0,"
+		"MarginL=10,"
+		"MarginR=10,"
 		"Alignment=2'"
 	)
 
