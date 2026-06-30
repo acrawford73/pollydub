@@ -1,8 +1,8 @@
 import os
 import json
-import subprocess
-import shlex
 import logging
+import shlex
+import subprocess
 from pathlib import Path
 
 from django.conf import settings
@@ -255,102 +255,7 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 # 3. 'Track' - insert dubbed audio into secondary audio program stream(s).
 # ------------------------------------------------------------
 
-
-# ! WORK IN PROGRESS !
-
-
-# these function take the dubbed audio already prepared - Dub.dub_file
-
-def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
-	""" Encode video with hardsub subtitles and dubbed audio. """
-
-	# not needed if consistently delivering a Path object.
-	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
-	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
-
-	src_path = source_path.resolve()
-	srt_path = srt_path.resolve()
-	output_path = output_path.resolve()
-	#
-
-	# should verified these before the function call.
-	if not src_path.exists():
-		raise RuntimeError(f"Original media file not found: {src_path}")
-
-	if not srt_path.exists():
-		raise RuntimeError(f"SRT file not found: {srt_path}")
-
-	# Use subtitles filter with UTF-8 encoding
-	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:
-	# Backslashes need to be escaped as \\, and the path should be in single quotes
-	srt_path_escaped = (str(srt_path).replace('\\', '\\\\').replace(':', '\\:'))
-
-	font_name = f"{language_font} {font_style}".strip() if font_style else language_font
-
-	filter_expr = (
-		"subtitles="
-		f"'{srt_path_escaped}':"
-		"charenc=UTF-8:"
-		"force_style="
-		f"'FontName={font_name},"
-		f"FontSize={font_size},"
-		"PrimaryColour=&HFFFFFF&,"
-		"OutlineColour=&H000000&,"
-		"BorderStyle=1,"
-		"Outline=1,"
-		"Shadow=0,"
-		"Alignment=2'"
-	)
-
-	ffmpeg_threads = settings.FFMPEG_THREADS  # str
-
-	cmd = [
-		settings.FFMPEG_BIN, 
-		'-y', 					# always overwrite output file
-		'-i', str(src_path),	# source original media file
-		'-vf', filter_expr, 	# video filter expression, with font info
-		'-c:a', 'copy', 		# copy audio stream
-		'-c:v', 'libx264', 		# encode video stream H.264
-		'-x264-params', f'threads={ffmpeg_threads}',	# number of threads to run
-		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
-		'-crf', '23', 			# constant rate factor (default)
-		str(output_path),		# output encode file path
-	]
-
-	# add the dubbed audio to the command
-	if dub_type == Dub.DubType.VOICEOVER:
-		dub_voiceover(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	elif dub_type == Dub.DubType.REPLACE:
-		dub_replace(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	elif dub_type == Dub.DubType.TRACKS:
-		dub_tracks(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	else:
-		error_msg = f"Invalid dub type: {dub_type}, dub={dub_id}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
-
-	try:
-		run_cmd(cmd)
-		logger.info(f"FFmpeg Hardsub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
-		return output_path
-	except RuntimeError as e:
-		error_msg = f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg) from e
-
-
-def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_name_native):
-	""" Encode video with softsub subtitles and dubbed audio. """
-
-	return None
-
-
-def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_playlist_inputs, src_media_path, srt_path, encode_path, subtitle_inputs):
-	""" Encode video with multiple subtitles and multiple dubbed audio streams. """
-
-	return None
-
+# ! WORK-IN-PROGRESS !
 
 # Encode video with Dubbed Audio, Voiceover
 
@@ -522,6 +427,99 @@ def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path
 	except RuntimeError as e:
 		logger.error(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'")
 		raise RuntimeError(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+
+# These functions take the dubbed audio already prepared - Dub.dub_file
+
+def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
+	""" Encode video with hardsub subtitles and dubbed audio. """
+
+	# not needed if consistently delivering a Path object.
+	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
+	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+
+	src_path = source_path.resolve()
+	srt_path = srt_path.resolve()
+	output_path = output_path.resolve()
+	#
+
+	# Verify these paths before the function call.
+	if not src_path.exists():
+		raise RuntimeError(f"Original media file not found: {src_path}")
+
+	if not srt_path.exists():
+		raise RuntimeError(f"SRT file not found: {srt_path}")
+
+	# Use subtitles filter with UTF-8 encoding
+	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:
+	# Backslashes need to be escaped as \\, and the path should be in single quotes
+	srt_path_escaped = (str(srt_path).replace('\\', '\\\\').replace(':', '\\:'))
+
+	font_name = f"{language_font} {font_style}".strip() if font_style else language_font
+
+	filter_expr = (
+		"subtitles="
+		f"'{srt_path_escaped}':"
+		"charenc=UTF-8:"
+		"force_style="
+		f"'FontName={font_name},"
+		f"FontSize={font_size},"
+		"PrimaryColour=&HFFFFFF&,"
+		"OutlineColour=&H000000&,"
+		"BorderStyle=1,"
+		"Outline=1,"
+		"Shadow=0,"
+		"Alignment=2'"
+	)
+
+	ffmpeg_threads = settings.FFMPEG_THREADS  # str
+
+	cmd = [
+		settings.FFMPEG_BIN, 
+		'-y', 					# always overwrite output file
+		'-i', str(src_path),	# source original media file
+		'-vf', filter_expr, 	# video filter expression, with font info
+		'-c:a', 'copy', 		# copy audio stream
+		'-c:v', 'libx264', 		# encode video stream H.264
+		'-x264-params', f'threads={ffmpeg_threads}',	# number of threads to run
+		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
+		'-crf', '23', 			# constant rate factor (default)
+		str(output_path),		# output encode file path
+	]
+
+	# add the dubbed audio to the command
+	if dub_type == Dub.DubType.VOICEOVER:
+		dub_voiceover(media_id, user_id, src_media_path, dub_playlist, encode_path)
+	elif dub_type == Dub.DubType.REPLACE:
+		dub_replace(media_id, user_id, src_media_path, dub_playlist, encode_path)
+	elif dub_type == Dub.DubType.TRACKS:
+		dub_tracks(media_id, user_id, src_media_path, dub_playlist, encode_path)
+	else:
+		error_msg = f"Invalid dub type: {dub_type}, dub={dub_id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	try:
+		run_cmd(cmd)
+		logger.info(f"FFmpeg Hardsub encoding successful: language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		return output_path
+	except RuntimeError as e:
+		error_msg = f"FFmpeg Hardsub encoding failed: from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
+
+
+def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_name_native):
+	""" Encode video with softsub subtitles and dubbed audio. """
+
+	return None
+
+
+def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_playlist_inputs, src_media_path, srt_path, encode_path, subtitle_inputs):
+	""" Encode video with multiple subtitles and multiple dubbed audio streams. """
+	# I don't know what's real anymore.
+	return None
 
 
 # Get Video Metadata from Encoded Video File

@@ -147,11 +147,37 @@ def extract_audio_to_wav(src_path, out_path, media_id, user_id): #, audio_snr):
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"Successfully extracted audio: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
+		logger.info(f"Successfully extracted audio to WAV: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
 		return out_path
 	except RuntimeError as e:
-		logger.error(f"Failed to extract audio: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Audio extraction failed: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		error_msg = f"Failed to extract audio to WAV: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
+
+
+def extract_audio_to_aac(src_path, out_path, media_id, user_id):
+	# Used for dubbing
+	cmd = [
+		settings.FFMPEG_BIN, "-y",
+		"-i", src_path,
+		"-vn",
+		"-ac", "1",
+		"-ar", "44100",
+		"-c:a", "aac",
+		"-b:a", "128k",
+		"-af", "loudnorm",
+		"-threads", str(settings.FFMPEG_THREADS),
+		out_path,
+	]
+
+	try:
+		run_cmd(cmd)
+		logger.info(f"Successfully extracted audio to AAC: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
+		return out_path
+	except RuntimeError as e:
+		error_msg = f"Failed to extract audio to AAC: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 def validate_video_file(file_path):

@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.core.cache import caches
 
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
-from custom_auth.owner import OwnerTemplateView, OwnerFormView
+from custom_auth.owner import OwnerTemplateView, OwnerFormView, OwnerView
 
 from celery import chain
 from .tasks import encode_caption_task, encode_caption_dub_task, calculate_checksum_task
@@ -37,7 +37,7 @@ logger = logging.getLogger('encodes')
 
 # Transcription: Subtitles only
 
-class EncodeQueueTranscriptionHardSubView(LoginRequiredMixin, View):
+class EncodeQueueTranscriptionHardSubView(OwnerView):
 	""" Encode video with captions from the selected Transcription. """
 	subtitle_type = Encode.SubtitleType.HARDSUB
 
@@ -48,7 +48,7 @@ class EncodeQueueTranscriptionHardSubView(LoginRequiredMixin, View):
 		return queue_transcription_encode(request, pk, self.subtitle_type)
 
 
-class EncodeQueueTranscriptionSoftSubView(LoginRequiredMixin, View):
+class EncodeQueueTranscriptionSoftSubView(OwnerView):
 	""" Encode video with subtitles from the selected Transcription. """
 	subtitle_type = Encode.SubtitleType.SOFTSUB
 
@@ -61,7 +61,7 @@ class EncodeQueueTranscriptionSoftSubView(LoginRequiredMixin, View):
 
 # Translations: Subtitles only
 
-class EncodeQueueTranslationHardSubView(LoginRequiredMixin, View):
+class EncodeQueueTranslationHardSubView(OwnerView):
 	""" Encode HardSubvideo with subtitles from the selected Translation. """
 	subtitle_type = Encode.SubtitleType.HARDSUB
 
@@ -72,7 +72,7 @@ class EncodeQueueTranslationHardSubView(LoginRequiredMixin, View):
 		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
-class EncodeQueueTranslationSoftSubView(LoginRequiredMixin, View):
+class EncodeQueueTranslationSoftSubView(OwnerView):
 	""" Encode SoftSub video with subtitles from the selected Translation. """
 	subtitle_type = Encode.SubtitleType.SOFTSUB
 
@@ -83,7 +83,7 @@ class EncodeQueueTranslationSoftSubView(LoginRequiredMixin, View):
 		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
-class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
+class EncodeQueueTranslationMultiSubView(OwnerView):
 	"""
 	Encode MultiSub video with subtitles from multiple languages.
 	Allows user to select which subtitle language to display.
@@ -103,7 +103,7 @@ class EncodeQueueTranslationMultiSubView(LoginRequiredMixin, View):
 
 # Translations: Subtitles and Dubs
 
-class EncodeQueueTranslationHardSubDubView(LoginRequiredMixin, View):
+class EncodeQueueTranslationHardSubDubView(OwnerView):
 	""" Encode HardSub video with subtitles and dubs from the selected Translation. """
 	subtitle_type = Encode.SubtitleType.HARDSUB
 
@@ -111,21 +111,21 @@ class EncodeQueueTranslationHardSubDubView(LoginRequiredMixin, View):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		return queue_translation_encode_dub(request, pk, self.subtitle_type)
+		return queue_translation_encode_dub(request, pk, self.subtitle_type, self.dub_type)
 
 
-class EncodeQueueTranslationSoftSubDubView(LoginRequiredMixin, View):
-	""" Encode SoftSubvideo with subtitles and dubs from the selected Translation. """
+class EncodeQueueTranslationSoftSubDubView(OwnerView):
+	""" Encode SoftSub video with subtitles and dubs from the selected Translation. """
 	subtitle_type = Encode.SubtitleType.SOFTSUB
 
 	def get(self, request, pk):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		return queue_translation_encode_dub(request, pk, self.subtitle_type)
+		return queue_translation_encode_dub(request, pk, self.subtitle_type, self.dub_type)
 
 
-class EncodeQueueTranslationMultiSubDubView(LoginRequiredMixin, View):
+class EncodeQueueTranslationMultiSubDubView(OwnerView):
 	""" Encode MultiSub video with subtitles and dubs from multiple languages. """
 	subtitle_type = Encode.SubtitleType.MULTISUB
 	
@@ -133,7 +133,7 @@ class EncodeQueueTranslationMultiSubDubView(LoginRequiredMixin, View):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		return queue_translation_encode_dub(request, pk, self.subtitle_type, self.dub.id, self.dub_type)
+		return queue_translation_encode_dub(request, pk, self.subtitle_type, self.dub_type)
 
 
 
@@ -194,7 +194,8 @@ class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
 	""" Return encode status as JSON. """
 	def get(self, request, pk):
 	# For a real app???, you can store progress events in Redis keyed by media id.
-	# Change this to use Redis cache instead of database queries!
+
+	# TODO: Change this to Redis cache instead of database queries! get_object_or_404()
 
 		try:
 			encode = Encode.objects.get(pk=pk, owner=request.user)

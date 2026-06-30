@@ -44,7 +44,6 @@ class Voice(models.Model):
 		return f"{self.voice_name}, {self.gender}, {self.grade}"
 
 
-
 def dub_path(instance, filename):
 	user_id = instance.owner.id
 	media_id = instance.media.id
@@ -77,7 +76,7 @@ class Dub(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
-	dub_file = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='WAV format.')
+	dub_file = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='AAC format.')
 	dub_file_preview = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='MP3 format.')
 	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, related_name='dub_voices')
 

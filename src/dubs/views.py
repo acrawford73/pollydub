@@ -89,6 +89,7 @@ class DubTaskStatusJSONView(LoginRequiredMixin, View):
 		return JsonResponse({'error': 'status not available'}, status=404)
 
 
+
 # class DubListView(OwnerListView):
 #   model = Dub
 #   template_name = 'dubs/dub_list.html'

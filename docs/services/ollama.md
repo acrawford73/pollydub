@@ -30,6 +30,7 @@ References:
 sudo mkdir /etc/systemd/system/ollama.service.d
 sudo cp ~/pollydub/deploy/pro/ollama/environment.conf /etc/systemd/system/ollama.service.d/
 ```
+
 - environment.conf
 
 ```ini

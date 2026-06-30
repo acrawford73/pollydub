@@ -17,7 +17,7 @@ from encodes.models import Encode
 from languages.models import Language, Font
 from transcriptions.models import Transcription
 
-from files.utils.ffmpeg import run_cmd, extract_audio_to_wav
+from files.utils.ffmpeg import run_cmd, extract_audio_to_wav, extract_audio_to_aac
 from transcriptions.utils import whisper_local, srt_tools
 from transcriptions.tasks import transcribe_captions_task
 
@@ -53,7 +53,7 @@ def extract_audio_task(self, media_id, user_id):
 	1. Extract audio from video or audio file
 	2. Detect the spoken language after extraction
 
-	New method: to be implemented
+	New method: (to be implemented)
 	1. Extract audio from video/audio unchanged
 	2. Find SNR of the audio
 	3. Apply noise reduction
@@ -121,17 +121,18 @@ def extract_audio_task(self, media_id, user_id):
 		# 	denoise_audio(audio_path, media_id, media.owner.id)
 
 		# Detect the native language
-		logger.info(f"Starting language detection: media={media.id}, task=extract_audio_task, user={user_id}")
-		# original_language = 'en'
-		# Get duration from metadata (JSONField is a dict)
-		audio_duration = int(media.metadata.get('duration', 0)) if media.metadata else 0
+		logger.info(f"Starting language detection: task=extract_audio_task, media={media.id}, user={user_id}")
 		original_language = None
 		original_language_detected = None
-		
+		# original_language = 'en'
+
+		# Get duration from metadata (JSONField is a dict)
+		audio_duration = int(media.metadata.get('duration', 0)) if media.metadata else 0
 		# Avoid language detection if duration is 0
 		if audio_duration == 0:
-			logger.warning(f"Duration not found in metadata or 0, media={media.id}, task=extract_audio_task, user={user_id}")
-			raise ValueError(f"Duration not found in metadata or 0, media={media.id}, task=extract_audio_task, user={user_id}")
+			error_msg = f"Duration not found in metadata or 0, task=extract_audio_task, media={media.id}, user={user_id}"
+			logger.warning(error_msg)
+			raise ValueError(error_msg)
 
 		# Detect original language
 		original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, settings.WHISPER_MAX_AUDIO_SEGMENTS)
