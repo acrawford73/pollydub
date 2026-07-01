@@ -181,8 +181,9 @@ def apply_dictionary_replacements(words, language, user_id):
 	try:
 		system_dictionary = list(Dictionary.objects.filter(language=language).values_list('phrase', 'replacement'))
 	except Exception as e:
-		logger.error(f"Error getting system dictionary from database: language={language.language_code}, user={user_id}, error={e}")
-		raise RuntimeError(f"Error getting system dictionary from database: language={language.language_code}, user={user_id}, error={e}") from e
+		error_msg = f"Error getting system dictionary from database: language={language.language_code}, user={user_id}, error={e}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 	if system_dictionary:
 		words = apply_dictionary_to_words(words, system_dictionary)
 		logger.debug(f"Applied system dictionary replacements: language={language.language_code}, user={user_id}")
@@ -190,8 +191,9 @@ def apply_dictionary_replacements(words, language, user_id):
 	try:
 		user_dictionary = list(DictionaryUser.objects.filter(owner=user_id, language=language).values_list('phrase', 'replacement'))
 	except Exception as e:
-		logger.error(f"Error getting user dictionary from database: language={language.language_code}, user={user_id}, error={e}")
-		raise RuntimeError(f"Error getting user dictionary from database: language={language.language_code}, user={user_id}, error={e}") from e
+		error_msg = f"Error getting user dictionary from database: language={language.language_code}, user={user_id}, error={e}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 	if user_dictionary:
 		words = apply_dictionary_to_words(words, user_dictionary)
 		logger.debug(f"Applied user dictionary replacements: language={language.language_code}, user={user_id}")

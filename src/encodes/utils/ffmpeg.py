@@ -49,10 +49,14 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 	output_path = output_path.resolve()
 
 	if not src_path.exists():
-		raise RuntimeError(f"Original media file not found: {src_path}")
+		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	if not srt_path.exists():
-		raise RuntimeError(f"SRT file not found: {srt_path}")
+		error_msg = f"SRT file not found: path={srt_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	# Use subtitles filter with UTF-8 encoding
 	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:
@@ -71,11 +75,9 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		f"FontSize={font_size},"
 		"PrimaryColour=&H00FFFFFF,"
 		"BackColour=&H80000000,"
-		"BorderStyle=4,"
-		"Outline=0,"
+		"BorderStyle=4,"  # filled background box (also works for multi-line SRT)
+		"Outline=0,"  # not used in box mode
 		"Shadow=0,"
-		"MarginL=10,"
-		"MarginR=10,"
 		"Alignment=2'"
 	)
 
@@ -123,10 +125,14 @@ def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 	output_path = output_path.resolve()
 
 	if not src_path.exists():
-		raise RuntimeError(f"Original media file not found: {src_path}")
+		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	if not srt_path.exists():
-		raise RuntimeError(f"SRT file not found: {srt_path}")
+		error_msg = f"SRT file not found: path={srt_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	cmd = [
 		settings.FFMPEG_BIN, 
@@ -188,10 +194,14 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 	output_path = output_path.resolve()
 
 	if not src_path.exists():
-		raise RuntimeError(f"Original media file not found: {src_path}")
+		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	if not subtitle_inputs:
-		raise RuntimeError("No subtitle_inputs provided")
+		error_msg = f"No subtitle_inputs provided: media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	# Input Media & SRT
 	cmd = [
@@ -204,7 +214,9 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 		srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
 		srt_path = srt_path.resolve()
 		if not srt_path.exists():
-			raise RuntimeError(f"SRT file not found: {srt_path}")
+			error_msg = f"SRT file not found: path={srt_path}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 		cmd.extend(['-i', str(srt_path)])
 	
 	# Stream mappings
@@ -323,8 +335,9 @@ def dub_voiceover(media_id, user_id, src_media_path, dubbed_audio_path, encode_p
 		logger.info(f"FFmpeg Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		error_msg = f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 # Encode with Dubbed Audio, Audio Replace
@@ -343,12 +356,14 @@ def dub_replace(media_id, user_id, src_media_path, dubbed_audio_path, encode_pat
 	output_path = output_path.resolve()
 	
 	if not src_path.exists():
-		logger.error(f"Original media file not found: path={src_path}, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Original media file not found: path={src_path}, media={media_id}, user={user_id}")
+		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	if not dubbed_audio_path.exists():
-		logger.error(f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}")
+		error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	cmd = [
 		settings.FFMPEG_BIN, '-y',
@@ -378,8 +393,9 @@ def dub_replace(media_id, user_id, src_media_path, dubbed_audio_path, encode_pat
 		logger.info(f"FFmpeg Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		error_msg = f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 # Encode with Dubbed Audio, Insert Audio Tracks(s)
@@ -398,12 +414,14 @@ def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path
 	output_path = output_path.resolve()
 	
 	if not src_path.exists():
-		logger.error(f"Original media file not found: path={src_path}, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Original media file not found: path={src_path}, media={media_id}, user={user_id}")
+		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	if not dubbed_audio_path.exists():
-		logger.error(f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}")
-		raise RuntimeError(f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}")
+		error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	cmd = [
 		settings.FFMPEG_BIN, '-y',
@@ -433,8 +451,9 @@ def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path
 		logger.info(f"FFmpeg Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		logger.error(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		error_msg = f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 # These functions take the dubbed audio already prepared - Dub.dub_file
@@ -454,10 +473,14 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_me
 
 	# Verify these paths before the function call.
 	if not src_path.exists():
-		raise RuntimeError(f"Original media file not found: {src_path}")
+		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	if not srt_path.exists():
-		raise RuntimeError(f"SRT file not found: {srt_path}")
+		error_msg = f"SRT file not found: path={srt_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	# Use subtitles filter with UTF-8 encoding
 	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:

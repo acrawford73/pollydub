@@ -30,8 +30,9 @@ def load_align_model(language_code: str, device: str, model_dir: str | Path, mod
 	try:
 		model_dir.mkdir(parents=True, exist_ok=True)
 	except Exception as exc:
-		logger.error("Error creating model directory: %s", exc)
-		raise RuntimeError(f"Error creating model directory: {model_dir}, error='{exc}'") from exc
+		error_msg = f"Error creating model directory: path={model_dir}, error='{exc}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from exc
 	
 	key = (language_code, device)
 

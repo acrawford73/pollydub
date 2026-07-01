@@ -126,9 +126,10 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 		summary_record.status = Summary.Status.FAILED
 		summary_record.save(update_fields=['status'])
 		logger.debug("Summary status updated: status=%s, task=ollama_summary_task, summary=%s, media=%s, user=%s", summary_record.status, summary_record.id, media_id, user_id)
-
-		logger.error(f"Error generating Ollama summary for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}, error={e}")
-		raise RuntimeError(f"Error generating Ollama summary for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}, error={e}") from e
+		
+		error_msg = f"Error generating Ollama summary for media: task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}, error={e}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 	logger.info(f"Ollama summary generated successfully: runtime={runtime}, task=ollama_summary_task, model={OLLAMA_MODEL}, media={media_id}, user={user_id}")
 	return summary_record.id

@@ -24,8 +24,9 @@ def run_cmd(cmd, env=None):
 	logger.debug(f"Running command: command='{' '.join(args) if isinstance(args, list) else args}'")
 	proc = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
 	if proc.returncode != 0:
-		logger.error(f"Command failed: command='{cmd}'\nstdout: '{proc.stdout}'\nstderr: '{proc.stderr}'")
-		raise RuntimeError(f"Command failed: command='{cmd}'\nstdout: '{proc.stdout}'\nstderr: '{proc.stderr}'")
+		error_msg = f"Command failed: command='{cmd}'\nstdout: '{proc.stdout}'\nstderr: '{proc.stderr}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 	logger.info(f"Command completed successfully (run_cmd): command='{cmd}'")
 	return proc.stdout
 
@@ -42,16 +43,18 @@ def probe(path):
 	try:
 		out = run_cmd(cmd)
 	except RuntimeError as e:
-		logger.error(f"Failed to probe video: path={path}, error='{e}'")
-		raise RuntimeError(f"Failed to probe video: path={path}, error='{str(e)}'") from e
+		error_msg = f"Failed to probe video: path={path}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 	try:
 		probe_data = json.loads(out)
 		logger.info(f"Successfully probed video: path={path}")
 		return probe_data
 	except json.JSONDecodeError as e:
-		logger.error(f"Failed to parse ffprobe JSON output: path={path}, error='{e}'")
-		raise RuntimeError(f"Failed to parse ffprobe JSON output: path={path}, error='{str(e)}'") from e
+		error_msg = f"Failed to parse ffprobe JSON output: path={path}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 def ffprobe_duration(media_file: Path, media_id: str) -> float:
@@ -69,8 +72,9 @@ def ffprobe_duration(media_file: Path, media_id: str) -> float:
 		logger.info(f"Media duration={duration}, media={media_id}, path={media_file}")
 		return duration
 	except RuntimeError as e:
-		logger.error(f"Failed to get duration: media={media_id}, path={media_file}, error='{e}'")
-		raise RuntimeError(f"Failed to get duration: media={media_id}, path={media_file}, error='{str(e)}'") from e
+		error_msg = f"Failed to get duration: media={media_id}, path={media_file}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 def extract_audio_segment(src_path, out_path, duration):
@@ -90,8 +94,9 @@ def extract_audio_segment(src_path, out_path, duration):
 		logger.info(f"Successfully extracted audio segment: from path={src_path}, to path={out_path}, duration={duration}")
 		return out_path
 	except RuntimeError as e:
-		logger.error(f"Failed to extract audio segment: from path={src_path}, to path={out_path}, duration={duration}, error='{e}'")
-		raise RuntimeError(f"Audio segment extraction failed: from path={src_path}, to path={out_path}, duration={duration}, error='{str(e)}'") from e
+		error_msg = f"Failed to extract audio segment: from path={src_path}, to path={out_path}, duration={duration}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 def find_audio_snr(src_path, media_id, user_id):
@@ -118,8 +123,9 @@ def find_audio_snr(src_path, media_id, user_id):
 			os.remove(out_path)
 		return out
 	except RuntimeError as e:
-		logger.error(f"Failed to find SNR: path={src_path}, media={media_id}, user={user_id}, error='{e}'")
-		raise RuntimeError(f"Failed to find SNR: path={src_path}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		error_msg = f"Failed to find SNR: path={src_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 ## What Actually Improves Transcription Quality

@@ -111,8 +111,9 @@ def extract_audio_task(self, media_id, user_id):
 			else:
 				logger.debug(f"Temporary extracted audio file not found: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 		except Exception as e:
-			logger.exception(f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}, error='{e}'")
-			raise RuntimeError(f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}, error='{str(e)}'") from e
+			error_msg = f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error_msg)
+			raise RuntimeError(error_msg) from e
 
 		# TODO: Implement SNR detection and Denoising
 		# SNR detection and Denoising
