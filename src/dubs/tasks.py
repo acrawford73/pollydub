@@ -61,11 +61,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	if dub:
 		if dub.status != Dub.Status.COMPLETE and media.status == Media.Status.DUBBING:
 			logger.warning(f"Dub already in progress or complete, skipping request: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
-			raise None
-	else:
-		error_msg = f"Dub record not found: task=dub_task, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
+			return None
 
 	try:
 		voice = Voice.objects.get(pk=voice_id, enabled=True)

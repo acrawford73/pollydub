@@ -55,7 +55,7 @@ class DubQueueView(OwnerFormView):
 			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
 
 		if queued == 1:
-			messages.success(self.request, f'Queued audio dub for {lang.language_name} ({lang.language_code}).')
+			messages.success(self.request, f'Queued audio dub for {lang.language_name} ({lang.language_code.upper()}).')
 		elif queued > 1:
 			messages.success(self.request, f'Queued audio dubs for {queued} languages.')
 		return redirect(reverse('media-detail', kwargs={'pk': self.media.pk}) + '#nav-dubs')
