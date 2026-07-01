@@ -3,7 +3,7 @@ import logging
 
 from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
 from django.views import View
@@ -48,11 +48,16 @@ class DubQueueView(OwnerFormView):
 	def form_valid(self, form):
 		queued = 0
 		for lang, voice in form.cleaned_data['selections']:
+
 			dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id)
+			
 			queued += 1
 			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
 
-		# messages.success(self.request, f'Queued voiceover for {queued} language(s).')
+		if queued == 1:
+			messages.success(self.request, f'Queued audio dub for {lang.language_name} ({lang.language_code}).')
+		elif queued > 1:
+			messages.success(self.request, f'Queued audio dubs for {queued} languages.')
 		return redirect(reverse('media-detail', kwargs={'pk': self.media.pk}) + '#nav-dubs')
 
 	def form_invalid(self, form):
@@ -67,27 +72,19 @@ class DubQueueView(OwnerFormView):
 class DubTaskStatusJSONView(LoginRequiredMixin, View):
 	""" Return dub status as JSON. """
 	def get(self, request, *args, **kwargs):
-		dub_id = request.GET.get('dub')
-
-		if not dub_id:
-			logger.warning(f"DubTaskStatusJSONView, missing dub parameter: user={request.user.id}")
-			return JsonResponse({'error': 'missing dub'}, status=400)
-
-		try:
-			uuid.UUID(str(dub_id))
-		except (ValueError, TypeError):
-			logger.warning(f"DubTaskStatusJSONView, invalid parameter, not a valid UUID: user={request.user.id}")
-			return JsonResponse({"error": "Invalid parameter, not a valid UUID"}, status=400)
+		dub = get_object_or_404(Dub, pk=kwargs['pk'], owner=request.user)
+		dub_id = str(dub.id)
 
 		dub_cache = caches['celery_tasks_long']
 		cache_key = f"dub_status:{dub_id}:{request.user.id}"
 		dub_status = dub_cache.get(cache_key)
-		if dub_status:
-			logger.debug(f"DubTaskStatusJSONView, status retrieved from cache: status={dub_status['status']}, dub={dub_id}, user={request.user.id}")
-			return JsonResponse({'status': dub_status['status'], 'progress': dub_status['progress']})
 
-		return JsonResponse({'error': 'status not available'}, status=404)
+		if not dub_status:
+			logger.warning(f"DubTaskStatusJSONView, status not available: dub={dub_id}, user={request.user.id}")
+			return HttpResponseBadRequest('Status not available')
 
+		logger.debug(f"DubTaskStatusJSONView, status retrieved from cache: status={dub_status['status']}, dub={dub_id}, user={request.user.id}")
+		return JsonResponse({'status': dub_status['status'], 'progress': dub_status['progress']})
 
 
 # class DubListView(OwnerListView):

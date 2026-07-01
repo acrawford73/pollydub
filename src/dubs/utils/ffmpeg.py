@@ -15,15 +15,17 @@ from files.utils.ffmpeg import run_cmd, validate_audio_file
 logger = logging.getLogger('dubs')
 
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
+
 KOKORO_SAMPLE_RATE = 24000
 
 
 # ------------------------------------------------------------
-# These functions stitch the dubbed audio WAV files  
-# into the audio of the original media file.
+# These functions stitch the dubbed audio WAV files into the audio of the original media file.
+# Uses dubs.DubPlaylist as a timeline template.
+# These are called by encodes.utils.ffmpeg
 # ------------------------------------------------------------
 
-def dub_voiceover(media_id, user_id, dub_id):
+def dub_voiceover(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
 	Prepares the dub voiceover audio file for 'encode_caption_dub_task'.
 	Grabs the dub audio files from the DubPlaylist.
@@ -151,7 +153,9 @@ def dub_voiceover(media_id, user_id, dub_id):
 	return dub_wav_path
 
 
-def dub_replace(media_id, user_id, dub_id):
+# Replace and Track methods can use the same function
+
+def dub_replace(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
 	Prepares the dub replace audio file for 'encode_caption_dub_task'.
 	Grabs the dub audio files from the DubPlaylist.
@@ -170,7 +174,7 @@ def dub_replace(media_id, user_id, dub_id):
 	return dub.id
 
 
-def dub_track(media_id, user_id, dub_id):
+def dub_track(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
 	Prepares the dub tracks audio file for 'encode_caption_dub_task'.
 	Grabs the dub audio files from the DubPlaylist.
@@ -196,7 +200,7 @@ def dub_track(media_id, user_id, dub_id):
 def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
 	Generates the dub audio files from the dub playlist.
-	Returns: dub_path, dub_path_preview
+	Returns: dub_wav_path
 	"""
 	# Make sure the dub record exists
 	try:
@@ -233,8 +237,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 	for item in dub_audio_list:
 		dub_audio_file = dub_media / item["dub_file"]
 		if not dub_audio_file.exists():
-			error_msg = f"Dub audio file missing: path={dub_audio_file}, dub={dub.id}, media={media_id}, user={user_id}"
-			logger.error(error_msg)
+			logger.debug(f"Dub audio file missing: path={dub_audio_file}, dub={dub.id}, media={media_id}, user={user_id}")
 			missing += 1
 		else:
 			logger.debug(f"Dub audio file found: idx={item['idx']}, path={dub_audio_file}, start_time={item['start_time']}, dub={dub.id}, media={media_id}, user={user_id}")
@@ -287,10 +290,12 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		run_cmd(cmd)
 		logger.debug(f"Silent base WAV file created: path={silent_wav_path}, duration={silent_duration}s, translation_start={translation_start}, translation_end={translation_end}, dub={dub.id}, media={media_id}, user={user_id}")
 	except RuntimeError as e:
-		error = f"Failed to create silent base WAV: path={silent_wav_path}, duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-		logger.error(error)
-		raise RuntimeError(error) from e
+		error_msg = f"Failed to create silent base WAV: path={silent_wav_path}, duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
+	### Merge the dubbed audio into the silent base WAV file.
+	
 	dub_media.mkdir(parents=True, exist_ok=True)
 	dub_wav_path = dub_media / f"{media_id}_{target_language_code}_{voice_name_kokoro}.wav"
 
@@ -305,9 +310,9 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 			input_idx = i + 1
 			offset_sec = round(float(item['start_time']) - float(translation_start), 3)
 			if offset_sec < 0:
-				error = f"Dub playlist start_time precedes translation start: idx={item['idx']}, start_time={item['start_time']}, translation_start={translation_start}, dub={dub.id}, media={media_id}, user={user_id}"
-				logger.error(error)
-				raise RuntimeError(error)
+				error_msg = f"Dub playlist start_time precedes translation start: idx={item['idx']}, start_time={item['start_time']}, translation_start={translation_start}, dub={dub.id}, media={media_id}, user={user_id}"
+				logger.error(error_msg)
+				raise RuntimeError(error_msg)
 			delay_ms = int(round(offset_sec * 1000))
 			label = f'd{i}'
 			filter_parts.append(f'[{input_idx}:a]adelay={delay_ms}|{delay_ms}[{label}]')
@@ -328,9 +333,9 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		run_cmd(cmd)
 		logger.info(f"Combined dub audio WAV created: path={dub_wav_path}, clips={len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
 	except RuntimeError as e:
-		error = f"Failed to stitch dub audio into silent base WAV: path={dub_wav_path}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-		logger.error(error)
-		raise RuntimeError(error) from e
+		error_msg = f"Failed to stitch dub audio into silent base WAV: path={dub_wav_path}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 	return dub_wav_path
 

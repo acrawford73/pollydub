@@ -124,9 +124,10 @@ def cleanup_dub_temp_folder(dub_dir_temp, media_id, user_id):
 
 def create_dub(media_id, user_id, target_language_id, target_language_code, voice_name_kokoro):
 	"""
-	Generate the dub audio files using Kokoro TTS.
+	Generate the dubbed audio WAV files using Kokoro TTS.
 	Creates wav files in the temporary folder.
-	Returns the dub playlist (idx, start_time, dub_file per wav).
+	These files are used later to create combined audio files (preview, voiceover, replace, track).
+	Returns the dub playlist (idx, start_time, dub_file (WAV).
 	"""
 	media = Media.objects.get(pk=media_id)
 	metadata = media.metadata

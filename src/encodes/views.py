@@ -191,31 +191,18 @@ class EncodeDeleteView(OwnerDeleteView):
 
 
 class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
-	""" Return encode status as JSON. """
-	def get(self, request, pk):
-	# For a real app???, you can store progress events in Redis keyed by media id.
+		""" Return encode status as JSON. """
+	def get(self, request, *args, **kwargs):
+		encode = get_object_or_404(Encode, pk=kwargs['pk'], owner=request.user)
+		encode_id = str(encode.id)
 
-	# TODO: Change this to Redis cache instead of database queries! get_object_or_404()
+		encode_cache = caches['celery_tasks_long']
+		cache_key = f"encode_status:{encode_id}:{request.user.id}"
+		encode_status = encode_cache.get(cache_key)
 
-		try:
-			encode = Encode.objects.get(pk=pk, owner=request.user)
-		except Encode.DoesNotExist:
-			logger.warning(f"EncodeTaskStatusJSONView, encode not found: encode={pk}, user={request.user.id}")
-			return JsonResponse({"error": "not found"}, status=404)
+		if not encode_status:
+			logger.warning(f"EncodeTaskStatusJSONView, status not available: encode={encode_id}, user={request.user.id}")
+			return HttpResponseBadRequest('Status not available')
 
-		# First, read status and progress from redis cache if available
-		# Second, fallback to database if not available
-		# encode_cache = caches['celery_tasks_long']
-		# cache_key = f"encode_status:{encode_id}:{request.user.id}"
-		# encode_status = encode_cache.get(cache_key)
-		# if encode_status:
-		# 	logger.debug(f"EncodeTaskStatusJSONView, status retrieved from cache: status={encode_status['status']}, media={encode_id}, user={request.user.id}")
-		# 	return JsonResponse({'status': encode_status['status'], 'progress': encode_status['progress']})
-
-		# Return lean status
-		data = {
-			'status': encode.status,
-			'progress': encode.progress,
-		}
-		return JsonResponse(data)
-
+		logger.debug(f"EncodeTaskStatusJSONView, status retrieved from cache: status={encode_status['status']}, encode={encode_id}, user={request.user.id}")
+		return JsonResponse({'status': encode_status['status'], 'progress': encode_status['progress']})
