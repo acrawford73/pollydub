@@ -70,7 +70,7 @@
 	<p>HardSub and SoftSub videos use one language each. MultiSub videos have multiple languages.</p>
 	<form id="encode-translation-form" method="post" action="#">
 		{% csrf_token %}
-		<fieldset class="mb-3">
+		<fieldset class="mb-3 encode-language-fieldset">
 			<legend class="form-label fs-6">Select language(s):</legend>
 			{% for option in encode_translation_form.language %}
 				<div class="form-check">
@@ -97,7 +97,7 @@
 			}
 			form.querySelectorAll('.encode-single-language-btn').forEach(function (button) {
 				button.addEventListener('click', function (event) {
-					const checked = form.querySelectorAll('input[name="language"]:checked');
+					const checked = form.querySelectorAll('.encode-language-fieldset input[name="language"]:checked');
 					if (checked.length === 0) {
 						event.preventDefault();
 						alert('Please choose one language for a HardSub or SoftSub.');
@@ -110,7 +110,7 @@
 			const multisubBtn = form.querySelector('.encode-multisub-btn');
 			if (multisubBtn) {
 				multisubBtn.addEventListener('click', function (event) {
-					const checked = form.querySelectorAll('input[name="language"]:checked');
+					const checked = form.querySelectorAll('.encode-language-fieldset input[name="language"]:checked');
 					if (checked.length < 2) {
 						event.preventDefault();
 						alert('Please select at least two languages or more for a MultiSub.');
@@ -185,7 +185,7 @@
 				<div class="text-danger small">{{ encode_dub_translation_form.dub_type.errors|join:", " }}</div>
 			{% endif %}
 		</fieldset>
-		<fieldset class="mb-3">
+		<fieldset class="mb-3 encode-language-fieldset">
 			<legend class="form-label fs-6">Select language(s):</legend>
 			{% for option in encode_dub_translation_form.language %}
 				<div class="form-check">
@@ -226,7 +226,7 @@
 
 			form.querySelectorAll('.encode-dub-single-language-btn').forEach(function (button) {
 				button.addEventListener('click', function (event) {
-					const checked = form.querySelectorAll('input[name="language"]:checked');
+					const checked = form.querySelectorAll('.encode-language-fieldset input[name="language"]:checked');
 					if (checked.length === 0) {
 						event.preventDefault();
 						alert('Please choose one language for a HardSub or SoftSub.');
@@ -242,7 +242,7 @@
 			const multisubBtn = form.querySelector('.encode-dub-multisub-btn');
 			if (multisubBtn) {
 				multisubBtn.addEventListener('click', function (event) {
-					const checked = form.querySelectorAll('input[name="language"]:checked');
+					const checked = form.querySelectorAll('.encode-language-fieldset input[name="language"]:checked');
 					if (checked.length < 2) {
 						event.preventDefault();
 						alert('Please select at least two languages or more for a MultiSub.');

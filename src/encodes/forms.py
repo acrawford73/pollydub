@@ -57,6 +57,7 @@ class EncodeSelectTranslationForm(forms.Form):
 	)
 
 	def __init__(self, *args, media=None, **kwargs):
+		kwargs.setdefault('auto_id', 'encode_translation_%s')
 		super().__init__(*args, **kwargs)
 		if media is not None:
 			language_ids = {
@@ -104,6 +105,7 @@ class EncodeSelectTranslationDubForm(forms.Form):
 	)
 
 	def __init__(self, *args, media=None, **kwargs):
+		kwargs.setdefault('auto_id', 'encode_dub_%s')
 		super().__init__(*args, **kwargs)
 		self._dubbed_language_ids = set()
 		if media is not None:
