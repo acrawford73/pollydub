@@ -77,6 +77,9 @@ class DubSelectTranslationForm(forms.Form):
 				'voice_field_name': voice_field_name,
 			})
 
+		if len(self._rows) == 1:
+			self.fields[self._rows[0]['lang_field_name']].initial = True
+
 	@property
 	def translation_rows(self):
 		return self._rows
