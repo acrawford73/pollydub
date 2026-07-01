@@ -35,7 +35,7 @@ from .tasks import update_cache_status
 
 from .forms import MediaForm
 from dubs.forms import DubSelectTranslationForm
-from encodes.forms import EncodeSelectTranslationForm
+from encodes.forms import EncodeSelectTranslationForm, EncodeSelectTranslationDubForm
 
 logger = logging.getLogger('files')
 
