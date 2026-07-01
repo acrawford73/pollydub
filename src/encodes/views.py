@@ -191,7 +191,7 @@ class EncodeDeleteView(OwnerDeleteView):
 
 
 class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
-		""" Return encode status as JSON. """
+	""" Return encode status as JSON. """
 	def get(self, request, *args, **kwargs):
 		encode = get_object_or_404(Encode, pk=kwargs['pk'], owner=request.user)
 		encode_id = str(encode.id)
