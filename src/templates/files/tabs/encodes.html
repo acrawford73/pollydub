@@ -198,9 +198,9 @@
 				<div class="text-danger small">{{ encode_dub_translation_form.language.errors|join:", " }}</div>
 			{% endif %}
 		</fieldset>
-		<button type="submit" formaction="{% url 'encode-queue-translation-hardsub-dub' asset.id %}" class="btn btn-primary encode-dub-single-language-btn">HardSub with Dub</button>
-		<button type="submit" formaction="{% url 'encode-queue-translation-softsub-dub' asset.id %}" class="btn btn-primary encode-dub-single-language-btn">SoftSub with Dub</button>
-		<button type="submit" formaction="{% url 'encode-queue-translation-multisub-dub' asset.id %}" class="btn btn-primary encode-dub-multisub-btn">MultiSubs with Dubs</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-hardsub-dub' asset.id %}" class="btn btn-primary encode-dub-single-language-btn">HardSub &amp; Dub</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-softsub-dub' asset.id %}" class="btn btn-primary encode-dub-single-language-btn">SoftSub &amp;Dub</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-multisub-dub' asset.id %}" class="btn btn-primary encode-dub-multisub-btn">MultiSubs &amp; Dubs</button>
 	</form>
 	<br />
 	<script>
