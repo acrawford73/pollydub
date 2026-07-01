@@ -121,6 +121,7 @@ class MediaDetailView(OwnerDetailView):
 		# Language selection forms
 		context['dub_form'] = DubSelectTranslationForm(media=self.object)
 		context['encode_translation_form'] = EncodeSelectTranslationForm(media=self.object)
+		context['encode_dub_translation_form'] = EncodeSelectTranslationDubForm(media=self.object)
 		return context
 
 

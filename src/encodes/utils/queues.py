@@ -13,7 +13,7 @@ from transcriptions.models import Transcription
 from translations.models import Translation
 from dubs.models import Dub
 
-from encodes.forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm, EncodeSelectTranslationDubForm
+from encodes.forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm, EncodeSelectTranslationDubForm, DUB_MISSING_MESSAGE
 
 from encodes.tasks import encode_caption_task, encode_caption_dub_task, calculate_checksum_task
 
@@ -100,17 +100,12 @@ def queue_translation_encode(request, pk, subtitle_type):
 
 # Translations: Subtitles with Dubs
 
-def queue_translation_encode_dub(request, pk, subtitle_type, dub_type):
-	"""Validate language selection and queue a translation encode task."""
+def queue_translation_encode_dub(request, pk, subtitle_type):
+	"""Validate language selection and queue a translation encode task with dubbed audio."""
 
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
 	if media.status != Media.Status.READY and media.status != Media.Status.FAILED:
 		messages.error(request, 'The selected media is not ready. Please wait for it to finish before encoding.')
-		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-
-	dub = get_object_or_404(Dub, pk=dub_id, owner=request.user)
-	if dub.status != Dub.Status.COMPLETE and media.status != Media.Status.FAILED:
-		messages.error(request, 'The selected dub is not complete. Please wait for it to finish before encoding.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 	stt_type = Encode.SttType.TRANSLATION
@@ -132,13 +127,22 @@ def queue_translation_encode_dub(request, pk, subtitle_type, dub_type):
 		if len(languages) < 2:
 			messages.error(request, multisub_min_message)
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-	else:		
+	else:
 		if len(languages) != 1:
 			messages.error(request, 'Please select only one language for HardSubs or SoftSubs.')
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-	
+
+	for lang in languages:
+		dub = media.dubs.filter(target_language=lang, status=Dub.Status.COMPLETE).order_by('-created_at').first()
+		if not dub:
+			messages.error(request, DUB_MISSING_MESSAGE)
+			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
 	language_ids = [lang.id for lang in languages]
 	language_names = ', '.join(str(lang) for lang in languages)
+
+	# MultiSub dub encode task accepts a single dub_id; use the most recent complete dub for the first language.
+	dub = media.dubs.filter(target_language=languages[0], status=Dub.Status.COMPLETE).order_by('-created_at').first()
 
 	chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, language_ids), calculate_checksum_task.s(),).apply_async()
 

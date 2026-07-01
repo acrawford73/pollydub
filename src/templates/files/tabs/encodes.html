@@ -68,7 +68,7 @@
 	<hr style="width:100%;margin-left:0">
 	<strong>Create Subtitled Video from Translations</strong><br />
 	<p>HardSub and SoftSub videos use one language each. MultiSub videos have multiple languages.</p>
-	<form id="encode-translation-form" method="post" action="{% url 'encode-queue-translation-softsub' asset.id %}">
+	<form id="encode-translation-form" method="post" action="#">
 		{% csrf_token %}
 		<fieldset class="mb-3">
 			<legend class="form-label fs-6">Select language(s):</legend>
@@ -121,10 +121,6 @@
 	</script>
 	{% endif %}
 
-	{% if not captions and not encode_translation_form.has_language_choices %}
-		<p>Videos with subtitles can be created once a Transcription or Translations are available.</p>
-	{% endif %}
-
 	{% for e in encodes %}
 		{% if e.stt_type == "Translation" %}
 		<div class="card mb-3">
@@ -167,6 +163,145 @@
 		</div>
 		{% endif %}
 	{% endfor %}
+
+	<!-- Encodes with Dubs -->
+	{% if encode_dub_translation_form.has_language_choices %}
+	<hr style="width:100%;margin-left:0">
+	<strong>Create Subtitled Video from Translations (Dubbed)</strong><br />
+	<form id="encode-dub-translation-form" method="post" action="#">
+		{% csrf_token %}
+		<fieldset class="mb-3">
+			<legend class="form-label fs-6">Select dub type:</legend>
+			{% for option in encode_dub_translation_form.dub_type %}
+				<div class="form-check">
+					{{ option.tag }}
+					<label class="form-check-label" for="{{ option.id_for_label }}">
+						{{ option.choice_label }}
+					</label>
+				</div>
+			{% endfor %}
+			{% if encode_dub_translation_form.dub_type.errors %}
+				<div class="text-danger small">{{ encode_dub_translation_form.dub_type.errors|join:", " }}</div>
+			{% endif %}
+		</fieldset>
+		<fieldset class="mb-3">
+			<legend class="form-label fs-6">Select language(s):</legend>
+			{% for option in encode_dub_translation_form.language %}
+				<div class="form-check">
+					{{ option.tag }}
+					<label class="form-check-label" for="{{ option.id_for_label }}">
+						{{ option.choice_label }}
+					</label>
+				</div>
+			{% endfor %}
+			{% if encode_dub_translation_form.language.errors %}
+				<div class="text-danger small">{{ encode_dub_translation_form.language.errors|join:", " }}</div>
+			{% endif %}
+		</fieldset>
+		<button type="submit" formaction="{% url 'encode-queue-translation-hardsub-dub' asset.id %}" class="btn btn-primary encode-dub-single-language-btn">HardSub with Dub</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-softsub-dub' asset.id %}" class="btn btn-primary encode-dub-single-language-btn">SoftSub with Dub</button>
+		<button type="submit" formaction="{% url 'encode-queue-translation-multisub-dub' asset.id %}" class="btn btn-primary encode-dub-multisub-btn">MultiSubs with Dubs</button>
+	</form>
+	<br />
+	<script>
+		(function () {
+			const form = document.getElementById('encode-dub-translation-form');
+			if (!form) {
+				return;
+			}
+			const dubbedLanguageIds = new Set([
+				{% for lang_id in encode_dub_translation_form.dubbed_language_ids %}{{ lang_id }}{% if not forloop.last %}, {% endif %}{% endfor %}
+			]);
+			const dubMissingMessage = "The dubbed audio for that language doesn't exist yet. Please create dubbed audio for that language, then create the encode.";
+
+			function selectedLanguagesHaveDubs(checked) {
+				for (const input of checked) {
+					if (!dubbedLanguageIds.has(parseInt(input.value, 10))) {
+						return false;
+					}
+				}
+				return true;
+			}
+
+			form.querySelectorAll('.encode-dub-single-language-btn').forEach(function (button) {
+				button.addEventListener('click', function (event) {
+					const checked = form.querySelectorAll('input[name="language"]:checked');
+					if (checked.length === 0) {
+						event.preventDefault();
+						alert('Please choose one language for a HardSub or SoftSub.');
+					} else if (checked.length > 1) {
+						event.preventDefault();
+						alert('Please select only one language for HardSubs or SoftSubs.');
+					} else if (!selectedLanguagesHaveDubs(checked)) {
+						event.preventDefault();
+						alert(dubMissingMessage);
+					}
+				});
+			});
+			const multisubBtn = form.querySelector('.encode-dub-multisub-btn');
+			if (multisubBtn) {
+				multisubBtn.addEventListener('click', function (event) {
+					const checked = form.querySelectorAll('input[name="language"]:checked');
+					if (checked.length < 2) {
+						event.preventDefault();
+						alert('Please select at least two languages or more for a MultiSub.');
+					} else if (!selectedLanguagesHaveDubs(checked)) {
+						event.preventDefault();
+						alert(dubMissingMessage);
+					}
+				});
+			}
+		})();
+	</script>
+	{% endif %}
+
+	{% for e in encodes %}
+		{% if e.stt_type == "Translation" and e.dubbed %}
+		<div class="card mb-3">
+			<div class="card-body">
+				<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+					<div>
+						{% if e.subtitle_type == "MultiSub" %}
+							<strong>Languages: </strong>{% for ms in e.encode_multisub_languages.all %}{{ ms.target_language.language_name }} ({{ ms.target_language.language_code|upper }}){% if not forloop.last %}, {% endif %}{% endfor %}<br />
+						{% else %}
+							<strong>{{ e.target_language.language_name }} ({{ e.target_language.language_code|upper }})</strong><br />
+						{% endif %}
+						<hr style="width:100%;margin-left:0">
+						<strong>Subtitles: </strong>{{ e.subtitle_type }}<br />
+						<strong>Dub Type: </strong>{{ e.dub_type }}<br />
+						<strong>Status: </strong>
+						{% if e.status == "Queued" %}
+							Queued 🕖
+						{% elif e.status == "Encoding" %}
+							Encoding 🔄
+						{% elif e.status == "Complete" %}
+							Complete ✅
+						{% elif e.status == "Failed" %}
+							Failed ❌
+						{% else %}
+							Pending ⏳
+						{% endif %}
+						<br />
+						{% if request.user.is_staff %}
+							<strong>Runtime: </strong>{{ e.runtime|duration_format }}<br />
+						{% endif %}
+					</div>
+					<div>
+						{% if e.status == "Complete" %}
+							{% if e.encode_file %}
+								<a href="{{ e.encode_file.url }}" download>Download</a>
+							{% endif %}
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+		{% endif %}
+	{% endfor %}
+
+	{% if not captions and not encode_translation_form.has_language_choices %}
+		<p><strong>Videos with subtitles can be created once a Transcription or Translations are available.</strong></p>
+	{% endif %}
 
 {% else %}
 	<p><strong>Subtitle encoding is only available for video files.</strong></p>

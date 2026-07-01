@@ -89,9 +89,10 @@ class Encode(models.Model):
 
 	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
 	subtitle_type = models.CharField(max_length=32, choices=SubtitleType.choices, default=SubtitleType.HARDSUB)
-	dub_type = models.CharField(max_length=32, choices=Dub.DubType.choices, default=Dub.DubType.VOICEOVER, null=True, blank=True)
+	dubbed = models.BooleanField(default=False)
+	dub_type = models.CharField(max_length=32, choices=Dub.DubType.choices, null=True, blank=True)
 
-	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, related_name='profiles', null=True, blank=True)
+	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, null=True, blank=True, related_name='profiles')
 	encode_file = models.FileField(upload_to=encode_path, max_length=255, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)

@@ -111,7 +111,7 @@ class EncodeQueueTranslationHardSubDubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		return queue_translation_encode_dub(request, pk, self.subtitle_type, self.dub_type)
+		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
 class EncodeQueueTranslationSoftSubDubView(OwnerView):
@@ -122,7 +122,7 @@ class EncodeQueueTranslationSoftSubDubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		return queue_translation_encode_dub(request, pk, self.subtitle_type, self.dub_type)
+		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
 class EncodeQueueTranslationMultiSubDubView(OwnerView):
@@ -133,7 +133,7 @@ class EncodeQueueTranslationMultiSubDubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		return queue_translation_encode_dub(request, pk, self.subtitle_type, self.dub_type)
+		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
 

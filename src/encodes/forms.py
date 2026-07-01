@@ -1,11 +1,19 @@
 from django import forms
+from django.core.exceptions import ValidationError
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit
 
+from dubs.models import Dub
 from files.models import Media
 from languages.models import Language
 from transcriptions.models import Transcription
 from translations.models import Translation
+
+
+DUB_MISSING_MESSAGE = (
+	"The dubbed audio for that language doesn't exist yet. "
+	"Please create dubbed audio for that language, then create the encode."
+)
 
 
 class EncodeSelectTranscriptionForm(forms.Form):
@@ -82,9 +90,17 @@ class EncodeSelectTranslationDubForm(forms.Form):
 		widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
 		error_messages={'required': 'Please choose one language for a HardSub or SoftSub.'},
 	)
+	dub_type = forms.ChoiceField(
+		choices=Dub.DubType.choices,
+		required=True,
+		label='Dub type',
+		initial=Dub.DubType.VOICEOVER,
+		widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
+	)
 
-	def __init__(self, *args, media=None, dub=None, **kwargs):
+	def __init__(self, *args, media=None, **kwargs):
 		super().__init__(*args, **kwargs)
+		self._dubbed_language_ids = set()
 		if media is not None:
 			language_ids = {
 				translation.target_language_id
@@ -92,6 +108,9 @@ class EncodeSelectTranslationDubForm(forms.Form):
 				if translation.status == Translation.Status.COMPLETE
 			}
 			self.fields['language'].queryset = Language.objects.filter(id__in=language_ids).order_by('language_name')
+			self._dubbed_language_ids = set(
+				media.dubs.filter(status=Dub.Status.COMPLETE).values_list('target_language_id', flat=True)
+			)
 		self.helper = FormHelper()
 		self.helper.form_method = 'post'
 		self.helper.add_input(Submit('submit', 'Create Video'))
@@ -99,3 +118,17 @@ class EncodeSelectTranslationDubForm(forms.Form):
 	@property
 	def has_language_choices(self):
 		return self.fields['language'].queryset.exists()
+
+	@property
+	def dubbed_language_ids(self):
+		return sorted(self._dubbed_language_ids)
+
+	def clean(self):
+		cleaned_data = super().clean()
+		languages = cleaned_data.get('language')
+		if not languages:
+			return cleaned_data
+		missing = [lang for lang in languages if lang.id not in self._dubbed_language_ids]
+		if missing:
+			raise ValidationError(DUB_MISSING_MESSAGE)
+		return cleaned_data
