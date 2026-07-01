@@ -64,9 +64,14 @@ class EncodeSelectTranslationForm(forms.Form):
 				for translation in media.translations.all()
 				if translation.status == Translation.Status.COMPLETE
 			}
-			self.fields['language'].queryset = Language.objects.filter(
+			queryset = Language.objects.filter(
 				id__in=language_ids,
 			).order_by('language_name')
+			self.fields['language'].queryset = queryset
+			if len(language_ids) == 1:
+				language = queryset.first()
+				if language:
+					self.fields['language'].initial = [language.pk]
 		self.helper = FormHelper()
 		self.helper.form_method = 'post'
 		self.helper.add_input(Submit('submit', 'Create Video'))
@@ -107,7 +112,12 @@ class EncodeSelectTranslationDubForm(forms.Form):
 				for translation in media.translations.all()
 				if translation.status == Translation.Status.COMPLETE
 			}
-			self.fields['language'].queryset = Language.objects.filter(id__in=language_ids).order_by('language_name')
+			queryset = Language.objects.filter(id__in=language_ids).order_by('language_name')
+			self.fields['language'].queryset = queryset
+			if len(language_ids) == 1:
+				language = queryset.first()
+				if language:
+					self.fields['language'].initial = [language.pk]
 			self._dubbed_language_ids = set(
 				media.dubs.filter(status=Dub.Status.COMPLETE).values_list('target_language_id', flat=True)
 			)
