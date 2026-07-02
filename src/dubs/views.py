@@ -51,9 +51,9 @@ class DubQueueView(OwnerFormView):
 
 			dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id)
 			
-			queued += 1
 			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
-
+			queued += 1
+		
 		if queued == 1:
 			messages.success(self.request, f'Queued audio dub for {lang.language_name} ({lang.language_code.upper()}).')
 		elif queued > 1:

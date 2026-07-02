@@ -16,7 +16,7 @@ The platform is able to reduce the time spent doing speech-to-text (STT) by ~90%
 - Translate Foreign language to English
 - Translate English to Foreign language
 - Download subtitles in SRT and VTT format
-- Download transcripts/translations in TEXT (TXT) and Word (DOCX) formats
+- Download transcripts/translations in Text (TXT) and Word (DOCX) formats
 - Export original video with hardsub
 - Export original video with softsub
 - Export original video with multisubs (multiple softsubs)
@@ -27,8 +27,8 @@ The platform is able to reduce the time spent doing speech-to-text (STT) by ~90%
 
 ## Definitions
 
-- STT: Speech-To-Text, Transcription
-- TTS: Text-To-Speech
+- STT: Speech-To-Text, (Transcription)
+- TTS: Text-To-Speech, (Dubbing)
 - Dub: Fully replaced audio dialogue
 - Voiceover: Dub audio added, original speech still faintly audible
 - HardSub: Subtitles burned on top of video.

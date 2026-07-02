@@ -96,6 +96,8 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	Returns the new Encode record id.
 	Keep 'target_language_ids=None' for Transcription encodes.
 	"""
+	media = None
+	
 	# Check that the media exists first
 	try:
 		media = Media.objects.get(pk=media_id)
@@ -120,6 +122,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 	translations = None
 	if stt_type == Encode.SttType.TRANSCRIPTION:
+		# Transcription encodes require one target language IDs
 		try:
 			transcription = Transcription.objects.select_related('owner', 'original_language__font', 'original_language__font__font_style').get(media=media)
 			segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
@@ -131,6 +134,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
 	else:
+		# Translation encodes require target language IDs
 		if not target_language_ids:
 			error_msg = f"Target language IDs required for translation encode: task=encode_caption_task, media={media_id}, user={user_id}"
 			logger.error(error_msg)
@@ -207,11 +211,11 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, language={language_code}, user={user_id}")
 
-	# Phase 3: SRT + FFmpeg (temp file auto-deletes when context exits)
+	# Phase 3: SRT + FFmpeg encodes the subtitles into originalvideo (temp file auto-deletes when context exits)
 	try:
 		started_at = timezone.now()
 
-		if subtitle_type == Encode.SubtitleType.MULTISUB and translations:
+		if subtitle_type == Encode.SubtitleType.MULTISUB:
 			temp_srt_files = []
 			try:
 				srt_paths = []
@@ -354,7 +358,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle_type, target_language_id):
+def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle_type, target_language_ids=None):
 	"""
 	Encode a video with subtitles and dubbed audio.
 	Input: media_id, target_language_id, dub_id
@@ -376,76 +380,68 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 		raise RuntimeError(error_msg)
 
 	# Ignore if already running an encode on this media
-	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
+	# TODO: review this status logic
+	encode = Encode.objects.filter(media=media_id, owner=user_id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
 	if encode:
 		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
 			logger.warning(f"Encode already in progress or complete, skipping request: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
 			return None
 
-	# Check that the Dub record exists
+	# Check that the Dub record exist
 	try:
-		dub = Dub.objects.get(pk=dub_id)
-		dub_id = dub.id
+		dub = Dub.objects.get(media=media_id, owner=user_id, pk=dub_id)
+		logger.debug(f"Dub record found: dub={dub.id}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 	except Dub.DoesNotExist:
-		error_msg = f"Dub not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+		error_msg = f"Dub not found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Get the DubPlaylist record
-	try:
-		dub_playlist = DubPlaylist.objects.filter(dub=dub_id).order_by('idx')
-		logger.debug(f"Dub playlist found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-	except DubPlaylist.DoesNotExist:
-		error_msg = f"Dub playlist not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
-
-	# Verify the existence of all audio files in the playlist
-	if not verify_dub_audio_files(media_id, user_id, dub_playlist):
-		error_msg = f"Dub source audio files missing: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
-	# if dub_id:
-	# 	try:
-	# 		dub = Dub.objects.get(pk=dub_id)
-	# 		dub_audio_path = Path(dub.dub_file.path)
-	# 		logger.debug(f"Dub record found: dub={dub_id}, media={media_id}, user={user_id}")
-	# 	except Dub.DoesNotExist:
-	# 		logger.error(f"Dub not found: media={media_id}, user={user_id}")
-	# 		raise RuntimeError(f"Dub not found: media={media_id}, user={user_id}")
-
-	# 	# Check if dub audio path is present
-	# 	if not dub_audio_path.exists():
-	# 		logger.error(f"Dub audio file not found: path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
-	# 		raise RuntimeError(f"Dub audio file not found: path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
-
-	logger.info(f"Starting encode task: subtitle_type={subtitle_type}, stt_type={stt_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-
-	if stt_type == Encode.SttType.TRANSCRIPTION:
+	if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
+		# Get the DubPlaylist record
 		try:
-			transcription = Transcription.objects.select_related('owner', 'original_language__font', 'original_language__font__font_style').get(media=media)
-			segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx').values('idx', 'start', 'end', 'text')
-			language = transcription.original_language
-			language_code = language.language_code
-			logger.debug(f"Transcription found: transcription={transcription.id}, language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-		except Transcription.DoesNotExist:
-			error_msg = f"Transcription not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+			dub_playlist = DubPlaylist.objects.filter(dub=dub_id).order_by('idx')
+			logger.debug(f"Dub playlist found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+		except DubPlaylist.DoesNotExist:
+			error_msg = f"Dub playlist not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
+
+		# Verify the existence of all audio files in the playlist
+		if not verify_dub_audio_files(media_id, user_id, dub_playlist):
+			error_msg = f"Dub source audio files missing: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
 	else:
+		# Get the DubPlaylist records
 		try:
-			translation_filter = {'media': media, 'status': Translation.Status.COMPLETE}
-			if target_language_id:
-				translation_filter['target_language_id'] = target_language_id
-			translation = Translation.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').get(**translation_filter)
-			segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
-			language = translation.target_language
-			language_code = language.language_code
-			logger.debug(f"Translation found: translation={translation.id}, language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-		except Translation.DoesNotExist:
-			error_msg = f"Translation not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+			dub_playlist = DubPlaylist.objects.filter(dub=dub).order_by('idx')
+			logger.debug(f"Dub playlist found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+		except DubPlaylist.DoesNotExist:
+			error_msg = f"Dub playlist not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
+
+		# Verify the existence of all audio files in the playlist
+		if not verify_dub_audio_files(media_id, user_id, dub_playlist):
+			error_msg = f"Dub source audio files missing: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
+
+	logger.info(f"Starting dubbed encode task: subtitle_type={subtitle_type}, stt_type={stt_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+
+	try:
+		translation_filter = {'media': media, 'status': Translation.Status.COMPLETE}
+		if target_language_id:
+			translation_filter['target_language_id'] = target_language_id
+		translation = Translation.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').get(**translation_filter)
+		segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
+		language = translation.target_language
+		language_code = language.language_code
+		logger.debug(f"Translation found: translation={translation.id}, language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+	except Translation.DoesNotExist:
+		error_msg = f"Translation not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	# Save encoded video in user's video folder
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'encodes'
@@ -543,6 +539,8 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 			media=media,
 			target_language=language,
 			stt_type=stt_type,
+			dubbed=True,
+			dub_type=dub_type,
 			subtitle_type=subtitle_type,
 			defaults={
 				'owner': media.owner,
@@ -551,7 +549,7 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 				'runtime': runtime,
 			}
 		)
-		log_msg = f"language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}"
+		log_msg = f"language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, dub_type={dub_type}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}"
 		if created:
 			logger.debug(f"Created new Encode record: {log_msg}")
 		else:
@@ -584,7 +582,7 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 			cleanup_encode_file(encode_path, media_id, user_id, "Cleanup old encode file post DB save")
 			
 			# Encoding task completed successfully
-			logger.info(f"Encoding completed successfully: runtime={runtime}s, path={encoded_abs_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.info(f"Dubbed encoding completed successfully: runtime={runtime}s, path={encoded_abs_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
 			return encode.id
 		else:
 			logger.error(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{error_message}'")

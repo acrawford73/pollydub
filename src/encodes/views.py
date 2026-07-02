@@ -27,7 +27,7 @@ from languages.models import Language
 from transcriptions.models import Transcription
 from translations.models import Translation
 
-from encodes.utils.queues import queue_transcription_encode, queue_translation_encode, queue_translation_encode_dub
+from encodes.queues import queue_transcription_encode, queue_translation_encode, queue_translation_encode_dub
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 
