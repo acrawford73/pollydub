@@ -89,7 +89,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 		if len(languages) < 2:
 			messages.error(request, multisub_min_message)
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-	# Let the user select more than one language for HARDSUB & SOFTSUB, each will be queued.
+	# Let the user select more than one language for HARDSUB & SOFTSUB, each language will be queued.
 	# else:
 	# 	if len(languages) != 1:
 	# 		messages.error(request, 'Please select only one language for HardSubs or SoftSubs.')

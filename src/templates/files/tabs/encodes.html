@@ -102,9 +102,9 @@
 					if (checked.length === 0) {
 						event.preventDefault();
 						alert('Please choose one language for a HardSub or SoftSub.');
-					} else if (checked.length > 1) {
-						event.preventDefault();
-						alert('Please select only one language for HardSubs or SoftSubs.');
+					// } else if (checked.length > 1) {
+					// 	event.preventDefault();
+					// 	alert('Please select only one language for HardSubs or SoftSubs.');
 					}
 				});
 			});
@@ -232,9 +232,9 @@
 					if (checked.length === 0) {
 						event.preventDefault();
 						alert('Please choose one language for a HardSub or SoftSub.');
-					} else if (checked.length > 1) {
-						event.preventDefault();
-						alert('Please select only one language for HardSubs or SoftSubs.');
+					// } else if (checked.length > 1) {
+					// 	event.preventDefault();
+					// 	alert('Please select only one language for HardSubs or SoftSubs.');
 					} else if (!selectedLanguagesHaveDubs(checked)) {
 						event.preventDefault();
 						alert(dubMissingMessage);
