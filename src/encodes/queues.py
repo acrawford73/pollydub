@@ -101,16 +101,17 @@ def queue_translation_encode(request, pk, subtitle_type):
 			messages.error(request, DUB_MISSING_MESSAGE)
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 		
-		chain(encode_caption_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, lang.id), calculate_checksum_task.s(),).apply_async()
-		logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
+		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
+		
+		logger.debug(f"EncodeQueueTranslation{stype}SubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, media={media.id}, user={request.user.id}")
 		queued += 1
 
 	language_names = ', '.join(str(lang) for lang in languages)
 
 	if queued == 1:
-		messages.success(request, f'Queued dubbed {stype}Sub encode for {lang.language_name} ({lang.language_code.upper()}).')
+		messages.success(request, f'Queued {stype}Sub encode for {lang.language_name} ({lang.language_code.upper()}).')
 	elif queued > 1:
-		messages.success(request, f'Queued dubbed {stype}Sub encode for {queued} languages, {language_names}.')
+		messages.success(request, f'Queued {stype}Sub encode for {queued} languages, {language_names}.')
 
 	# if subtitle_type == Encode.SubtitleType.MULTISUB:
 	# 	if len(languages) < 2:
