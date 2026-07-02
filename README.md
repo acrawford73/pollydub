@@ -1,10 +1,12 @@
 # PollyDub
 
-Prototype web application for transcription, translation, dubbing, and subtitling into video.
+Prototype web application for transcription, translation, dubbing and subtitling into video.
 
 The goal is to run the service self-contained ("offline"), meaning it is not dependent on any remote online third-party service or API.
 
 The platform is able to reduce the time spent doing speech-to-text (STT) by ~90% or better. Generally, only minor edits are needed to correct transcript and translation texts.
+
+Some languages perform better than others. This is due to the language training performed by the language model provider.
 
 ## Main Functions
 
@@ -31,9 +33,9 @@ The platform is able to reduce the time spent doing speech-to-text (STT) by ~90%
 - TTS: Text-To-Speech, (Dubbing)
 - Dub: Fully replaced audio dialogue
 - Voiceover: Dub audio added, original speech still faintly audible
-- HardSub: Subtitles burned on top of video.
-- SoftSub: Subtitles added as data to the video.
-- MultiSub: Multiple SoftSubs added to a video.
+- HardSub: Subtitles burned on top of video
+- SoftSub: Subtitles added as data to the video
+- MultiSub: Multiple SoftSubs added to a video
 - M&E: Track Music and effects without dialogue
 - ADR: Re-recorded dialogue
 - Ducking: Lowering one audio source while another plays
@@ -61,7 +63,7 @@ The platform is able to reduce the time spent doing speech-to-text (STT) by ~90%
 - [Kokoro voice models](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)
 - [Bootstrap](https://getbootstrap.com)
 
-Why this tech stack was selected...
+Why this stack was selected...
 
 [Django Developers Survey 2025 Results](https://lp.jetbrains.com/django-developer-survey-2025/)
 
@@ -91,14 +93,14 @@ Rough estimates...
 
 - 8 Core CPU
 - 8 GB RAM
-- 512 GB Disk
+- 100 GB Disk
 
 ### Pro
 
 - 32 Core CPU +
 - 32 GB RAM +
-- 300 GB OS
-- 4 TB Storage +
+- 300 GB - 1 TB OS
+- 2-4 TB Storage
 - S3 compatible object store
 
 ### Breakdown by Nodes
@@ -131,6 +133,6 @@ PostgreSQL (Database)
 
 The transcriptions performed by Whisper models may not be accurate. Please review all transcribed text. 
 
-The translations performed by Whisper or Argos models may not be accurate. Please review all translated text. 
+The translations performed by Whisper and Argos models may not be accurate. Please review all translated text. 
 
-Whisper and Argos Translate are free open-source software integrated into this project. We are not responsible for transcription or translation errors.
+Faster-Whisper, WhisperX, and Argos Translate are free open-source software integrated into this project. Our desire is to provide the best possible solution. However, we are not responsible for transcription, translation, or subtitling errors. Please review all text.
