@@ -97,12 +97,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 		logger.debug(f"EncodeQueueTranslation{stype}SubView, encode task queued: subtitle_type={subtitle_type}, target_language={language_names}, media={media.id}, user={request.user.id}")
 		messages.success(request, f'Queued {stype}Sub encode for {len(languages)} languages, {language_names}.')
 
-	# Let the user select more than one language for HARDSUB & SOFTSUB, each language will be queued.
-	# else:
-	# 	if len(languages) != 1:
-	# 		messages.error(request, 'Please select only one language for HardSubs or SoftSubs.')
-	# 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-
+	# User can select more than one language for HARDSUB & SOFTSUB, each encode by language will be queued.
 	if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
 		queued = 0
 		for lang in languages:
@@ -118,28 +113,6 @@ def queue_translation_encode(request, pk, subtitle_type):
 		elif queued > 1:
 			messages.success(request, f'Queued {stype}Sub encode for {queued} languages, {language_names}.')
 
-	# if subtitle_type == Encode.SubtitleType.MULTISUB:
-	# 	if len(languages) < 2:
-	# 		messages.error(request, multisub_min_message)
-	# 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-	# 	language_ids = [lang.id for lang in languages]
-	# 	language_names = ', '.join(str(lang) for lang in languages)
-
-	# 	chain(encode_caption_task.s(media.id, stt_type, subtitle_type, language_ids), calculate_checksum_task.s()).apply_async()
-		
-	# 	logger.debug(f"EncodeQueueTranslationMultiSubView, encode task queued: subtitle_type={subtitle_type}, target_languages={language_names}, media={media.id}, user={request.user.id}")
-	# 	messages.success(request, f'Queued {subtitle_type} encode for {language_names}.')
-	# else:
-	# 	if len(languages) != 1:
-	# 		messages.error(request, 'Select only one language for HardSubs or SoftSubs.')
-	# 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-	# 	lang = languages[0]
-		
-	# 	chain(encode_caption_task.s(media.id, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
-		
-	# 	logger.debug(f"EncodeQueueTranslation{stype}SubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, media={media.id}, user={request.user.id}")
-	# 	messages.success(request, f'Queued {subtitle_type} encode for {lang}.')
-		
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 
@@ -177,28 +150,37 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
 		if len(languages) < 2:
 			messages.error(request, multisub_min_message)
-			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-	else:
-		if len(languages) != 1:
-			messages.error(request, 'Please select only one language for HardSubs or SoftSubs.')
-			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+			return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
+		# Not supported yet
+		messages.warning(request, 'MultiSub is not supported with dubbed audio (yet).')
+		return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
 
-	queued = 0
-	for lang in languages:
-		dub = media.dubs.filter(media=media, target_language=lang, status=Dub.Status.COMPLETE).order_by('-created_at').first()
-		if not dub:
-			messages.error(request, DUB_MISSING_MESSAGE)
-			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+		# # Compile language IDs and Dub IDs
+		# language_ids = [lang.id for lang in languages]
+		# language_names = ', '.join(str(lang) for lang in languages)
 		
-		chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, lang.id), calculate_checksum_task.s(),).apply_async()
-		logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
-		queued += 1
+		# chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, language_ids), calculate_checksum_task.s(),).apply_async()
+		# logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_languages={language_names}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
+		# messages.success(request, f'Queued dubbed {stype}Sub encode for {len(languages)} languages, {language_names}.')
 
-	language_names = ', '.join(str(lang) for lang in languages)
+	# User can select more than one language for HARDSUB & SOFTSUB, each encode by language will be queued.
+	if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
+		queued = 0
+		for lang in languages:
+			dub = media.dubs.filter(media=media, target_language=lang, status=Dub.Status.COMPLETE).order_by('-created_at').first()
+			if not dub:
+				messages.error(request, DUB_MISSING_MESSAGE)
+				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+			
+			chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
+			logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
+			queued += 1
 
-	if queued == 1:
-		messages.success(request, f'Queued dubbed {stype}Sub encode for {lang.language_name} ({lang.language_code.upper()}).')
-	elif queued > 1:
-		messages.success(request, f'Queued dubbed {stype}Sub encode for {queued} languages, {language_names}.')
+		language_names = ', '.join(str(lang) for lang in languages)
+
+		if queued == 1:
+			messages.success(request, f'Queued dubbed {stype}Sub encode for {lang.language_name} ({lang.language_code.upper()}).')
+		elif queued > 1:
+			messages.success(request, f'Queued dubbed {stype}Sub encode for {queued} languages, {language_names}.')
 
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')

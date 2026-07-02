@@ -93,6 +93,7 @@ class BaseTaskWithRetry(Task):
 def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_ids=None):
 	"""
 	Add Transcribed or Translated Subtitles into the video stream.
+	target_language_ids is always a list of language IDs, even if there is only one language.
 	Returns the new Encode record id.
 	Keep 'target_language_ids=None' for Transcription encodes.
 	"""
@@ -361,7 +362,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle_type, target_language_ids=None):
 	"""
 	Encode a video with subtitles and dubbed audio.
-	Input: media_id, target_language_id, dub_id
+	target_language_ids is always a list of language IDs, even if there is only one language.
 	Each dub uses a unique language and voice.
 	Returns the new Encode record id.
 	"""

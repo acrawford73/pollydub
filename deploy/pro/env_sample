@@ -115,8 +115,13 @@ WHISPER_SEGMENT_MAX_DURATION=5.0
 WHISPER_SEGMENT_MIN_DURATION=1.0
 WHISPER_SEGMENT_MAX_CHARS=42
 WHISPER_MAX_AUDIO_SEGMENTS=20
-WHISPERX_ALIGN_MODELS_PATH=/home/django/models/whisperx
-ARGOS_MODELS_PATH=/home/django/models/argos
+
+# WhisperX
+WHISPERX_ENABLED=True
+WHISPERX_ALIGN_MODELS_PATH=/home/ubuntu/models/whisperx
+
+# Argos Translate
+ARGOS_MODELS_PATH=/home/ubuntu/models/argos
 
 # Ollama
 OLLAMA_MODEL=dolphin-llama3:8b

@@ -12,11 +12,9 @@ from languages.models import Language
 
 from faster_whisper import WhisperModel
 from faster_whisper import BatchedInferencePipeline
-import whisperx
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 from transcriptions.utils import srt_tools
-from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
 
 logger = logging.getLogger('transcriptions')
 
@@ -342,119 +340,123 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		]
 	}
 
-	# -----------------------------
-	# 2. WhisperX aligns the transcription segments based on the original extracted audio
-	# Creates accurate word timestamps aligned to voice
-	# -----------------------------
+	if settings.WHISPERX_ENABLED:
+		import whisperx
+		from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
 
-	### Alignment Models supported by WhisperX
-	# DEFAULT_ALIGN_MODELS_TORCH = {
-	# 	"en": "WAV2VEC2_ASR_BASE_960H",
-	# 	"fr": "VOXPOPULI_ASR_BASE_10K_FR",
-	# 	"de": "VOXPOPULI_ASR_BASE_10K_DE",
-	# 	"es": "VOXPOPULI_ASR_BASE_10K_ES",
-	# 	"it": "VOXPOPULI_ASR_BASE_10K_IT",
-	# }
-	# DEFAULT_ALIGN_MODELS_HF = {
-	# 	"ar": "jonatasgrosman/wav2vec2-large-xlsr-53-arabic",
-	# 	"ca": "softcatala/wav2vec2-large-xlsr-catala",
-	# 	"cs": "comodoro/wav2vec2-xls-r-300m-cs-250",
-	# 	"da": "saattrupdan/wav2vec2-xls-r-300m-ftspeech",
-	# 	"el": "jonatasgrosman/wav2vec2-large-xlsr-53-greek",
-	# 	"eu": "stefan-it/wav2vec2-large-xlsr-53-basque",
-	# 	"fa": "jonatasgrosman/wav2vec2-large-xlsr-53-persian",
-	# 	"fi": "jonatasgrosman/wav2vec2-large-xlsr-53-finnish",
-	# 	"gl": "ifrz/wav2vec2-large-xlsr-galician",
-	# 	"he": "imvladikon/wav2vec2-xls-r-300m-hebrew",
-	# 	"hi": "theainerd/Wav2Vec2-large-xlsr-hindi",
-	# 	"hr": "classla/wav2vec2-xls-r-parlaspeech-hr",
-	# 	"hu": "jonatasgrosman/wav2vec2-large-xlsr-53-hungarian",
-	# 	"ja": "jonatasgrosman/wav2vec2-large-xlsr-53-japanese",
-	# 	"ka": "xsway/wav2vec2-large-xlsr-georgian",
-	# 	"ko": "kresnik/wav2vec2-large-xlsr-korean",
-	# 	"lv": "jimregan/wav2vec2-large-xlsr-latvian-cv",
-	# 	"ml": "gvs/wav2vec2-large-xlsr-malayalam",
-	# 	"nl": "jonatasgrosman/wav2vec2-large-xlsr-53-dutch",
-	# 	"nn": "NbAiLab/nb-wav2vec2-1b-nynorsk",
-	# 	"no": "NbAiLab/nb-wav2vec2-1b-bokmaal-v2",
-	# 	"pl": "jonatasgrosman/wav2vec2-large-xlsr-53-polish",
-	# 	"pt": "jonatasgrosman/wav2vec2-large-xlsr-53-portuguese",
-	# 	"ro": "gigant/romanian-wav2vec2",
-	# 	"ru": "jonatasgrosman/wav2vec2-large-xlsr-53-russian",
-	# 	"sk": "comodoro/wav2vec2-xls-r-300m-sk-cv8",
-	# 	"sl": "anton-l/wav2vec2-large-xlsr-53-slovenian",
-	# 	"sv": "KBLab/wav2vec2-large-voxrex-swedish",
-	# 	"te": "anuragshas/wav2vec2-large-xlsr-53-telugu",
-	# 	"tl": "Khalsuu/filipino-wav2vec2-l-xls-r-300m-official",
-	# 	"tr": "mpoyraz/wav2vec2-xls-r-300m-cv7-turkish",
-	# 	"uk": "Yehor/wav2vec2-xls-r-300m-uk-with-small-lm",
-	# 	"ur": "kingabzpro/wav2vec2-large-xls-r-300m-Urdu",
-	# 	"vi": 'nguyenvulebinh/wav2vec2-base-vi-vlsp2020',
-	# 	"zh": "jonatasgrosman/wav2vec2-large-xlsr-53-chinese-zh-cn",
-	# }
+		# -----------------------------
+		# 2. WhisperX aligns the transcription segments based on the original extracted audio
+		# Creates accurate word timestamps aligned to voice
+		# -----------------------------
 
-	### Further additions must be added manually:
-	# /home/django/pollydub/lib/python3.11/site-packages/whisperx/alignment.py
-	# 	"bg": "infinitejoy/wav2vec2-large-xls-r-300m-bulgarian",
-	#	"lt": "infinitejoy/wav2vec2-large-xls-r-300m-lithuanian",
-	#	"pb": "lgris/wav2vec2-large-xlsr-open-brazilian-portuguese-v2", # Whisper doesn't transcribe PB, only PT
+		### Alignment Models supported by WhisperX
+		# DEFAULT_ALIGN_MODELS_TORCH = {
+		# 	"en": "WAV2VEC2_ASR_BASE_960H",
+		# 	"fr": "VOXPOPULI_ASR_BASE_10K_FR",
+		# 	"de": "VOXPOPULI_ASR_BASE_10K_DE",
+		# 	"es": "VOXPOPULI_ASR_BASE_10K_ES",
+		# 	"it": "VOXPOPULI_ASR_BASE_10K_IT",
+		# }
+		# DEFAULT_ALIGN_MODELS_HF = {
+		# 	"ar": "jonatasgrosman/wav2vec2-large-xlsr-53-arabic",
+		# 	"ca": "softcatala/wav2vec2-large-xlsr-catala",
+		# 	"cs": "comodoro/wav2vec2-xls-r-300m-cs-250",
+		# 	"da": "saattrupdan/wav2vec2-xls-r-300m-ftspeech",
+		# 	"el": "jonatasgrosman/wav2vec2-large-xlsr-53-greek",
+		# 	"eu": "stefan-it/wav2vec2-large-xlsr-53-basque",
+		# 	"fa": "jonatasgrosman/wav2vec2-large-xlsr-53-persian",
+		# 	"fi": "jonatasgrosman/wav2vec2-large-xlsr-53-finnish",
+		# 	"gl": "ifrz/wav2vec2-large-xlsr-galician",
+		# 	"he": "imvladikon/wav2vec2-xls-r-300m-hebrew",
+		# 	"hi": "theainerd/Wav2Vec2-large-xlsr-hindi",
+		# 	"hr": "classla/wav2vec2-xls-r-parlaspeech-hr",
+		# 	"hu": "jonatasgrosman/wav2vec2-large-xlsr-53-hungarian",
+		# 	"ja": "jonatasgrosman/wav2vec2-large-xlsr-53-japanese",
+		# 	"ka": "xsway/wav2vec2-large-xlsr-georgian",
+		# 	"ko": "kresnik/wav2vec2-large-xlsr-korean",
+		# 	"lv": "jimregan/wav2vec2-large-xlsr-latvian-cv",
+		# 	"ml": "gvs/wav2vec2-large-xlsr-malayalam",
+		# 	"nl": "jonatasgrosman/wav2vec2-large-xlsr-53-dutch",
+		# 	"nn": "NbAiLab/nb-wav2vec2-1b-nynorsk",
+		# 	"no": "NbAiLab/nb-wav2vec2-1b-bokmaal-v2",
+		# 	"pl": "jonatasgrosman/wav2vec2-large-xlsr-53-polish",
+		# 	"pt": "jonatasgrosman/wav2vec2-large-xlsr-53-portuguese",
+		# 	"ro": "gigant/romanian-wav2vec2",
+		# 	"ru": "jonatasgrosman/wav2vec2-large-xlsr-53-russian",
+		# 	"sk": "comodoro/wav2vec2-xls-r-300m-sk-cv8",
+		# 	"sl": "anton-l/wav2vec2-large-xlsr-53-slovenian",
+		# 	"sv": "KBLab/wav2vec2-large-voxrex-swedish",
+		# 	"te": "anuragshas/wav2vec2-large-xlsr-53-telugu",
+		# 	"tl": "Khalsuu/filipino-wav2vec2-l-xls-r-300m-official",
+		# 	"tr": "mpoyraz/wav2vec2-xls-r-300m-cv7-turkish",
+		# 	"uk": "Yehor/wav2vec2-xls-r-300m-uk-with-small-lm",
+		# 	"ur": "kingabzpro/wav2vec2-large-xls-r-300m-Urdu",
+		# 	"vi": 'nguyenvulebinh/wav2vec2-base-vi-vlsp2020',
+		# 	"zh": "jonatasgrosman/wav2vec2-large-xlsr-53-chinese-zh-cn",
+		# }
+
+		### Further additions must be added manually:
+		# /home/django/pollydub/lib/python3.11/site-packages/whisperx/alignment.py
+		# 	"bg": "infinitejoy/wav2vec2-large-xls-r-300m-bulgarian",
+		#	"lt": "infinitejoy/wav2vec2-large-xls-r-300m-lithuanian",
+		#	"pb": "lgris/wav2vec2-large-xlsr-open-brazilian-portuguese-v2", # Whisper doesn't transcribe PB, only PT
 
 
-	logger.info(f"WhisperX alignment started: language={info.language}, media={media_id}, user={user_id}")
+		logger.info(f"WhisperX alignment started: language={info.language}, media={media_id}, user={user_id}")
 
-	logger.debug(f"Torch max CPU threads and interop threads: num_threads={settings.TORCH_NUM_THREADS}, num_interop_threads={settings.TORCH_NUM_INTEROP_THREADS}, grad_enabled={settings.TORCH_GRAD_ENABLED}")
+		logger.debug(f"Torch max CPU threads and interop threads: num_threads={settings.TORCH_NUM_THREADS}, num_interop_threads={settings.TORCH_NUM_INTEROP_THREADS}, grad_enabled={settings.TORCH_GRAD_ENABLED}")
 
-	try:
-		model_a, metadata = load_whisperx_align_model(info.language, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
-	except Exception as e:
-		logger.error(f"Error loading WhisperX alignment model: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
-		# raise e
-	
-	# Only run the alignment if the model and metadata are loaded
-	# If not, just skip WhisperX alignment and use the unaligned segments from the transcription
-	if model_a is None or metadata is None:
-		logger.error(f"WhisperX alignment model missing or metadata not loaded: language={info.language}, media={media_id}, user={user_id}")
-	else:
-		# Grab the extracted audio file
-		# If it fails, just skip and use the unaligned segments from the transcription
 		try:
-			audio = whisperx.load_audio(audio_path)
-			logger.debug(f"WhisperX loaded audio: path={audio_path}, language={info.language}, media={media_id}, user={user_id}")
+			model_a, metadata = load_whisperx_align_model(info.language, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
 		except Exception as e:
-			logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, language={info.language}, media={media_id}, user={user_id}, error='{e}'")
-			logger.warning(f"Skipping WhisperX alignment: language={info.language}, media={media_id}, user={user_id}")
+			logger.error(f"Error loading WhisperX alignment model: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
+			# raise e
+		
+		# Only run the alignment if the model and metadata are loaded
+		# If not, just skip WhisperX alignment and use the unaligned segments from the transcription
+		if model_a is None or metadata is None:
+			logger.error(f"WhisperX alignment model missing or metadata not loaded: language={info.language}, media={media_id}, user={user_id}")
+		else:
+			# Grab the extracted audio file
+			# If it fails, just skip and use the unaligned segments from the transcription
+			try:
+				audio = whisperx.load_audio(audio_path)
+				logger.debug(f"WhisperX loaded audio: path={audio_path}, language={info.language}, media={media_id}, user={user_id}")
+			except Exception as e:
+				logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, language={info.language}, media={media_id}, user={user_id}, error='{e}'")
+				logger.warning(f"Skipping WhisperX alignment: language={info.language}, media={media_id}, user={user_id}")
 
-		# Align the transcription segments based on the original extracted audio
-		# If it fails, just skip and use the unaligned segments from the transcription
-		try:
-			aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
-			aligned_word_segments = aligned_result['word_segments']
-			logger.info(f"WhisperX alignment completed: language={info.language}, media={media_id}, user={user_id}")
-		except Exception as e:
-			logger.error(f"Error occurred during WhisperX alignment: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
-			logger.warning(f"Skipping WhisperX alignment: language={info.language}, media={media_id}, user={user_id}")
+			# Align the transcription segments based on the original extracted audio
+			# If it fails, just skip and use the unaligned segments from the transcription
+			try:
+				aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
+				aligned_word_segments = aligned_result['word_segments']
+				logger.info(f"WhisperX alignment completed: language={info.language}, media={media_id}, user={user_id}")
+			except Exception as e:
+				logger.error(f"Error occurred during WhisperX alignment: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
+				logger.warning(f"Skipping WhisperX alignment: language={info.language}, media={media_id}, user={user_id}")
 
-	# -----------------------------
-	# 3. WhisperX diarization tags the speaker
-	# -----------------------------
+		# -----------------------------
+		# 3. WhisperX diarization tags the speaker
+		# -----------------------------
 
-	# where is the diarization model?
-	# https://github.com/m-bain/whisperX/blob/main/whisperx/diarize.py
-	# diarize_model = DiarizationPipeline(token=YOUR_HF_TOKEN, device=settings.WHISPER_DEVICE)
-	# diarize_segments = whisperx.diarize_model(audio)
-	# result = whisperx.assign_word_speakers(diarize_segments, aligned_result)
-	# print(result["segments"]) # segments are now assigned speaker IDs
+		# where is the diarization model?
+		# https://github.com/m-bain/whisperX/blob/main/whisperx/diarize.py
+		# diarize_model = DiarizationPipeline(token=YOUR_HF_TOKEN, device=settings.WHISPER_DEVICE)
+		# diarize_segments = whisperx.diarize_model(audio)
+		# result = whisperx.assign_word_speakers(diarize_segments, aligned_result)
+		# print(result["segments"]) # segments are now assigned speaker IDs
 
-	# -----------------------------
-	# 4. Subtitle Segmentation Rules
-	# Apply subtitle segmentation rules to the aligned word segments
-	# Aligned word segments data example:
-	# [
-	# 	{'word': 'Hi', 'start': np.float64(0.223), 'end': np.float64(0.385), 'score': np.float64(0.829)}, 
-	# 	{'word': 'folks,', 'start': np.float64(0.466), 'end': np.float64(0.749), 'score': np.float64(0.939)},
-	# 	...
-	# ]
-	# -----------------------------
+		# -----------------------------
+		# 4. Subtitle Segmentation Rules
+		# Apply subtitle segmentation rules to the aligned word segments
+		# Aligned word segments data example:
+		# [
+		# 	{'word': 'Hi', 'start': np.float64(0.223), 'end': np.float64(0.385), 'score': np.float64(0.829)}, 
+		# 	{'word': 'folks,', 'start': np.float64(0.466), 'end': np.float64(0.749), 'score': np.float64(0.939)},
+		# 	...
+		# ]
+		# -----------------------------
 
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(
 		aligned_word_segments if aligned_word_segments else result['segments'], 
@@ -466,7 +468,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	)
 
 	# -----------------------------
-	# 5. Build transcription segment & word data (list of dictionaries) for task to save todatabase
+	# 5. Build transcription segment & word data (list of dictionaries) for task to save to database
 	# -----------------------------
 
 	srt_lines = []
