@@ -122,8 +122,8 @@
 	</script>
 	{% endif %}
 
-	{% if e.stt_type == "Translation" %}
-		{% for e in encodes %}
+	{% for e in encodes %}
+		{% if e.stt_type == "Translation" %}
 		<div class="card mb-3">
 			<div class="card-body">
 				<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
@@ -162,8 +162,8 @@
 				</div>
 			</div>
 		</div>
-		{% endfor %}
-	{% endif %}
+		{% endif %}
+	{% endfor %}
 	<br />
 
 	<!-- Encodes with Dubs -->
@@ -258,8 +258,8 @@
 	</script>
 	{% endif %}
 
-	{% if e.stt_type == "Translation" and e.dubbed %}
-		{% for e in encodes %}
+	{% for e in encodes %}
+		{% if e.stt_type == "Translation" and e.dubbed %}	
 		<div class="card mb-3">
 			<div class="card-body">
 				<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
@@ -299,8 +299,8 @@
 				</div>
 			</div>
 		</div>
-		{% endfor %}
-	{% endif %}
+		{% endif %}
+	{% endfor %}
 
 	{% if not captions and not encode_translation_form.has_language_choices %}
 		<p><strong>Videos with subtitles can be created once a Transcription or Translations are available.</strong></p>
