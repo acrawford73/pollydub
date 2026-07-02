@@ -278,6 +278,10 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	# -----------------------------
 	# 1. Transcription (rough timing)
 	# -----------------------------
+	word_timestamps_enabled = True
+	if settings.WHISPERX_ENABLED:
+		word_timestamps_enabled = False
+
 	#segments, info = pipeline.transcribe(
 	segments, info = model.transcribe(
 		audio_path,
@@ -289,7 +293,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		condition_on_previous_text=False,
 		task='transcribe',
 		beam_size=5,
-		word_timestamps=False, # word timestamps added during WhisperX alignment
+		word_timestamps=word_timestamps_enabled, # word timestamps added during WhisperX alignment
 		hallucination_silence_threshold=2.0,
 		# repetition_penalty=1,
 		no_repeat_ngram_size=3, # added june 1 2026
@@ -305,45 +309,44 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 
 	logger.info(f"Transcribing audio: language={language.language_code}, media={media_id}, user={user_id}")
 
-	# -----------------------------
-	# 2. WhisperX Alignment (precise timing)
-	# -----------------------------
-
-	# Calculate the average confidence score for the entire transcription, instead of per segment
-	# result = {'segments': []}
-	# confidence_sum = 0.0
-	# confidence_score = 0.0
-	# segment_count = 0
-	# for seg in segments:
-	# 	result['segments'].append({
-	# 		'start': seg.start,
-	# 		'end': seg.end,
-	# 		'text': seg.text,
-	# 	})
-	# 	confidence_sum += srt_tools.compute_confidence(seg)
-	# 	segment_count += 1
-	# 
-	# if segment_count:
-	# 	confidence_score = round((confidence_sum / segment_count) * 100, 2)
-
-	# Convert transcription segments to WhisperX format
 	result = {
 		"segments": [
 			{
 				"start": seg.start,
 				"end": seg.end,
 				"text": seg.text,
-				# "confidence": seg.confidence,
+				"words": [
+					{"word": w.word.strip(), "start": w.start, "end": w.end}
+					for w in (getattr(seg, "words", None) or [])
+					if w.start is not None and w.end is not None and w.end > w.start
+				],
 			}
 			# The actual transcription happens when looping over segments
 			for seg in segments
 		]
 	}
 
+	# -----------------------------
+	# 2. WhisperX Alignment (precise timing)
+	# -----------------------------
+		
 	aligned_word_segments = None
 	if settings.WHISPERX_ENABLED:
 		import whisperx
 		from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
+
+		# Convert transcription segments to WhisperX format
+		result = {
+			"segments": [
+				{
+					"start": seg.start,
+					"end": seg.end,
+					"text": seg.text,
+				}
+				# The actual transcription happens when looping over segments
+				for seg in segments
+			]
+		}
 
 		# -----------------------------
 		# 2. WhisperX aligns the transcription segments based on the original extracted audio
