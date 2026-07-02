@@ -340,6 +340,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		]
 	}
 
+	aligned_word_segments = None
 	if settings.WHISPERX_ENABLED:
 		import whisperx
 		from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
