@@ -309,27 +309,29 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 
 	logger.info(f"Transcribing audio: language={language.language_code}, media={media_id}, user={user_id}")
 
-	result = {
-		"segments": [
-			{
-				"start": seg.start,
-				"end": seg.end,
-				"text": seg.text,
-				"words": [
-					{"word": w.word.strip(), "start": w.start, "end": w.end}
-					for w in (getattr(seg, "words", None) or [])
-					if w.start is not None and w.end is not None and w.end > w.start
-				],
-			}
-			# The actual transcription happens when looping over segments
-			for seg in segments
-		]
-	}
+	# result = {
+	# 	"segments": [
+	# 		{
+	# 			"start": seg.start,
+	# 			"end": seg.end,
+	# 			"text": seg.text,
+	# 			"words": [
+	# 				{"word": w.word.strip(), "start": w.start, "end": w.end}
+	# 				for w in (getattr(seg, "words", None) or [])
+	# 				if w.start is not None and w.end is not None and w.end > w.start
+	# 			],
+	# 		}
+	# 		# The actual transcription happens when looping over segments
+	# 		for seg in segments
+	# 	]
+	# }
 
 	# -----------------------------
 	# 2. WhisperX Alignment (precise timing)
 	# -----------------------------
-		
+	
+	# TODO: Fix when WhisperX alignment is disabled
+
 	aligned_word_segments = None
 	if settings.WHISPERX_ENABLED:
 		import whisperx
