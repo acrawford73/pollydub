@@ -31,10 +31,7 @@ class EncodeSelectTranscriptionForm(forms.Form):
 		super().__init__(*args, **kwargs)
 		if media is not None and media.original_language_id:
 			lang = media.original_language
-			self.fields['language'].queryset = Language.objects.filter(
-				pk=lang.pk,
-				enabled=True,
-			)
+			self.fields['language'].queryset = Language.objects.filter(pk=lang.pk, enabled=True)
 			self.fields['language'].initial = lang
 		self.helper = FormHelper()
 		self.helper.form_method = 'post'
@@ -65,9 +62,7 @@ class EncodeSelectTranslationForm(forms.Form):
 				for translation in media.translations.all()
 				if translation.status == Translation.Status.COMPLETE
 			}
-			queryset = Language.objects.filter(
-				id__in=language_ids,
-			).order_by('language_name')
+			queryset = Language.objects.filter(id__in=language_ids).order_by('language_name')
 			self.fields['language'].queryset = queryset
 			if len(language_ids) == 1:
 				language = queryset.first()

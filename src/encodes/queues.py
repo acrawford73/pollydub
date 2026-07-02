@@ -89,14 +89,15 @@ def queue_translation_encode(request, pk, subtitle_type):
 		if len(languages) < 2:
 			messages.error(request, multisub_min_message)
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-	else:
-		if len(languages) != 1:
-			messages.error(request, 'Please select only one language for HardSubs or SoftSubs.')
-			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+	# Let the user select more than one language for HARDSUB & SOFTSUB, each will be queued.
+	# else:
+	# 	if len(languages) != 1:
+	# 		messages.error(request, 'Please select only one language for HardSubs or SoftSubs.')
+	# 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 	queued = 0
 	for lang in languages:
-		
+
 		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
 		
 		logger.debug(f"EncodeQueueTranslation{stype}SubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, media={media.id}, user={request.user.id}")
