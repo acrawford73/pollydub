@@ -436,8 +436,8 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 				logger.error(f"Error occurred during WhisperX alignment: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
 				logger.warning(f"Skipping WhisperX alignment: language={info.language}, media={media_id}, user={user_id}")
 
-		else:
-			logger.warning(f"WhisperX alignment models are disabled: language={info.language}, media={media_id}, user={user_id}")
+	else:
+		logger.warning(f"WhisperX alignment models are disabled: language={info.language}, media={media_id}, user={user_id}")
 		
 		# -----------------------------
 		# 3. WhisperX diarization tags the speaker
