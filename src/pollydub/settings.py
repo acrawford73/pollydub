@@ -385,7 +385,7 @@ EXTRACT_AUDIO_LIMIT = int(config('EXTRACT_AUDIO_LIMIT', default=300))
 # TORCH
 TORCH_NUM_THREADS = int(config('TORCH_NUM_THREADS', default=4))
 TORCH_NUM_INTEROP_THREADS = int(config('TORCH_NUM_INTEROP_THREADS', default=4))
-TORCH_GRAD_ENABLED = bool(config('TORCH_GRAD_ENABLED', default=False))
+TORCH_GRAD_ENABLED = config('TORCH_GRAD_ENABLED', default=False, cast=bool)
 
 # WHISPER
 # Local options: tiny, base, small
@@ -408,7 +408,7 @@ WHISPER_SEGMENT_MIN_DURATION = float(config('WHISPER_SEGMENT_MIN_DURATION', defa
 WHISPER_SEGMENT_MAX_CHARS = int(config('WHISPER_SEGMENT_MAX_CHARS', default=42))
 # The maximum number of audio segments to process for language detection
 WHISPER_MAX_AUDIO_SEGMENTS = int(config('WHISPER_MAX_AUDIO_SEGMENTS', default=20))
-WHISPERX_ENABLED = bool(config('WHISPERX_ENABLED', default=False))
+WHISPERX_ENABLED = config('WHISPERX_ENABLED', default=False, cast=bool)
 # WhisperX forced-alignment models (wav2vec2 / torchaudio)
 WHISPERX_ALIGN_MODELS_PATH = config('WHISPERX_ALIGN_MODELS_PATH')
 # Argos Translate models
