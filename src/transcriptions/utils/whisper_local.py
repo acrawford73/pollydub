@@ -293,7 +293,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		condition_on_previous_text=False,
 		task='transcribe',
 		beam_size=5,
-		word_timestamps=word_timestamps_enabled, # word timestamps added during WhisperX alignment
+		word_timestamps=word_timestamps_enabled,  # word timestamps are added during WhisperX alignment
 		hallucination_silence_threshold=2.0,
 		# repetition_penalty=1,
 		no_repeat_ngram_size=3, # added june 1 2026
@@ -418,11 +418,18 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 			try:
 				aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
 				aligned_word_segments = aligned_result['word_segments']
+				word_segments = aligned_word_segments
 				logger.info(f"WhisperX alignment completed: language={info.language}, media={media_id}, user={user_id}")
 			except Exception as e:
 				logger.error(f"Error occurred during WhisperX alignment: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
 				logger.warning(f"Skipping WhisperX alignment: language={info.language}, media={media_id}, user={user_id}")
-
+				# Fallback to unaligned word segments
+				word_segments = [
+					{"word": w.word.strip(), "start": w.start, "end": w.end}
+					for seg in segments
+					for w in (getattr(seg, "words", None) or [])
+					if w.start is not None and w.end is not None and w.end > w.start
+				]
 	else:
 		logger.warning(f"WhisperX alignment is disabled: language={info.language}, media={media_id}, user={user_id}")
 
@@ -457,7 +464,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		# -----------------------------
 
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(
-		aligned_word_segments or [],
+		word_segments or [],
 		settings.WHISPER_SEGMENT_MAX_CHARS, 
 		settings.WHISPER_SEGMENT_MAX_DURATION, 
 		settings.WHISPER_SEGMENT_MIN_DURATION, 
