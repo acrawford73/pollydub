@@ -96,10 +96,6 @@ def queue_translation_encode(request, pk, subtitle_type):
 
 	queued = 0
 	for lang in languages:
-		dub = media.dubs.filter(media=media, target_language=lang, status=Dub.Status.COMPLETE).order_by('-created_at').first()
-		if not dub:
-			messages.error(request, DUB_MISSING_MESSAGE)
-			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 		
 		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
 		
