@@ -63,21 +63,25 @@
 				</p>
 				{% if request.user.is_staff %}
 					<p><strong>Runtime: </strong>{{ summary.runtime|duration_format }}</p>
+					{% if asset.status == "Ready" and request.user.is_staff %}
 					<p>
 						<form method="post" action="{% url 'ollama-summary-create' asset.id %}" class="d-inline">
 							{% csrf_token %}
 							<button type="submit" class="btn btn-primary">Re-Generate Summary</button>
 						</form>
 					</p>
+					{% endif %}
 				{% endif %}
 	        {% endif %}
 	      {% else %}
-	        <p>
+			{% if asset.status == "Ready" %}
+			<p>
 				<form method="post" action="{% url 'ollama-summary-create' asset.id %}" class="d-inline">
 					{% csrf_token %}
 					<button type="submit" class="btn btn-primary">Generate Summary</button>
 				</form>
 			</p>
+			{% endif %}
 	      {% endif %}
 	    {% endwith %}
 	  {% endif %}

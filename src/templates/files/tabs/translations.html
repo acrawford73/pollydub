@@ -49,6 +49,10 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 				VTT: <a href="{% url 'translation-download-vtt' t.id %}">Download</a>
 			</div>
 		</div>
+		{% if asset.status == "Failed" or asset.status == "Ready" %}
+			<br />
+			<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Re-Translate</a>
+		{% endif %}
 	</div>
 </div>
 {% empty %}
