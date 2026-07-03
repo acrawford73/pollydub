@@ -278,9 +278,10 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	# 1. Transcription (rough timing)
 	# -----------------------------
 	# try word_timestamps for both whisper and whisperx
+	# Keeping word_timestamps enabled seems to resolve corrupt character issue
 	word_timestamps_enabled = True
 	# if settings.WHISPERX_ENABLED:
-	# 	word_timestamps_enabled = False
+	# 	word_timestamps_enabled = False  # corrupt character shows up if False
 
 	#segments, info = pipeline.transcribe(
 	segments, info = model.transcribe(
@@ -315,7 +316,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 
 	aligned_word_segments = None
 	# the whole point of toggling WHISPERX was to find out where the text corruption was coming from.
-	# It is WHISPERX. SO, only the timing should be used with the original transcription text.
+	# It is WHISPERX. SO, allegedly only the timing should be used with the original transcription text.
 	# But to implement this means I have to develop a merge strategy (from difflib import SequenceMatcher)
 	if settings.WHISPERX_ENABLED:
 		import whisperx

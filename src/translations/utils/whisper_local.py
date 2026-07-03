@@ -141,6 +141,9 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 	# 1. Translation (rough timing)
 	# -----------------------------
 
+	# NOTE!!! This process assumes that WhisperX alignment is always enabled.
+	# Better accuracy when word_timestamps is enabled for both faster-whisper and whisperx.
+
 	# Improve transcription quality
 	vad_params = {
 		'min_silence_duration_ms': 500,
@@ -160,7 +163,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 		condition_on_previous_text=False,
 		task='translate',
 		beam_size=5,
-		word_timestamps=False,
+		word_timestamps=True,
 		hallucination_silence_threshold=2.0,
 		no_repeat_ngram_size=3, # added june 6 2026
 		vad_filter=True,
@@ -186,7 +189,6 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 				"start": seg.start,
 				"end": seg.end,
 				"text": seg.text,
-				# "confidence": seg.confidence,
 			}
 			for seg in segments
 		]
@@ -225,18 +227,26 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 		# If it fails, just skip and use the unaligned segments from the translation
 		try:
 			aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
-			aligned_word_segments = aligned_result['word_segments']
+			word_segments = aligned_result['word_segments']
 			logger.info(f"WhisperX alignment completed: language={target_language.language_code}, media={media_id}, user={user_id}")
 		except Exception as e:
 			logger.error(f"Error occurred during WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
 			logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
+			
+			# Fallback to unaligned word segments
+			word_segments = [
+				{"word": w.word.strip(), "start": w.start, "end": w.end}
+				for seg in segments
+				for w in (getattr(seg, "words", None) or [])
+				if w.start is not None and w.end is not None and w.end > w.start
+			]
 
 	# -----------------------------
 	# 3. Rebuild subtitle segments from aligned word segments
 	# -----------------------------
 
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(
-		aligned_word_segments if aligned_word_segments else result['segments'], 
+		word_segments or [],
 		settings.WHISPER_SEGMENT_MAX_CHARS,
 		settings.WHISPER_SEGMENT_MAX_DURATION,
 		settings.WHISPER_SEGMENT_MIN_DURATION,
