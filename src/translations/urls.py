@@ -17,6 +17,7 @@ urlpatterns = [
 
 	path('translation/<uuid:pk>/queue/', views.TranslationQueueView.as_view(), name='translation-queue'),
 	path('translation/<uuid:pk>/queue/english/', views.TranslationQueueEnglishView.as_view(), name='translation-queue-english'),
+	path('translation/<uuid:pk>/queue/retranslate/', views.TranslationQueueRetranslateView.as_view(), name='translation-retranslate'),
 
 	path('translation/download/<uuid:pk>/srt/', views.TranslationDownload, name='translation-download'),
 	path('translation/download/<uuid:pk>/vtt/', views.TranslationDownloadVTT, name='translation-download-vtt'),

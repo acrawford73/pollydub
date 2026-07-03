@@ -234,7 +234,7 @@ def TranslationDownloadWord(request, pk):
 
 class TranslationQueueView(OwnerFormView):
 	"""
-	FOREIGN --> ENGLISH
+	ENGLISH --> FOREIGN
 	Queue translation task for foreign language translation.
 	Form used to select the target language.
 	Example: GET /translation/<uuid:pk>/queue/
@@ -266,7 +266,7 @@ class TranslationQueueView(OwnerFormView):
 
 	def get_context_data(self, **kwargs):
 		ctx = super().get_context_data(**kwargs)
-		ctx['page_title'] = 'Translation - Select TargetLanguage'
+		ctx['page_title'] = 'Translation - Select Target Language'
 		ctx['media'] = self.media
 		return ctx
 
@@ -285,6 +285,23 @@ class TranslationQueueEnglishView(LoginRequiredMixin, View):
 		translate_captions_task.delay(media.id, request.user.id, english_lang.id, english_lang.language_code)
 		
 		logger.debug(f"TranslationQueueEnglishView, translation task queued: media={media.id}, to language=EN, user={request.user.id}")
+		return redirect('media-detail', pk=media.id)
+
+
+class TranslationQueueRetranslateView(LoginRequiredMixin, View):
+	"""
+	ENGLISH --> FOREIGN
+	Re-queue translation for the same target language as an existing translation.
+	Example: GET /translation/retranslate/<uuid:pk>/
+	"""
+	def get(self, request, pk):
+		translation = get_object_or_404(Translation, pk=pk, owner=request.user)
+		media = translation.media
+		lang = translation.target_language
+
+		translate_captions_task_foreign.delay(media.id, request.user.id, lang.id, lang.language_code)
+
+		logger.debug(f"TranslationQueueRetranslateView, translation task queued: media={media.id}, to language={lang.language_code.upper()}, user={request.user.id}")
 		return redirect('media-detail', pk=media.id)
 
 
