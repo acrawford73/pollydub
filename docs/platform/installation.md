@@ -23,7 +23,6 @@ This guide will use "pollydub.com" as the example domain.
 ```bash
 sudo apt-get update
 sudo apt-get upgrade
-sudo apt install git git-lfs build-essential cmake python3-dev python3.11-dev ffmpeg
 ```
 
 ## Install Python 3.11 and set to default
@@ -118,6 +117,27 @@ passwd
 sudo dpkg-reconfigure unattended-upgrades
 ```
 
+2. Install system APT packages.
+
+```bash
+sudo apt install git git-lfs build-essential cmake python3-dev python3.11-dev ffmpeg
+```
+
+## Install Redis and PostgreSQL Services
+
+1. [Redis](../services/redis.md)
+
+2. [PostgreSQL](../services/postgres.md)
+
+## Deploy Django project source.
+
+- At the `django` home directory, clone the project source from Github.
+
+```bash
+cd /home/django
+git clone git@github.com:acrawford73/pollydub.git
+```
+
 ### Prepare Timezone (optional)
 
 NOTE: Verify server timezone configurations first before setting timezone in database. For this install, the timezone will be kept as UTC.
@@ -146,22 +166,7 @@ timedatectl list-timezones
 sudo timedatectl set-timezone America/New_York
 ```
 
-## Install Redis and PostgreSQL Services
-
-1. [Redis](../services/redis.md)
-
-2. [PostgreSQL](../services/postgres.md)
-
-## Deploy Django project source.
-
-- At the `django` home directory, clone the project source from Github.
-
-```bash
-cd /home/django
-git clone git@github.com:acrawford73/pollydub.git
-```
-
-### Configure Environment File
+### Configure Project Environment File
 
 1. Prepare the project environment configurations by copying the template environment file `.env`.
 
@@ -189,7 +194,7 @@ TODO: Review how this is done for production on DigitalOcean's Django droplet. T
 pip install setuptools==81.0.0 wheel==0.47.0
 ```
 
-2. Install the first set of Pip packages from the requirements.txt file, as the `django` user. But first, create a tmp directory in the `django` user folder. This is to ensure there is enough space for temp files during Pip installations.
+2. Install the first set of Pip packages from the requirements.txt file. But first, create a tmp directory in the `django` user folder. This is to ensure there is enough space for temp files during Pip installations.
 
 ```bash
 mkdir -p ~/tmp
@@ -209,7 +214,11 @@ Follow the steps in [Argos](../services/argos_translate.md)
 
 Follow the steps in [Kokoro](../services/kokoro.md)
 
-6. Install Ollama.
+6. Install WhisperX.
+
+Follow the steps in [WhisperX](../services/whisperx.md)
+
+7. Install Ollama.
 
 Follow the steps in [Ollama](../services/ollama.md)
 
@@ -221,7 +230,15 @@ Follow the steps in [Ollama](../services/ollama.md)
 
 ## Prepare Django Project
 
-1. Migrate database.
+1. Run a check on the Django project for any missing packages.
+
+```bash
+python manage.py check
+```
+
+Resolve any missing Pip packages. There should not be any packages missing.
+
+2. Migrate database.
 
 ```bash
 cd /home/django/pollydub/src
@@ -230,25 +247,25 @@ python manage.py makemigrations
 python manage.py migrate
 ```
 
-2. Copy all static files to publicly accessible area / CDN.
+3. Copy all static files to publicly accessible area / CDN.
 
 ```bash
 python manage.py collectstatic
 ```
 
-3. Create the cache tables for Redis.
+4. Create the cache tables for Redis.
 
 ```bash
 python manage.py createcachetable
 ```
 
-4. Create the first hard-to-guess admin user for Django. Choose an email and password that is hard to guess. The default minimum password length is 10.
+5. Create the first hard-to-guess admin user for Django. Choose an email and password that is hard to guess. The default minimum password length is 10.
 
 ```bash
 python manage.py createsuperuser
 ```
 
-5. Load the database with system defaults. These are loaded ONCE at the initial system setup.
+6. Load the database with system defaults. These are loaded ONCE at the initial system setup.
 
 ```bash
 cd ~/pollydub/src
@@ -262,10 +279,5 @@ The fixtures setup script can be removed after all fixtures have successfully lo
 ```bash
 rm ~/pollydub/src/fixtures_setup.sh
 ```
-
-## Install Celery
-
-[Celery](../services/celery.md)
-
 
 Continue with the rest of the installation guides.

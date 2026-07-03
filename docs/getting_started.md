@@ -64,14 +64,6 @@ Environment variables for system optimization.
 
 PollyDub integrates with several third-party open-source projects which are installed and run locally. The following documentation files describe how to setup each of these services.
 
-### Nginx
-
-[nginx.md](services/nginx.md)
-
-### Gunicorn
-
-[gunicorn.md](services/gunicorn.md)
-
 ### PostgreSQL
 
 [postgresql.md](services/postgresql.md)
@@ -83,6 +75,14 @@ PollyDub integrates with several third-party open-source projects which are inst
 ### Celery
 
 [celery.md](services/celery.md)
+
+### Nginx
+
+[nginx.md](services/nginx.md)
+
+### Gunicorn
+
+[gunicorn.md](services/gunicorn.md)
 
 ### Faster-Whisper
 

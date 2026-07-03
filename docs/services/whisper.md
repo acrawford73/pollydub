@@ -124,14 +124,6 @@ Check the contents of the directories: `ls -lh whisper-base-ct2`. Output:
 -rw-rw-r-- 1 django django 1.1M Dec 16 20:14 vocabulary.json
 ```
 
-## Translation Models
-
-Create the models directory. Make sure the service user has read permissions.
-
-```bash
-mkdir -p ~/models/argos
-```
-
 ## Whisper Environment Variables
 
 Set environment variables to force transformers & huggingface hub into offline mode. This prevents any hidden network calls. Also disable telemetry.

@@ -2,7 +2,7 @@
 
 Thank you to the following open-source software projects which have been integrated into this project.
 
-- Debian OS / Ubuntu OS
+- Debian OS
 - Python
 - Django Web Framework
 - Django Rest Framework
@@ -15,6 +15,7 @@ Thank you to the following open-source software projects which have been integra
 - WAV2VEC alignment models
 - Argos Translate with language models
 - Kokoro TTS with voice models
+- Ollama with dolphin-llama3 model
 - Torch
 - FFmpeg
 - Celery, CeleryBeat, Flower
@@ -22,4 +23,3 @@ Thank you to the following open-source software projects which have been integra
 - Noto Sans font family
 - Let's Encrypt TLS Certificates
 - All Pip packages mentioned in requirements.txt
-

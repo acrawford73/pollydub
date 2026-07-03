@@ -1,8 +1,6 @@
 # Storage
 
-Media files and the Django website static files are stored on a S3 compatible CDN.
-
-CDN storage is provided to paid users.
+Media files and the Django website static files are stored long-term on a S3 compatible CDN.
 
 Free users will have their media files removed after 72 hours (3 days).
 

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 ### ------------------------------------------------------------------------
 ### !!! WARNING !!! ONLY RUN THIS SCRIPT AT INITIAL INSTALLATION !!!
