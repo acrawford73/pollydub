@@ -236,15 +236,14 @@ def detect_language(media_id, user_id, audio_path, max_segments):
 		
 		original_language = detected_language
 		logger.debug(f"Supported language found in database: language={detected_language}, media={media_id}, user={user_id}")
-	
+		return original_language
 	except Exception as e:
 		media = Media.objects.get(pk=media_id)
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
 		media.save(update_fields=["status", "last_error"])
 		logger.error(f"Error detecting original language: audio_path={audio_path}, media={media_id}, user={user_id}, error='{e}'")
-
-	return original_language
+		raise e
 
 
 def transcribe_to_srt(media_id, user_id, audio_path, language):
@@ -278,9 +277,10 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	# -----------------------------
 	# 1. Transcription (rough timing)
 	# -----------------------------
+	# try word_timestamps for both whisper and whisperx
 	word_timestamps_enabled = True
-	if settings.WHISPERX_ENABLED:
-		word_timestamps_enabled = False
+	# if settings.WHISPERX_ENABLED:
+	# 	word_timestamps_enabled = False
 
 	#segments, info = pipeline.transcribe(
 	segments, info = model.transcribe(
@@ -314,6 +314,9 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	# -----------------------------
 
 	aligned_word_segments = None
+	# the whole point of toggling WHISPERX was to find out where the text corruption was coming from.
+	# It is WHISPERX. SO, only the timing should be used with the original transcription text.
+	# But to implement this means I have to develop a merge strategy (from difflib import SequenceMatcher)
 	if settings.WHISPERX_ENABLED:
 		import whisperx
 		from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
@@ -417,12 +420,14 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 			# If it fails, just skip and use the unaligned segments from the transcription
 			try:
 				aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
-				aligned_word_segments = aligned_result['word_segments']
-				word_segments = aligned_word_segments
+				# TODO: Use the word timings from the WhisperX aligment only.
+				# The text comes from the original transcription.
+				word_segments = aligned_result['word_segments']
 				logger.info(f"WhisperX alignment completed: language={info.language}, media={media_id}, user={user_id}")
 			except Exception as e:
 				logger.error(f"Error occurred during WhisperX alignment: language={info.language}, media={media_id}, user={user_id}, error='{e}'")
 				logger.warning(f"Skipping WhisperX alignment: language={info.language}, media={media_id}, user={user_id}")
+				
 				# Fallback to unaligned word segments
 				word_segments = [
 					{"word": w.word.strip(), "start": w.start, "end": w.end}
@@ -433,7 +438,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	else:
 		logger.warning(f"WhisperX alignment is disabled: language={info.language}, media={media_id}, user={user_id}")
 
-		# Flat word list for subtitle_segmentation_rules: {"word", "start", "end"} per entry
+		# Flat word list for subtitle_segmentation_rules: {"word", "start", "end"} dict per item
 		word_segments = [
 			{"word": w.word.strip(), "start": w.start, "end": w.end}
 			for seg in segments
@@ -445,6 +450,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		# 3. WhisperX diarization tags the speaker
 		# -----------------------------
 
+		# TODO: How to integrate diarization...?
 		# where is the diarization model?
 		# https://github.com/m-bain/whisperX/blob/main/whisperx/diarize.py
 		# diarize_model = DiarizationPipeline(token=YOUR_HF_TOKEN, device=settings.WHISPER_DEVICE)
@@ -464,7 +470,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		# -----------------------------
 
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(
-		word_segments or [],
+		word_segments or [], 
 		settings.WHISPER_SEGMENT_MAX_CHARS, 
 		settings.WHISPER_SEGMENT_MAX_DURATION, 
 		settings.WHISPER_SEGMENT_MIN_DURATION, 
@@ -473,7 +479,8 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	)
 
 	# -----------------------------
-	# 5. Build transcription segment & word data (list of dictionaries) for task to save to database
+	# 5. Build transcription segment & word data (list of dictionaries)
+	# Task saves this to database
 	# -----------------------------
 
 	srt_lines = []
@@ -489,80 +496,3 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		logger.debug(f"Transcribed segment={idx}|{srt_tools.format_ts(seg['start'])}|{srt_tools.format_ts(seg['end'])}|{seg['text']}|, media={media_id}, user={user_id}")
 
 	return srt_lines
-
-
-# ------------------------
-# REFERENCE
-# ------------------------
-
-	# # Chop up the segment for readability
-	# # This is needed after adding faster-whisper batched pipeline method
-
-	# # Split long segments into readable chunks (max duration per line); keep hyphenated words together
-	# MAX_SEGMENT_DURATION = settings.WHISPER_SEGMENT_MAX_DURATION
-	# srt_lines = []
-	# idx = 1
-	# for seg in segments:
-	# 	confidence = srt_tools.compute_confidence(seg)
-	# 	words = getattr(seg, "words", None)
-	# 	if not words:
-	# 		# No word timestamps: emit one line per segment
-	# 		start, end = seg.start, seg.end
-	# 		text = seg.text.strip()
-	# 		srt_lines.append({"idx": idx, "start": start, "end": end, "text": text, "confidence": confidence, "words": []})
-	# 		logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start)}|{srt_tools.format_ts(end)}|{confidence}|{text}|, media={media_id}, user={user_id}")
-	# 		idx += 1
-	# 		continue
-
-	# 	words_list = list(words)
-	# 	current_words = []
-	# 	start_time = None
-	# 	i = 0
-	# 	while i < len(words_list):
-	# 		word = words_list[i]
-	# 		if start_time is None:
-	# 			start_time = word.start
-	# 		current_words.append(word)
-	# 		if word.end - start_time >= MAX_SEGMENT_DURATION and current_words:
-	# 			# Don't end chunk with a lone hyphen: pull in following word(s) so hyphenated words stay together
-	# 			while current_words and current_words[-1].word.strip() == "-":
-	# 				if i + 1 < len(words_list):
-	# 					i += 1
-	# 					current_words.append(words_list[i])
-	# 				else:
-	# 					break
-	# 			# Don't break before a word that starts with hyphen (e.g. '-renowned' after 'world')
-	# 			while i + 1 < len(words_list) and words_list[i + 1].word.strip().startswith("-"):
-	# 				i += 1
-	# 				current_words.append(words_list[i])
-	# 			end_time = current_words[-1].end
-	# 			text = srt_tools.join_words_for_srt(current_words)
-	# 			srt_lines.append({
-	# 				"idx": idx,
-	# 				"start": start_time,
-	# 				"end": end_time,
-	# 				"text": text,
-	# 				"confidence": confidence,
-	# 				"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words if w.end is not None and w.start is not None and w.end > w.start],
-	# 			})
-	# 			logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
-	# 			idx += 1
-	# 			current_words = []
-	# 			start_time = None
-	# 		i += 1
-
-	# 	if current_words:
-	# 		end_time = current_words[-1].end
-	# 		text = srt_tools.join_words_for_srt(current_words)
-	# 		srt_lines.append({
-	# 			"idx": idx,
-	# 			"start": start_time,
-	# 			"end": end_time,
-	# 			"text": text,
-	# 			"confidence": confidence,
-	# 			"words": [{"text": w.word.strip()[:100], "start": w.start, "end": w.end} for w in current_words if w.end is not None and w.start is not None and w.end > w.start],
-	# 		})
-	# 		logger.debug(f"Transcribe segment={idx}|{srt_tools.format_ts(start_time)}|{srt_tools.format_ts(end_time)}|{confidence}|{text}|, media={media_id}, user={user_id}")
-	# 		idx += 1
-
-	# return srt_lines

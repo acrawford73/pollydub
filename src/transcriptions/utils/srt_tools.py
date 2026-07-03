@@ -1,10 +1,11 @@
+import logging
+
 from django.conf import settings
 
 from dictionaries.models import Dictionary, DictionaryUser
 from dictionaries.models import NoBreakAfter, Interjection, Conjunction
 from dictionaries.utils import apply_dictionary_to_words
 
-import logging
 logger = logging.getLogger('transcriptions')
 
 

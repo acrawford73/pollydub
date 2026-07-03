@@ -151,7 +151,8 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		if len(languages) < 2:
 			messages.error(request, multisub_min_message)
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
-		# Not supported yet
+		
+		# TODO: Add support for MultiSub with dubbed audio
 		messages.warning(request, 'MultiSub is not supported with dubbed audio (yet).')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
 
