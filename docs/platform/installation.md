@@ -120,7 +120,7 @@ sudo dpkg-reconfigure unattended-upgrades
 2. Install system APT packages.
 
 ```bash
-sudo apt install git git-lfs build-essential cmake python3-dev python3.11-dev ffmpeg
+sudo apt install sudo vim git git-lfs build-essential cmake ffmpeg htop btop
 ```
 
 ## Install Redis and PostgreSQL Services
