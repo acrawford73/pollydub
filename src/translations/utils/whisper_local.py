@@ -251,7 +251,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 			word_segments = compile_words(segments)
 
 	# -----------------------------
-	# 3. Rebuild subtitle segments from aligned word segments
+	# 3. Rebuild subtitle segments from word segments (aligned or unaligned)
 	# -----------------------------
 
 	subtitle_segments = srt_tools.subtitle_segmentation_rules(
@@ -265,6 +265,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 
 	# -----------------------------
 	# 4. Build translation segment & word data (list of dictionaries) for database
+	# Task saves this to database
 	# -----------------------------
 
 	srt_lines = []
