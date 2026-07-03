@@ -51,7 +51,11 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 		</div>
 		{% if asset.status == "Failed" or asset.status == "Ready" %}
 			<br />
-			<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Re-Translate</a>
+			{% if asset.original_language.language_code == "en" %}
+				<a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Re-Translate</a>
+			{% else %}
+				<a class="btn btn-primary" href="{% url 'translation-queue' asset.id %}">Re-Translate</a>
+			{% endif %}
 		{% endif %}
 	</div>
 </div>
