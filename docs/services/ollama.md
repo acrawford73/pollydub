@@ -86,6 +86,12 @@ Jun 14 23:00:48 pollydubdev ollama[159649]: time=2026-06-14T23:00:48.913Z level=
 lines 1-22/22 (END)
 ```
 
+4. Enable the Ollama service if all is ok.
+
+```bash
+sudo systemctl enable ollama
+```
+
 5. Inside the PollyDub project environment, install the Ollama Python package.
 
 ```bash
@@ -138,9 +144,11 @@ ollama pull dolphin-llama3:8b
 
 ```bash
 ollama run dolphin-llama3:8b
+```
+
+```text
 >>> how are you today?
-As an AI, I don't experience emotions like humans do, so I can't really express how 'I am' today. However, I'm here and ready to assist you with any
-questions or concerns you may have!
+As an AI, I don't experience emotions like humans do, so I can't really express how 'I am' today. However, I'm here and ready to assist you with any questions or concerns you may have!
 ```
 
 ## Prompt via API Examples

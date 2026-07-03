@@ -1,6 +1,8 @@
 # WhisperX
 
-WhisperX provides the timing alignments for transcription words.
+WhisperX provides the word timing alignments after Faster-Whisper based transcriptions and translations from audio.
+
+WhisperX also provides diarization (speaker identification), but this is not integrated yet.
 
 ## Install
 
@@ -8,7 +10,7 @@ WhisperX provides the timing alignments for transcription words.
 pip install whisperx
 ```
 
-Unfortunately, WhisperX requires torch==2.8.0 and will uninstall these packages and install the GPU-based versions. At this time, a CPU-only installer for WhisperX is not available (as of July 2026).
+Unfortunately, WhisperX requires torch==2.8.0, and will uninstall the following CPU-only Torch packages and install the GPU-based versions. At this time, a CPU-only installer for WhisperX is not available (as of July 2026).
 
 - Uninstalls:
 

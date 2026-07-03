@@ -22,7 +22,7 @@ The Argos Translate `index.json` file is updated through a CLI command within th
 argospm update
 ```
 
-The `index.json` file contains detailed info about each language pair supported by Argos Translate. Example:
+The `~/.local/share/argos-translate/index.json` file contains detailed info about each language pair supported by Argos Translate. Example:
 
 ```json
 {
@@ -112,4 +112,4 @@ There are newer Italian and Spanish models available, so download these from Goo
 
 # WARNING
 
-Argos Translate for Spanish to English is completely broken. Whisper translation has to be used instead.
+Argos Translate for Spanish to English is completely broken. Faster-Whisper translation method has been pre-selected instead.
