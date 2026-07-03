@@ -37,10 +37,16 @@ pip uninstall -y torch torchaudio torchcodec
 pip install --pre torch torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Install faster-whisper and relevant packages. Use the `~/pollydub/requirements.txt` file. Check with the developer for the correct project requirements file.
+Install faster-whisper.
 
 ```bash
-pip install -r requirements.txt
+pip install faster-whisper
+```
+
+Install transformers.
+
+```bash
+pip install transformers
 ```
 
 ## Whisper Models
@@ -54,7 +60,7 @@ mkdir -p ~/models/whisper
 Navigate to the models directory above. Clone the Open AI Whisper Git repositories that are relevant to the project use cases. For example: Tiny, Base, and Small are suitable for CPU uses. Medium, Large, Turbo are for GPUs. Try Medium to see how it performs with your CPU hardware. The processing time may be acceptable with the additional accuracy.
 
 ```bash
-cd ~/models
+cd ~/models/whisper
 
 git clone https://huggingface.co/openai/whisper-base
 git clone https://huggingface.co/openai/whisper-base.en
@@ -67,7 +73,15 @@ git clone https://huggingface.co/openai/whisper-small.en
 
 Convert each model to the CTranslate2 format.
 
-Run these commands inside the virtual environment!!!
+Run these commands inside the virtual environment or it will fail.
+
+For int8_float32 (preferred over int8):
+
+```bash
+ct2-transformers-converter --model ~/models/whisper/whisper-base --output_dir ~/models/whisper/whisper-base-ct2-int8f32 --copy_files tokenizer.json preprocessor_config.json --quantization int8_float32
+```
+
+(Not used)
 
 ```bash
 ct2-transformers-converter --model ~/models/whisper/whisper-base --output_dir ~/models/whisper/whisper-base-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
@@ -79,14 +93,8 @@ ct2-transformers-converter --model ~/models/whisper/whisper-small --output_dir ~
 ct2-transformers-converter --model ~/models/whisper/whisper-small.en --output_dir ~/models/whisper/whisper-small.en-ct2 --copy_files tokenizer.json preprocessor_config.json --quantization int8
 ```
 
-For int8_float32 example:
-
-```bash
-ct2-transformers-converter --model ~/models/whisper/whisper-base --output_dir ~/models/whisper/whisper-base-ct2-int8f32 --copy_files tokenizer.json preprocessor_config.json --quantization int8_float32
-```
-
-
 - `--copy_files tokenizer.json preprocessor_config.json` ensures tokenization info is available.
+
 - `--quantization` options: `float16` for smaller size, `int8` or other quantized formats may be supported by conversion tools and can reduce memory/CPU cost. Test to see what gives acceptable speed/accuracy for your server. [GitHub](https://github.com/SYSTRAN/faster-whisper?utm_source=chatgpt.com)    
 
 **Notes on CPU:** CTranslate2 is optimized for CPUs and supports quantized inference modes for lower RAM and faster CPU performance. You can pick `compute_type="int8"` or `compute_type="float16"` depending on conversion and CPU support. Test to find the best tradeoff. [PyPI+1](https://pypi.org/project/faster-whisper/?utm_source=chatgpt.com)
@@ -122,22 +130,6 @@ Create the models directory. Make sure the service user has read permissions.
 
 ```bash
 mkdir -p ~/models/argos
-```
-
-Based on the translation pairs that will be used, copy all the Argos Translate model files into this folder.
-
-For example:
-
-```bash
--rw-r--r-- 1 django django  83M Apr  8 06:14 translate-de_en-1_0.argosmodel
--rw-r--r-- 1 django django  84M Apr  8 06:14 translate-en_de-1_0.argosmodel
--rw-r--r-- 1 django django  84M Apr  8 06:14 translate-en_es-1_0.argosmodel
--rw-r--r-- 1 django django  63M Apr  8 06:14 translate-en_fr-1_9.argosmodel
--rw-r--r-- 1 django django  84M Apr  8 06:14 translate-en_it-1_0.argosmodel
--rw-r--r-- 1 django django 115M Apr  8 06:14 translate-en_ja-1_1.argosmodel
--rw-r--r-- 1 django django 272M Apr  8 06:14 translate-es_en-1_9.argosmodel
--rw-r--r-- 1 django django  64M Apr  8 06:14 translate-fr_en-1_9.argosmodel
-...
 ```
 
 ## Whisper Environment Variables

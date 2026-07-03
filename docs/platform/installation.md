@@ -23,6 +23,7 @@ This guide will use "pollydub.com" as the example domain.
 ```bash
 sudo apt-get update
 sudo apt-get upgrade
+sudo apt install git git-lfs build-essential cmake python3-dev python3.11-dev ffmpeg
 ```
 
 ## Install Python 3.11 and set to default
@@ -145,9 +146,11 @@ timedatectl list-timezones
 sudo timedatectl set-timezone America/New_York
 ```
 
-## Database and Redis
+## Install Redis and PostgreSQL Services
 
-Perform the [PostgreSQL](../services/postgresql.md) and [Redis](../services/redis.md) instructions.
+1. [Redis](../services/redis.md)
+
+2. [PostgreSQL](../services/postgres.md)
 
 ## Deploy Django project source.
 
@@ -180,15 +183,13 @@ chmod 640 /home/django/pollydub/.env
 
 TODO: Review how this is done for production on DigitalOcean's Django droplet. They have since moved on from Django version 5 to 6.
 
-The Python binary is at `/usr/bin/python3`, so Pip packages are installed right on the server, not in a virtual environment.
-
-1. Create a symlink for `python`.
+1. Upgrade these packages first.
 
 ```bash
-sudo ln -s /usr/bin/python3 /usr/bin/python
+pip install setuptools==81.0.0 wheel==0.47.0
 ```
 
-2. Install project Pip packages, as the `django` user. But first, create a tmp directory in the `django` user folder. This is to ensure there is enough space for temp files during Pip installations.
+2. Install the first set of Pip packages from the requirements.txt file, as the `django` user. But first, create a tmp directory in the `django` user folder. This is to ensure there is enough space for temp files during Pip installations.
 
 ```bash
 mkdir -p ~/tmp
@@ -196,9 +197,29 @@ cd /home/django/pollydub/
 TMPDIR=$HOME/tmp pip install -r requirements.txt
 ```
 
-## Prepare Django Project
+3. Install the CPU-Only version of Torch, Faster-Whisper, and Transformers.
 
-Assuming the system services Redis, PostgreSQL, and Celery are already setup...
+Follow the steps in [Whisper](../services/whisper.md)
+
+4. Install Argos Translate.
+
+Follow the steps in [Argos](../services/argos_translate.md)
+
+5. Install Kokoro.
+
+Follow the steps in [Kokoro](../services/kokoro.md)
+
+6. Install Ollama.
+
+Follow the steps in [Ollama](../services/ollama.md)
+
+## Install Redis and PostgreSQL Services
+
+1. [Redis](../services/redis.md)
+
+2. [PostgreSQL](../services/postgres.md)
+
+## Prepare Django Project
 
 1. Migrate database.
 
@@ -241,5 +262,10 @@ The fixtures setup script can be removed after all fixtures have successfully lo
 ```bash
 rm ~/pollydub/src/fixtures_setup.sh
 ```
+
+## Install Celery
+
+[Celery](../services/celery.md)
+
 
 Continue with the rest of the installation guides.
