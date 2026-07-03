@@ -126,6 +126,15 @@ def get_whisper_model(model_size, device_type, compute_type):
 # 		_models_cache[key] = WhisperModel(**model_kwargs)
 # 	return _models_cache[key]
 
+def compile_words(segments):
+	"""Build a flat word list from faster-whisper segments for subtitle segmentation."""
+	return [
+		{"word": w.word.strip(), "start": w.start, "end": w.end}
+		for seg in segments
+		for w in (getattr(seg, "words", None) or [])
+		if w.start is not None and w.end is not None and w.end > w.start
+	]
+
 
 def translate_to_srt(media_id, user_id, audio_path, target_language):
 	"""
@@ -148,8 +157,11 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 	vad_params = {
 		'min_silence_duration_ms': 500,
 	# 	'speech_duration_ms': 30,
-	# 	'threshold': 0.5,
 	# 	'overlap': 0.5,
+		# added june 1 2026
+	 	'threshold': 0.5,
+	 	'min_speech_duration_ms': 250,
+		'speech_pad_ms': 100,
 	}
 
 	# segments, info = pipeline.transcribe(
@@ -223,23 +235,20 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 			logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
 			logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
 
-		# Align the translation segments based on the original extracted audio
-		# If it fails, just skip and use the unaligned segments from the translation
-		try:
-			aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
-			word_segments = aligned_result['word_segments']
-			logger.info(f"WhisperX alignment completed: language={target_language.language_code}, media={media_id}, user={user_id}")
-		except Exception as e:
-			logger.error(f"Error occurred during WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
-			logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
-			
-			# Fallback to unaligned word segments
-			word_segments = [
-				{"word": w.word.strip(), "start": w.start, "end": w.end}
-				for seg in segments
-				for w in (getattr(seg, "words", None) or [])
-				if w.start is not None and w.end is not None and w.end > w.start
-			]
+		if audio:
+			# Align the translation segments based on the original extracted audio
+			# If it fails, just skip and use the unaligned segments from the translation
+			try:
+				aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
+				word_segments = aligned_result['word_segments']
+				logger.info(f"WhisperX alignment completed: language={target_language.language_code}, media={media_id}, user={user_id}")
+			except Exception as e:
+				logger.error(f"Error occurred during WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
+				logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
+				# Fallback to unaligned word segments
+				word_segments = compile_words(segments)
+		else:
+			word_segments = compile_words(segments)
 
 	# -----------------------------
 	# 3. Rebuild subtitle segments from aligned word segments
