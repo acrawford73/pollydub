@@ -2,9 +2,9 @@
 
 Prototype web application for transcription, translation, dubbing and subtitling into video.
 
-The goal is to run the service self-contained ("offline"), meaning it is not dependent on any remote online third-party service or API.
+The goal is to run the service self-contained ("offline"), meaning it isn't dependent on any remote online third-party service or API.
 
-The platform is able to reduce the time spent doing speech-to-text (STT) by ~90% or better. Generally, only minor edits are needed to correct transcript and translation texts.
+The platform is able to reduce the time spent doing speech-to-text (STT) by ~90% or more. Generally, only minor edits are needed to correct transcript and translation texts.
 
 Some languages perform better than others. This is due to the language training performed by the language model provider.
 
@@ -131,8 +131,6 @@ PostgreSQL (Database)
 
 ## Transcription and Translation Disclaimer
 
-The transcriptions performed by Whisper models may not be accurate. Please review all transcribed text. 
+The transcriptions and translations performed by Whisper and Argos models may not be accurate. Please review all translated text. 
 
-The translations performed by Whisper and Argos models may not be accurate. Please review all translated text. 
-
-Faster-Whisper, WhisperX, and Argos Translate are free open-source software integrated into this project. Our desire is to provide the best possible solution. However, we are not responsible for transcription, translation, or subtitling errors. Please review all text.
+Faster-Whisper, WhisperX, and Argos Translate are free open-source software integrated into this project. Our desire is to provide the best possible solution. However, we are not responsible for transcription, translation, audio dubbing, or subtitling errors. Please review all text.
