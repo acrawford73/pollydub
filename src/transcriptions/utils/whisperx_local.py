@@ -11,6 +11,8 @@ from pathlib import Path
 from threading import Lock
 
 import whisperx
+from pyannote.audio.telemetry import set_telemetry_metrics
+set_telemetry_metrics(False, save_choice_as_default=True)
 
 logger = logging.getLogger('transcriptions')
 

@@ -45,11 +45,21 @@ nvidia-nccl-cu12==2.27.3
 nvidia-nvjitlink-cu12==12.8.93
 nvidia-nvtx-cu12==12.8.90
 
-opentelemetry-api==1.43.0
-opentelemetry-exporter-otlp==1.43.0
-opentelemetry-exporter-otlp-proto-common==1.43.0
-opentelemetry-exporter-otlp-proto-grpc==1.43.0
-opentelemetry-exporter-otlp-proto-http==1.43.0
-opentelemetry-proto==1.43.0
-opentelemetry-sdk==1.43.0
-opentelemetry-semantic-conventions==0.64b0
+## Telemetry
+
+Disable telemetry for WhisperX and pyanote.audio with these environment settings.
+
+```bash
+export OTEL_SDK_DISABLED=true
+export OTEL_TRACES_EXPORTER=none
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
+export PYANNOTE_METRICS_ENABLED=0
+```
+
+For whisper_local.py and whisperx_local.py files, also disable telemetry.
+
+```python
+from pyannote.audio.telemetry import set_telemetry_metrics
+set_telemetry_metrics(False, save_choice_as_default=True)
+```

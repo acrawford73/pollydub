@@ -122,6 +122,12 @@ export OMP_NUM_THREADS=4
 export MKL_NUM_THREADS=4
 export NUMEXPR_NUM_THREADS=4
 export OPENBLAS_NUM_THREADS=4
+
+export OTEL_SDK_DISABLED=true
+export OTEL_TRACES_EXPORTER=none
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
+export PYANNOTE_METRICS_ENABLED=0
 ```
 
 If any changes are made to these Whisper related configurations, the Celery service must be restarted. 
