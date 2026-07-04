@@ -14,6 +14,8 @@ from faster_whisper import WhisperModel
 #from faster_whisper import BatchedInferencePipeline
 import whisperx
 WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
+from pyannote.audio.telemetry import set_telemetry_metrics
+set_telemetry_metrics(False, save_choice_as_default=True)
 
 from transcriptions.utils import srt_tools
 from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
