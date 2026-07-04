@@ -434,7 +434,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 
 			# Align the transcription segments based on the original extracted audio
 			# If it fails, just skip and use the unaligned segments from the transcription
-			if audio:
+			if audio is not None:
 				try:
 					aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
 					# TODO: Use the word timings from the WhisperX aligment only.

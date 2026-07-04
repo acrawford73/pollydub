@@ -17,8 +17,6 @@ WHISPER_MODELS_BASE_PATH = Path(settings.WHISPER_MODELS_PATH)
 
 from transcriptions.utils import srt_tools
 from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
-from pyannote.audio.telemetry import set_telemetry_metrics
-set_telemetry_metrics(False, save_choice_as_default=True)
 
 logger = logging.getLogger('translations')
 
@@ -230,6 +228,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 	else:
 		# Grab the extracted audio file
 		# If it fails, just skip and use the unaligned segments from the translation
+		audio = None
 		try:
 			audio = whisperx.load_audio(audio_path)
 			logger.debug(f"WhisperX loaded audio: path={audio_path}, language={target_language.language_code}, media={media_id}, user={user_id}")
@@ -237,7 +236,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 			logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
 			logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
 
-		if audio:
+		if audio is not None:
 			# Align the translation segments based on the original extracted audio
 			# If it fails, just skip and use the unaligned segments from the translation
 			try:
