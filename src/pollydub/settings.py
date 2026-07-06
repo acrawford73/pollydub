@@ -302,7 +302,17 @@ if PRODUCTION_ENABLED == True:
 		STATIC_URL = f"{AWS_S3_ENDPOINT_URL}/{AWS_STORAGE_BUCKET_NAME}/static/"
 		MEDIA_URL = f"{AWS_S3_ENDPOINT_URL}/{AWS_STORAGE_BUCKET_NAME}/media/"
 
+	MEDIA_ROOT = config('MEDIA_ROOT', default=str(Path(BASE_DIR).parent / 'media_files' / 'media'))
+
 	STORAGES = {
+		# Default file storage (FileField uses this alias when storage= is omitted)
+		'default': {
+			'BACKEND': 'pollydub.backends.MediaStorage',
+			'OPTIONS': {
+				'bucket_name': AWS_STORAGE_BUCKET_NAME,
+				'location': 'media',
+			},
+		},
 		# Django static files
 		'staticfiles': {
 			'BACKEND': 'pollydub.backends.StaticStorage',
