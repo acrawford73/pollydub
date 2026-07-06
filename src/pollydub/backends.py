@@ -1,6 +1,5 @@
 from django.conf import settings
 from storages.backends.s3boto3 import S3Boto3Storage
-from django.contrib.staticfiles.storage import ManifestFilesMixin
 
 
 class SpacesBaseStorage(S3Boto3Storage):
@@ -32,14 +31,12 @@ class SpacesBaseStorage(S3Boto3Storage):
 		super().__init__(*args, **kwargs)
 
 
-class StaticStorage(ManifestFilesMixin, SpacesBaseStorage):
+class StaticStorage(SpacesBaseStorage):
 	"""
-	Static files, versioned, usually public.
+	Static files on DigitalOcean Spaces (public read).
+	Manifest hashing is disabled: vendor CSS (Bootstrap, admin, DRF) does not
+	converge under ManifestFilesMixin during collectstatic to S3.
 	"""
-	# Vendor CSS (Bootstrap, admin, DRF) can require more than the default 5 passes.
-	max_post_process_passes = 25
-	manifest_strict = False
-
 	def __init__(self, *args, **kwargs):
 		# Public read is allowed for static files
 		kwargs.setdefault("default_acl", "public-read")
