@@ -34,19 +34,19 @@ In the project folder, install Torch as CPU only, without CUDA packages. This mu
 
 ```bash
 pip uninstall -y torch torchaudio torchcodec
-pip install --pre torch torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu
+pip -m install --pre torch torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu
 ```
 
 Install faster-whisper.
 
 ```bash
-pip install faster-whisper
+pip -m install faster-whisper
 ```
 
 Install transformers.
 
 ```bash
-pip install transformers
+pip -m install transformers
 ```
 
 ## Whisper Models

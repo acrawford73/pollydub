@@ -11,7 +11,7 @@ Argos Translate enables the translation of English to Foreign languages. It also
 Argos Translate is a Python package installed via Pip.
 
 ```bash
-pip install argostranslate
+pip -m install argostranslate
 ```
 
 ## Model Installation

@@ -5,7 +5,7 @@
 Gunicorn is installed as a Pip package, included in the `requirements.txt` file.
 
 ```bash
-pip install gunicorn
+pip -m install gunicorn
 ```
 
 ## Configuration
@@ -40,5 +40,5 @@ tbd
 NOTE: May need to install gevent Pip package on system.
 
 ```bash
-pip install gevent
+pip -m install gevent
 ```

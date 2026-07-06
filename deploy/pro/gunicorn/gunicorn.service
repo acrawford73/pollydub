@@ -5,10 +5,14 @@ After=network.target
 
 [Service]
 Restart=always
+
 User=django
 Group=django
+
 WorkingDirectory=/home/django/pollydub/src
+
 ExecStart=/usr/bin/gunicorn3 --name=pollydub --bind unix:/home/django/gunicorn.socket --config /etc/gunicorn.d/gunicorn.py pollydub.wsgi:application --capture-output
+
 SyslogIdentifier=gunicorn
 
 [Install]

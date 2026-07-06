@@ -31,16 +31,16 @@ torch.set_grad_enabled(False)
 # https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 
 ## Kokoro model codes:
-# US 'a' => American English en_US: pip install misaki[en]
+# US 'a' => American English en_US: pip -m install misaki[en]
 # GB 'b' => British English en_UK
 # ES 'e' => Spanish es
 # FR 'f' => French fr_FR
 # IN 'h' => Hindi hi
 # IT 'i' => Italian it
-# JA 'j' => Japanese: pip install misaki[ja]
+# JA 'j' => Japanese: pip -m install misaki[ja]
 # KO 'k' => Korean ko (BUT where are the voice models? -> disabled)
 # PB 'p' => Brazilian Portuguese pt-br
-# ZH 'z' => Mandarin Chinese: pip install misaki[zh]
+# ZH 'z' => Mandarin Chinese: pip -m install misaki[zh]
 
 ## Kokoro voice grades:
 # Grade A: Premium quality, suitable for long-form narration and content creation

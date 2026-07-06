@@ -95,7 +95,7 @@ sudo systemctl enable ollama
 5. Inside the PollyDub project environment, install the Ollama Python package.
 
 ```bash
-pip install ollama
+pip -m install ollama
 ```
 
 ## Configure

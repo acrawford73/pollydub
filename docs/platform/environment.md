@@ -128,6 +128,10 @@ export OTEL_TRACES_EXPORTER=none
 export OTEL_METRICS_EXPORTER=none
 export OTEL_LOGS_EXPORTER=none
 export PYANNOTE_METRICS_ENABLED=0
+
+export ARGOS_DEVICE_TYPE=cpu
+export ARGOS_INTER_THREADS=2
+export ARGOS_INTRA_THREADS=2
 ```
 
 If any changes are made to these Whisper related configurations, the Celery service must be restarted. 

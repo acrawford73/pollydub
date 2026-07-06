@@ -76,14 +76,6 @@ PollyDub integrates with several third-party open-source projects which are inst
 
 [celery.md](services/celery.md)
 
-### Nginx
-
-[nginx.md](services/nginx.md)
-
-### Gunicorn
-
-[gunicorn.md](services/gunicorn.md)
-
 ### Faster-Whisper
 
 [whisper.md](services/whisper.md)
@@ -99,6 +91,14 @@ PollyDub integrates with several third-party open-source projects which are inst
 ### Ollama
 
 [ollama.md](services/ollama.md)
+
+### Nginx
+
+[nginx.md](services/nginx.md)
+
+### Gunicorn
+
+[gunicorn.md](services/gunicorn.md)
 
 ### Haproxy
 

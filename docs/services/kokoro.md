@@ -38,10 +38,10 @@ sudo apt install espeak-ng
 Inside the Django environment, install Kokoro and Misaki. Torch (CPU only) must already be installed. Kokoro will be compiled during installation.
 
 ```bash
-pip install --upgrade pip setuptools wheel cython
-pip install kokoro soundfile
-pip install misaki[en]
-pip install misaki[zh]
+pip -m install --upgrade pip setuptools wheel cython
+pip -m install kokoro soundfile
+pip -m install misaki[en]
+pip -m install misaki[zh]
 ```
 
 ### Japanese requires additional packages and dictionary
@@ -49,7 +49,7 @@ pip install misaki[zh]
 Install this package for Japanese dubs.
 
 ```bash
-pip install misaki[ja]
+pip -m install misaki[ja]
 ```
 
 Download UniDic-Lite or UniDic dictionary for Fugashi. UniDic-List is ~90MB, and UniDic is ~500MB.
@@ -57,13 +57,13 @@ Download UniDic-Lite or UniDic dictionary for Fugashi. UniDic-List is ~90MB, and
 - Development
 
 ```bash
-pip install fugashi[unidic-lite]
+pip -m install fugashi[unidic-lite]
 ```
 
 - Production
 
 ```bash
-pip install fugashi[unidic]
+pip -m install fugashi[unidic]
 python -m unidic download
 ```
 

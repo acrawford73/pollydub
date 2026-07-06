@@ -117,10 +117,11 @@ passwd
 sudo dpkg-reconfigure unattended-upgrades
 ```
 
-2. Install system APT packages.
+2. Install initial system APT packages.
 
 ```bash
-sudo apt install sudo vim git git-lfs build-essential cmake ffmpeg htop btop
+sudo apt install sudo vim git git-lfs build-essential cmake ffmpeg htop btop wget curl
+touch ~/.vimrc
 ```
 
 ## Install Redis and PostgreSQL Services
@@ -191,15 +192,15 @@ TODO: Review how this is done for production on DigitalOcean's Django droplet. T
 1. Upgrade these packages first.
 
 ```bash
-pip install setuptools==81.0.0 wheel==0.47.0
+pip -m install setuptools==81.0.0 wheel==0.47.0
 ```
 
-2. Install the first set of Pip packages from the requirements.txt file. But first, create a tmp directory in the `django` user folder. This is to ensure there is enough space for temp files during Pip installations.
+2. Install the first set of Pip packages from the requirements.txt file. But first, create a tmp directory in the `django` user folder. This is to ensure there is enough space for temp files during pip -m installations.
 
 ```bash
 mkdir -p ~/tmp
 cd /home/django/pollydub/
-TMPDIR=$HOME/tmp pip install -r requirements.txt
+TMPDIR=$HOME/tmp pip -m install -r requirements.txt
 ```
 
 3. Install the CPU-Only version of Torch, Faster-Whisper, and Transformers.

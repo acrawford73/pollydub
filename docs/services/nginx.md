@@ -4,7 +4,7 @@ Nginx is a high performance web server and reverse proxy.
 
 ## Installation
 
-Nginx is installed as a Ubuntu / Debian package.
+Nginx is installed as an APT package.
 
 ```bash
 sudo apt install nginx
@@ -161,9 +161,7 @@ ln -s /etc/nginx/sites-available/pollydub.com /etc/nginx/sites-enabled/pollydub.
 
 Compare this file with the prepared configuration at `~/pollydub/deploy/pro/nginx/pollydub.com`.
 
-The secure configurations will be missing from the configuration file. The SSL configurations are added by the Certbot installer.
-
-Do not manually add the secure configurations mentioned here.
+The secure configurations will be missing from the configuration file. The SSL configurations are added by the Certbot installer. Do not manually add the secure configurations shown below.
 
 ```text
 upstream app_server {
