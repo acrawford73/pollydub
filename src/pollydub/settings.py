@@ -307,7 +307,7 @@ if PRODUCTION_ENABLED == True:
 		'staticfiles': {
 			'BACKEND': 'pollydub.backends.StaticStorage',
 			'OPTIONS': {
-				'bucket_name': 'pollydub.site',
+				'bucket_name': AWS_STORAGE_BUCKET_NAME,
 				'location': 'static',
 			},
 		},
@@ -315,7 +315,7 @@ if PRODUCTION_ENABLED == True:
 		'media': {
 			'BACKEND': 'pollydub.backends.MediaStorage',
 			'OPTIONS': {
-				'bucket_name': 'pollydub.site',
+				'bucket_name': AWS_STORAGE_BUCKET_NAME,
 				'location': 'media',
 			},
 		},
@@ -323,7 +323,7 @@ if PRODUCTION_ENABLED == True:
 		'audio': {
 			'BACKEND': 'pollydub.backends.MediaStorage',
 			'OPTIONS': {
-				'bucket_name': 'pollydub.site',
+				'bucket_name': AWS_STORAGE_BUCKET_NAME,
 				'location': 'audio',
 			},
 		},
@@ -331,7 +331,7 @@ if PRODUCTION_ENABLED == True:
 		'dubs': {
 			'BACKEND': 'pollydub.backends.MediaStorage',
 			'OPTIONS': {
-				'bucket_name': 'pollydub.site',
+				'bucket_name': AWS_STORAGE_BUCKET_NAME,
 				'location': 'dubs',
 			},
 		},
@@ -339,7 +339,7 @@ if PRODUCTION_ENABLED == True:
 		'encodes': {
 			'BACKEND': 'pollydub.backends.MediaStorage',
 			'OPTIONS': {
-				'bucket_name': 'pollydub.site',
+				'bucket_name': AWS_STORAGE_BUCKET_NAME,
 				'location': 'encodes',
 			},
 		},
