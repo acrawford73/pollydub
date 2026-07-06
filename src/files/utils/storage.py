@@ -1,13 +1,72 @@
+import hashlib
 import logging
+import os
 import shutil
+import tempfile
 from pathlib import Path
+from typing import Callable, Optional, Tuple
 
 from django.conf import settings
+from django.db.models.fields.files import FieldFile
 
 logger = logging.getLogger('files')
 
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
+
+def storage_supports_local_path(storage) -> bool:
+	try:
+		storage.path('_')
+		return True
+	except NotImplementedError:
+		return False
+
+
+def materialize_file_field_to_local(file_field: FieldFile) -> Tuple[Path, Optional[Callable[[], None]]]:
+	"""
+	Return a local filesystem path for a FileField.
+	Remote storage files are copied to a temporary file; run cleanup when returned.
+	"""
+	if not file_field or not file_field.name:
+		raise FileNotFoundError('File field is empty')
+
+	if storage_supports_local_path(file_field.storage):
+		local_path = Path(file_field.path)
+		if local_path.exists():
+			return local_path, None
+
+	suffix = Path(file_field.name).suffix or '.bin'
+	fd, temp_name = tempfile.mkstemp(suffix=suffix, prefix='pollydub_')
+	os.close(fd)
+	temp_path = Path(temp_name)
+	try:
+		with file_field.open('rb') as src, temp_path.open('wb') as dst:
+			shutil.copyfileobj(src, dst)
+	except Exception:
+		temp_path.unlink(missing_ok=True)
+		raise
+
+	def cleanup():
+		temp_path.unlink(missing_ok=True)
+
+	return temp_path, cleanup
+
+
+def resolve_media_source_path(media) -> Tuple[Path, Optional[Callable[[], None]]]:
+	"""Resolve a local path for a Media object's original file."""
+	if media.file_path and os.path.exists(media.file_path):
+		return Path(media.file_path), None
+	if media.media_file and media.media_file.name:
+		return materialize_file_field_to_local(media.media_file)
+	raise FileNotFoundError(f"No media file found: media={media.id}")
+
+
+def sha256_file_field(file_field: FieldFile) -> str:
+	digest = hashlib.sha256()
+	with file_field.open('rb') as f:
+		for chunk in iter(lambda: f.read(1024 * 1024), b''):
+			digest.update(chunk)
+	return digest.hexdigest()
 
 
 def delete_media_storage_dir(user_id, media_id, context="media delete"):

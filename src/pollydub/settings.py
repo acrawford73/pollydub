@@ -329,30 +329,30 @@ if PRODUCTION_ENABLED == True:
 				'location': 'media',
 			},
 		},
-		# Extracted audio files
-		'audio': {
-			'BACKEND': 'pollydub.backends.MediaStorage',
-			'OPTIONS': {
-				'bucket_name': AWS_STORAGE_BUCKET_NAME,
-				'location': 'audio',
-			},
-		},
-		# Dubbed audio files
-		'dubs': {
-			'BACKEND': 'pollydub.backends.MediaStorage',
-			'OPTIONS': {
-				'bucket_name': AWS_STORAGE_BUCKET_NAME,
-				'location': 'dubs',
-			},
-		},
-		# Encoded video files
-		'encodes': {
-			'BACKEND': 'pollydub.backends.MediaStorage',
-			'OPTIONS': {
-				'bucket_name': AWS_STORAGE_BUCKET_NAME,
-				'location': 'encodes',
-			},
-		},
+		# # Extracted audio files
+		# 'audio': {
+		# 	'BACKEND': 'pollydub.backends.MediaStorage',
+		# 	'OPTIONS': {
+		# 		'bucket_name': AWS_STORAGE_BUCKET_NAME,
+		# 		'location': 'audio',
+		# 	},
+		# },
+		# # Dubbed audio files
+		# 'dubs': {
+		# 	'BACKEND': 'pollydub.backends.MediaStorage',
+		# 	'OPTIONS': {
+		# 		'bucket_name': AWS_STORAGE_BUCKET_NAME,
+		# 		'location': 'dubs',
+		# 	},
+		# },
+		# # Encoded video files
+		# 'encodes': {
+		# 	'BACKEND': 'pollydub.backends.MediaStorage',
+		# 	'OPTIONS': {
+		# 		'bucket_name': AWS_STORAGE_BUCKET_NAME,
+		# 		'location': 'encodes',
+		# 	},
+		# },
 	}
 else:
 	# Static files
@@ -377,9 +377,9 @@ else:
 			'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
 		},
 		'media': FILESYSTEM_MEDIA_STORAGE,
-		'audio': FILESYSTEM_MEDIA_STORAGE,
-		'dubs': FILESYSTEM_MEDIA_STORAGE,
-		'encodes': FILESYSTEM_MEDIA_STORAGE,
+		# 'audio': FILESYSTEM_MEDIA_STORAGE,
+		# 'dubs': FILESYSTEM_MEDIA_STORAGE,
+		# 'encodes': FILESYSTEM_MEDIA_STORAGE,
 	}
 
 

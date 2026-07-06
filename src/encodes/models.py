@@ -94,7 +94,7 @@ class Encode(models.Model):
 	dub_type = models.CharField(max_length=32, choices=Dub.DubType.choices, null=True, blank=True)
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, null=True, blank=True, related_name='profiles')
-	encode_file = models.FileField(upload_to=encode_path, storage=storages['encodes'], max_length=255, null=True, blank=True)
+	encode_file = models.FileField(upload_to=encode_path, storage=storages['media'], max_length=255, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
 

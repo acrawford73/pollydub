@@ -1,4 +1,3 @@
-import os
 import uuid
 import logging
 
@@ -17,7 +16,8 @@ from encodes.models import Encode
 from languages.models import Language, Font
 from transcriptions.models import Transcription
 
-from files.utils.ffmpeg import run_cmd, extract_audio_to_wav
+from files.utils.ffmpeg import extract_audio_to_wav
+from files.utils.storage import resolve_media_source_path, sha256_file_field
 from transcriptions.utils import whisper_local, srt_tools
 from transcriptions.tasks import transcribe_captions_task
 
@@ -72,103 +72,97 @@ def extract_audio_task(self, media_id, user_id):
 		media.save(update_fields=["status"])
 		logger.debug(f"Media status updated: status={media.status}, task=extract_audio_task, media={media.id}, user={user_id}")
 
-		# Get source path: prefer file_path (absolute path), fallback to media_file.path
-		if media.file_path and os.path.exists(media.file_path):
-			src_path = media.file_path
-		elif media.media_file and os.path.exists(media.media_file.path):
-			src_path = media.media_file.path
-		else:
-			logger.error(f"No audio file found: task=extract_audio_task, media={media_id}, user={user_id}")
-			raise ValueError(f"No audio file found: task=extract_audio_task, media={media_id}, user={user_id}")
-		
-		# Setup destination path for extracted audio file
-		audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / str(media_id) / 'audio'
-		audio_tmp.mkdir(parents=True, exist_ok=True)
-		audio_file = str(media_id) + '.wav'
-		audio_dir = audio_tmp / audio_file
-		audio_path = Path(audio_dir)
-		
-		logger.debug(f"Extracting audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+		# Get source path: local disk, or download from remote storage for FFmpeg
+		src_path, src_cleanup = resolve_media_source_path(media)
+		audio_path = None
 		try:
-			extract_audio_to_wav(src_path, str(audio_path), media_id, media.owner.id)
-			if not audio_path.exists():
-				raise FileNotFoundError(f"FFmpeg did not extract audio file: from path={src_path}, to path={audio_path}, task=extract_audio_task,media={media_id}, user={user_id}")
-			# Saves the extracted audio file to the media object '_xxxxxxx.wav'
-			with audio_path.open("rb") as f:
-				media.audio_file.save(audio_path.name, File(f), save=False)
-			# Updates the audio_file field in the DB
-			media.save(update_fields=['audio_file'])
-			logger.debug(f"Audio file reference saved to database: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
-		except Exception:
-			logger.exception(f"Failed to extract or save audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
-			raise
+			# Setup destination path for extracted audio file
+			audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / str(media_id) / 'audio'
+			audio_tmp.mkdir(parents=True, exist_ok=True)
+			audio_file = str(media_id) + '.wav'
+			audio_dir = audio_tmp / audio_file
+			audio_path = Path(audio_dir)
 
-		# Remove the temporary extracted audio file
-		try:
-			if Path(audio_path).exists():
-				Path(audio_path).unlink(missing_ok=True)
-				logger.debug(f"Temporary extracted audio file deleted: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
-			else:
-				logger.debug(f"Temporary extracted audio file not found: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
-		except Exception as e:
-			error_msg = f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}, error='{e}'"
-			logger.exception(error_msg)
-			raise RuntimeError(error_msg) from e
-
-		# TODO: Implement SNR detection and Denoising
-		# SNR detection and Denoising
-		# snr_level = find_audio_snr(audio_path, media_id, media.owner.id)
-		# if snr_level < 18:
-		# 	denoise_audio(audio_path, media_id, media.owner.id)
-
-		# Detect the native language
-		logger.info(f"Starting language detection: task=extract_audio_task, media={media.id}, user={user_id}")
-		original_language = None
-		original_language_detected = None
-		# original_language = 'en'
-
-		# Get duration from metadata (JSONField is a dict)
-		audio_duration = int(media.metadata.get('duration', 0)) if media.metadata else 0
-		# Avoid language detection if duration is 0
-		if audio_duration == 0:
-			error_msg = f"Duration not found in metadata or 0, task=extract_audio_task, media={media.id}, user={user_id}"
-			logger.warning(error_msg)
-			raise ValueError(error_msg)
-
-		# Detect original language
-		original_language_detected = whisper_local.detect_language(media_id, user_id, media.audio_file.path, settings.WHISPER_MAX_AUDIO_SEGMENTS)
-		if original_language_detected:
+			logger.debug(f"Extracting audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 			try:
-				# Ensure we have a string value (handle case where it might be a list/QuerySet)
-				language_code = str(original_language_detected).lower().strip()
-				original_language = Language.objects.get(language_code=language_code)
-				logger.info(f"Original language detected: language={language_code}, task=extract_audio_task, media={media.id}, user={user_id}")
-			except Language.DoesNotExist:
-				logger.warning(f"Language not found for code={original_language_detected}, task=extract_audio_task, media={media.id}, user={user_id}")
-				original_language = None
-			except (ValueError, TypeError) as e:
-				logger.warning(f"Invalid language code format: code={original_language_detected}, error={e}, task=extract_audio_task, media={media.id}, user={user_id}")
-				original_language = None
-			
-		if original_language:
-			media.original_language = original_language
-		else:
-			# Force to EN if not found
-			# try:
-			media.original_language = Language.objects.get(language_code='en')
-			# except Language.DoesNotExist:
-			# 	logger.warning(f"Default language 'en' not found in database, task=extract_audio_task, media={media.id}, user={user_id}")
-			# 	media.original_language = None
+				extract_audio_to_wav(str(src_path), str(audio_path), media_id, media.owner.id)
+				if not audio_path.exists():
+					raise FileNotFoundError(f"FFmpeg did not extract audio file: from path={src_path}, to path={audio_path}, task=extract_audio_task,media={media_id}, user={user_id}")
+				# Saves the extracted audio file to the media object '_xxxxxxx.wav'
+				with audio_path.open("rb") as f:
+					media.audio_file.save(audio_path.name, File(f), save=False)
+				# Updates the audio_file field in the DB
+				media.save(update_fields=['audio_file'])
+				logger.debug(f"Audio file reference saved to database: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+			except Exception:
+				logger.exception(f"Failed to extract or save audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+				raise
 
-		# media.status = Media.Status.READY
-		# media.save(update_fields=["status", "original_language"])
-		
-		# media.status = Media.Status.READY
-		media.save(update_fields=['original_language'])
+			# TODO: Implement SNR detection and Denoising
+			# SNR detection and Denoising
+			# snr_level = find_audio_snr(audio_path, media_id, media.owner.id)
+			# if snr_level < 18:
+			# 	denoise_audio(audio_path, media_id, media.owner.id)
 
-		logger.debug(f"Media record updated: status={media.status}, original_language={original_language_detected}, task=extract_audio_task, media={media_id}, user={user_id}")
-		logger.info(f"Audio extraction task completed successfully: task=extract_audio_task, media={media_id}, path={audio_path}, user={user_id}")
-		return str(media_id)
+			# Detect the native language
+			logger.info(f"Starting language detection: task=extract_audio_task, media={media.id}, user={user_id}")
+			original_language = None
+			original_language_detected = None
+			# original_language = 'en'
+
+			# Get duration from metadata (JSONField is a dict)
+			audio_duration = int(media.metadata.get('duration', 0)) if media.metadata else 0
+			# Avoid language detection if duration is 0
+			if audio_duration == 0:
+				error_msg = f"Duration not found in metadata or 0, task=extract_audio_task, media={media.id}, user={user_id}"
+				logger.warning(error_msg)
+				raise ValueError(error_msg)
+
+			# Detect original language from local extracted audio (S3 has no .path)
+			original_language_detected = whisper_local.detect_language(media_id, user_id, str(audio_path), settings.WHISPER_MAX_AUDIO_SEGMENTS)
+			if original_language_detected:
+				try:
+					# Ensure we have a string value (handle case where it might be a list/QuerySet)
+					language_code = str(original_language_detected).lower().strip()
+					original_language = Language.objects.get(language_code=language_code)
+					logger.info(f"Original language detected: language={language_code}, task=extract_audio_task, media={media.id}, user={user_id}")
+				except Language.DoesNotExist:
+					logger.warning(f"Language not found for code={original_language_detected}, task=extract_audio_task, media={media.id}, user={user_id}")
+					original_language = None
+				except (ValueError, TypeError) as e:
+					logger.warning(f"Invalid language code format: code={original_language_detected}, error={e}, task=extract_audio_task, media={media.id}, user={user_id}")
+					original_language = None
+
+			if original_language:
+				media.original_language = original_language
+			else:
+				# Force to EN if not found
+				# try:
+				media.original_language = Language.objects.get(language_code='en')
+				# except Language.DoesNotExist:
+				# 	logger.warning(f"Default language 'en' not found in database, task=extract_audio_task, media={media.id}, user={user_id}")
+				# 	media.original_language = None
+
+			# media.status = Media.Status.READY
+			# media.save(update_fields=["status", "original_language"])
+
+			# media.status = Media.Status.READY
+			media.save(update_fields=['original_language'])
+
+			logger.debug(f"Media record updated: status={media.status}, original_language={original_language_detected}, task=extract_audio_task, media={media_id}, user={user_id}")
+			logger.info(f"Audio extraction task completed successfully: task=extract_audio_task, media={media_id}, path={audio_path}, user={user_id}")
+			return str(media_id)
+		finally:
+			if src_cleanup:
+				src_cleanup()
+			if audio_path and audio_path.exists():
+				try:
+					audio_path.unlink(missing_ok=True)
+					logger.debug(f"Temporary extracted audio file deleted: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+				except Exception as e:
+					error_msg = f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}, error='{e}'"
+					logger.exception(error_msg)
+					raise RuntimeError(error_msg) from e
 	except Media.DoesNotExist:
 		logger.error(f"Media record not found: media={media_id}, task=extract_audio_task, user={user_id}")
 		raise
@@ -192,33 +186,20 @@ def calculate_checksum_task(self, media_id):
 		logger.error(f"Media record not found: media={media_id}, task=calculate_checksum_task")
 		raise
 
-	# Get file path: prefer file_path (absolute path), fallback to media_file.path
-	file_path = "None"
-	if media.file_path and os.path.exists(media.file_path):
-		file_path = media.file_path
-	elif media.media_file and os.path.exists(media.media_file.path):
-		file_path = media.media_file.path
-	else:
-		logger.error(f"No media file found: media={media.id}, task=calculate_checksum_task, path={file_path}, media_file={media.media_file}")
-		raise ValueError(f"No media file found: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}")
+	if not media.media_file or not media.media_file.name:
+		logger.error(f"No media file found: media={media.id}, task=calculate_checksum_task, media_file={media.media_file}")
+		raise ValueError(f"No media file found: media={media.id}, task=calculate_checksum_task, user={user_id}")
 
-	logger.debug(f"Calculating SHA256 checksum: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}")
+	logger.debug(f"Calculating SHA256 checksum: media={media.id}, task=calculate_checksum_task, file={media.media_file.name}, user={user_id}")
 	try:
-		checksum = ""
-		cmd = ["sha256sum", file_path]
-		stdout = run_cmd(cmd)
-		if stdout:
-			checksum = stdout.split()[0]
-			logger.info(f"Media checksum calculated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, path={file_path}, user={user_id}")
-			media.checksum_sha256 = checksum
-			media.save(update_fields=["checksum_sha256"])
-			logger.debug(f"Media checksum updated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, path={file_path}, user={user_id}")
-			return checksum
-		else:
-			logger.error(f"No checksum calculated: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}")
-			raise Exception(f"No checksum calculated: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}")
+		checksum = sha256_file_field(media.media_file)
+		logger.info(f"Media checksum calculated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, file={media.media_file.name}, user={user_id}")
+		media.checksum_sha256 = checksum
+		media.save(update_fields=["checksum_sha256"])
+		logger.debug(f"Media checksum updated: checksum={checksum}, task=calculate_checksum_task, media={media.id}, file={media.media_file.name}, user={user_id}")
+		return checksum
 	except Exception as e:
-		logger.exception(f"Error calculating checksum: media={media.id}, task=calculate_checksum_task, path={file_path}, user={user_id}, error='{e}'")
+		logger.exception(f"Error calculating checksum: media={media.id}, task=calculate_checksum_task, file={media.media_file.name}, user={user_id}, error='{e}'")
 		media.last_error = str(e)
 		media.save(update_fields=["last_error"])
 		return None

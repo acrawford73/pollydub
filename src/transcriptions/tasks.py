@@ -17,6 +17,7 @@ from languages.models import Language
 from transcriptions.models import Transcription, TranscriptionSegment, TranscriptionWord
 
 from transcriptions.utils import whisper_local, srt_tools
+from files.utils.storage import materialize_file_field_to_local
 
 logger = logging.getLogger('transcriptions')
 
@@ -124,8 +125,13 @@ def transcribe_captions_task(self, media_id, user_id):
 	try:
 		started_at = timezone.now()
 
-		segment_data = whisper_local.transcribe_to_srt(media.id, user_id, media.audio_file.path, media.original_language)
-		
+		audio_path, audio_cleanup = materialize_file_field_to_local(media.audio_file)
+		try:
+			segment_data = whisper_local.transcribe_to_srt(media.id, user_id, str(audio_path), media.original_language)
+		finally:
+			if audio_cleanup:
+				audio_cleanup()
+
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 	except Exception as e:
