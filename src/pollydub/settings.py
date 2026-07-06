@@ -364,6 +364,24 @@ else:
 	MEDIA_ROOT = os.path.join(LOCAL_MEDIA_CDN, 'media')
 	MEDIA_URL = '/media/'
 
+	FILESYSTEM_MEDIA_STORAGE = {
+		'BACKEND': 'django.core.files.storage.FileSystemStorage',
+		'OPTIONS': {
+			'location': MEDIA_ROOT,
+			'base_url': MEDIA_URL,
+		},
+	}
+	STORAGES = {
+		'default': FILESYSTEM_MEDIA_STORAGE,
+		'staticfiles': {
+			'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+		},
+		'media': FILESYSTEM_MEDIA_STORAGE,
+		'audio': FILESYSTEM_MEDIA_STORAGE,
+		'dubs': FILESYSTEM_MEDIA_STORAGE,
+		'encodes': FILESYSTEM_MEDIA_STORAGE,
+	}
+
 
 # print("LOCAL_STATIC_CDN: " + LOCAL_STATIC_CDN)
 # print("STATIC_ROOT:      " + STATIC_ROOT)
