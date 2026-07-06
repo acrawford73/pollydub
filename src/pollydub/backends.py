@@ -36,6 +36,10 @@ class StaticStorage(ManifestFilesMixin, SpacesBaseStorage):
 	"""
 	Static files, versioned, usually public.
 	"""
+	# Vendor CSS (Bootstrap, admin, DRF) can require more than the default 5 passes.
+	max_post_process_passes = 25
+	manifest_strict = False
+
 	def __init__(self, *args, **kwargs):
 		# Public read is allowed for static files
 		kwargs.setdefault("default_acl", "public-read")
