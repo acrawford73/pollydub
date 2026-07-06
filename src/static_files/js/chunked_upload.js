@@ -377,6 +377,14 @@ class ChunkedUploader {
 	 * Get CSRF token from cookies
 	 */
 	getCsrfToken() {
+		const meta = document.querySelector('meta[name="csrf-token"]');
+		if (meta && meta.content) {
+			return meta.content;
+		}
+		const input = document.querySelector('[name=csrfmiddlewaretoken]');
+		if (input && input.value) {
+			return input.value;
+		}
 		const name = 'csrftoken';
 		let cookieValue = null;
 		if (document.cookie && document.cookie !== '') {

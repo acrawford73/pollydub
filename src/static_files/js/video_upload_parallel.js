@@ -10,6 +10,14 @@
   const LOCALSTORAGE_PREFIX = "upload:";
 
   function getCSRFToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta && meta.content) {
+      return meta.content;
+    }
+    const input = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (input && input.value) {
+      return input.value;
+    }
     const name = "csrftoken";
     const match = document.cookie.match(new RegExp('(^|; )' + name + '=([^;]+)'));
     return match ? decodeURIComponent(match[2]) : "";
