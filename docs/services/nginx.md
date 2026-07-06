@@ -150,11 +150,12 @@ http {
 }
 ```
 
-2. Copy default server config to pollydub.com, then create symlink.
+2. Copy default server config to pollydub.com, then create the new symlink to make pollydub.com the default.
 
 ```bash
 sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/pollydub.com
-ln -s /etc/nginx/sites-available/pollydub.com /etc/nginx/sites-enabled/pollydub.com
+sudo rm /etc/nginx/sites-enabled/default
+ln -s /etc/nginx/sites-available/pollydub.com /etc/nginx/sites-enabled/default
 ```
 
 3. Configure `/etc/nginx/sites-available/pollydub.com`.
@@ -277,7 +278,56 @@ Entry point: webroot = certbot._internal.plugins.webroot:Authenticator
 sudo certbot -v --nginx -d pollydub.com
 ```
 
-2. Certbot adds a few lines to the Nginx configuration. Review the sites-enabled/pollydub.com file. 
+The questions and output appear similar to this:
+
+```bash
+Saving debug log to /var/log/letsencrypt/letsencrypt.log
+Plugins selected: Authenticator nginx, Installer nginx
+Enter email address (used for urgent renewal and security notices)
+ (Enter 'c' to cancel): **********@fastmail.com
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Please read the Terms of Service at
+https://letsencrypt.org/documents/LE-SA-v1.7-June-04-2026.pdf. You must agree in
+order to register with the ACME server. Do you agree?
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+(Y)es/(N)o: Y
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Would you be willing, once your first certificate is successfully issued, to
+share your email address with the Electronic Frontier Foundation, a founding
+partner of the Let's Encrypt project and the non-profit organization that
+develops Certbot? We'd like to send you email about our work encrypting the web,
+EFF news, campaigns, and ways to support digital freedom.
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+(Y)es/(N)o: N
+Account registered.
+Requesting a certificate for pollydub.com
+Performing the following challenges:
+http-01 challenge for pollydub.com
+Waiting for verification...
+Cleaning up challenges
+
+Successfully received certificate.
+Certificate is saved at: /etc/letsencrypt/live/pollydub.com/fullchain.pem
+Key is saved at:         /etc/letsencrypt/live/pollydub.com/privkey.pem
+This certificate expires on 2026-10-04.
+These files will be updated when the certificate renews.
+Certbot has set up a scheduled task to automatically renew this certificate in the background.
+
+Deploying certificate
+Deploying Certificate to VirtualHost /etc/nginx/sites-enabled/default
+Successfully deployed certificate for pollydub.com to /etc/nginx/sites-enabled/default
+Redirecting all traffic on port 80 to ssl in /etc/nginx/sites-enabled/default
+Congratulations! You have successfully enabled HTTPS on https://pollydub.com
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+If you like Certbot, please consider supporting our work by:
+ * Donating to ISRG / Let's Encrypt:   https://letsencrypt.org/donate
+ * Donating to EFF:                    https://eff.org/donate-le
+ ```
+
+2. Certbot adds a few lines to the Nginx configuration. Review the `/etc/nginx/sites-enabled/default` file. 
 
 ```text
 listen 443 ssl;

@@ -1,14 +1,18 @@
 [Unit]
 Description=PollyDub-Gunicorn
-Before=nginx.service
 After=network.target
 
 [Service]
 Restart=always
-RestartSec=5
+RestartSec=10
+TimeoutStartSec=60
+TimeoutStopSec=60
 
 User=django
 Group=www-data
+
+RuntimeDirectory=pollydub
+RuntimeDirectoryMode=0755
 
 WorkingDirectory=/home/django/pollydub/src
 
@@ -16,12 +20,14 @@ Environment="PATH=/home/django/pollydub/bin"
 
 ExecStart=/home/django/pollydub/bin/gunicorn \
     --name=pollydub \
-    --bind unix:/run/pollydub.sock \
+    --bind unix:/var/run/pollydub/gunicorn.sock \
     --config /etc/gunicorn.d/gunicorn.py \
     --capture-output \
-    config.wsgi:application
+    pollydub.wsgi:application
 
 SyslogIdentifier=gunicorn
+LimitNOFILE=65535
+KillSignal=SIGQUIT
 
 [Install]
 WantedBy=multi-user.target
