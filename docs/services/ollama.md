@@ -140,7 +140,7 @@ In CLI, run Ollama with the preferred AI model. Ollama will download the model f
 ollama pull dolphin-llama3:8b
 ```
 
-## Prompt via CLI
+## Verify via CLI
 
 ```bash
 ollama run dolphin-llama3:8b

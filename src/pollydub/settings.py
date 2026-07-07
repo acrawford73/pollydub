@@ -371,6 +371,7 @@ else:
 			'base_url': MEDIA_URL,
 		},
 	}
+	
 	STORAGES = {
 		'default': FILESYSTEM_MEDIA_STORAGE,
 		'staticfiles': {
