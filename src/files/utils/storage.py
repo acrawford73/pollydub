@@ -83,18 +83,8 @@ def media_storage_prefix(user_id, media_id) -> str:
 	return f"{user_id}/{media_id}/"
 
 
-def storage_object_prefix(storage, prefix: str) -> str:
-	"""Return the bucket object prefix, including the storage location."""
-	location = getattr(storage, 'location', '').strip('/')
-	clean_prefix = prefix.strip('/')
-	if location:
-		return f"{location}/{clean_prefix}/"
-	return f"{clean_prefix}/"
-
-
 def delete_exact_storage_files(storage, prefix: str, file_names, user_id, media_id, context: str) -> int:
 	"""Delete known storage-relative file names without listing the prefix."""
-	object_prefix = storage_object_prefix(storage, prefix)
 	names_to_delete = [
 		prefix,
 		prefix.rstrip('/'),
@@ -108,28 +98,8 @@ def delete_exact_storage_files(storage, prefix: str, file_names, user_id, media_
 			storage.delete(name)
 			deleted_count += 1
 		except Exception as e:
-			logger.warning(f"Failed to delete media storage file: name={name}, prefix={object_prefix}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
-	logger.info(f"Requested media storage files delete: prefix={object_prefix}, files={deleted_count}, context='{context}', media={media_id}, user={user_id}")
-	return deleted_count
-
-
-def delete_listed_storage_prefix(storage, prefix: str) -> int:
-	"""Recursively delete files from storage backends that support listdir."""
-	deleted_count = 0
-	try:
-		directories, files = storage.listdir(prefix)
-	except FileNotFoundError:
-		return deleted_count
-
-	for filename in files:
-		file_path = f"{prefix.rstrip('/')}/{filename}"
-		storage.delete(file_path)
-		deleted_count += 1
-
-	for directory in directories:
-		directory_path = f"{prefix.rstrip('/')}/{directory}/"
-		deleted_count += delete_listed_storage_prefix(storage, directory_path)
-
+			logger.warning(f"Failed to delete media storage file: name={name}, prefix={prefix}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
+	logger.info(f"Requested media storage files delete: prefix={prefix}, files={deleted_count}, context='{context}', media={media_id}, user={user_id}")
 	return deleted_count
 
 
@@ -153,10 +123,6 @@ def delete_media_storage_dir(user_id, media_id, context="media delete", file_nam
 			delete_exact_storage_files(storage, prefix, file_names, user_id, media_id, context)
 			return
 
-		deleted_count = delete_listed_storage_prefix(storage, prefix)
-		if deleted_count == 0:
-			logger.debug(f"Media storage folder not found, skipping delete: prefix={prefix}, context='{context}', media={media_id}, user={user_id}")
-			return
-		logger.info(f"Deleted media storage folder: prefix={prefix}, files={deleted_count}, context='{context}', media={media_id}, user={user_id}")
+		logger.debug(f"No media storage files captured, skipping remote delete: prefix={prefix}, context='{context}', media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.warning(f"Failed to delete media storage folder: prefix={prefix}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
