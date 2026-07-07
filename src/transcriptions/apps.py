@@ -13,10 +13,9 @@ class TranscriptionsConfig(AppConfig):
 
 	# Whisper model persistence in system memory
 	def ready(self):
-		from transcriptions.utils.whisper_local import get_whisper_model
-
 		@worker_process_init.connect
 		def preload_whisper_model(**kwargs):
+			from transcriptions.utils.whisper_local import get_whisper_model
 
 			# Multi-language model
 			wm = settings.WHISPER_MODEL

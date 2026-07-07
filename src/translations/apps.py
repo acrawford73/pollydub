@@ -15,10 +15,10 @@ class TranslationsConfig(AppConfig):
 	# Supports multi-language model for Foreign to English translation only for now
 	# English to Foreign translation TBD
 	def ready(self):
-		from translations.utils.whisper_local import get_whisper_model
-
 		@worker_process_init.connect
 		def preload_whisper_model(**kwargs):
+			from translations.utils.whisper_local import get_whisper_model
+
 			wm = settings.WHISPER_MODEL
 			try:
 				get_whisper_model(

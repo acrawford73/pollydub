@@ -26,18 +26,27 @@ server {
     root /usr/share/nginx/html;
     index index.html index.htm;
     client_max_body_size 4G;
-    keepalive_timeout 5;
+    keepalive_timeout 65;
 
-    location /media {
+    location /media_files {
         alias /home/django/pollydub/media_files/media;
+        expires 7d;
+        add_header Cache-Control "public";
+        access_log off;
     }
 
     location /static {
         alias /home/django/pollydub/static_cdn/static;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        access_log off;
     }
 
     location /static/admin {
         alias /home/django/pollydub/static_cdn/static/admin;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        access_log off;
     }
 
     location / {
