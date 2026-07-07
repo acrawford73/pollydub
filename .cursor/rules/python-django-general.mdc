@@ -13,3 +13,4 @@ globs: **/*.py
 - Follow Django's "Convention Over Configuration" principle for reducing boilerplate code.
 - Keep logger commands on the same line. Do not split logger commands into multiple lines.
 - DO NOT remove comments and commented out code without confirmation.
+- There is no Python virtual environment setup on this local development PC. Therefore do not run tests after building code changes.

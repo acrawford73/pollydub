@@ -169,60 +169,66 @@ The secure configurations will be missing from the configuration file. The SSL c
 
 ```text
 upstream app_server {
-    server unix:/home/django/gunicorn.socket fail_timeout=0;
+    server unix:/var/run/pollydub/gunicorn.sock fail_timeout=60;
 }
 
+# 1) HTTP → HTTPS redirect (port 80 only)
 server {
     listen 80;
-    #listen [::]:80;
+    location = /favicon.ico { access_log off; log_not_found off; }
     server_name pollydub.com;
-    return 302 https://$server_name$request_uri;
+    return 301 https://$host$request_uri;
 }
 
+# 2) HTTPS app (port 443 only)
 server {
+    listen 443 ssl;
+    location = /favicon.ico { access_log off; log_not_found off; }
+    server_name pollydub.com;
+
     if ($request_method ~ ^(OPTIONS)$ ) {
         return 403;
     }
 
-    listen 443 ssl;
-    #listen [::]:80 ipv6only=on;
-
     root /usr/share/nginx/html;
     index index.html index.htm;
-
     client_max_body_size 4G;
+    keepalive_timeout 65;
 
-    server_name pollydub.com;
-
-    keepalive_timeout 5;
-
-    # Your Django project's media files - amend as required
-    location /media  {
-        alias /home/django/pollydub.com/media;
+    location /media_files {
+        alias /home/django/pollydub/media_files/media;
+        expires 7d;
+        add_header Cache-Control "public";
+        access_log off;
     }
 
-    # your Django project's static files - amend as required
     location /static {
-        alias /home/django/pollydub.com/static_cdn/static;
+        alias /home/django/pollydub/static_cdn/static;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        access_log off;
     }
 
-    # Proxy the static assests for the Django Admin panel
     location /static/admin {
-       #alias /usr/lib/python3/dist-packages/django/contrib/admin/static/admin/;
-       alias /home/django/pollydub.com/static_cdn/static/admin;
+        alias /home/django/pollydub/static_cdn/static/admin;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        access_log off;
     }
 
     location / {
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-            proxy_set_header Host $host;
-            proxy_redirect off;
-            proxy_buffering off;
-            proxy_pass http://app_server;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Host $host;
+        proxy_redirect off;
+        proxy_buffering off;
+        proxy_pass http://unix:/var/run/pollydub/gunicorn.sock;
     }
-
 }
 ```
+
+The `proxy_pass` line above uses the Gunicorn Unix socket directly. This avoids slow or mismatched upstream connections and is the recommended production setup. The socket path must match Gunicorn's `--bind` in `deploy/pro/gunicorn/pollydub.service` (`unix:/var/run/pollydub/gunicorn.sock`).
 
 4. After any Nginx configuration changes:
 
