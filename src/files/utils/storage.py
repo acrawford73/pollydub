@@ -94,20 +94,49 @@ def storage_object_prefix(storage, prefix: str) -> str:
 
 def delete_s3_storage_prefix(storage, prefix: str, user_id, media_id, context: str) -> bool:
 	"""Delete all S3-compatible objects under prefix. Return True if handled."""
-	if not hasattr(storage, 'bucket'):
+	if not hasattr(storage, 'connection') or not hasattr(storage, 'bucket_name'):
 		return False
 
 	object_prefix = storage_object_prefix(storage, prefix)
+	deleted_count = 0
+	objects_to_delete = []
 	try:
-		if not list(storage.bucket.objects.filter(Prefix=object_prefix).limit(1)):
+		client = storage.connection.meta.client
+		paginator = client.get_paginator('list_objects_v2')
+
+		for page in paginator.paginate(Bucket=storage.bucket_name, Prefix=object_prefix):
+			for obj in page.get('Contents', []):
+				objects_to_delete.append({'Key': obj['Key']})
+				if len(objects_to_delete) == 1000:
+					deleted_count += delete_s3_object_batch(client, storage.bucket_name, objects_to_delete, object_prefix, user_id, media_id, context)
+					objects_to_delete = []
+
+		if objects_to_delete:
+			deleted_count += delete_s3_object_batch(client, storage.bucket_name, objects_to_delete, object_prefix, user_id, media_id, context)
+
+		if deleted_count == 0:
 			logger.debug(f"Media storage folder not found, skipping delete: prefix={object_prefix}, context='{context}', media={media_id}, user={user_id}")
 			return True
 
-		storage.bucket.objects.filter(Prefix=object_prefix).delete()
-		logger.info(f"Deleted media storage folder: prefix={object_prefix}, context='{context}', media={media_id}, user={user_id}")
+		logger.info(f"Deleted media storage folder: prefix={object_prefix}, files={deleted_count}, context='{context}', media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.warning(f"Failed to delete media storage folder: prefix={object_prefix}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
 	return True
+
+
+def delete_s3_object_batch(client, bucket_name: str, objects_to_delete: list, object_prefix: str, user_id, media_id, context: str) -> int:
+	"""Delete up to 1000 S3 objects and return the number deleted."""
+	response = client.delete_objects(
+		Bucket=bucket_name,
+		Delete={
+			'Objects': objects_to_delete,
+			'Quiet': True,
+		},
+	)
+	errors = response.get('Errors', [])
+	if errors:
+		logger.warning(f"Failed to delete some media storage objects: prefix={object_prefix}, errors={errors}, context='{context}', media={media_id}, user={user_id}")
+	return len(objects_to_delete) - len(errors)
 
 
 def delete_listed_storage_prefix(storage, prefix: str) -> int:
