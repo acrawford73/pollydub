@@ -6,12 +6,10 @@ import tempfile
 from pathlib import Path
 from typing import Callable, Optional, Tuple
 
-from django.conf import settings
+from django.core.files.storage import storages
 from django.db.models.fields.files import FieldFile
 
 logger = logging.getLogger('files')
-
-BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 def storage_supports_local_path(storage) -> bool:
@@ -80,14 +78,80 @@ def sha256_file_field(file_field: FieldFile) -> str:
 	return digest.hexdigest()
 
 
-def delete_media_storage_dir(user_id, media_id, context="media delete"):
-	""" Delete all files for a media item under {user_id}/{media_id}/. """
-	media_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id)
-	if not media_dir.exists():
-		logger.debug(f"Media storage folder not found, skipping delete: path={media_dir}, context='{context}', media={media_id}, user={user_id}")
-		return
+def media_storage_prefix(user_id, media_id) -> str:
+	"""Return the storage-relative folder prefix for one media item."""
+	return f"{user_id}/{media_id}/"
+
+
+def storage_object_prefix(storage, prefix: str) -> str:
+	"""Return the bucket object prefix, including the storage location."""
+	location = getattr(storage, 'location', '').strip('/')
+	clean_prefix = prefix.strip('/')
+	if location:
+		return f"{location}/{clean_prefix}/"
+	return f"{clean_prefix}/"
+
+
+def delete_s3_storage_prefix(storage, prefix: str, user_id, media_id, context: str) -> bool:
+	"""Delete all S3-compatible objects under prefix. Return True if handled."""
+	if not hasattr(storage, 'bucket'):
+		return False
+
+	object_prefix = storage_object_prefix(storage, prefix)
 	try:
-		shutil.rmtree(media_dir)
-		logger.info(f"Deleted media storage folder: path={media_dir}, context='{context}', media={media_id}, user={user_id}")
+		if not list(storage.bucket.objects.filter(Prefix=object_prefix).limit(1)):
+			logger.debug(f"Media storage folder not found, skipping delete: prefix={object_prefix}, context='{context}', media={media_id}, user={user_id}")
+			return True
+
+		storage.bucket.objects.filter(Prefix=object_prefix).delete()
+		logger.info(f"Deleted media storage folder: prefix={object_prefix}, context='{context}', media={media_id}, user={user_id}")
 	except Exception as e:
-		logger.warning(f"Failed to delete media storage folder: path={media_dir}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
+		logger.warning(f"Failed to delete media storage folder: prefix={object_prefix}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
+	return True
+
+
+def delete_listed_storage_prefix(storage, prefix: str) -> int:
+	"""Recursively delete files from storage backends that support listdir."""
+	deleted_count = 0
+	try:
+		directories, files = storage.listdir(prefix)
+	except FileNotFoundError:
+		return deleted_count
+
+	for filename in files:
+		file_path = f"{prefix.rstrip('/')}/{filename}"
+		storage.delete(file_path)
+		deleted_count += 1
+
+	for directory in directories:
+		directory_path = f"{prefix.rstrip('/')}/{directory}/"
+		deleted_count += delete_listed_storage_prefix(storage, directory_path)
+
+	return deleted_count
+
+
+def delete_media_storage_dir(user_id, media_id, context="media delete"):
+	"""Delete all files for a media item under {user_id}/{media_id}/."""
+	storage = storages['media']
+	prefix = media_storage_prefix(user_id, media_id)
+
+	if delete_s3_storage_prefix(storage, prefix, user_id, media_id, context):
+		return
+
+	try:
+		if storage_supports_local_path(storage):
+			media_dir = Path(storage.path(prefix))
+			if not media_dir.exists():
+				logger.debug(f"Media storage folder not found, skipping delete: path={media_dir}, context='{context}', media={media_id}, user={user_id}")
+				return
+			shutil.rmtree(media_dir)
+			logger.info(f"Deleted media storage folder: path={media_dir}, context='{context}', media={media_id}, user={user_id}")
+			return
+
+		deleted_count = delete_listed_storage_prefix(storage, prefix)
+		if deleted_count == 0:
+			logger.debug(f"Media storage folder not found, skipping delete: prefix={prefix}, context='{context}', media={media_id}, user={user_id}")
+			return
+		logger.info(f"Deleted media storage folder: prefix={prefix}, files={deleted_count}, context='{context}', media={media_id}, user={user_id}")
+	except Exception as e:
+		logger.warning(f"Failed to delete media storage folder: prefix={prefix}, context='{context}', media={media_id}, user={user_id}, error='{e}'")

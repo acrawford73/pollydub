@@ -11,7 +11,7 @@ from .utils.storage import delete_media_storage_dir
 @receiver(post_delete, sender=Media)
 def delete_media_storage_on_record_delete(sender, instance, **kwargs):
 	"""
-	When a Media record is deleted, remove its entire storage folder
+	When a Media record is deleted, remove its entire storage folder by media_id
 	({user_id}/{media_id}/original|audio|dubs|encodes).
 	"""
 	user_id = instance.owner_id
