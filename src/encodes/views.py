@@ -139,6 +139,14 @@ class EncodeQueueTranslationMultiSubDubView(OwnerView):
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
+@login_required
+def EncodeDownloadView(request, pk):
+	"""Redirect to a presigned URL that forces the browser to download the encode file."""
+	encode = get_object_or_404(Encode, pk=pk, owner=request.user)
+	if not encode.encode_file or not encode.encode_file.name:
+		raise Http404
+	return HttpResponseRedirect(attachment_download_url(encode.encode_file))
+
 
 ###
 
@@ -210,12 +218,3 @@ class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
 		logger.debug(f"EncodeTaskStatusJSONView, status retrieved from cache: status={encode_status['status']}, encode={encode_id}, user={request.user.id}")
 		return JsonResponse({'status': encode_status['status'], 'progress': encode_status['progress']})
 
-
-@login_required
-def EncodeDownloadView(request, pk):
-	"""Redirect to a presigned URL that forces the browser to download the encode file."""
-	encode = get_object_or_404(Encode, pk=pk, owner=request.user)
-	if not encode.encode_file or not encode.encode_file.name:
-		raise Http404
-
-	return HttpResponseRedirect(attachment_download_url(encode.encode_file))

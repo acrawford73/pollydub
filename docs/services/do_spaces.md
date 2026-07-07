@@ -2,6 +2,10 @@
 
 DO Spaces is an S3 compatible object store / CDN for all static and media files for the platform.
 
+The files that are stored in remote storage are the original media video or audio, audio extraction, dubbed audio, and encoded video files. 
+
+Transcription or translation data are not stored there; just the database.
+
 ## Install
 
 Boto3 Pip package is installed with the `requirements.txt` file.

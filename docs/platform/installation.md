@@ -1,6 +1,6 @@
 # Initial Installation
 
-This document describes the initial installation steps to deploy the PollyDub platform. The guide is based on Digital Ocean's Marketplace Django pre-installed image {insert version}. The image uses Django v5.0, but we'll upgrade to the latest 5.2.x version. It includes Nginx, PostgreSQL, Certbot, and Gunicorn.
+This document describes the initial installation steps to deploy the PollyDub platform.
 
 This guide will use "pollydub.com" as the example domain.
 
@@ -16,7 +16,6 @@ This guide will use "pollydub.com" as the example domain.
 8. Prepare new Django project with database.
 9. Setup Celery and Gunicorn
 10. Complete Server Configuration Guide.
-
 
 ## Update System Packages
 

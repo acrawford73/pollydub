@@ -23,17 +23,18 @@ This document assumes that `pollydub.com` is the deployed domain. Substitute thi
 
 ### Update DNS records
 
-1. The domain you purchased at the domain registrar must point to Digital Ocean nameservers.
+1. Add the domain to Cloudflare. Follow their setup instructions.
+
+2. The domain's DNSSEC must be turned off at the domain registrar.
+
+3. The domain you purchased at the domain registrar must point to unique Cloudflare nameservers. The nameservers that Cloudflare provides vary.
 
 ```
-ns1.digitalocean.com
-ns2.digitalocean.com
-ns3.digitalocean.com
+harlan.ns.digitalocean.com
+ines.ns.digitalocean.com
 ```
 
-2. In the Network section of your Digital Ocean account, add the domain `pollydub.com`.
-
-3. Three DNS records are added: A, CNAME, and CAA.
+4. Three DNS records are added: A, CNAME, and CAA.
 
 The A record points to the droplet created.
 
@@ -46,10 +47,12 @@ Hostname = @
 Authority Granted For = letsencrypt.org
 Tag = issue
 Flags = 0
-TTL = 3600 (default)
+TTL = 3600 or Auto
 ```
 
 After setting DNS records, check periodically whether they have been updated.
+
+NOTE: TCP ports 80 and 443 must be allowed in Debian's UFW firewall.
 
 ```bash
 dig pollydub.com

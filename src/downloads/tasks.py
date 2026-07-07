@@ -195,7 +195,7 @@ def download_task_ytdlp(self, download_id, user_id):
 		metadata.update(ydl_meta)
 
 		# Move to final location
-		final_dir = BASE_MEDIA_ROOT / str(user_id) / 'original'
+		final_dir = BASE_MEDIA_ROOT / str(user_id) /'original'
 		final_dir.mkdir(parents=True, exist_ok=True)
 		ext = file_path.suffix
 		safe_title = re.sub(r'[^\w\s\-\.]', '', title)[:200].strip() or 'download'

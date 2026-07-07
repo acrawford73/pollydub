@@ -24,5 +24,5 @@ urlpatterns = [
 	path('encode/<uuid:pk>/queue/translation/multisub/dub/', views.EncodeQueueTranslationMultiSubDubView.as_view(), name='encode-queue-translation-multisub-dub'),
 
 	path('encode/<uuid:pk>/status.json', views.EncodeTaskStatusJSONView.as_view(), name='encode-status-json'),
-	path('encode/download/<uuid:pk>/', views.EncodeDownloadView, name='encode-download'),
+	path('encode/<uuid:pk>/download/', views.EncodeDownloadView, name='encode-download'),
 ]
