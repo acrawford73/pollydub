@@ -5,8 +5,9 @@ import logging
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
-from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest
+from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest, Http404, HttpResponseRedirect
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views import View
 from django.views.generic import TemplateView, CreateView, ListView, DetailView, UpdateView, DeleteView, FormView
@@ -28,6 +29,8 @@ from transcriptions.models import Transcription
 from translations.models import Translation
 
 from encodes.queues import queue_transcription_encode, queue_translation_encode, queue_translation_encode_dub
+
+from files.utils.storage import attachment_download_url
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 
@@ -206,3 +209,13 @@ class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
 
 		logger.debug(f"EncodeTaskStatusJSONView, status retrieved from cache: status={encode_status['status']}, encode={encode_id}, user={request.user.id}")
 		return JsonResponse({'status': encode_status['status'], 'progress': encode_status['progress']})
+
+
+@login_required
+def EncodeDownloadView(request, pk):
+	"""Redirect to a presigned URL that forces the browser to download the encode file."""
+	encode = get_object_or_404(Encode, pk=pk, owner=request.user)
+	if not encode.encode_file or not encode.encode_file.name:
+		raise Http404
+
+	return HttpResponseRedirect(attachment_download_url(encode.encode_file))

@@ -54,7 +54,7 @@
 					<div>
 						{% if e.status == "Complete" %}
 							{% if e.encode_file %}
-								<a href="{{ e.encode_file.url }}" download>Download</a>
+								<a href="{% url 'encode-download' e.id %}">Download</a>
 							{% endif %}
 						{% endif %}
 					</div>
@@ -155,7 +155,7 @@
 					<div>
 						{% if e.status == "Complete" %}
 							{% if e.encode_file %}
-								<a href="{{ e.encode_file.url }}" download>Download</a>
+								<a href="{% url 'encode-download' e.id %}">Download</a>
 							{% endif %}
 						{% endif %}
 					</div>
@@ -292,7 +292,7 @@
 					<div>
 						{% if e.status == "Complete" %}
 							{% if e.encode_file %}
-								<a href="{{ e.encode_file.url }}" download>Download</a>
+								<a href="{% url 'encode-download' e.id %}">Download</a>
 							{% endif %}
 						{% endif %}
 					</div>

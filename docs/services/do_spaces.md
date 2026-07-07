@@ -32,6 +32,7 @@ Click 'Create Access Key' at the bottom.
 
 ### CORS Configuration
 
-
+[How to Configure Cross-Origin Resource Sharing](https://docs.digitalocean.com/products/spaces/how-to/configure-cors/)
 
 ### Enable CDN.
+

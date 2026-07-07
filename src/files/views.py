@@ -8,8 +8,9 @@ import logging
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
-from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest
+from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest, Http404, HttpResponseRedirect
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 from django.views import View
 from django.views.generic import TemplateView, CreateView, ListView, DetailView, UpdateView, DeleteView, FormView
 from django.utils.decorators import method_decorator
@@ -36,6 +37,7 @@ from .tasks import update_cache_status
 from .forms import MediaForm
 from dubs.forms import DubSelectTranslationForm
 from encodes.forms import EncodeSelectTranslationForm, EncodeSelectTranslationDubForm
+from .utils.storage import attachment_download_url
 
 logger = logging.getLogger('files')
 
@@ -242,3 +244,13 @@ class MediaTriggerProcessView(LoginRequiredMixin, View):
 			media.save(update_fields=["status", "last_error"])
 			logger.exception(f"Error triggering transcription task: media={media.id}, user={request.user.id}, error='{e}'")
 			return JsonResponse({'status': 'Failed', 'error': 'Failed to trigger media pipeline task'}, status=500)
+
+
+@login_required
+def MediaDownloadView(request, pk):
+	"""Redirect to a presigned URL that forces the browser to download the original media file."""
+	media = get_object_or_404(Media, pk=pk, owner=request.user)
+	if not media.media_file or not media.media_file.name:
+		raise Http404
+
+	return HttpResponseRedirect(attachment_download_url(media.media_file))

@@ -10,6 +10,7 @@ urlpatterns = [
 
 	path('media/', views.MediaListView.as_view(), name='media-list'),
 	path('media/<uuid:pk>/', views.MediaDetailView.as_view(), name='media-detail'),
+	path('media/download/<uuid:pk>/', views.MediaDownloadView, name='media-download'),
 	path('media/edit/<uuid:pk>/', views.MediaUpdateView.as_view(), name='media-update'),
 	path('media/delete/<uuid:pk>/', views.MediaDeleteView.as_view(), name='media-delete'),
 	# Starts video pipeline

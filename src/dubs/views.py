@@ -3,8 +3,9 @@ import logging
 
 from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
-from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest
+from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest, Http404, HttpResponseRedirect
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views import View
 from django.views.generic import DeleteView, FormView
@@ -14,6 +15,7 @@ from custom_auth.owner import OwnerDeleteView, OwnerFormView
 
 from .models import Dub
 from files.models import Media
+from files.utils.storage import attachment_download_url
 
 from celery import chain
 from .tasks import dub_task, calculate_checksum_task
@@ -148,3 +150,23 @@ class DubDeleteView(OwnerDeleteView):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Dub Delete'
 		return context
+
+
+@login_required
+def DubDownloadPreviewView(request, pk):
+	"""Redirect to a presigned URL that forces the browser to download the dub preview MP3."""
+	dub = get_object_or_404(Dub, pk=pk, owner=request.user)
+	if not dub.dub_file_preview or not dub.dub_file_preview.name:
+		raise Http404
+
+	return HttpResponseRedirect(attachment_download_url(dub.dub_file_preview))
+
+
+@login_required
+def DubDownloadView(request, pk):
+	"""Redirect to a presigned URL that forces the browser to download the dub AAC file."""
+	dub = get_object_or_404(Dub, pk=pk, owner=request.user)
+	if not dub.dub_file or not dub.dub_file.name:
+		raise Http404
+
+	return HttpResponseRedirect(attachment_download_url(dub.dub_file))

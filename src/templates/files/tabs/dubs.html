@@ -61,7 +61,7 @@
 					</div>
 					<div>
 						{% if d.dub_file_preview %}
-							Preview (MP3): <a href="{{ d.dub_file_preview.url }}" download>Download</a>
+							Preview (MP3): <a href="{% url 'dub-download-preview' d.id %}">Download</a>
 						{% endif %}
 					</div>
 				</div>

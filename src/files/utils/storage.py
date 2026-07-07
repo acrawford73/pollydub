@@ -61,6 +61,17 @@ def resolve_media_source_path(media) -> Tuple[Path, Optional[Callable[[], None]]
 	raise FileNotFoundError(f"No media file found: media={media.id}")
 
 
+def attachment_download_url(file_field: FieldFile) -> str:
+	"""Return a presigned URL that tells the browser to download instead of display inline."""
+	filename = os.path.basename(file_field.name)
+	return file_field.storage.url(
+		file_field.name,
+		parameters={
+			'ResponseContentDisposition': f'attachment; filename="{filename}"',
+		},
+	)
+
+
 def sha256_file_field(file_field: FieldFile) -> str:
 	digest = hashlib.sha256()
 	with file_field.open('rb') as f:
