@@ -92,33 +92,34 @@ def storage_object_prefix(storage, prefix: str) -> str:
 	return f"{clean_prefix}/"
 
 
-def delete_s3_storage_prefix(storage, prefix: str, user_id, media_id, context: str) -> bool:
-	"""Delete all S3-compatible objects under prefix. Return True if handled."""
+def storage_object_name(storage, name: str) -> str:
+	"""Return the bucket object name for a storage-relative file name."""
+	location = getattr(storage, 'location', '').strip('/')
+	clean_name = name.strip('/')
+	if location and not clean_name.startswith(f"{location}/"):
+		return f"{location}/{clean_name}"
+	return clean_name
+
+
+def delete_s3_storage_files(storage, prefix: str, file_names, user_id, media_id, context: str) -> bool:
+	"""Delete exact S3-compatible objects. Return True if handled."""
 	if not hasattr(storage, 'connection') or not hasattr(storage, 'bucket_name'):
 		return False
 
 	object_prefix = storage_object_prefix(storage, prefix)
-	deleted_count = 0
-	objects_to_delete = []
+	object_names = [
+		storage_object_name(storage, prefix),
+		storage_object_name(storage, prefix.rstrip('/')),
+	]
+	object_names.extend(storage_object_name(storage, file_name) for file_name in file_names if file_name)
+	objects_to_delete = [{'Key': object_name} for object_name in dict.fromkeys(object_names) if object_name]
+
 	try:
 		client = storage.connection.meta.client
-		paginator = client.get_paginator('list_objects_v2')
-
-		for page in paginator.paginate(Bucket=storage.bucket_name, Prefix=object_prefix):
-			for obj in page.get('Contents', []):
-				objects_to_delete.append({'Key': obj['Key']})
-				if len(objects_to_delete) == 1000:
-					deleted_count += delete_s3_object_batch(client, storage.bucket_name, objects_to_delete, object_prefix, user_id, media_id, context)
-					objects_to_delete = []
-
-		if objects_to_delete:
-			deleted_count += delete_s3_object_batch(client, storage.bucket_name, objects_to_delete, object_prefix, user_id, media_id, context)
-
-		if deleted_count == 0:
-			logger.debug(f"Media storage folder not found, skipping delete: prefix={object_prefix}, context='{context}', media={media_id}, user={user_id}")
-			return True
-
-		logger.info(f"Deleted media storage folder: prefix={object_prefix}, files={deleted_count}, context='{context}', media={media_id}, user={user_id}")
+		deleted_count = 0
+		for index in range(0, len(objects_to_delete), 1000):
+			deleted_count += delete_s3_object_batch(client, storage.bucket_name, objects_to_delete[index:index + 1000], object_prefix, user_id, media_id, context)
+		logger.info(f"Requested media storage files delete: prefix={object_prefix}, files={deleted_count}, context='{context}', media={media_id}, user={user_id}")
 	except Exception as e:
 		logger.warning(f"Failed to delete media storage folder: prefix={object_prefix}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
 	return True
@@ -159,13 +160,11 @@ def delete_listed_storage_prefix(storage, prefix: str) -> int:
 	return deleted_count
 
 
-def delete_media_storage_dir(user_id, media_id, context="media delete"):
+def delete_media_storage_dir(user_id, media_id, context="media delete", file_names=None):
 	"""Delete all files for a media item under {user_id}/{media_id}/."""
 	storage = storages['media']
 	prefix = media_storage_prefix(user_id, media_id)
-
-	if delete_s3_storage_prefix(storage, prefix, user_id, media_id, context):
-		return
+	file_names = file_names or []
 
 	try:
 		if storage_supports_local_path(storage):
@@ -175,6 +174,9 @@ def delete_media_storage_dir(user_id, media_id, context="media delete"):
 				return
 			shutil.rmtree(media_dir)
 			logger.info(f"Deleted media storage folder: path={media_dir}, context='{context}', media={media_id}, user={user_id}")
+			return
+
+		if delete_s3_storage_files(storage, prefix, file_names, user_id, media_id, context):
 			return
 
 		deleted_count = delete_listed_storage_prefix(storage, prefix)
