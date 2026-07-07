@@ -1,19 +1,18 @@
 upstream app_server {
-    server unix:/var/run/pollydub/gunicorn.sock fail_timeout=60;
+    server unix:/run/pollydub/gunicorn.sock fail_timeout=60;
 }
 
 # 1) HTTP → HTTPS redirect (port 80 only)
 server {
     listen 80;
-    location = /favicon.ico { access_log off; log_not_found off; }
     server_name pollydub.com;
+    location = /favicon.ico { access_log off; log_not_found off; }
     return 301 https://$host$request_uri;
 }
 
 # 2) HTTPS app (port 443 only)
 server {
     listen 443 ssl;
-    location = /favicon.ico { access_log off; log_not_found off; }
     server_name pollydub.com;
     
     ssl_certificate /etc/letsencrypt/live/pollydub.com/fullchain.pem;
@@ -29,6 +28,8 @@ server {
     index index.html index.htm;
     client_max_body_size 4G;
     keepalive_timeout 65;
+
+    location = /favicon.ico { access_log off; log_not_found off; }
 
     location /media_files {
         alias /home/django/pollydub/media_files/media;
@@ -58,6 +59,6 @@ server {
         proxy_set_header Host $host;
         proxy_redirect off;
         proxy_buffering off;
-        proxy_pass http://unix:/var/run/pollydub/gunicorn.sock;
+        proxy_pass http://unix:/run/pollydub/gunicorn.sock;
     }
 }

@@ -20,7 +20,7 @@ Environment="PATH=/home/django/pollydub/bin"
 
 ExecStart=/home/django/pollydub/bin/gunicorn \
     --name=pollydub \
-    --bind unix:/var/run/pollydub/gunicorn.sock \
+    --bind unix:/run/pollydub/gunicorn.sock \
     --config /etc/gunicorn.d/gunicorn.py \
     --capture-output \
     pollydub.wsgi:application

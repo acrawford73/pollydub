@@ -30,8 +30,8 @@ This document assumes that `pollydub.com` is the deployed domain. Substitute thi
 3. The domain you purchased at the domain registrar must point to unique Cloudflare nameservers. The nameservers that Cloudflare provides vary.
 
 ```
-harlan.ns.digitalocean.com
-ines.ns.digitalocean.com
+harlan.ns.cloudflare.com
+ines.ns.cloudflare.com
 ```
 
 4. Three DNS records are added: A, CNAME, and CAA.
@@ -137,12 +137,12 @@ http {
 
         gzip on;
 
-        # gzip_vary on;
-        # gzip_proxied any;
-        # gzip_comp_level 6;
-        # gzip_buffers 16 8k;
-        # gzip_http_version 1.1;
-        # gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
+        gzip_vary on;
+        gzip_proxied any;
+        gzip_comp_level 6;
+        gzip_buffers 16 8k;
+        gzip_http_version 1.1;
+        gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
 
         ##
         # Virtual Host Configs
@@ -169,7 +169,7 @@ The secure configurations will be missing from the configuration file. The SSL c
 
 ```text
 upstream app_server {
-    server unix:/var/run/pollydub/gunicorn.sock fail_timeout=60;
+    server unix:/run/pollydub/gunicorn.sock fail_timeout=60;
 }
 
 # 1) HTTP → HTTPS redirect (port 80 only)
@@ -223,12 +223,12 @@ server {
         proxy_set_header Host $host;
         proxy_redirect off;
         proxy_buffering off;
-        proxy_pass http://unix:/var/run/pollydub/gunicorn.sock;
+        proxy_pass http://unix:/run/pollydub/gunicorn.sock;
     }
 }
 ```
 
-The `proxy_pass` line above uses the Gunicorn Unix socket directly. This avoids slow or mismatched upstream connections and is the recommended production setup. The socket path must match Gunicorn's `--bind` in `deploy/pro/gunicorn/pollydub.service` (`unix:/var/run/pollydub/gunicorn.sock`).
+The `proxy_pass` line above uses the Gunicorn Unix socket directly. This avoids slow or mismatched upstream connections and is the recommended production setup. The socket path must match Gunicorn's `--bind` in `deploy/pro/gunicorn/pollydub.service` (`unix:/run/pollydub/gunicorn.sock`).
 
 4. After any Nginx configuration changes:
 

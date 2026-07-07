@@ -1,0 +1,13 @@
+# /etc/systemd/system/pollydub.socket
+
+[Unit]
+Description=gunicorn socket
+
+[Socket]
+ListenStream=/run/pollydub/gunicorn.sock
+SocketUser=django
+SocketGroup=www-data
+SocketMode=0660
+
+[Install]
+WantedBy=sockets.target
