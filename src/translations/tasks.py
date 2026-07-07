@@ -21,6 +21,7 @@ from transcriptions.utils import srt_tools
 from translations.utils import whisper_local, translate_local
 from translations.utils.redistribute import redistribute_text
 from translations.utils.argos_local import ArgosTranslator, ArgosTranslatorText
+from files.utils.storage import materialize_file_field_to_local
 
 logger = logging.getLogger('translations')
 
@@ -129,9 +130,16 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	# 3a. Translate from audio with Whisper model
 	if translation_model == TranslationMap.TranslationModel.WHISPER_MODEL:
 		logger.info("Translating from audio with Whisper: task=translate_captions_task, original_language=%s, target_language=%s, media=%s, user=%s", media.original_language.language_code, target_language.language_code, media_id, user_id)
-		segment_data = whisper_local.translate_to_srt(media_id, user_id, media.audio_file.path, target_language)
-		finished_at = timezone.now()
-		runtime = round((finished_at - started_at).total_seconds(), 3)
+		if not media.audio_file or not media.audio_file.name:
+			raise ValueError(f"No audio file found: task=translate_captions_task, media={media_id}, user={user_id}")
+		audio_path, audio_cleanup = materialize_file_field_to_local(media.audio_file)
+		try:
+			segment_data = whisper_local.translate_to_srt(media_id, user_id, str(audio_path), target_language)
+			finished_at = timezone.now()
+			runtime = round((finished_at - started_at).total_seconds(), 3)
+		finally:
+			if audio_cleanup:
+				audio_cleanup()
 
 	# 3b. Translate from audio with Argos model
 	elif translation_model == TranslationMap.TranslationModel.ARGOS_MODEL:

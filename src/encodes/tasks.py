@@ -25,6 +25,7 @@ from dictionaries.utils import apply_profanity_filter_to_text
 from dubs.utils import ffmpeg as dubs_ffmpeg
 from encodes.utils import ffmpeg as encodes_ffmpeg
 from files.utils.ffmpeg import run_cmd
+from files.utils.storage import resolve_media_source_path, sha256_file_field
 from languages.utils import get_font_settings_for_user
 from transcriptions.utils.srt_tools import format_ts
 
@@ -177,9 +178,9 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	sub_type = 'hs' if subtitle_type == Encode.SubtitleType.HARDSUB else 'ss' if subtitle_type == Encode.SubtitleType.SOFTSUB else 'ms'
 	t_type = 'tc' if stt_type == Encode.SttType.TRANSCRIPTION else 'tl'
 
-	# Get the file extension from the source media
-	src_media_ext = Path(media.media_file.path).suffix
-	src_media_ext = src_media_ext.lower()
+	# Get the file extension from the source media name (remote storage has no .path)
+	src_media_name = media.media_file.name or media.file_name
+	src_media_ext = Path(src_media_name).suffix.lower() if src_media_name else ''
 
 	# HardSub videos MUST be transcoded to MP4 format.
 	# SoftSub and MultiSub videos retain the original file extension, because FFmpeg is only inserting subtitle data.
@@ -190,21 +191,20 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 	encode_path = encode_dir / encode_file
 
-	# Source media absolute path
-	src_media_path = Path(media.media_file.path).resolve()
+	# Resolve source media to a local path (download from remote storage for FFmpeg when needed)
+	src_media_path, src_media_cleanup = resolve_media_source_path(media)
 
 	# Check if same Encode record exists already and delete old video file before creating new video
 	try:
 		old_encode = Encode.objects.get(media=media, owner=media.owner, target_language=language, stt_type=stt_type, subtitle_type=subtitle_type)
 		# Delete old video encode_file if it exists
 		if old_encode.encode_file:
+			old_encode_file_name = old_encode.encode_file.name
 			try:
-				old_encode_file_path = Path(old_encode.encode_file.path)
-				if old_encode_file_path.exists():
-					old_encode_file_path.unlink()
-					logger.debug(f"Deleted old encode file: path={old_encode_file_path}, task=encode_caption_task, encode={old_encode.id}, media={media_id}, user={user_id}")
+				old_encode.encode_file.delete(save=False)
+				logger.debug(f"Deleted old encode file: name={old_encode_file_name}, task=encode_caption_task, encode={old_encode.id}, media={media_id}, user={user_id}")
 			except Exception as e:
-				logger.warning(f"Failed to delete old encode file: path={old_encode_file_path}, task=encode_caption_task, encode={old_encode.id}, media={media_id}, user={user_id}, error='{e}'")
+				logger.warning(f"Failed to delete old encode file: name={old_encode_file_name}, task=encode_caption_task, encode={old_encode.id}, media={media_id}, user={user_id}, error='{e}'")
 	except Encode.DoesNotExist:
 		pass  # No existing record, nothing to delete
 
@@ -271,6 +271,9 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 		cleanup_encode_file(encode_path, media_id, user_id, "Phase 3 failure")
 		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}") from e
+	finally:
+		if src_media_cleanup:
+			src_media_cleanup()
 
 	# Phase 4 - Database: Persist results (update_or_create, save file, metadata, statuses)
 	encode = None
@@ -452,9 +455,9 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 	t_type = 'tc' if stt_type == Encode.SttType.TRANSCRIPTION else 'tl'
 	d_type = 'dv' if dub_type == Dub.DubType.VOICEOVER else 'dr' if dub_type == Dub.DubType.REPLACE else 'dt'
 
-	# Get the file extension from the source media
-	src_media_ext = Path(media.media_file.path).suffix
-	src_media_ext = src_media_ext.lower()
+	# Get the file extension from the source media name (remote storage has no .path)
+	src_media_name = media.media_file.name or media.file_name
+	src_media_ext = Path(src_media_name).suffix.lower() if src_media_name else ''
 
 	# HardSub videos MUST be transcoded to MP4 format.
 	# SoftSub and MultiSub videos retain the original file extension, because FFmpeg is only inserting subtitle data.
@@ -464,21 +467,20 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 	encode_file = f"{media.id}_{language_code}_{sub_type}_{t_type}_{d_type}_dub_{src_media_ext}"
 	encode_path = encode_dir / encode_file
 
-	# Source media absolute path
-	src_media_path = Path(media.media_file.path).resolve()
+	# Resolve source media to a local path (download from remote storage for FFmpeg when needed)
+	src_media_path, src_media_cleanup = resolve_media_source_path(media)
 
 	# Check if same Encode record exists already and delete old video file before creating new video
 	try:
 		old_encode = Encode.objects.get(media=media, owner=media.owner, target_language=language, stt_type=stt_type, subtitle_type=subtitle_type)
 		# Delete old video encode_file if it exists
 		if old_encode.encode_file:
+			old_encode_file_name = old_encode.encode_file.name
 			try:
-				old_encode_file_path = Path(old_encode.encode_file.path)
-				if old_encode_file_path.exists():
-					old_encode_file_path.unlink()
-					logger.debug(f"Deleted old encode file: path={old_encode_file_path}, encode={old_encode.id}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+				old_encode.encode_file.delete(save=False)
+				logger.debug(f"Deleted old encode file: name={old_encode_file_name}, encode={old_encode.id}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
 			except Exception as e:
-				logger.warning(f"Failed to delete old encode file: encode={old_encode.id}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'")
+				logger.warning(f"Failed to delete old encode file: name={old_encode_file_name}, encode={old_encode.id}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'")
 	except Encode.DoesNotExist:
 		pass  # No existing record, nothing to delete
 
@@ -532,6 +534,9 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
 		cleanup_encode_file(encode_path, media_id, user_id, "Phase 3 failure")
 		raise RuntimeError(f"Encoding failed: task=encode_caption_dub_task, path={encode_path}, dub={dub_id}, media={media_id}, user={user_id}") from e
+	finally:
+		if src_media_cleanup:
+			src_media_cleanup()
 
 	# Phase 4 - Database: Persist results (update_or_create, save file, metadata, statuses)
 	encode = None
@@ -626,39 +631,21 @@ def calculate_checksum_task(self, encode_id):
 		logger.error(f"Encode record not found: encode={encode_id}, task=calculate_checksum_task")
 		raise
 
-	# Get file path: check if encode_file field has a value and the file exists
-	encode_file = None
-	if encode.encode_file and encode.encode_file.name:
-		# Check if file exists on storage
-		if os.path.exists(encode.encode_file.path):
-			encode_file = encode.encode_file.path
-		else:
-			error_msg = f"Encode file not found on disk: encode={encode.id}, path={encode.encode_file.path}, media={media_id}, user={user_id}"
-			logger.error(error_msg)
-			raise ValueError(error_msg)
-	else:
+	if not encode.encode_file or not encode.encode_file.name:
 		error_msg = f"No encode file found: encode={encode.id}, task=calculate_checksum_task, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise ValueError(error_msg)
 
-	logger.debug(f"Calculating SHA256 checksum: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}")
+	logger.debug(f"Calculating SHA256 checksum: encode={encode.id}, task=calculate_checksum_task, file={encode.encode_file.name}, media={media_id}, user={user_id}")
 	try:
-		checksum = ""
-		cmd = ["sha256sum", encode_file]
-		stdout = run_cmd(cmd)
-		if stdout:
-			checksum = stdout.split()[0]
-			logger.info(f"Encode checksum calculated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, media={media_id}, user={user_id}")
-			encode.checksum_sha256 = checksum
-			encode.save(update_fields=["checksum_sha256"])
-			logger.debug(f"Encode checksum updated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, path={encode_file}, media={media_id}, user={user_id}")
-			return checksum
-		else:
-			error_msg = f"No checksum calculated: encode={encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}"
-			logger.error(error_msg)
-			raise Exception(error_msg)
+		checksum = sha256_file_field(encode.encode_file)
+		logger.info(f"Encode checksum calculated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, file={encode.encode_file.name}, media={media_id}, user={user_id}")
+		encode.checksum_sha256 = checksum
+		encode.save(update_fields=["checksum_sha256"])
+		logger.debug(f"Encode checksum updated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, file={encode.encode_file.name}, media={media_id}, user={user_id}")
+		return checksum
 	except Exception as e:
-		logger.exception(f"Error calculating checksum: encode{encode.id}, task=calculate_checksum_task, path={encode_file}, media={media_id}, user={user_id}, error='{e}'")
+		logger.exception(f"Error calculating checksum: encode={encode.id}, task=calculate_checksum_task, file={encode.encode_file.name}, media={media_id}, user={user_id}, error='{e}'")
 		encode.status = Encode.Status.FAILED
 		encode.last_error = str(e)
 		encode.save(update_fields=["last_error"])
