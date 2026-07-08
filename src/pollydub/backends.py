@@ -1,6 +1,9 @@
 from django.conf import settings
 from storages.backends.s3boto3 import S3Boto3Storage
 
+# https://django-storages.readthedocs.io/en/latest/backends/amazon-S3.html
+# https://django-storages.readthedocs.io/en/latest/backends/s3_compatible/digital-ocean-spaces.html
+
 
 class SpacesBaseStorage(S3Boto3Storage):
 	"""

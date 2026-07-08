@@ -8,4 +8,7 @@ class Home(TemplateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Home'
+		context['page_description'] = (
+			'PollyDub transcribes, translates, and creates video with hard or soft subtitles.'
+		)
 		return context

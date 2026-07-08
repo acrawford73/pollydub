@@ -15,6 +15,7 @@ class Terms(TemplateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Terms'
+		context['page_description'] = 'Terms of service for using PollyDub.'
 		return context
 
 
@@ -24,6 +25,7 @@ class Privacy(TemplateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Privacy'
+		context['page_description'] = 'Privacy policy for PollyDub users and visitors.'
 		return context
 
 
@@ -33,6 +35,7 @@ class License(TemplateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'License'
+		context['page_description'] = 'Software license information for PollyDub.'
 		return context
 
 
@@ -42,6 +45,7 @@ class Help(LoginRequiredMixin, TemplateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Help'
+		context['page_description'] = 'Help and documentation for using PollyDub.'
 		return context
 
 
@@ -51,6 +55,7 @@ class Guidelines(TemplateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Guidelines'
+		context['page_description'] = 'Community and usage guidelines for PollyDub.'
 		return context
 
 
@@ -60,6 +65,7 @@ class FAQ(TemplateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'FAQ'
+		context['page_description'] = 'Frequently asked questions about PollyDub transcription, translation, and subtitles.'
 		return context
 
 
@@ -69,6 +75,7 @@ class Pricing(TemplateView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Pricing'
+		context['page_description'] = 'PollyDub pricing plans for transcription, translation, and subtitle video creation.'
 		return context
 
 

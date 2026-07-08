@@ -4,30 +4,46 @@
 
   {% load static %}
 
-  <title>PollyDub: {% if page_title %}{{ page_title }}{% endif %}</title>
+  <title>PollyDub{% if page_title %}: {{ page_title }}{% endif %}</title>
 
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="Researchers">
-  <meta name="description" content="PollyDub transcribes, translates, and creates video with hard or soft subtitles.">
-  <meta name="language" content="english">
+  <meta name="description" content="{% if page_description %}{{ page_description }}{% else %}{{ default_page_description }}{% endif %}">
   <meta name="copyright" content='Copyright {% now "Y" %}'>
-  <meta name="HandheldFriendly" content="true"/>
-  <meta name="robots" content="noindex,nofollow">
+  {% block meta_robots %}
+  <meta name="robots" content="{{ meta_robots }}">
+  {% endblock %}
   <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="{{ theme_color }}">
+  <meta name="color-scheme" content="light">
+  <meta name="application-name" content="PollyDub">
 
   <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/favicon/apple-touch-icon.png' %}">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon/favicon-32x32.png' %}">
   <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/favicon/favicon-16x16.png' %}">
   <link rel="manifest" href="{% static 'img/favicon/site.webmanifest' %}">
 
-  <link rel="canonical" href="https://pollydub.com"/>
+  <link rel="canonical" href="{{ canonical_url }}"/>
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="PollyDub" />
-  <meta property="og:description" content="PollyDub transcribes, translates, and creates video with hard or soft subtitles." />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="PollyDub{% if page_title %}: {{ page_title }}{% endif %}" />
+  <meta property="og:description" content="{% if page_description %}{{ page_description }}{% else %}{{ default_page_description }}{% endif %}" />
   <meta property="og:site_name" content="PollyDub"/>
-  <meta property="og:url" content="https://pollydub.com/" />
-  <!-- <meta property="og:image" content="#" /> -->
+  <meta property="og:url" content="{{ canonical_url }}" />
+  {% block og_image %}
+  <meta property="og:image" content="{{ default_og_image_url }}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="PollyDub — transcribe, translate, and subtitle video" />
+  {% endblock %}
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PollyDub{% if page_title %}: {{ page_title }}{% endif %}" />
+  <meta name="twitter:description" content="{% if page_description %}{{ page_description }}{% else %}{{ default_page_description }}{% endif %}" />
+  {% block twitter_image %}
+  <meta name="twitter:image" content="{{ default_og_image_url }}" />
+  {% endblock %}
 
   <!-- Bootstrap core css 5.3.3 -->
   <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
