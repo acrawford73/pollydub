@@ -4,11 +4,11 @@ This is the official page to begin setting up the PollyDub system.
 
 ## System Setup
 
-PollyDub can be setup and run on a single server for a non-production deployment. 
+PollyDub can be setup to run on a single server for a non-production deployment. 
 
-For a production deployment, each main component should be redundant and behind load balancers to facilitate scaling.
+For a production deployment, each main component should be on separate redundant hosts, while behind load balancers to facilitate scaling.
 
-All services that leverage AI/ML language models are run in CPU-only mode. No GPU hardware is used at this time.
+All services that leverage AI/ML language models run in CPU-only mode. No GPU hardware is used at this time.
 
 ## Platform
 
@@ -19,16 +19,16 @@ Review the [system architecture](architecture.md) and [user workflow](workflow.m
 ## Integrated Services
 
 - PostgreSQL: database.
-- Nginx: web server. It provides reverse proxy connection to Django.
-- Gunicorn: runs Django as a Systemd service for Nginx reverse proxy.
-- Celery: task processor for background tasks. Celery handles the transcription, translation, dubbing, and video encoding tasks.
+- Nginx: web server, provides reverse proxy connection to Django.
+- Gunicorn: runs Django as a Systemd service for Nginx.
+- Celery: task processor for background tasks. Handles the transcription, translation, dubbing, and video encoding tasks.
 - Redis: website cache, message broker for Celery task processing.
 - FFmpeg: audio extraction, subtitle insertion, and video export functions.
-- Faster-Whisper: transcription of audio speech-to-text (STT). It can also translate a few specific languages directly from audio.
+- Faster-Whisper: transcription of audio speech-to-text (STT). Can also translate a few specific languages directly from audio.
 - Kokoro TTS: audio dubbing text-to-speech (TTS).
 - Argos Translate: English to Foreign and Foreign to English text translations.
 - Ollama: transcript summaries and keyword identification.
-- Haproxy: load balancing for the Django web servers.
+- Haproxy: load balancing for the web servers.
 
 ### Initial Server Setup
 
@@ -118,4 +118,8 @@ PollyDub integrates with several third-party open-source projects which are inst
 - [Redact Profanity/Text with Filters](features/profanity.md)
 - [Supported Languages](features/languages.md)
 - [Subtitle Font Selection](features/subtitle_fonts.md)
+- [Dictionaries](features/dictionary.md)
+- [Languages](features/languages.md)
 - [API](features/api.md)
+- [Django Admin](features/django_admin.md)
+- [Limitations](features/limitations.md)
