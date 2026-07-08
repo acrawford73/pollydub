@@ -20,20 +20,14 @@ from custom_auth.owner import OwnerTemplateView, OwnerFormView
 from .models import Transcription, TranscriptionSegment
 from files.models import Media
 from languages.models import Language
-from dictionaries.models import NoBreakAfter
 
 from transcriptions.utils.srt_tools import format_ts, escape_vtt_text
+from transcriptions.utils.text import no_break_after_check
 from dictionaries.utils import apply_profanity_filter_to_text
 
 from .forms import TranscriptionSelectForm, TranscriptionForm, SegmentForm
 
-from docx import Document
-
 import io
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter, FuncFormatter
 
 logger = logging.getLogger('transcriptions')
 
@@ -47,33 +41,14 @@ def seconds_to_hhmmss(x, pos):
 	return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
-def no_break_after_check(segments_text, language):
-	"""
-	Replace ". " with ".\r\n" to put each sentence on its own line, except
-	where the period belongs to a NoBreakAfter item (e.g. "Mr.", "e.g.").
-	Mask each "{item} " with a sentinel containing no ". ", run the global
-	replace, then restore. Longest items first so overlapping tokens
-	(e.g. "e.g." vs "g.") mask correctly.
-	"""
-	no_break_after_list = list(NoBreakAfter.objects.filter(language=language).values_list('item', flat=True))
-	if no_break_after_list:
-		placeholders = {}
-		for i, item in enumerate(sorted(no_break_after_list, key=len, reverse=True)):
-			placeholder = f"\x00NOBRK{i}\x00"
-			placeholders[placeholder] = item
-			segments_text = segments_text.replace(f"{item} ", f"{placeholder} ")
-			
-		segments_text = segments_text.replace(". ", ".\r\n")
-		for placeholder, item in placeholders.items():
-			segments_text = segments_text.replace(placeholder, item)
-		return segments_text
-	else:
-		return segments_text.replace(". ", ".\r\n")
-
-
 class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):
 	""" Generate transcription confidence graph image. """
 	def get(self, request, pk):
+		import matplotlib
+		matplotlib.use('Agg')
+		import matplotlib.pyplot as plt
+		from matplotlib.ticker import PercentFormatter, FuncFormatter
+
 		segments = (
 			TranscriptionSegment.objects
 			.filter(transcription_id=pk)
@@ -235,6 +210,8 @@ def TranscriptionDownloadWord(request, pk):
 	segments_text = apply_profanity_filter_to_text(segments_text, transcription.original_language, request.user)
 
 	# Begin Word document
+	from docx import Document
+
 	document = Document()
 	for sentence in segments_text.split("\r\n"):
 		sentence = sentence.strip()

@@ -21,18 +21,12 @@ from files.models import Media
 from transcriptions.models import Transcription, TranscriptionSegment
 
 from transcriptions.utils.srt_tools import format_ts, escape_vtt_text
+from transcriptions.utils.text import no_break_after_check
 from dictionaries.utils import apply_profanity_filter_to_text
-from transcriptions.views import no_break_after_check
 
 from .forms import TranslationSelectForm, TranslationForm, SegmentForm, TranslationTextForm
 
-from docx import Document
-
 import io
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter, FuncFormatter
 
 logger = logging.getLogger('translations')
 
@@ -50,6 +44,11 @@ def seconds_to_hhmmss(x, pos):
 class TranslationConfidenceGraphView(LoginRequiredMixin, View):
 	""" Generate translation confidence graph image. """
 	def get(self, request, pk):
+		import matplotlib
+		matplotlib.use('Agg')
+		import matplotlib.pyplot as plt
+		from matplotlib.ticker import PercentFormatter, FuncFormatter
+
 		segments = (
 			TranslationSegment.objects
 			.filter(translation_id=pk)
@@ -213,6 +212,8 @@ def TranslationDownloadWord(request, pk):
 	segments_text = apply_profanity_filter_to_text(segments_text, translation.target_language, request.user)
 
 	# Begin Word document
+	from docx import Document
+
 	document = Document()
 	for sentence in segments_text.split("\r\n"):
 		sentence = sentence.strip()
