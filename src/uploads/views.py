@@ -22,10 +22,6 @@ from files.models import Media, MediaFormat
 from custom_auth.mixins import NotSuspendedMixin
 from .models import ChunkedUpload
 
-from files.tasks import extract_audio_task, calculate_checksum_task
-
-from transcriptions.tasks import transcribe_captions_task
-
 from files.utils.ffmpeg import validate_video_file, validate_audio_file
 
 logger = logging.getLogger('uploads')
@@ -604,6 +600,8 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, NotSuspendedMixin, View):
 			}
 
 			# Update the checksum of the media file
+			from files.tasks import calculate_checksum_task
+
 			calculate_checksum_task.delay(media_id)
 			logger.debug(f"Checksum calculation task queued: media={media_id}, path={final_file_path}, upload_id={upload_id}, user={user_id}")
 
@@ -611,6 +609,9 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, NotSuspendedMixin, View):
 			# Extract audio from media file
 			# Detect the original language
 			from celery import chain
+			from files.tasks import extract_audio_task
+			from transcriptions.tasks import transcribe_captions_task
+
 			chain(extract_audio_task.s(media_id, user_id), transcribe_captions_task.si(media_id, user_id)).delay()
 
 			# Just extract audio, user decides transcribe or translate in the UI.

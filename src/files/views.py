@@ -30,10 +30,6 @@ from encodes.models import Encode, EncodeMultiSubLanguage
 from languages.models import Language
 from ollamaai.models import Summary, Keyword
 
-from transcriptions.tasks import transcribe_captions_task
-
-from .tasks import update_cache_status
-
 from .forms import MediaForm
 from dubs.forms import DubSelectTranslationForm
 from encodes.forms import EncodeSelectTranslationForm, EncodeSelectTranslationDubForm
@@ -231,6 +227,8 @@ class MediaTriggerProcessView(LoginRequiredMixin, View):
 
 		try:
 			# Kick off a manual transcribe
+			from transcriptions.tasks import transcribe_captions_task
+
 			transcribe_captions_task.delay(media_id, user_id)
 
 			#process_media_pipeline.delay(str(media.id), media.media_type)

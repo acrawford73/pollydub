@@ -26,8 +26,6 @@ from transcriptions.views import no_break_after_check
 
 from .forms import TranslationSelectForm, TranslationForm, SegmentForm, TranslationTextForm
 
-from .tasks import translate_captions_task, translate_captions_task_foreign, translate_text_task
-
 from docx import Document
 
 import io
@@ -258,6 +256,7 @@ class TranslationQueueView(OwnerFormView):
 
 	def form_valid(self, form):
 		lang = form.cleaned_data['language']
+		from .tasks import translate_captions_task_foreign
 		
 		translate_captions_task_foreign.delay(self.media.id, self.request.user.id, lang.id, lang.language_code)
 
@@ -281,6 +280,7 @@ class TranslationQueueEnglishView(LoginRequiredMixin, View):
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
 		english_lang = get_object_or_404(Language, language_code='en')
+		from .tasks import translate_captions_task
 		
 		translate_captions_task.delay(media.id, request.user.id, english_lang.id, english_lang.language_code)
 		
@@ -298,6 +298,7 @@ class TranslationQueueRetranslateView(LoginRequiredMixin, View):
 		translation = get_object_or_404(Translation, pk=pk, owner=request.user)
 		media = translation.media
 		lang = translation.target_language
+		from .tasks import translate_captions_task_foreign
 
 		translate_captions_task_foreign.delay(media.id, request.user.id, lang.id, lang.language_code)
 
@@ -338,6 +339,8 @@ class TranslationTextView(OwnerFormView):
 		target_language = form.cleaned_data['target_language']
 		text = form.cleaned_data['text']
 		try:
+			from .tasks import translate_text_task
+
 			result = translate_text_task.delay(self.request.user.id, text, original_language.id, target_language.id)
 			translated_text = result.get(timeout=60)
 			if translated_text is None or translated_text == "":

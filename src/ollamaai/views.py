@@ -14,8 +14,6 @@ from custom_auth.owner import OwnerDetailView, OwnerDeleteView
 
 from .models import Summary
 
-from .tasks import ollama_summary_task
-
 logger = logging.getLogger('ollamai')
 
 
@@ -46,6 +44,7 @@ class OllamaSummaryCreateView(LoginRequiredMixin, View):
 			summary_text='Pending',
 			status=Summary.Status.QUEUED,
 		)
+		from .tasks import ollama_summary_task
 		
 		ollama_summary_task.delay(media.id, request.user.id, transcription.id)
 

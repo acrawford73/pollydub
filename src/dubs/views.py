@@ -18,9 +18,6 @@ from files.models import Media
 
 from files.utils.storage import attachment_download_url
 
-from celery import chain
-from .tasks import dub_task, calculate_checksum_task
-
 from .forms import DubSelectTranslationForm
 
 
@@ -50,6 +47,8 @@ class DubQueueView(OwnerFormView):
 
 	def form_valid(self, form):
 		queued = 0
+		from .tasks import dub_task
+
 		for lang, voice in form.cleaned_data['selections']:
 
 			dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id)

@@ -22,8 +22,6 @@ from files.models import Media
 from languages.models import Language
 from dictionaries.models import NoBreakAfter
 
-from .tasks import transcribe_captions_task
-
 from transcriptions.utils.srt_tools import format_ts, escape_vtt_text
 from dictionaries.utils import apply_profanity_filter_to_text
 
@@ -258,6 +256,7 @@ class TranscriptionQueueView(LoginRequiredMixin, View):
 	""" Manually trigger transcription for a media from the UI. """
 	def get(self, request, pk):
 		media = get_object_or_404(Media, pk=pk, owner=request.user)
+		from .tasks import transcribe_captions_task
 
 		transcribe_captions_task.delay(media.id, request.user.id)
 		

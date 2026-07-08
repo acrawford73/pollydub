@@ -10,7 +10,8 @@ from django.core.cache import cache
 
 from .models import Download
 from .forms import DownloadForm
-from .tasks import download_task_ytdlp, CACHE_KEY_PROGRESS
+
+CACHE_KEY_PROGRESS = 'download:{id}:progress'
 
 logger = logging.getLogger('downloads')
 
@@ -38,6 +39,8 @@ class DownloadView(LoginRequiredMixin, View):
 			download_url=download_url,
 			status=Download.Status.INITIATED,
 		)
+		from .tasks import download_task_ytdlp
+
 		download_task_ytdlp.delay(str(download.id), request.user.id)
 		return JsonResponse({'download_id': str(download.id)})
 

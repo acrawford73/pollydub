@@ -19,16 +19,11 @@ from django.core.cache import caches
 from custom_auth.owner import OwnerListView, OwnerDetailView, OwnerCreateView, OwnerUpdateView, OwnerDeleteView
 from custom_auth.owner import OwnerTemplateView, OwnerFormView, OwnerView
 
-from celery import chain
-from .tasks import encode_caption_task, encode_caption_dub_task, calculate_checksum_task
-
 from .models import Encode
 from files.models import Media
 from languages.models import Language
 from transcriptions.models import Transcription
 from translations.models import Translation
-
-from encodes.queues import queue_transcription_encode, queue_translation_encode, queue_translation_encode_dub
 
 from files.utils.storage import attachment_download_url
 
@@ -48,6 +43,8 @@ class EncodeQueueTranscriptionHardSubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
+		from encodes.queues import queue_transcription_encode
+
 		return queue_transcription_encode(request, pk, self.subtitle_type)
 
 
@@ -59,6 +56,8 @@ class EncodeQueueTranscriptionSoftSubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
+		from encodes.queues import queue_transcription_encode
+
 		return queue_transcription_encode(request, pk, self.subtitle_type)
 
 
@@ -72,6 +71,8 @@ class EncodeQueueTranslationHardSubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
+		from encodes.queues import queue_translation_encode
+
 		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
@@ -83,6 +84,8 @@ class EncodeQueueTranslationSoftSubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
+		from encodes.queues import queue_translation_encode
+
 		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
@@ -101,6 +104,8 @@ class EncodeQueueTranslationMultiSubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
+		from encodes.queues import queue_translation_encode
+
 		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
@@ -114,6 +119,8 @@ class EncodeQueueTranslationHardSubDubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
+		from encodes.queues import queue_translation_encode_dub
+
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
@@ -125,6 +132,8 @@ class EncodeQueueTranslationSoftSubDubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
+		from encodes.queues import queue_translation_encode_dub
+
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
@@ -136,6 +145,8 @@ class EncodeQueueTranslationMultiSubDubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
+		from encodes.queues import queue_translation_encode_dub
+
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
