@@ -48,7 +48,7 @@ class Voice(models.Model):
 def dub_path(instance, filename):
 	user_id = instance.owner.id
 	media_id = instance.media.id
-	return f"{user_id}/{media_id}/dubs/{filename}"
+	return f"{user_id}/{media_id}/dubs/{instance.id}/{filename}"
 
 
 class Dub(models.Model):
