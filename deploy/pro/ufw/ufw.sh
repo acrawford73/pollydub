@@ -4,6 +4,7 @@ set -euo pipefail
 
 IPV4_FILE="ipv4.txt"
 IPV6_FILE="ipv6.txt"
+SAFE_FILE="safe.txt"
 STATE_DIR="./state"
 
 mkdir -p "$STATE_DIR"
@@ -13,6 +14,7 @@ trap 'rm -rf "$TMPDIR"' EXIT
 
 NEW_IPV4="$TMPDIR/ipv4.normalized"
 NEW_IPV6="$TMPDIR/ipv6.normalized"
+NEW_SAFE="$TMPDIR/safe.normalized"
 
 ###############################################################################
 # Validation
@@ -24,7 +26,7 @@ validate_ipv4() {
     python3 - <<EOF
 import ipaddress
 try:
-    ip = ipaddress.ip_address("$ip")
+    ip = ipaddress.ip_network("$ip", strict=False)
     assert ip.version == 4
 except:
     raise SystemExit(1)
@@ -37,7 +39,7 @@ validate_ipv6() {
     python3 - <<EOF
 import ipaddress
 try:
-    ip = ipaddress.ip_address("$ip")
+    ip = ipaddress.ip_network("$ip", strict=False)
     assert ip.version == 6
 except:
     raise SystemExit(1)
@@ -90,6 +92,7 @@ echo "Validating IP lists..."
 
 normalize_file "$IPV4_FILE" "$NEW_IPV4" 4
 normalize_file "$IPV6_FILE" "$NEW_IPV6" 6
+normalize_file "$SAFE_FILE" "$NEW_SAFE" 4
 
 ###############################################################################
 # Detect changes
@@ -97,11 +100,13 @@ normalize_file "$IPV6_FILE" "$NEW_IPV6" 6
 
 OLD_IPV4="$STATE_DIR/ipv4.normalized"
 OLD_IPV6="$STATE_DIR/ipv6.normalized"
+OLD_SAFE="$STATE_DIR/safe.normalized"
 
-touch "$OLD_IPV4" "$OLD_IPV6"
+touch "$OLD_IPV4" "$OLD_IPV6" "$OLD_SAFE"
 
 if cmp -s "$OLD_IPV4" "$NEW_IPV4" &&
-   cmp -s "$OLD_IPV6" "$NEW_IPV6"; then
+   cmp -s "$OLD_IPV6" "$NEW_IPV6" &&
+   cmp -s "$OLD_SAFE" "$NEW_SAFE"; then
 
     echo "No whitelist changes detected."
     exit 0
@@ -142,12 +147,9 @@ done
 echo "Installing IPv4 whitelist..."
 
 while read -r ip; do
-
     [[ -z "$ip" ]] && continue
-
     ufw allow proto tcp from "$ip" to any port 80
     ufw allow proto tcp from "$ip" to any port 443
-
 done < "$NEW_IPV4"
 
 ###############################################################################
@@ -157,13 +159,22 @@ done < "$NEW_IPV4"
 echo "Installing IPv6 whitelist..."
 
 while read -r ip; do
-
     [[ -z "$ip" ]] && continue
-
     ufw allow proto tcp from "$ip" to any port 80
     ufw allow proto tcp from "$ip" to any port 443
-
 done < "$NEW_IPV6"
+
+###############################################################################
+# Add safe IP whitelist
+###############################################################################
+
+echo "Installing safe IP whitelist..."
+
+while read -r ip; do
+    [[ -z "$ip" ]] && continue
+    ufw allow proto tcp from "$ip" to any port 80
+    ufw allow proto tcp from "$ip" to any port 443
+done < "$NEW_SAFE"
 
 ###############################################################################
 # Final deny rules
@@ -188,6 +199,7 @@ ufw reload
 
 cp "$NEW_IPV4" "$OLD_IPV4"
 cp "$NEW_IPV6" "$OLD_IPV6"
+cp "$NEW_SAFE" "$OLD_SAFE"
 
 ###############################################################################
 # Finished
