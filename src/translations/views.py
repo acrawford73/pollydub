@@ -20,8 +20,7 @@ from languages.models import Language
 from files.models import Media
 from transcriptions.models import Transcription, TranscriptionSegment
 
-from transcriptions.utils.srt_tools import format_ts, escape_vtt_text
-from transcriptions.utils.text import no_break_after_check
+from transcriptions.utils.srt_tools import format_ts, escape_vtt_text, no_break_after_check
 from dictionaries.utils import apply_profanity_filter_to_text
 
 from .forms import TranslationSelectForm, TranslationForm, SegmentForm, TranslationTextForm
