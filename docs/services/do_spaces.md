@@ -2,13 +2,13 @@
 
 DO Spaces is an S3 compatible object store / CDN for all static and media files for the platform.
 
-The files that are stored in remote storage are the original media video or audio, audio extraction, dubbed audio, and encoded video files. 
+The user files that are stored in remote storage are the original media video or audio, and the encoded video files. This is to offload user produced files from the server onto long-term storage, until the user deletes the media content from their account.
 
-Transcription or translation data are not stored there; just the database.
+Transcription and translation data is not stored there; this is kept in the database only.
 
 ## Install
 
-Boto3 Pip package is installed with the `requirements.txt` file.
+Boto3 Pip packages are installed with the `requirements.txt` file.
 
 ## Configure
 
@@ -18,9 +18,9 @@ Go to the Spaces Object Storage page.
 
 Create a new bucket by clicking 'Create Bucket'.
 
-Do not use '.' periods in the bucket name. Only hyphens '-' are allowed.
+Do not use periods '.' in the bucket name! Only hyphens '-' are allowed.
 
-Each Bucket costs $5/month.
+The cost of each bucket is $5/month minimum.
 
 ### Access Keys
 

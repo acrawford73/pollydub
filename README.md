@@ -69,7 +69,7 @@ Why this stack was selected...
 
 ## Credits
 
-[CREDITS](CREDITS.md)
+[Credits](docs/credits.md)
 
 ## Documentation
 
