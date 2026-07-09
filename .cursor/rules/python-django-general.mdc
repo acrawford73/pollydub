@@ -14,3 +14,4 @@ globs: **/*.py
 - Keep logger commands on the same line. Do not split logger commands into multiple lines.
 - DO NOT remove comments and commented out code without confirmation.
 - There is no Python virtual environment setup on this local development PC. Therefore do not run tests after building code changes.
+- Avoid making single use helper functions. Create helper functions when there are two or more calls needed.

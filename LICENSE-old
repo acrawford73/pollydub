@@ -1,0 +1,96 @@
+**PROPRIETARY SOFTWARE LICENSE AGREEMENT (CANADA)**
+
+Copyright (c) 2025-2026 ANTHONY CRAWFORD
+
+All rights reserved.
+
+---
+
+## 1. Grant of License
+
+Subject to the terms of this Agreement, permission is granted solely to view the source code contained in this repository for informational and non-commercial purposes.
+
+No other rights are granted, whether express or implied.
+
+---
+
+## 2. Restrictions
+
+Except as expressly permitted in this Agreement, you shall NOT:
+
+1. Use the Software, in whole or in part, for any commercial purpose
+2. Copy, reproduce, distribute, publish, or transmit the Software
+3. Modify, adapt, translate, or create derivative works
+4. Sublicense, sell, lease, or otherwise transfer rights to the Software
+5. Reverse engineer, decompile, or disassemble the Software, except to the extent permitted by applicable law
+
+---
+
+## 3. Intellectual Property
+
+The Software and all intellectual property rights therein are and shall remain the exclusive property of the Licensor.
+
+Nothing in this Agreement shall be construed as transferring ownership rights.
+
+---
+
+## 4. Disclaimer of Warranties
+
+To the maximum extent permitted under applicable law, the Software is provided "as is" and "as available", without warranty or condition of any kind, whether express, implied, or statutory, including but not limited to:
+
+* Merchantable quality
+* Fitness for a particular purpose
+* Non-infringement
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+---
+
+## 5. Limitation of Liability
+
+To the fullest extent permitted by applicable law, in no event shall the Licensor be liable for any:
+
+* Direct, indirect, incidental, special, or consequential damages
+* Loss of data, revenue, or profits
+
+arising out of or related to the use of, or inability to use, the Software, even if advised of the possibility of such damages.
+
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+---
+
+## 6. Termination
+
+This Agreement is effective until terminated.
+
+It will terminate automatically without notice if you fail to comply with any term. Upon termination, you must immediately cease use of the Software and destroy all copies.
+
+---
+
+## 7. Compliance with Laws
+
+You agree to comply with all applicable laws and regulations in connection with your use of the Software, including the laws of Canada and applicable provincial laws.
+
+---
+
+## 8. Governing Law and Jurisdiction
+
+This Agreement shall be governed by and construed in accordance with the laws of the Province of NOVA SCOTIA and the federal laws of Canada applicable therein.
+
+Any disputes arising under this Agreement shall be subject to the exclusive jurisdiction of the courts located in the Province of NOVA SCOTIA.
+
+---
+
+## 9. Commercial Licensing
+
+For commercial licensing, distribution rights, or partnership inquiries, contact:
+
+ANTHONYCRAWFORD (at) FASTMAIL (dot) COM
+
+
+## 10. All open-source software (and language models) included with this project such as Django, OpenAI Whisper, faster-whisper, Torch, etc. as listed in the requirements.txt file, all copyrights, all rights are reserved according to the respective owners. No claim is being made upon open-source software used in this project.
+
+---
+
+END OF TERMS

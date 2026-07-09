@@ -1,0 +1,11 @@
+# /etc/logrotate.d/django
+
+/home/django/pollydub/logs/django.log {
+	daily
+	missingok
+	rotate 14
+	compress
+	delaycompress
+	notifempty
+	copytruncate
+}

@@ -129,6 +129,10 @@ PostgreSQL (Database)
 - 4 GB RAM
 - 100 GB Storage
 
+S3 Compatible Object Storage
+
+- DO Spaces starts at 250GB for $5, then $0.02 per GB. 1 TB egress.
+
 ## Transcription and Translation Disclaimer
 
 The transcriptions and translations performed by Whisper and Argos models vary in accuracy, either due to model training or the language. For English, transcriptions are excellent most of the time, and often almost perfect. Other languages vary in accuracy. Please review all transcribed and translated text.
