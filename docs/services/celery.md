@@ -183,6 +183,44 @@ These parameters are defined based on the system architecture for the Celery wor
 
 Currently a fixed number of concurrent workers are set for the project. The autoscaling feature will be looked at for future production configurations.
 
+### Worker Queues
+
+Celery can be configured to use specific queues per worker.
+
+Ideally, one worker uses a short queue, while another uses a long queue. Short queues are for tasks that complete quickly using minimal compute resources. Long queues can take a long time to complete, and are reserved for transcriptions, dubbing audio, and FFmpeg video encoding.
+
+| Worker service | `-Q` | Host type |
+|---|---|---|
+| `celery-fast` | `default,sessions,downloads,uploads,celery_tasks` | lighter VM |
+| `celery-long` | `celery_tasks_long` | CPU-heavy VM |
+
+When one worker handles all queues on a single host, the `celery.service` ExecStart command would appear similar to this:
+
+```ini
+ExecStart=/home/django/pollydub/bin/celery -A pollydub worker -c 1 \
+	-Q default,sessions,downloads,uploads,celery_tasks,celery_tasks_long \
+```
+
+When using separate **short** and **long** queues, separate the service files into `celery-short.service` and `celery-long.service`. The ExecStart commands respectively:
+
+```ini
+ExecStart=/home/django/pollydub/bin/celery -A pollydub worker -c 1 -n short@%h \
+	-Q default,sessions,downloads,uploads,celery_tasks \
+	--loglevel=${CELERYD_LOG_LEVEL} \
+	--logfile="/var/log/celery/celery-short%n%I.log" \
+	--pidfile="/home/django/pollydub/pids/long%n%I.pid" \
+	--time-limit=600 --concurrency=4 --events
+```
+
+```ini
+ExecStart=/home/django/pollydub/bin/celery -A pollydub worker -c 1 -n long@%h \
+	-Q celery_tasks_long \
+	--loglevel=${CELERYD_LOG_LEVEL} \
+	--logfile="/var/log/celery/celery-long%n%I.log" \
+	--pidfile="/home/django/pollydub/pids/long%n%I.pid" \
+	--time-limit=3600 --concurrency=2 --events
+```
+
 ## Development Note
 
 Any time there are code changes in an apps' `task.py` file, the Celery service MUST be restarted.

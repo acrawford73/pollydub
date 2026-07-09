@@ -171,7 +171,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			language_code = language.language_code
 			logger.debug(f"Translation found: translation={translation.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
 
-	# Save encoded video in user's video folder
+	# Save encoded video in user's encodes folder
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
 

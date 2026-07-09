@@ -1,0 +1,33 @@
+[Unit]
+Description=Celery Short Worker Service
+After=network.target redis-server.service
+Requires=redis-server.service
+
+[Service]
+Type=simple
+Restart=on-failure
+RestartSec=10
+
+User=django
+Group=django
+
+EnvironmentFile=/etc/default/celery
+Environment="DJANGO_SETTINGS_MODULE=pollydub.settings"
+WorkingDirectory=/home/django/pollydub/src
+
+ExecStart=/home/django/pollydub/bin/celery -A pollydub worker -c 1 -n short@%h \
+	-Q default,sessions,downloads,uploads,celery_tasks \
+	--loglevel=${CELERYD_LOG_LEVEL} \
+	--logfile="/var/log/celery/celery-short%n%I.log" \
+	--pidfile="/home/django/pollydub/pids/long%n%I.pid" \
+	--time-limit=600 --concurrency=4 --events
+
+ExecStop=/bin/kill -s TERM $MAINPID
+ExecReload=/bin/kill -HUP $MAINPID
+
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target
