@@ -109,9 +109,10 @@ class TranslationConfidenceView(OwnerDetailView):
 def TranslationDownload(request, pk):
 	""" Download Captions (SRT) """
 	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
-	# TODO change this to translation=translation
 	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
+	
+	# TODO: Site and User dictionary replacements
 	
 	captions = apply_profanity_filter_to_text(captions, translation.target_language, request.user)
 

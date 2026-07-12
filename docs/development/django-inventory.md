@@ -183,6 +183,7 @@ python scripts/generate_django_inventory.py
 - `class CustomPasswordResetDoneView(PasswordResetDoneView):`
 - `class CustomRegistrationView(RegistrationView):`
 - `class CustomLoginView(LoginView):`
+
 - `def profile(request):`
 - `def api_access_request(request):`
 - `def api_access_revoke(request):`
@@ -195,9 +196,11 @@ python scripts/generate_django_inventory.py
 ### admin.py
 - `class DictionaryAdmin(admin.ModelAdmin):`
 - `class DictionaryUserAdmin(admin.ModelAdmin):`
+
 - `class NoBreakAfterAdmin(admin.ModelAdmin):`
 - `class InterjectionAdmin(admin.ModelAdmin):`
 - `class ConjunctionAdmin(admin.ModelAdmin):`
+
 - `class ProfanityPhraseAdmin(admin.ModelAdmin):`
 - `class ProfanityFilterAdmin(admin.ModelAdmin):`
 
@@ -207,17 +210,21 @@ python scripts/generate_django_inventory.py
 ### forms.py
 - `class DictionaryForm(forms.ModelForm):`
 - `class DictionaryUserForm(forms.ModelForm):`
+
 - `class ConjunctionForm(forms.ModelForm):`
 - `class NoBreakAfterForm(forms.ModelForm):`
 - `class InterjectionForm(forms.ModelForm):`
+
 - `class ProfanityPhraseForm(forms.ModelForm):`
 
 ### models.py
 - `class Dictionary(models.Model):`
 - `class DictionaryUser(models.Model):`
+
 - `class Conjunction(models.Model):`
 - `class NoBreakAfter(models.Model):`
 - `class Interjection(models.Model):`
+
 - `class ProfanityPhrase(models.Model):`
 - `class ProfanityFilter(models.Model):`
 
@@ -671,16 +678,23 @@ python scripts/generate_django_inventory.py
 - `def format_ts(t):`
 - `def escape_vtt_text(text):`
 - `def compute_confidence(seg):`
+
 - `def join_words_for_srt(words):`
 - `def words_list_for_segment(segment_words):`
+
 - `def check_hard_constraints(text, duration, max_chars, max_duration):`
 - `def check_soft_constraints(text, language):`
+
 - `def check_no_break_after(text, language):`
 - `def no_break_after_check(segments_text, language):`
+
 - `def check_conjunction(text, language):`
 - `def check_filler_words(text, language):`
+
 - `def check_cps(text, duration):`
+
 - `def apply_dictionary_replacements(words, language, user_id):`
+
 - `def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, language, user_id):`
 
 ### utils/whisper_local.py

@@ -173,22 +173,8 @@
 	<p>Make sure that the dubbed audio has been created for the selected language(s).</p>
 	<form id="encode-dub-translation-form" method="post" action="#">
 		{% csrf_token %}
-		<fieldset class="mb-3">
-			<legend class="form-label fs-6">Select dub type:</legend>
-			{% for option in encode_dub_translation_form.dub_type %}
-				<div class="form-check">
-					{{ option.tag }}
-					<label class="form-check-label" for="{{ option.id_for_label }}">
-						{{ option.choice_label }}
-					</label>
-				</div>
-			{% endfor %}
-			{% if encode_dub_translation_form.dub_type.errors %}
-				<div class="text-danger small">{{ encode_dub_translation_form.dub_type.errors|join:", " }}</div>
-			{% endif %}
-		</fieldset>
 		<fieldset class="mb-3 encode-language-fieldset">
-			<legend class="form-label fs-6">Select language(s):</legend>
+			<legend class="form-label fs-6">Select dubbed language(s):</legend>
 			{% for option in encode_dub_translation_form.language %}
 				<div class="form-check">
 					{{ option.tag }}
@@ -199,6 +185,20 @@
 			{% endfor %}
 			{% if encode_dub_translation_form.language.errors %}
 				<div class="text-danger small">{{ encode_dub_translation_form.language.errors|join:", " }}</div>
+			{% endif %}
+		</fieldset>
+		<fieldset class="mb-3">
+			<legend class="form-label fs-6">Select the audio dub type:</legend>
+			{% for option in encode_dub_translation_form.dub_type %}
+				<div class="form-check">
+					{{ option.tag }}
+					<label class="form-check-label" for="{{ option.id_for_label }}">
+						{{ option.choice_label }}
+					</label>
+				</div>
+			{% endfor %}
+			{% if encode_dub_translation_form.dub_type.errors %}
+				<div class="text-danger small">{{ encode_dub_translation_form.dub_type.errors|join:", " }}</div>
 			{% endif %}
 		</fieldset>
 		<button type="submit" formaction="{% url 'encode-queue-translation-hardsub-dub' asset.id %}" class="btn btn-primary encode-dub-single-language-btn">HardSub</button>

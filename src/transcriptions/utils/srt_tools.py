@@ -198,7 +198,7 @@ def check_cps(text, duration):
 
 
 def apply_dictionary_replacements(words, language, user_id):
-	""" Apply dictionary replacements to text. """
+	""" Apply dictionary replacements to words list. """
 	# Load the system and user dictionaries
 	system_dictionary = []
 	user_dictionary = []
