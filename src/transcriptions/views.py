@@ -274,7 +274,7 @@ class TranscriptionListView(OwnerListView):
 		return context
 
 
-class TranscriptionDetailView(OwnerDetailView):
+class TranscriptionSRTDetailView(OwnerDetailView):
 	""" Display transcription by segments in SRT format. """
 	model = Transcription
 	template_name = 'transcriptions/transcription_detail.html'
@@ -289,6 +289,24 @@ class TranscriptionDetailView(OwnerDetailView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Captions SRT'
+		return context
+
+
+class TranscriptionVTTDetailView(OwnerDetailView):
+	""" Display transcription by segments in VTT format. """
+	model = Transcription
+	template_name = 'transcriptions/transcription_detail.html'
+	context_object_name = 'transcription'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('media', 'owner', 'original_language')
+		qs = qs.prefetch_related('transcription_segments')
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Captions VTT'
 		return context
 
 
@@ -380,7 +398,7 @@ class TranscriptionUpdateView(OwnerUpdateView):
 # 	context_object_name = 'segment'
 
 # 	def get_success_url(self):
-# 		return reverse_lazy('transcription-detail', kwargs={'pk': self.object.transcription.pk})
+# 		return reverse_lazy('transcription-detail-srt', kwargs={'pk': self.object.transcription.pk})
 
 # 	def get_queryset(self):
 # 		qs = super().get_queryset()
@@ -400,7 +418,7 @@ class TranscriptionUpdateView(OwnerUpdateView):
 # 	context_object_name = 'segment'
 
 # 	def get_success_url(self):
-# 		return reverse_lazy('transcription-detail', kwargs={'pk': self.object.transcription.pk})
+# 		return reverse_lazy('transcription-detail-srt', kwargs={'pk': self.object.transcription.pk})
 
 # 	def get_context_data(self, **kwargs):
 # 		context = super().get_context_data(**kwargs)

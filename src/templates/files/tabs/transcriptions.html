@@ -40,8 +40,8 @@
 			<div>
 				Word: <a href="{% url 'transcription-download-docx' c.id %}">Download</a><br />
 				Text: <a href="{% url 'transcription-detail-text' c.id %}">View</a> | <a href="{% url 'transcription-download-text' c.id %}">Download</a><br />
-				SRT: <a href="{% url 'transcription-detail' c.id %}">View</a> | <a href="{% url 'transcription-download' c.id %}">Download</a><br />
-				VTT: <a href="{% url 'transcription-download-vtt' c.id %}">Download</a>
+				SRT: <a href="{% url 'transcription-detail-srt' c.id %}">View</a> | <a href="{% url 'transcription-download-srt' c.id %}">Download</a><br />
+				VTT: <a href="{% url 'transcription-detail-vtt' c.id %}">View</a> | <a href="{% url 'transcription-download-vtt' c.id %}">Download</a>
 			</div>
 		</div>
 		{% if asset.status == "Failed" or asset.status == "Ready" %}

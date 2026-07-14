@@ -5,7 +5,7 @@ from . import views
 
 urlpatterns = [
 
-	path('translation/<uuid:pk>/srt/', views.TranslationDetailView.as_view(), name='translation-detail'),
+	path('translation/<uuid:pk>/srt/', views.TranslationSRTDetailView.as_view(), name='translation-detail-srt'),
 	path('translation/<uuid:pk>/text/', views.TranslationTextDetailView.as_view(), name='translation-detail-text'),
 	# path('translation/edit/<uuid:pk>/', views.TranslationUpdateView.as_view(), name='translation-update'),
 	path('translation/delete/<uuid:pk>/', views.TranslationDeleteView.as_view(), name='translation-delete'),
@@ -19,7 +19,7 @@ urlpatterns = [
 	path('translation/<uuid:pk>/queue/english/', views.TranslationQueueEnglishView.as_view(), name='translation-queue-english'),
 	path('translation/<uuid:pk>/queue/retranslate/', views.TranslationQueueRetranslateView.as_view(), name='translation-queue-retranslate'),
 
-	path('translation/download/<uuid:pk>/srt/', views.TranslationDownload, name='translation-download'),
+	path('translation/download/<uuid:pk>/srt/', views.TranslationDownloadSRT, name='translation-download-srt'),
 	path('translation/download/<uuid:pk>/vtt/', views.TranslationDownloadVTT, name='translation-download-vtt'),
 	path('translation/download/<uuid:pk>/text/', views.TranslationDownloadText, name='translation-download-text'),
 	path('translation/download/<uuid:pk>/csv/', views.TranslationDownloadCSV, name='translation-download-csv'),

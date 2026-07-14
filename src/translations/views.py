@@ -477,7 +477,7 @@ class TranslationDeleteView(OwnerDeleteView):
 # 	context_object_name = 'segment'
 
 # 	def get_success_url(self):
-# 		return reverse_lazy('translation-detail', kwargs={'pk': self.object.translation.pk})
+# 		return reverse_lazy('translation-detail-srt', kwargs={'pk': self.object.translation.pk})
 
 # 	def get_queryset(self):
 # 		qs = super().get_queryset()
@@ -496,7 +496,7 @@ class TranslationDeleteView(OwnerDeleteView):
 # 	context_object_name = 'segment'
 
 # 	def get_success_url(self):
-# 		return reverse_lazy('translation-detail', kwargs={'pk': self.object.translation.pk})
+# 		return reverse_lazy('translation-detail-srt', kwargs={'pk': self.object.translation.pk})
 
 # 	def get_context_data(self, **kwargs):
 # 		context = super().get_context_data(**kwargs)

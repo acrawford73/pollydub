@@ -6,7 +6,8 @@ from . import views
 urlpatterns = [
 
 	# path('transcription/', views.TranscriptionListView.as_view(), name='transcription-list'),
-	path('transcription/<uuid:pk>/srt/', views.TranscriptionDetailView.as_view(), name='transcription-detail'),
+	path('transcription/<uuid:pk>/srt/', views.TranscriptionSRTDetailView.as_view(), name='transcription-detail-srt'),
+	path('transcription/<uuid:pk>/vtt/', views.TranscriptionVTTDetailView.as_view(), name='transcription-detail-vtt'),
 	path('transcription/<uuid:pk>/text/', views.TranscriptionTextDetailView.as_view(), name='transcription-detail-text'),
 	# path('transcription/edit/<uuid:pk>/', views.TranscriptionUpdateView.as_view(), name='transcription-update'),
 	# path('transcription/delete/<uuid:pk>/', views.TranscriptionDeleteView.as_view(), name='transcription-delete'),
@@ -15,7 +16,7 @@ urlpatterns = [
 
 	path('transcription/<uuid:pk>/queue/', views.TranscriptionQueueView.as_view(), name='transcription-queue'),
 	
-	path('transcription/download/<uuid:pk>/srt/', views.TranscriptionDownload, name='transcription-download'),
+	path('transcription/download/<uuid:pk>/srt/', views.TranscriptionDownloadSRT, name='transcription-download-srt'),
 	path('transcription/download/<uuid:pk>/vtt/', views.TranscriptionDownloadVTT, name='transcription-download-vtt'),
 	path('transcription/download/<uuid:pk>/text/', views.TranscriptionDownloadText, name='transcription-download-text'),
 	path('transcription/download/<uuid:pk>/csv/', views.TranscriptionDownloadCSV, name='transcription-download-csv'),

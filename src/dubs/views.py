@@ -52,6 +52,8 @@ class DubQueueView(OwnerFormView):
 		for lang, voice in form.cleaned_data['selections']:
 
 			dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id)
+			# Extract the raw audio from the original media file and generate a dub audio file
+			# chain(extract_audio_raw.s(media.id), dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id)).apply_async()
 			
 			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
 			queued += 1

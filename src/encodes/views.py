@@ -44,7 +44,6 @@ class EncodeQueueTranscriptionHardSubView(OwnerView):
 
 	def post(self, request, pk):
 		from encodes.queues import queue_transcription_encode
-
 		return queue_transcription_encode(request, pk, self.subtitle_type)
 
 
@@ -57,7 +56,6 @@ class EncodeQueueTranscriptionSoftSubView(OwnerView):
 
 	def post(self, request, pk):
 		from encodes.queues import queue_transcription_encode
-
 		return queue_transcription_encode(request, pk, self.subtitle_type)
 
 
@@ -72,7 +70,6 @@ class EncodeQueueTranslationHardSubView(OwnerView):
 
 	def post(self, request, pk):
 		from encodes.queues import queue_translation_encode
-
 		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
@@ -85,7 +82,6 @@ class EncodeQueueTranslationSoftSubView(OwnerView):
 
 	def post(self, request, pk):
 		from encodes.queues import queue_translation_encode
-
 		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
@@ -105,7 +101,6 @@ class EncodeQueueTranslationMultiSubView(OwnerView):
 
 	def post(self, request, pk):
 		from encodes.queues import queue_translation_encode
-
 		return queue_translation_encode(request, pk, self.subtitle_type)
 
 
@@ -120,7 +115,6 @@ class EncodeQueueTranslationHardSubDubView(OwnerView):
 
 	def post(self, request, pk):
 		from encodes.queues import queue_translation_encode_dub
-
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
@@ -133,7 +127,6 @@ class EncodeQueueTranslationSoftSubDubView(OwnerView):
 
 	def post(self, request, pk):
 		from encodes.queues import queue_translation_encode_dub
-
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
@@ -146,7 +139,6 @@ class EncodeQueueTranslationMultiSubDubView(OwnerView):
 
 	def post(self, request, pk):
 		from encodes.queues import queue_translation_encode_dub
-
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 

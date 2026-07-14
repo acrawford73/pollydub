@@ -45,7 +45,7 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 			<div>
 				Word: <a href="{% url 'translation-download-docx' t.id %}">Download</a><br />
 				Text: <a href="{% url 'translation-detail-text' t.id %}">View</a> | <a href="{% url 'translation-download-text' t.id %}">Download</a><br />
-				SRT: <a href="{% url 'translation-detail' t.id %}">View</a> | <a href="{% url 'translation-download' t.id %}">Download</a><br />
+				SRT: <a href="{% url 'translation-detail-srt' t.id %}">View</a> | <a href="{% url 'translation-download-srt' t.id %}">Download</a><br />
 				VTT: <a href="{% url 'translation-download-vtt' t.id %}">Download</a>
 			</div>
 		</div>

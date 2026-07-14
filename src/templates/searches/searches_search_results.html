@@ -129,14 +129,14 @@
                 <td>{{ result.segment_idx }}</td>
                 <td>
                   {% if result.type == 'Transcription' %}
-                    <a href="{% url 'transcription-detail' result.transcription.id %}#segment-{{ result.segment_idx }}" 
+                    <a href="{% url 'transcription-detail-srt' result.transcription.id %}#segment-{{ result.segment_idx }}" 
                        target="_blank" 
                        rel="noopener">
                        {{ result.highlighted_text|safe }}
                     </a><br />
                     <small>Title: <a href="{% url 'media-detail' result.media.id %}">{{ result.media.title }}</a></small>
                   {% else %}
-                    <a href="{% url 'translation-detail' result.translation.id %}#segment-{{ result.segment_idx }}" 
+                    <a href="{% url 'translation-detail-srt' result.translation.id %}#segment-{{ result.segment_idx }}" 
                        target="_blank" 
                        rel="noopener">
                        {{ result.highlighted_text|safe }}
