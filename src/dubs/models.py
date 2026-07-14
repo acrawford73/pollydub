@@ -77,9 +77,10 @@ class Dub(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
-	dub_file = models.FileField(upload_to=dub_path, storage=storages['media'], max_length=255, null=True, blank=True, help_text='AAC format.')
+	dub_file = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='WAV format.')
 	dub_file_preview = models.FileField(upload_to=dub_path, storage=storages['media'], max_length=255, null=True, blank=True, help_text='MP3 format.')
 	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, related_name='dub_voices')
+	dub_type = models.CharField(max_length=32, choices=Dub.DubType.choices, null=True, blank=True)
 
 	audio_codec = models.CharField(max_length=16, choices=AudioCodec.choices, default=AudioCodec.AAC, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)

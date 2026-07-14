@@ -39,4 +39,3 @@ class MediaFormatAdmin(admin.ModelAdmin):
 	readonly_fields = ['id']
 	class Meta:
 		model = MediaFormat
-
