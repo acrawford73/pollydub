@@ -106,7 +106,7 @@ class TranslationConfidenceView(OwnerDetailView):
 
 
 @login_required
-def TranslationDownload(request, pk):
+def TranslationDownloadSRT(request, pk):
 	""" Download Captions (SRT) """
 	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
 	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
@@ -374,7 +374,7 @@ class TranslationListView(OwnerListView):
 		return context
 
 
-class TranslationDetailView(OwnerDetailView):
+class TranslationSRTDetailView(OwnerDetailView):
 	model = Translation
 	template_name = 'translations/translation_detail.html'
 	context_object_name = 'translation'
@@ -388,6 +388,23 @@ class TranslationDetailView(OwnerDetailView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Captions SRT'
+		return context
+
+
+class TranslationVTTDetailView(OwnerDetailView):
+	model = Translation
+	template_name = 'translations/translation_detail.html'
+	context_object_name = 'translation'
+
+	def get_queryset(self):
+		qs = super().get_queryset()
+		qs = qs.select_related('media', 'owner', 'target_language')
+		qs = qs.prefetch_related('translation_segments')
+		return qs
+	
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Captions VTT'
 		return context
 
 

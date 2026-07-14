@@ -106,7 +106,7 @@ class TranscriptionConfidenceView(OwnerDetailView):
 
 
 @login_required
-def TranscriptionDownload(request, pk):
+def TranscriptionDownloadSRT(request, pk):
 	""" Download Captions (SRT) """
 	transcription = get_object_or_404(Transcription, pk=pk, owner=request.user)
 	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')

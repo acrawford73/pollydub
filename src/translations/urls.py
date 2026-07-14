@@ -6,7 +6,9 @@ from . import views
 urlpatterns = [
 
 	path('translation/<uuid:pk>/srt/', views.TranslationSRTDetailView.as_view(), name='translation-detail-srt'),
+	path('translation/<uuid:pk>/vtt/', views.TranslationVTTDetailView.as_view(), name='translation-detail-vtt'),
 	path('translation/<uuid:pk>/text/', views.TranslationTextDetailView.as_view(), name='translation-detail-text'),
+	
 	# path('translation/edit/<uuid:pk>/', views.TranslationUpdateView.as_view(), name='translation-update'),
 	path('translation/delete/<uuid:pk>/', views.TranslationDeleteView.as_view(), name='translation-delete'),
 
