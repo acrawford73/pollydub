@@ -99,19 +99,17 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
 
-	
 	# First extract the original audio from the media file for this dub
-	src_path = media.media_file.path
 	audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / str(media_id) / 'audio'
 	audio_tmp.mkdir(parents=True, exist_ok=True)
 	audio_file = str(media_id) + '_original.wav'
-	audio_dir = audio_tmp / audio_file
-	audio_path = Path(audio_dir)
+	audio_path = audio_tmp / audio_file
 
-	# check if audo_file_dub exists already, if so, skip the extraction
+	# check if audio_file_dub exists already, if so, skip the extraction
 	if media.audio_file_dub and media.audio_file_dub.exists():
-		logger.info(f"Original audio file for dubbing already exists, skipping extraction: path={media.audio_file_dub.path}, task=dub_task, media={media_id}, user={user_id}")
+		logger.info(f"Original audio file for dubbing already exists, skipping extraction: name={media.audio_file_dub.name}, task=dub_task, media={media_id}, user={user_id}")
 	else:
+		src_path, src_cleanup = resolve_media_source_path(media)
 		try:
 			extract_audio_original_wav(str(src_path), str(audio_path), media.id, user_id)
 			# Saves the extracted audio file to the media object '_xxxxxxx.wav'
@@ -130,6 +128,8 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.debug(f"Media status updated: status={media.status}, task=dub_task, media={media_id}, user={user_id}")
 			raise RuntimeError(error_msg) from e
 		finally:
+			if src_cleanup:
+				src_cleanup()
 			if audio_path.exists():
 				try:
 					audio_path.unlink(missing_ok=True)
