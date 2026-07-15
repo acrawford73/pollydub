@@ -252,7 +252,7 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 				# Fallback to unaligned word segments
 				word_segments = compile_words(segments)
 			finally:
-			 	del audio
+				del audio
 				if aligned_result is not None:
 					del aligned_result
 		else:
