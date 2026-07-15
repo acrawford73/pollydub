@@ -223,7 +223,7 @@ def dub_track(media_id, user_id, dub_id, target_language_code, dub_media_path, v
 # Dubbed audio files from the DubPlaylist.
 # ------------------------------------------------------------
 
-def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_language_code, voice_name_kokoro):
+def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_language_code, dub_files_temp, voice_name_kokoro):
 	"""
 	Generates the dub audio preview file (MP3) from the DubPlaylist.
 	Returns: dub_out_path
@@ -237,7 +237,6 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# dub_media_path = Path(dub_media_path)
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
 
 	# Get the related dub playlist
@@ -262,12 +261,12 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 	# Verify the existence of all audio files in the playlist
 	missing = 0
 	for item in dub_audio_list:
-		dub_audio_file = dub_media_path / item["dub_file"]
+		dub_audio_file = dub_files_temp / item["dub_file"]
 		if not dub_audio_file.exists():
-			logger.debug(f"Dub audio file missing: path={dub_audio_file}, dub={dub.id}, media={media_id}, user={user_id}")
+			logger.debug(f"Dub audio file missing: path={dub_files_temp}, dub={dub.id}, media={media_id}, user={user_id}")
 			missing += 1
 		else:
-			logger.debug(f"Dub audio file found: idx={item['idx']}, path={dub_audio_file}, start_time={item['start_time']}, dub={dub.id}, media={media_id}, user={user_id}")
+			logger.debug(f"Dub audio file found: idx={item['idx']}, path={dub_files_temp}, start_time={item['start_time']}, dub={dub.id}, media={media_id}, user={user_id}")
 	if missing > 0:
 		error_msg = f"Dub audio files missing: {missing}, dub={dub.id}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
@@ -304,7 +303,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	silent_wav_path = dub_media_path / "_silent_base.wav"
+	silent_wav_path = dub_media_path / '_silent_base.wav'
 	try:
 		cmd = [
 			settings.FFMPEG_BIN, '-y',

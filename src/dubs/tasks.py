@@ -153,7 +153,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
 		try:
 			#dub_file_temp_preview = create_dub_audio_file_preview(media_id, user_id, language_code, dub_files_temp, voice.voice_name_kokoro)
-			dub_file_temp_preview = create_dub_audio_from_dub_playlist(media_id, user_id, dub.id, language_code, voice.voice_name_kokoro)
+			dub_file_temp_preview = create_dub_audio_from_dub_playlist(media_id, user_id, dub.id, language_code, dub_files_temp, voice.voice_name_kokoro)
 			if dub_file_temp_preview:
 				logger.info(f"Successfully created preview dub audio MP3 file: path={dub_file_temp_preview}, target_language={language_code}, voice={voice.voice_name_kokoro}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
