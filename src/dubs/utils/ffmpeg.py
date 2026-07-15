@@ -304,14 +304,14 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	silent_wav_path = dub_media_path / '_silent_base.wav'
+	silent_wav_path = dub_files_temp / 'silent.wav'
 	try:
 		cmd = [
 			settings.FFMPEG_BIN, '-y',
 			'-f', 'lavfi',
 			'-i', f'anullsrc=r={KOKORO_SAMPLE_RATE}:cl=mono',
 			'-t', str(silent_duration),
-			'-c:a', 'pcm_s16le',
+			'-c:a', 'pcm_s24le',
 			str(silent_wav_path),
 		]
 		run_cmd(cmd)
@@ -327,7 +327,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 	try:
 		cmd = [settings.FFMPEG_BIN, '-y', '-i', str(silent_wav_path)]
 		for item in dub_audio_list:
-			cmd.extend(['-i', str(dub_media_path / item['dub_file'])])
+			cmd.extend(['-i', str(dub_files_temp / item['dub_file'])])
 
 		filter_parts = []
 		mix_labels = ['[0:a]']
