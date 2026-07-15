@@ -238,6 +238,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		raise RuntimeError(error_msg)
 
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
+	dub_media_path.mkdir(parents=True, exist_ok=True)
 
 	# Get the related dub playlist
 	dub_playlist = DubPlaylist.objects.filter(dub=dub).order_by('idx')
@@ -310,7 +311,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 			'-f', 'lavfi',
 			'-i', f'anullsrc=r={KOKORO_SAMPLE_RATE}:cl=mono',
 			'-t', str(silent_duration),
-			'-c:a', 'pcm_s24le',
+			'-c:a', 'pcm_s16le',
 			str(silent_wav_path),
 		]
 		run_cmd(cmd)
@@ -321,9 +322,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		raise RuntimeError(error_msg) from e
 
 	### Merge the dubbed audio into the silent base WAV file.
-	
-	dub_media_path.mkdir(parents=True, exist_ok=True)
-	dub_out_path = dub_media_path / f"{media_id}_{target_language_code}_{voice_name_kokoro}.wav"
+	dub_out_path = dub_media_path / f"{media_id}_{target_language_code}_{voice_name_kokoro}.mp3"
 
 	try:
 		cmd = [settings.FFMPEG_BIN, '-y', '-i', str(silent_wav_path)]
@@ -355,7 +354,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 			'-ar', str(KOKORO_SAMPLE_RATE),
 			# '-c:a', 'pcm_s24le',
 			'-c:a', 'libmp3lame', 
-			'-b:a', '128k',
+			'-b:a', '96k',
 			'-threads', str(settings.FFMPEG_THREADS),
 			str(dub_out_path),
 		])
