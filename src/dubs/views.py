@@ -98,14 +98,6 @@ def DubDownloadPreviewView(request, pk):
 	return HttpResponseRedirect(attachment_download_url(dub.dub_file_preview))
 
 
-@login_required
-def DubDownloadView(request, pk):
-	"""Redirect to a presigned URL that forces the browser to download the dub AAC file."""
-	dub = get_object_or_404(Dub, pk=pk, owner=request.user)
-	if not dub.dub_file or not dub.dub_file.name:
-		raise Http404
-	return HttpResponseRedirect(attachment_download_url(dub.dub_file))
-
 
 # class DubDetailView(OwnerDetailView):
 #   model = Dub

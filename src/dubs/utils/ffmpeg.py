@@ -18,6 +18,32 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 KOKORO_SAMPLE_RATE = 24000
 
+    
+# def extract_audio_original_wav(src_path, out_path, media_id, user_id):
+# 	"""
+# 	This method is used for dubbed audio generation
+# 	24-bit, same sample rate, same channels
+# 	Use only Center,Left,Right channels for spoken audio in 5.1/7.1 surround. Add dub to center channel.
+# 	Returns: out_path
+# 	"""
+# 	cmd = [
+# 		settings.FFMPEG_BIN, "-y",
+# 		"-i", src_path,
+# 		"-vn",
+# 		"-c:a", "pcm_s24le",
+# 		"-threads", str(settings.FFMPEG_THREADS),
+# 		out_path,
+# 	]
+
+# 	try:
+# 		run_cmd(cmd)
+# 		logger.info(f"Successfully extracted original audio for dubbing: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
+# 		return out_path
+# 	except RuntimeError as e:
+# 		error_msg = f"Failed to extract original audio for dubbing: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
+# 		logger.error(error_msg)
+# 		raise RuntimeError(error_msg) from e
+
 
 # ------------------------------------------------------------
 # These functions stitch the dubbed audio WAV files into the audio of the original media file.
@@ -197,10 +223,10 @@ def dub_track(media_id, user_id, dub_id, target_language_code, dub_media_path, v
 # Dubbed audio files from the DubPlaylist.
 # ------------------------------------------------------------
 
-def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
+def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_language_code, voice_name_kokoro):
 	"""
-	Generates the dub audio files from the dub playlist.
-	Returns: dub_wav_path
+	Generates the dub audio preview file (MP3) from the DubPlaylist.
+	Returns: dub_out_path
 	"""
 	# Make sure the dub record exists
 	try:
@@ -211,7 +237,8 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	dub_media = Path(dub_media_path)
+	# dub_media_path = Path(dub_media_path)
+	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
 
 	# Get the related dub playlist
 	dub_playlist = DubPlaylist.objects.filter(dub=dub).order_by('idx')
@@ -235,7 +262,7 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 	# Verify the existence of all audio files in the playlist
 	missing = 0
 	for item in dub_audio_list:
-		dub_audio_file = dub_media / item["dub_file"]
+		dub_audio_file = dub_media_path / item["dub_file"]
 		if not dub_audio_file.exists():
 			logger.debug(f"Dub audio file missing: path={dub_audio_file}, dub={dub.id}, media={media_id}, user={user_id}")
 			missing += 1
@@ -277,14 +304,14 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	silent_wav_path = dub_media / "_silent_base.wav"
+	silent_wav_path = dub_media_path / "_silent_base.wav"
 	try:
 		cmd = [
 			settings.FFMPEG_BIN, '-y',
 			'-f', 'lavfi',
 			'-i', f'anullsrc=r={KOKORO_SAMPLE_RATE}:cl=mono',
 			'-t', str(silent_duration),
-			'-c:a', 'pcm_s16le',
+			'-c:a', 'pcm_s24le',
 			str(silent_wav_path),
 		]
 		run_cmd(cmd)
@@ -296,13 +323,13 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 
 	### Merge the dubbed audio into the silent base WAV file.
 	
-	dub_media.mkdir(parents=True, exist_ok=True)
-	dub_wav_path = dub_media / f"{media_id}_{target_language_code}_{voice_name_kokoro}.wav"
+	dub_media_path.mkdir(parents=True, exist_ok=True)
+	dub_out_path = dub_media_path / f"{media_id}_{target_language_code}_{voice_name_kokoro}.wav"
 
 	try:
 		cmd = [settings.FFMPEG_BIN, '-y', '-i', str(silent_wav_path)]
 		for item in dub_audio_list:
-			cmd.extend(['-i', str(dub_media / item['dub_file'])])
+			cmd.extend(['-i', str(dub_media_path / item['dub_file'])])
 
 		filter_parts = []
 		mix_labels = ['[0:a]']
@@ -327,17 +354,20 @@ def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_languag
 			'-filter_complex', ';'.join(filter_parts),
 			'-map', '[out]',
 			'-ar', str(KOKORO_SAMPLE_RATE),
-			'-c:a', 'pcm_s16le',
-			str(dub_wav_path),
+			# '-c:a', 'pcm_s24le',
+			'-c:a', 'libmp3lame', 
+			'-b:a', '128k',
+			'-threads', str(settings.FFMPEG_THREADS),
+			str(dub_out_path),
 		])
 		run_cmd(cmd)
-		logger.info(f"Combined dub audio WAV created: path={dub_wav_path}, clips={len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.info(f"Combined dub audio file created: path={dub_out_path}, clips={len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
 	except RuntimeError as e:
-		error_msg = f"Failed to stitch dub audio into silent base WAV: path={dub_wav_path}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"Failed to stitch dub audio into silent audio file: path={dub_out_path}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
-	return dub_wav_path
+	return dub_out_path
 
 
 # Deprecated

@@ -18,7 +18,7 @@ class MediaAdmin(admin.ModelAdmin):
 	search_fields = ['title', 'owner__email', 'last_error']
 	list_filter = ['status', 'media_type', 'original_language', 'owner__email']
 	readonly_fields = ['id', 'owner', 'media_file', 'file_name', 'file_size', 
-		'audio_file', 'audio_file_dub', 'media_type', 'metadata', 'checksum_sha256',
+		'audio_file', 'media_type', 'metadata', 'checksum_sha256',
 		'last_error', 'created', 'updated']
 	class Meta:
 		model = Media

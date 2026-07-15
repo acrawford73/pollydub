@@ -367,7 +367,6 @@ python scripts/generate_django_inventory.py
 - `class DubQueueView(OwnerFormView):`
 - `class DubTaskStatusJSONView(LoginRequiredMixin, View):`
 - `def DubDownloadPreviewView(request, pk):`
-- `def DubDownloadView(request, pk):`
 - `class DubDeleteView(OwnerDeleteView):`
 
 ## encodes

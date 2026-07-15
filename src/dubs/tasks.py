@@ -21,9 +21,8 @@ from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 
 from dubs.utils.kokoro import create_dub, cleanup_dub_temp_folder
-from dubs.utils.ffmpeg import create_dub_audio_from_dub_playlist, create_dub_audio_file_preview
+from dubs.utils.ffmpeg import create_dub_audio_from_dub_playlist
 from files.utils.storage import resolve_media_source_path, sha256_file_field
-from files.utils.ffmpeg import extract_audio_original_wav
 
 logger = logging.getLogger('dubs')
 
@@ -67,13 +66,14 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	try:
 		voice = Voice.objects.get(pk=voice_id, enabled=True)
 	except Voice.DoesNotExist:
-		error_msg = f"Voice not found or disabled: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}"
+		error_msg = f"Voice missing or disabled: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}"
 		logger.error(error_msg)
-		logger.warning(f"Contact the sysadmin to enable this voice, or install the voice model: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}")
+		logger.warning(f"This voice model must be enabled or installed: voice={voice_id}, task=dub_task, media={media_id}, user={user_id}")
 		raise RuntimeError(error_msg)
 
 	logger.info(f"Starting dub task: task=dub_task, target_language={target_language_code}, voice={voice.voice_name_kokoro}, media={media_id}, user={user_id}")
 
+	# Get the translation for the target language
 	try:
 		translation = Translation.objects.select_related('target_language').get(
 			media=media,
@@ -98,46 +98,6 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	media.status = Media.Status.DUBBING
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
-
-	# First extract the original audio from the media file for this dub
-	audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / str(media_id) / 'audio'
-	audio_tmp.mkdir(parents=True, exist_ok=True)
-	audio_file = str(media_id) + '_original.wav'
-	audio_path = audio_tmp / audio_file
-
-	# check if audio_file_dub exists already, if so, skip the extraction
-	if media.audio_file_dub and media.audio_file_dub.exists():
-		logger.info(f"Original audio file for dubbing already exists, skipping extraction: name={media.audio_file_dub.name}, task=dub_task, media={media_id}, user={user_id}")
-	else:
-		src_path, src_cleanup = resolve_media_source_path(media)
-		try:
-			extract_audio_original_wav(str(src_path), str(audio_path), media.id, user_id)
-			# Saves the extracted audio file to the media object '_xxxxxxx.wav'
-			with audio_path.open("rb") as f:
-				media.audio_file_dub.save(audio_path.name, File(f), save=False)
-			# Updates the audio_file field in the DB
-			media.save(update_fields=['audio_file_dub'])
-			logger.debug(f"Original audio file reference saved to database: from path={src_path}, to path={audio_path}, task=dub_task, media={media_id}, user={user_id}")
-			logger.info(f"Original audio extracted to WAV for dubbing: from path={src_path}, to path={audio_path}, task=dub_task, media={media_id}, user={user_id}")
-		except Exception as e:
-			error_msg = f"Error extracting original audio to WAV for dubbing: task=dub_task, language={language_code}, media={media_id}, user={user_id}, error='{e}'"
-			logger.exception(error_msg)
-			media.status = Media.Status.FAILED
-			media.last_error = str(e)
-			media.save(update_fields=['status', 'last_error'])
-			logger.debug(f"Media status updated: status={media.status}, task=dub_task, media={media_id}, user={user_id}")
-			raise RuntimeError(error_msg) from e
-		# finally:
-		# 	if src_cleanup:
-		# 		src_cleanup()
-		# 	if audio_path.exists():
-		# 		try:
-		# 			audio_path.unlink(missing_ok=True)
-		# 			logger.debug(f"Temporary original audio file deleted: path={audio_path}, task=dub_task, media={media_id}, user={user_id}")
-		# 		except Exception as e:
-		# 			error_msg = f"Error deleting temporary original audio file: path={audio_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'"
-		# 			logger.exception(error_msg)
-		# 			raise RuntimeError(error_msg) from e
 
 	# Generate the dubbed audio file
 	# dub_temp_path is the location of the dub audio file compiled from the temporary wav files
@@ -193,7 +153,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
 		try:
 			#dub_file_temp_preview = create_dub_audio_file_preview(media_id, user_id, language_code, dub_files_temp, voice.voice_name_kokoro)
-			dub_file_temp_preview = create_dub_audio_from_dub_playlist(media_id, user_id, dub.id, language_code, dub_files_temp, voice.voice_name_kokoro)
+			dub_file_temp_preview = create_dub_audio_from_dub_playlist(media_id, user_id, dub.id, language_code, voice.voice_name_kokoro)
 			if dub_file_temp_preview:
 				logger.info(f"Successfully created preview dub audio MP3 file: path={dub_file_temp_preview}, target_language={language_code}, voice={voice.voice_name_kokoro}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:

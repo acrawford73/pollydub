@@ -125,9 +125,9 @@ def cleanup_dub_temp_folder(dub_dir_temp, media_id, user_id):
 def create_dub(media_id, user_id, target_language_id, target_language_code, voice_name_kokoro):
 	"""
 	Generate the dubbed audio WAV files using Kokoro TTS.
-	Creates wav files in the temporary folder.
-	These files are used later to create combined audio files (preview, voiceover, replace, track).
-	Returns the dub playlist (idx, start_time, dub_file (WAV).
+	Creates numbered WAV files in the temporary folder.
+	These files are used later to create combined audio (preview, voiceover, replace, track).
+	Returns the dub_playlist (idx, start_time, dub_file (<idx>.WAV)), which is saved to the database by dub_task.
 	"""
 	media = Media.objects.get(pk=media_id)
 	metadata = media.metadata
@@ -188,7 +188,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 	# Start at index 1 sentence 1 so the logs are consistent with the starting point.
 	# While generating dubbed audio, create a new playlist
-	wav_index = 1
+	wav_index = 0
 	dub_playlist = []
 	try:
 		for sentence_group in sentence_groups:
@@ -199,6 +199,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 			generator = pipeline(sentence_text, voice=voice_tensor, speed=KOKORO_SPEED)
 			sentence_had_audio = False
 			for chunk_idx, (gs, ps, audio) in enumerate(generator):
+				wav_index += 1
 				sentence_had_audio = True
 				wav_filename = f'{wav_index}.wav'
 				if chunk_idx > 0:
@@ -211,14 +212,13 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 				})
 				sf.write(str(dub_dir_temp / wav_filename), audio, kokoro_sample_rate)
 				chunk_start_time += len(audio) / kokoro_sample_rate
-				wav_index += 1
 
 			if not sentence_had_audio:
 				logger.warning(f"Kokoro produced no audio for sentence: sentence={sentence_idx}, media={media_id}, user={user_id}")
 	
 		# If no audio files were created, raise an error.
-		if wav_index == 1:
-			error = f"Kokoro produced no audio dub files: target_language={target_language_code}, media={media_id}, user={user_id}"
+		if wav_index == 0:
+			error = f"Kokoro produced no dubbed audio files: target_language={target_language_code}, media={media_id}, user={user_id}"
 			logger.error(error)
 			raise RuntimeError(error)
 		
@@ -228,8 +228,6 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 		error = f"Kokoro error generating dubbed audio: target_language={target_language_code}, media={media_id}, user={user_id}, error='{e}'"
 		logger.exception(error)
 		raise RuntimeError(error) from e
-	
 	finally:
 		del pipeline, voice_tensor
 		gc.collect()
-	

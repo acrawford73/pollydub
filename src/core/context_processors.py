@@ -6,8 +6,6 @@ INDEXABLE_URL_NAMES = frozenset({
 	'faq',
 	'terms',
 	'privacy',
-	'help',
-	'guidelines',
 	'license',
 })
 

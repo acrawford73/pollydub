@@ -230,6 +230,8 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 		# Grab the extracted audio file
 		# If it fails, just skip and use the unaligned segments from the translation
 		audio = None
+		aligned_result = None
+		word_segments = []
 		try:
 			audio = whisperx.load_audio(audio_path)
 			logger.debug(f"WhisperX loaded audio: path={audio_path}, language={target_language.language_code}, media={media_id}, user={user_id}")
@@ -249,6 +251,10 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 				logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
 				# Fallback to unaligned word segments
 				word_segments = compile_words(segments)
+			finally:
+			 	del audio
+				if aligned_result is not None:
+					del aligned_result
 		else:
 			word_segments = compile_words(segments)
 
