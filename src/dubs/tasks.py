@@ -127,17 +127,17 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			media.save(update_fields=['status', 'last_error'])
 			logger.debug(f"Media status updated: status={media.status}, task=dub_task, media={media_id}, user={user_id}")
 			raise RuntimeError(error_msg) from e
-		finally:
-			if src_cleanup:
-				src_cleanup()
-			if audio_path.exists():
-				try:
-					audio_path.unlink(missing_ok=True)
-					logger.debug(f"Temporary original audio file deleted: path={audio_path}, task=dub_task, media={media_id}, user={user_id}")
-				except Exception as e:
-					error_msg = f"Error deleting temporary original audio file: path={audio_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'"
-					logger.exception(error_msg)
-					raise RuntimeError(error_msg) from e
+		# finally:
+		# 	if src_cleanup:
+		# 		src_cleanup()
+		# 	if audio_path.exists():
+		# 		try:
+		# 			audio_path.unlink(missing_ok=True)
+		# 			logger.debug(f"Temporary original audio file deleted: path={audio_path}, task=dub_task, media={media_id}, user={user_id}")
+		# 		except Exception as e:
+		# 			error_msg = f"Error deleting temporary original audio file: path={audio_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'"
+		# 			logger.exception(error_msg)
+		# 			raise RuntimeError(error_msg) from e
 
 	# Generate the dubbed audio file
 	# dub_temp_path is the location of the dub audio file compiled from the temporary wav files
