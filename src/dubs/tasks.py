@@ -22,7 +22,8 @@ from translations.models import Translation, TranslationSegment
 
 from dubs.utils.kokoro import create_dub, cleanup_dub_temp_folder
 from dubs.utils.ffmpeg import create_dub_audio_from_dub_playlist, create_dub_audio_file_preview
-from files.utils.storage import sha256_file_field
+from files.utils.storage import resolve_media_source_path, sha256_file_field
+from files.utils.ffmpeg import extract_audio_original_wav
 
 logger = logging.getLogger('dubs')
 
@@ -98,7 +99,43 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
 
-	# Generate the dub audio file
+	
+	# First extract the original audio from the media file for this dub
+	src_path = media.media_file.path
+	audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / str(media_id) / 'audio'
+	audio_tmp.mkdir(parents=True, exist_ok=True)
+	audio_file = str(media_id) + '_original.wav'
+	audio_dir = audio_tmp / audio_file
+	audio_path = Path(audio_dir)
+
+	try:
+		extract_audio_original_wav(str(src_path), str(audio_path), media.id, user_id)
+		# Saves the extracted audio file to the media object '_xxxxxxx.wav'
+		with audio_path.open("rb") as f:
+			media.audio_file_dub.save(audio_path.name, File(f), save=False)
+		# Updates the audio_file field in the DB
+		media.save(update_fields=['audio_file_dub'])
+		logger.debug(f"Original audio file reference saved to database: from path={src_path}, to path={audio_path}, task=dub_task, media={media_id}, user={user_id}")
+		logger.info(f"Original audio extracted to WAV for dubbing: from path={src_path}, to path={audio_path}, task=dub_task, media={media_id}, user={user_id}")
+	except Exception as e:
+		error_msg = f"Error extracting original audio to WAV for dubbing: task=dub_task, language={language_code}, media={media_id}, user={user_id}, error='{e}'"
+		logger.exception(error_msg)
+		media.status = Media.Status.FAILED
+		media.last_error = str(e)
+		media.save(update_fields=['status', 'last_error'])
+		logger.debug(f"Media status updated: status={media.status}, task=dub_task, media={media_id}, user={user_id}")
+		raise RuntimeError(error_msg) from e
+	finally:
+		if audio_path.exists():
+			try:
+				audio_path.unlink(missing_ok=True)
+				logger.debug(f"Temporary original audio file deleted: path={audio_path}, task=dub_task, media={media_id}, user={user_id}")
+			except Exception as e:
+				error_msg = f"Error deleting temporary original audio file: path={audio_path}, task=dub_task, media={media_id}, user={user_id}, error='{e}'"
+				logger.exception(error_msg)
+				raise RuntimeError(error_msg) from e
+
+	# Generate the dubbed audio file
 	# dub_temp_path is the location of the dub audio file compiled from the temporary wav files
 	try:
 		started_at = timezone.now()

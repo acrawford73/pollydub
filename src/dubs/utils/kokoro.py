@@ -202,7 +202,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 				sentence_had_audio = True
 				wav_filename = f'{wav_index}.wav'
 				if chunk_idx > 0:
-					logger.debug(f"Kokoro sentence={sentence_idx} split into multiple audio chunks: chunk={chunk_idx + 1}, wav_index={wav_index}, media={media_id}, user={user_id}")
+					logger.warning(f"Kokoro sentence={sentence_idx} split into multiple audio chunks: chunk={chunk_idx + 1}, wav_index={wav_index}, media={media_id}, user={user_id}")
 				logger.debug(f"Kokoro sentence={sentence_idx}, start_time={chunk_start_time}, wav_index={wav_index}, gs={gs}, ps={ps}, media={media_id}, user={user_id}")
 				dub_playlist.append({
 					"idx": wav_index,

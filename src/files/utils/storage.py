@@ -78,11 +78,6 @@ def sha256_file_field(file_field: FieldFile) -> str:
 	return digest.hexdigest()
 
 
-def media_storage_prefix(user_id, media_id) -> str:
-	"""Return the storage-relative folder prefix for one media item."""
-	return f"{user_id}/{media_id}/"
-
-
 def delete_exact_storage_files(storage, prefix: str, file_names, user_id, media_id, context: str) -> int:
 	"""Delete known storage-relative file names without listing the prefix."""
 	names_to_delete = [
@@ -106,7 +101,7 @@ def delete_exact_storage_files(storage, prefix: str, file_names, user_id, media_
 def delete_media_storage_dir(user_id, media_id, context="media delete", file_names=None):
 	"""Delete all files for a media item under {user_id}/{media_id}/."""
 	storage = storages['media']
-	prefix = media_storage_prefix(user_id, media_id)
+	prefix = f"{user_id}/{media_id}/"
 	file_names = file_names or []
 
 	try:

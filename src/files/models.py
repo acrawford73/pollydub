@@ -69,6 +69,8 @@ class Media(models.Model):
 	
 	media_file = models.FileField(upload_to=media_path, storage=storages['media'], max_length=255, null=True, blank=True, help_text='Original media file, video or audio.')  # stored as media_id.extension
 	audio_file = models.FileField(upload_to=audio_path, max_length=255, null=True, blank=True, help_text='Extracted audio file for Whisper.')  # stored as media_id.wav
+	audio_file_dub = models.FileField(upload_to=audio_path, max_length=255, null=True, blank=True, help_text='Extracted audio file for audio dubbing.')
+	
 	file_name = models.CharField(max_length=255, default="", help_text='File name of the original media file.')  # media_id.extension
 	file_path = models.CharField(max_length=4096, default="", help_text='Path to the original media file.')
 	file_size = models.BigIntegerField(default=0)

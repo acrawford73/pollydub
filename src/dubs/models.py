@@ -20,16 +20,17 @@ from languages.models import Language
 
 
 class Voice(models.Model):
-	""" 
-	Voice models for dubbing/voiceovers.
-	Kokoro-TTS has TTS models for creating voiceovers for video and audio files.
-	Voices available: EN-US, EN-GB, JA, CN, ES, FR, HI, IT, PT-BR.
+	"""
+	Voice models for making dubbed audio.
+	Kokoro-TTS is used to create dubbed audio files from translations.
+	Voices available: EN-US, EN-GB, FR, ES, IT, JA, ZH-CN, HI, PT-BR.
 	https://huggingface.co/hexgrad/Kokoro-82M
 	https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 	"""
 	class Gender(models.TextChoices):
 		MALE = 'Male'
 		FEMALE = 'Female'
+
 	voice_name = models.CharField(max_length=50, default='', null=False, blank=False)
 	voice_name_kokoro = models.CharField(max_length=50, default='', null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='voices')
@@ -59,12 +60,12 @@ class Dub(models.Model):
 		DUBBING = 'Dubbing'
 		COMPLETE = 'Complete'
 		FAILED = 'Failed'
-	
+
 	class DubType(models.TextChoices):
 		VOICEOVER = 'Voiceover'
 		REPLACE = 'Replace'
 		TRACK = 'Track'
-	
+
 	class AudioCodec(models.TextChoices):
 		AAC = 'AAC'
 		MP3 = 'MP3'
@@ -72,20 +73,21 @@ class Dub(models.Model):
 		WAV = 'WAV'
 		FLAC = 'FLAC'
 		OGG = 'OGG'
+		OPUS = 'OPUS'
 
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
-	dub_file = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='WAV format.')
-	dub_file_preview = models.FileField(upload_to=dub_path, storage=storages['media'], max_length=255, null=True, blank=True, help_text='MP3 format.')
+	dub_file = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='Dubbed audio file based on dub type (voiceover, replace, track) for video encode. WAV format.')
+	dub_file_preview = models.FileField(upload_to=dub_path, storage=storages['media'], max_length=255, null=True, blank=True, help_text='Preview of dubbed audio. MP3 format.')
 	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, related_name='dub_voices')
 	dub_type = models.CharField(max_length=32, choices=DubType.choices, default=DubType.VOICEOVER, null=True, blank=True)
 
 	audio_codec = models.CharField(max_length=16, choices=AudioCodec.choices, default=AudioCodec.AAC, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
-	
+
 	started_at = models.DateTimeField(null=True, blank=True)
 	finished_at = models.DateTimeField(null=True, blank=True)
 	created_at = models.DateTimeField(auto_now_add=True)

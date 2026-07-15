@@ -498,7 +498,6 @@ python scripts/generate_django_inventory.py
 - `def resolve_media_source_path(media) -> Tuple[Path, Optional[Callable[[], None]]]:`
 - `def attachment_download_url(file_field: FieldFile) -> str:`
 - `def sha256_file_field(file_field: FieldFile) -> str:`
-- `def media_storage_prefix(user_id, media_id) -> str:`
 - `def delete_exact_storage_files(storage, prefix: str, file_names, user_id, media_id, context: str) -> int:`
 - `def delete_media_storage_dir(user_id, media_id, context="media delete", file_names=None):`
 

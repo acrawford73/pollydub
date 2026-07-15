@@ -23,7 +23,7 @@ logger = logging.getLogger('encodes')
 # ------------------------------------------------------------------------------------------------
 # Transcription and Translation Encode Task Queue triggers
 # Called from views.py
-# TC and TL queues have to be separate because translations use a form to select the target language.
+# TC and TL queues have to be separate because translation use a form to select the target language.
 # ------------------------------------------------------------------------------------------------
 
 
@@ -42,11 +42,11 @@ def redirect_encode_form_errors(request, media, form):
 def queue_transcription_encode(request, pk, subtitle_type):
 	"""Queue a transcription encode task."""
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
-	
+
 	if media.status != Media.Status.READY and media.status != Media.Status.FAILED:
 		messages.error(request, 'The selected media is not ready. Please wait for the encoding to finish.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-	
+
 	stt_type = Encode.SttType.TRANSCRIPTION
 
 	chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
@@ -70,7 +70,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 		if len(request.POST.getlist('language')) < 2:
 			messages.error(request, multisub_min_message)
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-	
+
 	form = EncodeSelectTranslationForm(request.POST, media=media)
 	if not form.is_valid():
 		return redirect_encode_form_errors(request, media, form)
@@ -91,7 +91,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 		language_ids = [lang.id for lang in languages]
 		language_names = ', '.join(str(lang) for lang in languages)
-		
+
 		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, language_ids), calculate_checksum_task.s(),).apply_async()
 
 		logger.debug(f"EncodeQueueTranslation{stype}SubView, encode task queued: subtitle_type={subtitle_type}, target_language={language_names}, media={media.id}, user={request.user.id}")
@@ -151,7 +151,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		if len(languages) < 2:
 			messages.error(request, multisub_min_message)
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
-		
+
 		# TODO: Add support for MultiSub with dubbed audio
 		messages.warning(request, 'MultiSub is not supported with dubbed audio (yet).')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
@@ -159,7 +159,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		# # Compile language IDs and Dub IDs
 		# language_ids = [lang.id for lang in languages]
 		# language_names = ', '.join(str(lang) for lang in languages)
-		
+
 		# chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, language_ids), calculate_checksum_task.s(),).apply_async()
 		# logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_languages={language_names}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
 		# messages.success(request, f'Queued dubbed {stype}Sub encode for {len(languages)} languages, {language_names}.')
@@ -172,7 +172,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 			if not dub:
 				messages.error(request, DUB_MISSING_MESSAGE)
 				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
-			
+
 			chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
 			logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
 			queued += 1

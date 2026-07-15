@@ -2,9 +2,9 @@
 
 DO Spaces is an S3 compatible object store / CDN for all static and media files for the platform.
 
-The user files that are stored in remote storage are the original media video or audio, and the encoded video files. This is to offload user produced files from the server onto long-term storage, until the user deletes the media content from their account.
+The user files that are stored in remote storage are files that are downloadable from the platform, such as the original media video or audio, the dubbed audio preview, and the encoded video files. This is to offload user-produced files from the server onto long-term storage, until the user deletes the media content from their account.
 
-Transcription and translation data is not stored there; this is kept in the database only.
+Transcription and translation data is not stored in remote storage; this is kept in the database only.
 
 ## Install
 
@@ -40,3 +40,4 @@ Click 'Create Access Key' at the bottom.
 
 ### Enable CDN.
 
+Go to the 'Enable CDN' menu and click Enable.

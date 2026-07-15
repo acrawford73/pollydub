@@ -16,7 +16,7 @@ from encodes.models import Encode
 from languages.models import Language, Font
 from transcriptions.models import Transcription
 
-from files.utils.ffmpeg import extract_audio_to_wav
+from files.utils.ffmpeg import extract_audio_whisper
 from files.utils.storage import resolve_media_source_path, sha256_file_field
 from transcriptions.utils import whisper_local, srt_tools
 from transcriptions.tasks import transcribe_captions_task
@@ -79,23 +79,23 @@ def extract_audio_task(self, media_id, user_id):
 			# Setup destination path for extracted audio file
 			audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / str(media_id) / 'audio'
 			audio_tmp.mkdir(parents=True, exist_ok=True)
-			audio_file = str(media_id) + '.wav'
+			audio_file = str(media_id) + '_whisper.wav'
 			audio_dir = audio_tmp / audio_file
 			audio_path = Path(audio_dir)
 
-			logger.debug(f"Extracting audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+			logger.debug(f"Extracting audio for Whisper: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 			try:
-				extract_audio_to_wav(str(src_path), str(audio_path), media_id, media.owner.id)
+				extract_audio_whisper(str(src_path), str(audio_path), media_id, media.owner.id)
 				if not audio_path.exists():
-					raise FileNotFoundError(f"FFmpeg did not extract audio file: from path={src_path}, to path={audio_path}, task=extract_audio_task,media={media_id}, user={user_id}")
+					raise FileNotFoundError(f"FFmpeg did not extract audio file for Whisper: from path={src_path}, to path={audio_path}, task=extract_audio_task,media={media_id}, user={user_id}")
 				# Saves the extracted audio file to the media object '_xxxxxxx.wav'
 				with audio_path.open("rb") as f:
 					media.audio_file.save(audio_path.name, File(f), save=False)
 				# Updates the audio_file field in the DB
 				media.save(update_fields=['audio_file'])
-				logger.debug(f"Audio file reference saved to database: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+				logger.debug(f"Whisper audio file reference saved to database: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 			except Exception:
-				logger.exception(f"Failed to extract or save audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
+				logger.exception(f"Failed to extract or save Whisper audio: from path={src_path}, to path={audio_path}, task=extract_audio_task, media={media_id}, user={user_id}")
 				raise
 
 			# TODO: Implement SNR detection and Denoising
@@ -137,6 +137,7 @@ def extract_audio_task(self, media_id, user_id):
 				media.original_language = original_language
 			else:
 				# Force to EN if not found
+				# TODO: warning message, issue with language detection - go select the language in 'Edit Media'
 				# try:
 				media.original_language = Language.objects.get(language_code='en')
 				# except Language.DoesNotExist:

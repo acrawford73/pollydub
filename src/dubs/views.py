@@ -52,12 +52,10 @@ class DubQueueView(OwnerFormView):
 		for lang, voice in form.cleaned_data['selections']:
 
 			dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id)
-			# Extract the raw audio from the original media file and generate a dub audio file
-			# chain(extract_audio_raw.s(media.id), dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id)).apply_async()
-			
+
 			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
 			queued += 1
-		
+
 		if queued == 1:
 			messages.success(self.request, f'Queued audio dub for {lang.language_name} ({lang.language_code.upper()}).')
 		elif queued > 1:
@@ -109,23 +107,6 @@ def DubDownloadView(request, pk):
 	return HttpResponseRedirect(attachment_download_url(dub.dub_file))
 
 
-# class DubListView(OwnerListView):
-#   model = Dub
-#   template_name = 'dubs/dub_list.html'
-#   context_object_name = 'assets'
-#   ordering = ['-created_at']
-
-#   def get_queryset(self):
-#       qs = super().get_queryset()
-#       qs = qs.select_related('media', 'owner')
-#       return qs
-
-#   def get_context_data(self, **kwargs):
-#       context = super().get_context_data(**kwargs)
-#       context['page_title'] = 'Captions'
-#       return context
-
-
 # class DubDetailView(OwnerDetailView):
 #   model = Dub
 #   template_name = 'dub/dub_detail.html'
@@ -139,21 +120,6 @@ def DubDownloadView(request, pk):
 #   def get_context_data(self, **kwargs):
 #       context = super().get_context_data(**kwargs)
 #       context['page_title'] = 'Dub Detail'
-#       return context
-
-
-# class DubUpdateView(OwnerUpdateView):
-#   model = Dub
-#   form_class = DubForm
-#   template_name = 'dubs/dub_form.html'
-#   context_object_name = 'asset'
-    
-#   def get_success_url(self):
-#       return reverse_lazy('media-detail', kwargs={'pk': self.object.media.pk})
-
-#   def get_context_data(self, **kwargs):
-#       context = super().get_context_data(**kwargs)
-#       context['page_title'] = 'Dub Update'
 #       return context
 
 

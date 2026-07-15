@@ -135,8 +135,10 @@ def find_audio_snr(src_path, media_id, user_id):
 # - Avoid clipping at all costs
 # - Do not over filter
 
-def extract_audio_to_wav(src_path, out_path, media_id, user_id): #, audio_snr):
-	# Ideal for Whisper: WAV, PCM 16 bit, 16 kHz, Mono
+def extract_audio_whisper(src_path, out_path, media_id, user_id): #, audio_snr):
+	# Whisper's ideal audio format
+	# WAV, PCM 16 bit, 16 kHz, Mono
+	# TODO: use only Center,Left,Right channels (as mono) for spoken audio in 5.1/7.1 surround
 	cmd = [
 		settings.FFMPEG_BIN, "-y",
 		"-i", src_path,
@@ -153,35 +155,34 @@ def extract_audio_to_wav(src_path, out_path, media_id, user_id): #, audio_snr):
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"Successfully extracted audio to WAV: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
+		logger.info(f"Successfully extracted original audio for Whisper: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
 		return out_path
 	except RuntimeError as e:
-		error_msg = f"Failed to extract audio to WAV: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"Failed to extract original audio for Whisper: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
 
-def extract_audio_to_aac(src_path, out_path, media_id, user_id):
-	# Used for dubbing
+def extract_audio_original_wav(src_path, out_path, media_id, user_id):
+	# This method is used for dubbed audio generation
+	# 24-bit, same sample rate, mono
+	# TODO: use only Center,Left,Right channels (as mono) for spoken audio in 5.1/7.1 surround
 	cmd = [
 		settings.FFMPEG_BIN, "-y",
 		"-i", src_path,
 		"-vn",
 		"-ac", "1",
-		"-ar", "44100",
-		"-c:a", "aac",
-		"-b:a", "128k",
-		"-af", "loudnorm",
+		"-c:a", "pcm_s24le",
 		"-threads", str(settings.FFMPEG_THREADS),
 		out_path,
 	]
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"Successfully extracted audio to AAC: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
+		logger.info(f"Successfully extracted original audio for dubbing: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
 		return out_path
 	except RuntimeError as e:
-		error_msg = f"Failed to extract audio to AAC: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"Failed to extract original audio for dubbing: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
