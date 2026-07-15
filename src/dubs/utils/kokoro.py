@@ -210,7 +210,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 					"start_time": chunk_start_time,
 					"dub_file": wav_filename,
 				})
-				sf.write(str(dub_dir_temp / wav_filename), audio, kokoro_sample_rate)
+				sf.write(str(dub_dir_temp / wav_filename), audio, kokoro_sample_rate, subtype='PCM_24')
 				chunk_start_time += len(audio) / kokoro_sample_rate
 
 			if not sentence_had_audio:
