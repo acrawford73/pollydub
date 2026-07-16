@@ -15,7 +15,7 @@
 	<!-- Encodes with Transcribed Subtitles -->
 	{% if captions %}
 	<hr style="width:100%;margin-left:0">
-	<strong>Create Subtitled Video from Transcription</strong><br /><br />
+	🎬💬<strong>Create Subtitled Video from Transcription</strong><br /><br />
 	<form method="post" action="{% url 'encode-queue-transcription-hardsub' asset.id %}" class="d-inline">
 		{% csrf_token %}
 		<button type="submit" class="btn btn-primary">HardSub</button>
@@ -69,7 +69,7 @@
 	<!-- Encodes with Translated Subtitles -->
 	{% if encode_translation_form.has_language_choices %}
 	<hr style="width:100%;margin-left:0">
-	<strong>Create Subtitled Video from Translation</strong><br />
+	🎬💬<strong>Create Subtitled Video from Translation</strong><br />
 	<p>HardSub and SoftSub videos use one language each. MultiSub videos have multiple languages.</p>
 	<form id="encode-translation-form" method="post" action="#">
 		{% csrf_token %}
@@ -171,7 +171,7 @@
 	<!-- Encodes with TranslatedSubtitles and Dubs -->
 	{% if encode_dub_translation_form.has_language_choices %}
 	<hr style="width:100%;margin-left:0">
-	<strong>Create Subtitled Video from Translation (Dubbed)</strong><br />
+	🎬💬🗣<strong>Create Subtitled Video from Translation (Dubbed)</strong><br />
 	<p>Make sure that the dubbed audio has been created for the selected language(s).</p>
 	<form id="encode-dub-translation-form" method="post" action="#">
 		{% csrf_token %}
