@@ -9,7 +9,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="Researchers">
-  <meta name="description" content="{% if page_description %}{{ page_description }}{% else %}{{ default_page_description }}{% endif %}">
+  <meta name="description" content="{{ page_description|default:default_page_description }}">
   <meta name="copyright" content='Copyright {% now "Y" %}'>
   {% block meta_robots %}
   <meta name="robots" content="{{ meta_robots }}">
@@ -28,7 +28,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="PollyDub{% if page_title %}: {{ page_title }}{% endif %}" />
-  <meta property="og:description" content="{% if page_description %}{{ page_description }}{% else %}{{ default_page_description }}{% endif %}" />
+  <meta property="og:description" content="{{ page_description|default:default_page_description }}" />
   <meta property="og:site_name" content="PollyDub"/>
   <meta property="og:url" content="{{ canonical_url }}" />
   {% block og_image %}
@@ -40,7 +40,7 @@
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="PollyDub{% if page_title %}: {{ page_title }}{% endif %}" />
-  <meta name="twitter:description" content="{% if page_description %}{{ page_description }}{% else %}{{ default_page_description }}{% endif %}" />
+  <meta name="twitter:description" content="{{ page_description|default:default_page_description }}" />
   {% block twitter_image %}
   <meta name="twitter:image" content="{{ default_og_image_url }}" />
   {% endblock %}
