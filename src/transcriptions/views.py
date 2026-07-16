@@ -112,7 +112,7 @@ def TranscriptionDownloadSRT(request, pk):
 	segments = TranscriptionSegment.objects.filter(transcription=transcription).order_by('idx')
 	captions = "\r\n\r\n".join([f"{segment.idx}\r\n{format_ts(segment.start)} --> {format_ts(segment.end)}\r\n{segment.text}" for segment in segments])
 	
-	captions = apply_profanity_filter_to_text(captions, transcription.original_language, request.user)
+	captions = apply_profanity_filter_to_text(captions, transcription.original_language, request.user.id)
 	
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.srt"'
@@ -130,7 +130,7 @@ def TranscriptionDownloadVTT(request, pk):
 	]
 	captions = "WEBVTT\n\n" + "\n\n".join(cues) + "\n"
 	
-	captions = apply_profanity_filter_to_text(captions, transcription.original_language, request.user)
+	captions = apply_profanity_filter_to_text(captions, transcription.original_language, request.user.id)
 
 	response = HttpResponse(captions, content_type='text/vtt; charset=utf-8')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.vtt"'
@@ -166,7 +166,7 @@ def TranscriptionDownloadText(request, pk):
 		capitalized_lines.append(sentence)
 	segments_text = "\r\n".join(capitalized_lines)
 
-	segments_text = apply_profanity_filter_to_text(segments_text, transcription.original_language, request.user)
+	segments_text = apply_profanity_filter_to_text(segments_text, transcription.original_language, request.user.id)
 
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.txt"'
@@ -206,7 +206,7 @@ def TranscriptionDownloadWord(request, pk):
 		# segments_text = segments_text.replace("! ", "!\r\n")
 		segments_text = no_break_after_check(segments_text, transcription.original_language)
 
-	segments_text = apply_profanity_filter_to_text(segments_text, transcription.original_language, request.user)
+	segments_text = apply_profanity_filter_to_text(segments_text, transcription.original_language, request.user.id)
 
 	# Begin Word document
 	from docx import Document
