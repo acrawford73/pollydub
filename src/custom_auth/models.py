@@ -67,6 +67,13 @@ class User(AbstractUser):
 	objects = CustomUserManager()
 	USERNAME_FIELD = "email"
 	REQUIRED_FIELDS = []
+
+	def revoke_api_access(self):
+		self.api_key = None
+		self.api_key_created_at = None
+		self.api_key_expires_at = None
+		self.save(update_fields=['api_key', 'api_key_created_at', 'api_key_expires_at'])
+
 	def __str__(self):
 		return self.email
 

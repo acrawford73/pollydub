@@ -719,6 +719,10 @@ CELERY_BEAT_SCHEDULE = {
 		'task': 'encodes.tasks.cleanup_encode_temp_files_task',
 		'schedule': crontab(hour=4, minute=1, day_of_week=0),  # every 24 hours at 4:01am
 	},
+	'revoke_expired_api_keys': {
+		'task': 'core.tasks.revoke_expired_api_keys',
+		'schedule': crontab(hour=0, minute=0),  # daily at 12:00am
+	},
 }
 
 # Cleanup temp files daily

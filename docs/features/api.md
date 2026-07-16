@@ -4,6 +4,8 @@ The PollyDub API only supports GET, OPTION, HEAD methods. All API calls are read
 
 Authentication is by API Key enabled per-user. Admin/Staff accounts can access all API data for downstream migrations.
 
+API keys expire after `API_KEY_EXPIRY_DAYS` (configurable in `.env`). Expired keys are rejected at authentication time and cleared daily by a scheduled Celery Beat task.
+
 Path: /api/{app}
 
 ## Apps

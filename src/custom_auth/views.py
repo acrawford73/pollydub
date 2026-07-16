@@ -161,11 +161,7 @@ def api_access_request(request):
 def api_access_revoke(request):
 	if request.method != 'POST':
 		return redirect('profile')
-	user = request.user
-	user.api_key = None
-	user.api_key_created_at = None
-	user.api_key_expires_at = None
-	user.save(update_fields=['api_key', 'api_key_created_at', 'api_key_expires_at'])
+	request.user.revoke_api_access()
 	return redirect('profile')
 
 

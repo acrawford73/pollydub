@@ -70,7 +70,7 @@
 	{% if encode_translation_form.has_language_choices %}
 	<hr style="width:100%;margin-left:0">
 	🎬💬 <strong>Create Subtitled Video from Translation</strong><br />
-	<p>HardSub and SoftSub videos use one language each. MultiSub videos have multiple languages.</p>
+	<p>HardSub and SoftSub videos contain one language each.<br />MultiSub videos contain multiple languages.</p>
 	<form id="encode-translation-form" method="post" action="#">
 		{% csrf_token %}
 		<fieldset class="mb-3 encode-language-fieldset">

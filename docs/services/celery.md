@@ -77,6 +77,7 @@ The expected status output:
 
 May 03 22:22:30 pollydubdev celery[415990]:   . core.tasks.cleanup_task_results
 May 03 22:22:30 pollydubdev celery[415990]:   . core.tasks.clear_sessions
+May 03 22:22:30 pollydubdev celery[415990]:   . core.tasks.revoke_expired_api_keys
 May 03 22:22:30 pollydubdev celery[415990]:   . downloads.tasks.download_task_ytdlp
 May 03 22:22:30 pollydubdev celery[415990]:   . encodes.tasks.calculate_checksum_task
 May 03 22:22:30 pollydubdev celery[415990]:   . encodes.tasks.encode_caption_task
@@ -219,6 +220,25 @@ ExecStart=/home/django/pollydub/bin/celery -A pollydub worker -c 1 -n long@%h \
 	--logfile="/var/log/celery/celery-long%n%I.log" \
 	--pidfile="/home/django/pollydub/pids/long%n%I.pid" \
 	--time-limit=3600 --concurrency=2 --events
+```
+
+## Periodic maintenance tasks
+
+Celery Beat runs the following scheduled tasks (defined in `CELERY_BEAT_SCHEDULE` in `settings.py`):
+
+| Task | Schedule | Description |
+|---|---|---|
+| `core.tasks.clear_sessions` | Sunday 1:01 AM | Clear expired login sessions |
+| `core.tasks.cleanup_task_results` | Monday 2:01 AM | Purge `django_celery_results` entries older than 15 days |
+| `dubs.tasks.cleanup_dub_temp_files_task` | Monday 3:01 AM | Remove dub temp files older than `TEMP_CLEANUP_HOURS` |
+| `encodes.tasks.cleanup_encode_temp_files_task` | Monday 4:01 AM | Remove encode temp files older than `TEMP_CLEANUP_HOURS` |
+| `core.tasks.revoke_expired_api_keys` | Daily 12:00 AM | Clear expired API keys from user accounts |
+
+The revoke task can also be run manually:
+
+```bash
+python manage.py revoke_expired_api_keys --dry-run
+python manage.py revoke_expired_api_keys
 ```
 
 ## Development Note

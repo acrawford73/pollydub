@@ -41,3 +41,17 @@ def cleanup_task_results(self):
 	except BaseException as e:
 		logger.exception(f"Error cleaning up task results: task=cleanup_task_results, error='{e}'")
 		return False
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def revoke_expired_api_keys(self):
+	"""Revoke API access for users whose API key expiry date has passed."""
+	logger.info("Starting core task: task=revoke_expired_api_keys")
+	try:
+		from django.core import management
+		management.call_command('revoke_expired_api_keys')
+		logger.info("Successfully revoked expired API keys: task=revoke_expired_api_keys")
+		return True
+	except BaseException as e:
+		logger.exception(f"Error revoking expired API keys: task=revoke_expired_api_keys, error='{e}'")
+		return False
