@@ -17,15 +17,16 @@
     <p><strong>Original Language: </strong>{{ transcription.original_language }}</p>
 
     <div class="mb-3">
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-detail-text' transcription.id %}">View Captions (Text)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-text' transcription.id %}">Download Captions (.TXT)</a>
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-detail-srt' transcription.id %}">View Captions (SRT)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-srt' transcription.id %}">Download Captions (.SRT)</a>
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-detail-text' transcription.id %}">View Transcript (Text)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-text' transcription.id %}">Download Transcript (.TXT)</a>
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-detail-srt' transcription.id %}">View Subtitles (SRT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-srt' transcription.id %}">Download Subtitles (.SRT)</a>
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-vtt' transcription.id %}">Download Subtitles (.VTT)</a>
     </div>
 
     <div class="row">
       <div class="col-md-10">
-        <h5>Captions</h5>
+        <h5>Subtitles</h5>
         {% for segment in transcription.transcription_segments.all %}
         <div class="segment" id="segment-{{ segment.idx }}">
           <span>{{ segment.idx }}</span><br />

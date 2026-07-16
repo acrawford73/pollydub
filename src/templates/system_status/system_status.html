@@ -20,7 +20,6 @@
         <tr class="table-primary">
           <th>Title</th>
           <th>Status</th>
-          <th>Progress</th>
         </tr>
       </thead>
       <tbody>
@@ -28,8 +27,6 @@
         <tr>
           <td><a href="{% url 'media-detail' media.id %}">{{ media.title }}</a></td>
           <td>{{ media.status }}</td>
-          <td>&nbsp;</td>
-          <!-- <td>{{ media.progress|default:"0" }}&percnt;</td> -->
         </tr>
         {% endfor %}
       </tbody>
@@ -47,7 +44,6 @@
         <tr class="table-primary">
           <th>Title</th>
           <th>Status</th>
-          <th>Progress</th>
         </tr>
       </thead>
       <tbody>
@@ -55,8 +51,6 @@
         <tr>
           <td><a href="{% url 'media-detail' media.id %}">{{ media.title }}</a></td>
           <td>{{ media.status }}</td>
-          <td>&nbsp;</td>
-          <!-- <td>{{ media.progress|default:"0" }}&percnt;</td> -->
         </tr>
         {% endfor %}
       </tbody>

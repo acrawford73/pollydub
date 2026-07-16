@@ -17,14 +17,14 @@
     <p><strong>Target Language: </strong>{{ translation.target_language }}</p>
 
     <div class="mb-3">
-      <a class="btn btn-outline-secondary" href="{% url 'translation-detail-srt' translation.id %}">View Captions (SRT)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'translation-download-srt' translation.id %}">Download Captions (SRT)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'translation-download-text' translation.id %}">Download Captions (TXT)</a>
+      <a class="btn btn-outline-secondary" href="{% url 'translation-detail-srt' translation.id %}">View Subtitles (SRT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'translation-download-srt' translation.id %}">Download Subtitles (SRT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'translation-download-text' translation.id %}">Download Translation (TXT)</a>
     </div>
 
     <div class="row">
       <div class="col-md-10">
-        <h5>Captions</h5>
+        <h5>Subtitles</h5>
         {% for segment in translation.translation_segments.all %}
         <div class="segment">
           <span>{{ segment.text }}</span><br />
