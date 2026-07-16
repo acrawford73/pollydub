@@ -30,6 +30,14 @@ def endcol():
 
 
 @register.filter
+def query_param(query_dict, key):
+	"""Return a query string parameter value, or empty string if missing."""
+	if query_dict is None:
+		return ''
+	return query_dict.get(key, '')
+
+
+@register.filter
 def duration_format(value):
     """
     Convert duration in seconds to "h m s" format.

@@ -1,12 +1,14 @@
+{% load core_filters %}
+
 {% comment %}
 Build query string with all search parameters
 {% endcomment %}
 {% with query_string="" %}
-  {% if request.GET.q %}{% with query_string=query_string|add:"&q="|add:request.GET.q %}{% endwith %}{% endif %}
-  {% if request.GET.case_sensitive %}{% with query_string=query_string|add:"&case_sensitive="|add:request.GET.case_sensitive %}{% endwith %}{% endif %}
-  {% if request.GET.whole_word %}{% with query_string=query_string|add:"&whole_word="|add:request.GET.whole_word %}{% endwith %}{% endif %}
-  {% if request.GET.language %}{% with query_string=query_string|add:"&language="|add:request.GET.language %}{% endwith %}{% endif %}
-  {% if request.GET.per_page %}{% with query_string=query_string|add:"&per_page="|add:request.GET.per_page %}{% endwith %}{% endif %}
+  {% if request.GET|query_param:'q' %}{% with query_string=query_string|add:"&q="|add:request.GET|query_param:'q' %}{% endwith %}{% endif %}
+  {% if request.GET|query_param:'case_sensitive' %}{% with query_string=query_string|add:"&case_sensitive="|add:request.GET|query_param:'case_sensitive' %}{% endwith %}{% endif %}
+  {% if request.GET|query_param:'whole_word' %}{% with query_string=query_string|add:"&whole_word="|add:request.GET|query_param:'whole_word' %}{% endwith %}{% endif %}
+  {% if request.GET|query_param:'language' %}{% with query_string=query_string|add:"&language="|add:request.GET|query_param:'language' %}{% endwith %}{% endif %}
+  {% if request.GET|query_param:'per_page' %}{% with query_string=query_string|add:"&per_page="|add:request.GET|query_param:'per_page' %}{% endwith %}{% endif %}
 {% endwith %}
 
 <nav>
@@ -14,10 +16,10 @@ Build query string with all search parameters
   <ul class="pagination justify-content-center">
     {% if page_obj.has_previous %}
       <li class="page-item">
-        <a class="page-link" href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.case_sensitive %}&case_sensitive={{ request.GET.case_sensitive }}{% endif %}{% if request.GET.whole_word %}&whole_word={{ request.GET.whole_word }}{% endif %}{% if request.GET.language %}&language={{ request.GET.language }}{% endif %}{% if request.GET.per_page %}&per_page={{ request.GET.per_page }}{% endif %}" tabindex="-1" aria-disabled="false">First</a>
+        <a class="page-link" href="?page=1{% if request.GET|query_param:'q' %}&q={{ request.GET|query_param:'q' }}{% endif %}{% if request.GET|query_param:'case_sensitive' %}&case_sensitive={{ request.GET|query_param:'case_sensitive' }}{% endif %}{% if request.GET|query_param:'whole_word' %}&whole_word={{ request.GET|query_param:'whole_word' }}{% endif %}{% if request.GET|query_param:'language' %}&language={{ request.GET|query_param:'language' }}{% endif %}{% if request.GET|query_param:'per_page' %}&per_page={{ request.GET|query_param:'per_page' }}{% endif %}" tabindex="-1" aria-disabled="false">First</a>
       </li>
       <li class="page-item">
-        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.case_sensitive %}&case_sensitive={{ request.GET.case_sensitive }}{% endif %}{% if request.GET.whole_word %}&whole_word={{ request.GET.whole_word }}{% endif %}{% if request.GET.language %}&language={{ request.GET.language }}{% endif %}{% if request.GET.per_page %}&per_page={{ request.GET.per_page }}{% endif %}" tabindex="-1" aria-disabled="false">Prev</a>
+        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET|query_param:'q' %}&q={{ request.GET|query_param:'q' }}{% endif %}{% if request.GET|query_param:'case_sensitive' %}&case_sensitive={{ request.GET|query_param:'case_sensitive' }}{% endif %}{% if request.GET|query_param:'whole_word' %}&whole_word={{ request.GET|query_param:'whole_word' }}{% endif %}{% if request.GET|query_param:'language' %}&language={{ request.GET|query_param:'language' }}{% endif %}{% if request.GET|query_param:'per_page' %}&per_page={{ request.GET|query_param:'per_page' }}{% endif %}" tabindex="-1" aria-disabled="false">Prev</a>
       </li>
     {% else %}
       <li class="page-item disabled">
@@ -29,17 +31,17 @@ Build query string with all search parameters
     {% endif %}
     {% for num in page_obj.paginator.page_range %}
       {% if page_obj.number == num %}
-        <li class="page-item"><a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.case_sensitive %}&case_sensitive={{ request.GET.case_sensitive }}{% endif %}{% if request.GET.whole_word %}&whole_word={{ request.GET.whole_word }}{% endif %}{% if request.GET.language %}&language={{ request.GET.language }}{% endif %}{% if request.GET.per_page %}&per_page={{ request.GET.per_page }}{% endif %}">{{ num }}</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ num }}{% if request.GET|query_param:'q' %}&q={{ request.GET|query_param:'q' }}{% endif %}{% if request.GET|query_param:'case_sensitive' %}&case_sensitive={{ request.GET|query_param:'case_sensitive' }}{% endif %}{% if request.GET|query_param:'whole_word' %}&whole_word={{ request.GET|query_param:'whole_word' }}{% endif %}{% if request.GET|query_param:'language' %}&language={{ request.GET|query_param:'language' }}{% endif %}{% if request.GET|query_param:'per_page' %}&per_page={{ request.GET|query_param:'per_page' }}{% endif %}">{{ num }}</a></li>
       {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-        <li class="page-item"><a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.case_sensitive %}&case_sensitive={{ request.GET.case_sensitive }}{% endif %}{% if request.GET.whole_word %}&whole_word={{ request.GET.whole_word }}{% endif %}{% if request.GET.language %}&language={{ request.GET.language }}{% endif %}{% if request.GET.per_page %}&per_page={{ request.GET.per_page }}{% endif %}">{{ num }}</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ num }}{% if request.GET|query_param:'q' %}&q={{ request.GET|query_param:'q' }}{% endif %}{% if request.GET|query_param:'case_sensitive' %}&case_sensitive={{ request.GET|query_param:'case_sensitive' }}{% endif %}{% if request.GET|query_param:'whole_word' %}&whole_word={{ request.GET|query_param:'whole_word' }}{% endif %}{% if request.GET|query_param:'language' %}&language={{ request.GET|query_param:'language' }}{% endif %}{% if request.GET|query_param:'per_page' %}&per_page={{ request.GET|query_param:'per_page' }}{% endif %}">{{ num }}</a></li>
       {% endif %}
     {% endfor %}
     {% if page_obj.has_next %}
       <li class="page-item">
-        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.case_sensitive %}&case_sensitive={{ request.GET.case_sensitive }}{% endif %}{% if request.GET.whole_word %}&whole_word={{ request.GET.whole_word }}{% endif %}{% if request.GET.language %}&language={{ request.GET.language }}{% endif %}{% if request.GET.per_page %}&per_page={{ request.GET.per_page }}{% endif %}">Next</a>
+        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET|query_param:'q' %}&q={{ request.GET|query_param:'q' }}{% endif %}{% if request.GET|query_param:'case_sensitive' %}&case_sensitive={{ request.GET|query_param:'case_sensitive' }}{% endif %}{% if request.GET|query_param:'whole_word' %}&whole_word={{ request.GET|query_param:'whole_word' }}{% endif %}{% if request.GET|query_param:'language' %}&language={{ request.GET|query_param:'language' }}{% endif %}{% if request.GET|query_param:'per_page' %}&per_page={{ request.GET|query_param:'per_page' }}{% endif %}">Next</a>
       </li>
       <li class="page-item">
-        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.case_sensitive %}&case_sensitive={{ request.GET.case_sensitive }}{% endif %}{% if request.GET.whole_word %}&whole_word={{ request.GET.whole_word }}{% endif %}{% if request.GET.language %}&language={{ request.GET.language }}{% endif %}{% if request.GET.per_page %}&per_page={{ request.GET.per_page }}{% endif %}">Last</a>
+        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET|query_param:'q' %}&q={{ request.GET|query_param:'q' }}{% endif %}{% if request.GET|query_param:'case_sensitive' %}&case_sensitive={{ request.GET|query_param:'case_sensitive' }}{% endif %}{% if request.GET|query_param:'whole_word' %}&whole_word={{ request.GET|query_param:'whole_word' }}{% endif %}{% if request.GET|query_param:'language' %}&language={{ request.GET|query_param:'language' }}{% endif %}{% if request.GET|query_param:'per_page' %}&per_page={{ request.GET|query_param:'per_page' }}{% endif %}">Last</a>
       </li>
     {% else %}
       <li class="page-item disabled">
