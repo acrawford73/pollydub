@@ -120,12 +120,20 @@ def queue_translation_encode(request, pk, subtitle_type):
 
 def queue_translation_encode_dub(request, pk, subtitle_type):
 	"""Validate language selection and queue a translation encode task with dubbed audio."""
+	# Is the media available
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
 
+	# Is the media ready to be encoded
 	if media.status != Media.Status.READY and media.status != Media.Status.FAILED:
 		messages.error(request, 'The selected media is not ready. Please wait for the encoding to finish.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
+	# Is the there an existing encode already running for this media
+	if not media.encodes.filter(status=Encode.Status.COMPLETE).exists():
+		messages.error(request, 'An encode is already running for this media. Please wait for it to finish.')
+		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
+	# Make sure the user selected at least two languages for a MultiSub encode
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
 		multisub_min_message = 'Please select at least two languages or more for a MultiSub.'
 		if len(request.POST.getlist('language')) < 2:
@@ -148,10 +156,6 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 	dub_type = form.cleaned_data['dub_type']
 
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
-		if len(languages) < 2:
-			messages.error(request, multisub_min_message)
-			return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
-
 		# TODO: Add support for MultiSub with dubbed audio
 		messages.warning(request, 'MultiSub is not supported with dubbed audio (yet).')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
