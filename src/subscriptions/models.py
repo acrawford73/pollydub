@@ -36,7 +36,7 @@ class Subscription(models.Model):
 class Coupon(models.Model):
 	id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 	code = models.CharField(max_length=50, unique=True)
-	discount_percent = models.IntegerField(help_text="Percentage discount")
+	discount_percent = models.IntegerField(default=0, help_text="Percentage discount")
 	is_active = models.BooleanField(default=True)
 
 	def __str__(self):

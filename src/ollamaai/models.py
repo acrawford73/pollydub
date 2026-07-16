@@ -56,7 +56,7 @@ class Summary(models.Model):
 class Keyword(models.Model):
 	""" Model for storing Ollama keywords results. """
 	summary = models.ForeignKey(Summary, on_delete=models.CASCADE, related_name='keywords')
-	keyword = models.TextField(null=False, blank=False, help_text='The text to extract keywords from.')
+	keyword = models.TextField(default='', null=False, blank=False, help_text='The text to extract keywords from.')
 	weight = models.FloatField(null=True, blank=True, help_text='The weight of the keyword in the summary.')
 
 	def get_absolute_url(self):
