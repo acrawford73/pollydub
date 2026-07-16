@@ -351,11 +351,7 @@ python scripts/generate_django_inventory.py
 - `def dub_voiceover(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):`
 - `def dub_replace(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):`
 - `def dub_track(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):`
-
-- `def create_dub_audio_from_dub_playlist(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):`
-- `def create_dub_audio_file(media_id, user_id, target_language_code, dub_files_temp, voice_name_kokoro):`
-- `def create_dub_audio_file_preview(media_id, user_id, target_language_code, dub_files_temp, voice_name_kokoro):`
-- `def create_dub_audio_files(media_id, user_id, target_language_code, dub_dir_temp, voice_name_kokoro):`
+- `def create_dub_audio_from_dub_playlist_preview(media_id, user_id, dub_id, target_language_code, dub_files_temp, voice_name_kokoro):`
 
 ### utils/kokoro.py
 - `def validate_kokoro_models_path(media_id=None, user_id=None):`

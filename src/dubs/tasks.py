@@ -21,7 +21,7 @@ from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 
 from dubs.utils.kokoro import create_dub, cleanup_dub_temp_folder
-from dubs.utils.ffmpeg import create_dub_audio_from_dub_playlist
+from dubs.utils.ffmpeg import create_dub_audio_from_dub_playlist_preview
 from files.utils.storage import resolve_media_source_path, sha256_file_field
 
 logger = logging.getLogger('dubs')
@@ -42,13 +42,14 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	"""
 	Dub the media based on the selected target language.
 	Dubs are for translations only.
+	This task creates a dubbed audio preview MP3 file, and dubbed audio WAV files for encoding later.
+	Dubbed audio WAV files are stored in the user's media folder, under the 'dubs' subfolder.
 	Returns the new Dub record id.
 	"""
 
 	# Check if media exists first
 	try:
 		media = Media.objects.get(pk=media_id)
-		# for logs
 		media_id = media.id
 		user_id = media.owner.id
 	except Media.DoesNotExist:
@@ -63,6 +64,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.warning(f"Dub already in progress or complete, skipping request: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 			return None
 
+	# Does the selected voice exist and is it enabled?
 	try:
 		voice = Voice.objects.get(pk=voice_id, enabled=True)
 	except Voice.DoesNotExist:
@@ -87,20 +89,14 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# segment_texts = TranslationSegment.objects.filter(translation=translation).order_by('idx').values_list('text', flat=True)
-	# segment_count = len(segment_texts)
-	# #dub_text = " ".join(text or "" for text in segment_texts).strip()
-	# if segment_count == 0:
-	# 	error_msg = f"Translation has no text for dubbing: translation={translation.id}, task=dub_task, segments={segment_count}, target_language={language_code}, media={media_id}, user={user_id}"
-	# 	logger.error(error_msg)
-	# 	raise RuntimeError(error_msg)
-
 	media.status = Media.Status.DUBBING
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
 
-	# Generate the dubbed audio file
-	# dub_temp_path is the location of the dub audio file compiled from the temporary wav files
+	# Generate:
+	# - Audio files for future encoding tasks with dubbed audio (Kokoro)
+	# - DubPlaylist for the translated media
+	# - Dubbed audio preview MP3 file (FFmpeg)
 	try:
 		started_at = timezone.now()
 
@@ -116,7 +112,6 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 	# Database: Persist results (update_or_create, save file, statuses)
 	dub = None
-
 	try:
 		with transaction.atomic():
 			dub, _ = Dub.objects.select_for_update().update_or_create(
@@ -150,10 +145,10 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# dub_file = create_dub_audio_from_dub_playlist(media_id, user_id, dub.id, language_code, dub_files_temp, voice.voice_name_kokoro)
 
 		# Create the combined preview dub audio file in /var/tmp/..., then save to media storage.
+		# 'dub_temp_path' is the location of the dub audio file compiled from the temporary wav files
 		dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
 		try:
-			#dub_file_temp_preview = create_dub_audio_file_preview(media_id, user_id, language_code, dub_files_temp, voice.voice_name_kokoro)
-			dub_file_temp_preview = create_dub_audio_from_dub_playlist(media_id, user_id, dub.id, language_code, dub_files_temp, voice.voice_name_kokoro)
+			dub_file_temp_preview = create_dub_audio_from_dub_playlist_preview(media_id, user_id, dub.id, language_code, dub_files_temp, voice.voice_name_kokoro)
 			if dub_file_temp_preview:
 				logger.info(f"Successfully created preview dub audio MP3 file: path={dub_file_temp_preview}, target_language={language_code}, voice={voice.voice_name_kokoro}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:

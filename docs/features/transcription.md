@@ -16,7 +16,7 @@ When a media file is uploaded, the spoken language is detected then the transcri
 
 ### Transcript Quality
 
-Several languages transcribe better than others. A few languages have been disabled because of poor transcription quality.
+Some languages transcribe better than others. A few languages have been disabled because of poor transcription quality.
 
 The quality of converting spoken audio to text is dependant on several factors.
 
@@ -26,11 +26,20 @@ The quality of converting spoken audio to text is dependant on several factors.
 - Multiple speakers
 - Background noise or music
 
-Sometimes the Whisper model just doesn't know what the spoken word is - so it quesses phoenetically.
+Sometimes the Whisper model just doesn't know what the spoken word is - so it guesses phoenetically.
 
 ### Known Transcription Issues
 
+Rare:
 
+- Sentences not capitalized
+- Sentence not ending with a period
+- Words capitalized mid-sentence
+
+Sometimes:
+
+- Incorrect punctuation
+- Words mispelled due to phoenetic similarity
 
 ## Processing Expectations
 

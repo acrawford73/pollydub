@@ -198,18 +198,22 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 
 			generator = pipeline(sentence_text, voice=voice_tensor, speed=KOKORO_SPEED)
 			sentence_had_audio = False
+			
 			for chunk_idx, (gs, ps, audio) in enumerate(generator):
 				wav_index += 1
 				sentence_had_audio = True
 				wav_filename = f'{wav_index}.wav'
+				
 				if chunk_idx > 0:
 					logger.warning(f"Kokoro sentence={sentence_idx} split into multiple audio chunks: chunk={chunk_idx + 1}, wav_index={wav_index}, media={media_id}, user={user_id}")
 				logger.debug(f"Kokoro sentence={sentence_idx}, start_time={chunk_start_time}, wav_index={wav_index}, gs={gs}, ps={ps}, media={media_id}, user={user_id}")
+				
 				dub_playlist.append({
 					"idx": wav_index,
 					"start_time": chunk_start_time,
 					"dub_file": wav_filename,
 				})
+				
 				sf.write(str(dub_dir_temp / wav_filename), audio, kokoro_sample_rate, subtype='PCM_24')
 				chunk_start_time += len(audio) / kokoro_sample_rate
 

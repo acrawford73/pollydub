@@ -95,9 +95,9 @@ def translate_captions_task(self, media_id, user_id, target_language, target_lan
 	existing = Translation.objects.filter(media=media, target_language=target_language).only('id', 'status').first()
 	if existing:
 		if existing.status == Translation.Status.COMPLETE:
-			logger.warning("Re-translating translation: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
+			logger.warning("Re-translating translation: task=translate_captions_task_foreign, translation=%s, media=%s, user=%s", existing.id, media_id, user_id)
 		if existing.status == Translation.Status.TRANSLATING:
-			logger.warning("Skipping translation, already in progress: task=translate_captions_task, media=%s, translation=%s, user=%s", media.id, existing.id, user_id)
+			logger.warning("Skipping translation, already in progress: task=translate_captions_task, translation=%s, media=%s, user=%s", existing.id, media_id, user_id)
 			return None
 
 	# Get the foreign_to_en field from Language model for this target language
@@ -296,9 +296,9 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language, ta
 	existing = Translation.objects.filter(media=media_id, target_language=target_language).only('id', 'status').first()
 	if existing:
 		if existing.status == Translation.Status.COMPLETE:
-			logger.warning("Re-translating translation: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
+			logger.warning("Re-translating translation: task=translate_captions_task_foreign, translation=%s, media=%s, user=%s", existing.id, media_id, user_id)
 		if existing.status == Translation.Status.TRANSLATING:
-			logger.warning("Skipping translation, already in progress: task=translate_captions_task_foreign, media=%s, translation=%s, user=%s", media_id, existing.id, user_id)
+			logger.warning("Skipping translation, already in progress: task=translate_captions_task_foreign, translation=%s, media=%s, user=%s", existing.id, media_id, user_id)
 			return None
 
 	# Get the en_to_foreign field from Language model for this target language

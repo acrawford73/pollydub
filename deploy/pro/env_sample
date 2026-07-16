@@ -76,6 +76,7 @@ DO_SPACES_ENDPOINT_URL=https://pollydub-com.nyc3.digitaloceanspaces.com
 DO_SPACES_CDN_ENDPOINT_URL=https://pollydub-com.nyc3.cdn.digitaloceanspaces.com
 DO_SPACES_REGION=nyc3
 DO_API_TOKEN=
+DO_QUERYSTRING_EXPIRE=1800
 CDN_PROVIDER=digitalocean
 CDN_CUSTOM_DOMAIN=
 CF_ZONE_ID=

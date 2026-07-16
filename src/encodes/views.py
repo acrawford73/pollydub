@@ -133,7 +133,7 @@ class EncodeQueueTranslationSoftSubDubView(OwnerView):
 class EncodeQueueTranslationMultiSubDubView(OwnerView):
 	""" Encode MultiSub video with subtitles and dubs from multiple languages. """
 	subtitle_type = Encode.SubtitleType.MULTISUB
-	
+
 	def get(self, request, pk):
 		return redirect('media-detail', pk=pk)
 

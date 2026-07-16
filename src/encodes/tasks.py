@@ -65,20 +65,19 @@ def cleanup_encode_file(path, media_id, user_id, context="cleanup"):
 		logger.warning(f"Failed to delete encode file during {context}: path={path}, media={media_id}, user={user_id}, error='{e}'")
 
 
-def verify_dub_audio_files(media_id, user_id, playlist):
+def verify_dub_audio_files(media_id, user_id, dub_id, playlist):
 	"""
 	Verify the existence of all audio files in the dub playlist.
 	Returns: True if all audio files exist, False otherwise.
 	"""
-	dub_media_path = BASE_MEDIA_ROOT / user_id / media_id / 'dubs'
+	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	for audio in playlist:
 		audio_file = dub_media_path / audio.dub_file
 		if not audio_file.exists():
-			error_msg = f"Dub audio file missing: path={audio_file}, media={media_id}, user={user_id}"
-			logger.error(error_msg)
+			logger.error(f"Dub audio file missing: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
 			return False
-		logger.debug(f"Dub source audio file found: path={audio_file}, media={media_id}, user={user_id}")
-	logger.debug(f"Dub source audio files verified successfully: {len(playlist)} files, media={media_id}, user={user_id}")
+		logger.debug(f"Dub source audio file found: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.info(f"Dub source audio files verified successfully: {len(playlist)} files, dub={dub_id}, media={media_id}, user={user_id}")
 	return True
 
 
@@ -99,6 +98,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	Keep 'target_language_ids=None' for Transcription encodes.
 	"""
 	media = None
+	encode = None
 	
 	# Check that the media exists first
 	try:
@@ -115,7 +115,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	# Ignore if already running an encode on this media
 	# TODO: review this status logic
 	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
-	if encode:
+	if encode is not None:
 		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
 			logger.warning(f"Encode already in progress or complete, skipping request: status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
 			return None
@@ -371,6 +371,7 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 	"""
 	media = None
 	dub = None
+	encode = None
 
 	# Check that the media exists first
 	try:
@@ -386,12 +387,12 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 	# Ignore if already running an encode on this media
 	# TODO: review this status logic
 	encode = Encode.objects.filter(media=media_id, owner=user_id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
-	if encode:
+	if encode is not None:
 		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
 			logger.warning(f"Encode already in progress or complete, skipping request: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
 			return None
 
-	# Check that the Dub record exist
+	# Check that the Dub record exists
 	try:
 		dub = Dub.objects.get(media=media_id, owner=user_id, pk=dub_id)
 		logger.debug(f"Dub record found: dub={dub.id}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
@@ -411,12 +412,14 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 			raise RuntimeError(error_msg)
 
 		# Verify the existence of all audio files in the playlist
-		if not verify_dub_audio_files(media_id, user_id, dub_playlist):
+		if not verify_dub_audio_files(media_id, user_id, dub_id, dub_playlist):
 			error_msg = f"Dub source audio files missing: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
-	else:
+	else:  # MULTISUB TODO
 		# Get the DubPlaylist records
+		logger.error(f"DUBBED MULTISUB ENCODES ARE NOT SUPPORTED YET: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+		RuntimeError("DUBBED MULTISUB ENCODES ARE NOT SUPPORTED YET.")
 		try:
 			dub_playlist = DubPlaylist.objects.filter(dub=dub).order_by('idx')
 			logger.debug(f"Dub playlist found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
@@ -426,7 +429,7 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 			raise RuntimeError(error_msg)
 
 		# Verify the existence of all audio files in the playlist
-		if not verify_dub_audio_files(media_id, user_id, dub_playlist):
+		if not verify_dub_audio_files(media_id, user_id, dub_id, dub_playlist):
 			error_msg = f"Dub source audio files missing: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
@@ -452,7 +455,7 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 	encode_dir.mkdir(parents=True, exist_ok=True)
 
 	sub_type = 'hs' if subtitle_type == Encode.SubtitleType.HARDSUB else 'ss' if subtitle_type == Encode.SubtitleType.SOFTSUB else 'ms'
-	t_type = 'tc' if stt_type == Encode.SttType.TRANSCRIPTION else 'tl'
+	t_type = 'tl'
 	d_type = 'dv' if dub_type == Dub.DubType.VOICEOVER else 'dr' if dub_type == Dub.DubType.REPLACE else 'dt'
 
 	# Get the file extension from the source media name (remote storage has no .path)
@@ -461,10 +464,10 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 
 	# HardSub videos MUST be transcoded to MP4 format.
 	# SoftSub and MultiSub videos retain the original file extension, because FFmpeg is only inserting subtitle data.
-	if subtitle_type == Encode.SubtitleType.HARDSUB:
-		src_media_ext = '.mp4'
+	# if subtitle_type == Encode.SubtitleType.HARDSUB:
+	src_media_ext = '.mp4'
 
-	encode_file = f"{media.id}_{language_code}_{sub_type}_{t_type}_{d_type}_dub_{src_media_ext}"
+	encode_file = f"{media.id}_{language_code}_{sub_type}_{t_type}_{d_type}_{src_media_ext}"
 	encode_path = encode_dir / encode_file
 
 	# Resolve source media to a local path (download from remote storage for FFmpeg when needed)

@@ -82,8 +82,8 @@ class DubTaskStatusJSONView(LoginRequiredMixin, View):
 		dub_status = dub_cache.get(cache_key)
 
 		if not dub_status:
-			logger.warning(f"DubTaskStatusJSONView, status not available: dub={dub_id}, user={request.user.id}")
-			return HttpResponseBadRequest('Status not available')
+			logger.warning(f"DubTaskStatusJSONView, task status is not available: dub={dub_id}, user={request.user.id}")
+			return HttpResponseBadRequest('Dub status is not available.')
 
 		logger.debug(f"DubTaskStatusJSONView, status retrieved from cache: status={dub_status['status']}, dub={dub_id}, user={request.user.id}")
 		return JsonResponse({'status': dub_status['status'], 'progress': dub_status['progress']})

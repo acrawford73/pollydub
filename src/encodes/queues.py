@@ -13,7 +13,8 @@ from transcriptions.models import Transcription
 from translations.models import Translation
 from dubs.models import Dub
 
-from encodes.forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm, EncodeSelectTranslationDubForm, DUB_MISSING_MESSAGE
+from encodes.forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm, EncodeSelectTranslationDubForm
+from encodes.forms import DUB_MISSING_MESSAGE
 
 from encodes.tasks import encode_caption_task, encode_caption_dub_task, calculate_checksum_task
 
@@ -21,9 +22,8 @@ logger = logging.getLogger('encodes')
 
 
 # ------------------------------------------------------------------------------------------------
-# Transcription and Translation Encode Task Queue triggers
-# Called from views.py
-# TC and TL queues have to be separate because translation use a form to select the target language.
+# This file contains helpers for view.py, and is used to queue encode tasks.
+# TC and TL queues have to be separate because translations use a form to select the target language.
 # ------------------------------------------------------------------------------------------------
 
 
@@ -174,6 +174,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 			chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
+			
 			logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
 			queued += 1
 
