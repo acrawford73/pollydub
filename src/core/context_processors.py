@@ -27,4 +27,6 @@ def seo(request):
 		'default_page_description': DEFAULT_PAGE_DESCRIPTION,
 		'default_og_image_url': default_og_image_url,
 		'theme_color': THEME_COLOR,
+		'page_title': '',
+		'page_description': '',
 	}
