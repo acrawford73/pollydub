@@ -114,7 +114,7 @@ def TranslationDownloadSRT(request, pk):
 	
 	# TODO: Site and User dictionary replacements
 	
-	captions = apply_profanity_filter_to_text(captions, translation.target_language, request.user.id)
+	captions = apply_profanity_filter_to_text(captions, translation.target_language, request.user)
 
 	response = HttpResponse(captions, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.srt"'
@@ -132,7 +132,7 @@ def TranslationDownloadVTT(request, pk):
 	]
 	captions = "WEBVTT\n\n" + "\n\n".join(cues) + "\n"
 	
-	captions = apply_profanity_filter_to_text(captions, translation.target_language, request.user.id)
+	captions = apply_profanity_filter_to_text(captions, translation.target_language, request.user)
 
 	response = HttpResponse(captions, content_type='text/vtt; charset=utf-8')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.vtt"'
@@ -169,7 +169,7 @@ def TranslationDownloadText(request, pk):
 		capitalized_lines.append(sentence)
 	segments_text = "\r\n".join(capitalized_lines)
 
-	segments_text = apply_profanity_filter_to_text(segments_text, translation.target_language, request.user.id)
+	segments_text = apply_profanity_filter_to_text(segments_text, translation.target_language, request.user)
 
 	response = HttpResponse(segments_text, content_type='text/plain')
 	response['Content-Disposition'] = f'attachment; filename="captions_{translation.target_language.language_code}.txt"'
@@ -209,7 +209,7 @@ def TranslationDownloadWord(request, pk):
 		# segments_text = segments_text.replace("! ", "!\r\n")
 		segments_text = no_break_after_check(segments_text, translation.target_language)
 
-	segments_text = apply_profanity_filter_to_text(segments_text, translation.target_language, request.user.id)
+	segments_text = apply_profanity_filter_to_text(segments_text, translation.target_language, request.user)
 
 	# Begin Word document
 	from docx import Document
