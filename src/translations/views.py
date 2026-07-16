@@ -333,6 +333,7 @@ class TranslationTextView(OwnerFormView):
 	def get_context_data(self, **kwargs):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Translate Text'
+		context['translated_text'] = kwargs.get('translated_text', '')
 		return context
 
 	def form_valid(self, form):
