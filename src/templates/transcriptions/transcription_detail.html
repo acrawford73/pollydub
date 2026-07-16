@@ -18,10 +18,10 @@
 
     <div class="mb-3">
       <a class="btn btn-outline-secondary" href="{% url 'transcription-detail-text' transcription.id %}">View Transcript (Text)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-text' transcription.id %}">Download Transcript (.TXT)</a>
       <a class="btn btn-outline-secondary" href="{% url 'transcription-detail-srt' transcription.id %}">View Subtitles (SRT)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-srt' transcription.id %}">Download Subtitles (.SRT)</a>
-      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-vtt' transcription.id %}">Download Subtitles (.VTT)</a>
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-srt' transcription.id %}">Download (.SRT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-vtt' transcription.id %}">Download (.VTT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'transcription-download-text' transcription.id %}">Download (.TXT)</a>
     </div>
 
     <div class="row">

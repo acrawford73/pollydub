@@ -18,8 +18,9 @@
 
     <div class="mb-3">
       <a class="btn btn-outline-secondary" href="{% url 'translation-detail-srt' translation.id %}">View Subtitles (SRT)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'translation-download-srt' translation.id %}">Download Subtitles (SRT)</a> | 
-      <a class="btn btn-outline-secondary" href="{% url 'translation-download-text' translation.id %}">Download Translation (TXT)</a>
+      <a class="btn btn-outline-secondary" href="{% url 'translation-download-srt' translation.id %}">Download (.SRT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'translation-download-vtt' translation.id %}">Download (.VTT)</a> | 
+      <a class="btn btn-outline-secondary" href="{% url 'translation-download-text' translation.id %}">Download (.TXT)</a>
     </div>
 
     <div class="row">
