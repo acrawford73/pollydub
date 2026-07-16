@@ -59,8 +59,8 @@ class TranslationTextForm(forms.Form):
 		self.helper = FormHelper()
 		self.helper.form_method = "post"
 		self.helper.add_input(Submit("submit", "Translate"))
-		self.fields['original_language'].initial = Language.objects.get(language_code="en")
-		self.fields['target_language'].initial = Language.objects.get(language_code="fr")
+		self.fields['original_language'].initial = Language.objects.get(language_code="fr")
+		self.fields['target_language'].initial = Language.objects.get(language_code="en")
 		self.fields['original_language'].widget.attrs.update({'class': 'form-select', 'id': 'id_original_language'})
 		self.fields['target_language'].widget.attrs.update({'class': 'form-select', 'id': 'id_target_language'})
 		self.fields['text'].initial = ""
@@ -69,5 +69,5 @@ class TranslationTextForm(forms.Form):
 			'id': 'source-text',
 			'rows': 12,
 			'maxlength': 5000,
-			'placeholder': 'Enter the text you want to translate.',
+			'placeholder': 'Enter the text you wish to translate.',
 		})

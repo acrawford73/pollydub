@@ -16,7 +16,7 @@ click-repl==0.3.0
 concurrent-log-handler==0.9.28
 confusable-homoglyphs==3.3.1
 crispy-bootstrap3==2024.1
-crispy-bootstrap5==2025.6
+crispy-bootstrap5==2026.3
 cron-descriptor==1.4.5
 cryptography==48.0.1
 Cython==3.2.8
