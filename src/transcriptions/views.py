@@ -115,7 +115,7 @@ def TranscriptionDownloadSRT(request, pk):
 	captions = apply_profanity_filter_to_text(captions, transcription.original_language, request.user)
 	
 	response = HttpResponse(captions, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.srt"'
+	response['Content-Disposition'] = f'attachment; filename="subtitles_{transcription.original_language.language_code}.srt"'
 	return response
 
 
@@ -133,7 +133,7 @@ def TranscriptionDownloadVTT(request, pk):
 	captions = apply_profanity_filter_to_text(captions, transcription.original_language, request.user)
 
 	response = HttpResponse(captions, content_type='text/vtt; charset=utf-8')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.vtt"'
+	response['Content-Disposition'] = f'attachment; filename="subtitles_{transcription.original_language.language_code}.vtt"'
 	return response
 
 
@@ -169,7 +169,7 @@ def TranscriptionDownloadText(request, pk):
 	segments_text = apply_profanity_filter_to_text(segments_text, transcription.original_language, request.user)
 
 	response = HttpResponse(segments_text, content_type='text/plain')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.txt"'
+	response['Content-Disposition'] = f'attachment; filename="transcript_{transcription.original_language.language_code}.txt"'
 	return response
 
 
@@ -184,7 +184,7 @@ def TranscriptionDownloadCSV(request, pk):
 	for segment in segments:
 		writer.writerow([segment.idx, segment.start, segment.end, segment.text])
 	response = HttpResponse(buffer.getvalue(), content_type='text/csv')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.csv"'
+	response['Content-Disposition'] = f'attachment; filename="transcript_{transcription.original_language.language_code}.csv"'
 	return response
 
 
@@ -224,7 +224,7 @@ def TranscriptionDownloadWord(request, pk):
 	document.save(buffer)
 	buffer.seek(0)
 	response = HttpResponse(buffer.getvalue(), content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-	response['Content-Disposition'] = f'attachment; filename="captions_{transcription.original_language.language_code}.docx"'
+	response['Content-Disposition'] = f'attachment; filename="transcript_{transcription.original_language.language_code}.docx"'
 	return response
 
 
