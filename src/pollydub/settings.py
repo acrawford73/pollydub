@@ -683,6 +683,7 @@ CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=7200))  # 2 
 # Route tasks to specific queues
 CELERY_TASK_ROUTES = {
 	'core.tasks': {'queue': 'sessions'},
+	'custom_auth.tasks': {'queue': 'celery_tasks'},
 	'downloads.tasks': {'queue': 'downloads'},
 	'dubs.tasks': {'queue': 'celery_tasks_long'},
 	'encodes.tasks': {'queue': 'celery_tasks_long'},
@@ -720,7 +721,7 @@ CELERY_BEAT_SCHEDULE = {
 		'schedule': crontab(hour=4, minute=1, day_of_week=0),  # every 24 hours at 4:01am
 	},
 	'revoke_expired_api_keys': {
-		'task': 'core.tasks.revoke_expired_api_keys',
+		'task': 'custom_auth.tasks.revoke_expired_api_keys',
 		'schedule': crontab(hour=0, minute=0),  # daily at 12:00am
 	},
 }

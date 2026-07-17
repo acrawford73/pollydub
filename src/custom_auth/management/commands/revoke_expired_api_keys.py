@@ -37,18 +37,15 @@ class Command(BaseCommand):
 		try:
 			if dry_run:
 				count = expired_users.count()
-				emails = list(expired_users.values_list('email', flat=True))
 				self.stdout.write(self.style.WARNING(
 					f"[dry-run] Would revoke API access for {count} user(s)."
 				))
-				for email in emails:
-					self.stdout.write(f"  - {email}")
 				return
 
 			revoked_count = 0
 			for user in expired_users:
 				user.revoke_api_access()
-				logger.info(f"Revoked expired API access: user={user.email}")
+				logger.info(f"Revoked expired API access: user={user.id}")
 				revoked_count += 1
 
 			self.stdout.write(self.style.SUCCESS(

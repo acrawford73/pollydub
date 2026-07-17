@@ -77,7 +77,7 @@ The expected status output:
 
 May 03 22:22:30 pollydubdev celery[415990]:   . core.tasks.cleanup_task_results
 May 03 22:22:30 pollydubdev celery[415990]:   . core.tasks.clear_sessions
-May 03 22:22:30 pollydubdev celery[415990]:   . core.tasks.revoke_expired_api_keys
+May 03 22:22:30 pollydubdev celery[415990]:   . custom_auth.tasks.revoke_expired_api_keys
 May 03 22:22:30 pollydubdev celery[415990]:   . downloads.tasks.download_task_ytdlp
 May 03 22:22:30 pollydubdev celery[415990]:   . encodes.tasks.calculate_checksum_task
 May 03 22:22:30 pollydubdev celery[415990]:   . encodes.tasks.encode_caption_task
@@ -232,7 +232,7 @@ Celery Beat runs the following scheduled tasks (defined in `CELERY_BEAT_SCHEDULE
 | `core.tasks.cleanup_task_results` | Monday 2:01 AM | Purge `django_celery_results` entries older than 15 days |
 | `dubs.tasks.cleanup_dub_temp_files_task` | Monday 3:01 AM | Remove dub temp files older than `TEMP_CLEANUP_HOURS` |
 | `encodes.tasks.cleanup_encode_temp_files_task` | Monday 4:01 AM | Remove encode temp files older than `TEMP_CLEANUP_HOURS` |
-| `core.tasks.revoke_expired_api_keys` | Daily 12:00 AM | Clear expired API keys from user accounts |
+| `custom_auth.tasks.revoke_expired_api_keys` | Daily 12:00 AM | Clear expired API keys from user accounts |
 
 The revoke task can also be run manually:
 
