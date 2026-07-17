@@ -61,6 +61,8 @@ if PRODUCTION_ENABLED == True:
 	SESSION_COOKIE_DOMAIN = config('SESSION_COOKIE_DOMAIN')
 	SESSION_COOKIE_SAMESITE = config('SESSION_COOKIE_SAMESITE')
 	SESSION_COOKIE_HTTPONLY = True
+	SESSION_SAVE_EVERY_REQUEST = False
+	SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 	## Proxy Use Only
 	SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -681,6 +683,8 @@ CELERY_RESULT_EXPIRES = config("CELERY_RESULT_EXPIRES", default=7200, cast=int) 
 # )
 
 # Route tasks to specific queues
+# Short Queue: celery_tasks
+# Long Queue:  celery_tasks_long
 CELERY_TASK_ROUTES = {
 	'core.tasks': {'queue': 'sessions'},
 	'custom_auth.tasks': {'queue': 'celery_tasks'},
