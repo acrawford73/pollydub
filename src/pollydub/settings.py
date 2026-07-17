@@ -696,16 +696,16 @@ CELERY_TASK_ROUTES = {
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 CELERY_BEAT_SCHEDULE = {
-	# Clear expired login sessions, every Sunday 1:01am
+	# Clear expired login sessions, daily at 1:01am
 	# By default Django sessions have 2 week expiry date.
 	'clear_sessions': {
 		'task': 'core.tasks.clear_sessions',
-		'schedule': crontab(hour=1, minute=1, day_of_week=6),
+		'schedule': crontab(hour=1, minute=1, day_of_week=0),
 	},
 	# Purge django_celery_results entries older than 30 days, every Sunday 2:01am
 	'cleanup_task_results': {
 		'task': 'core.tasks.cleanup_task_results',
-		'schedule': crontab(hour=2, minute=1, day_of_week=0),
+		'schedule': crontab(hour=2, minute=1, day_of_week=6),
 	},
 	# Clean incomplete upload files
 	# 'cleanup_incomplete_uploads_task': {
