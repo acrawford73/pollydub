@@ -19,5 +19,10 @@ class LoggerConfig(models.Model):
 	name = models.CharField(max_length=255, unique=True, help_text="Django application name")
 	level = models.CharField(max_length=20, choices=LogLevel.choices, default=LogLevel.INFO, help_text="Log Level")
 
+	class Meta:
+		ordering = ['name']
+		verbose_name = 'Log Level'
+		verbose_name_plural = 'Log Levels'
+	
 	def __str__(self):
 		return f"{self.name} -> {self.level}"
