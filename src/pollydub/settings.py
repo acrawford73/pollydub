@@ -38,7 +38,7 @@ if PRODUCTION_ENABLED == True:
 	SECURE_SSL_HOST = config('SECURE_SSL_HOST')
 	SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=False, cast=bool)
 	SECURE_REFERRER_POLICY = config('SECURE_REFERRER_POLICY')
-	SECURE_HSTS_SECONDS = int(config('SECURE_HSTS_SECONDS'))  # 31536000
+	SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=31536000, cast=int)  # 31536000
 	SECURE_HSTS_PRELOAD = config('SECURE_HSTS_PRELOAD', default=False, cast=bool)
 	SECURE_HSTS_INCLUDE_SUBDOMAINS = config('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False, cast=bool)
 	SECURE_CROSS_ORIGIN_OPENER_POLICY = config('SECURE_CROSS_ORIGIN_OPENER_POLICY')
@@ -56,7 +56,7 @@ if PRODUCTION_ENABLED == True:
 
 	## Session
 	SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=True, cast=bool)
-	SESSION_COOKIE_AGE = int(config('SESSION_COOKIE_AGE'))
+	SESSION_COOKIE_AGE = config('SESSION_COOKIE_AGE', default=604800, cast=int)  # 7 days
 	SESSION_COOKIE_NAME = config('SESSION_COOKIE_NAME')
 	SESSION_COOKIE_DOMAIN = config('SESSION_COOKIE_DOMAIN')
 	SESSION_COOKIE_SAMESITE = config('SESSION_COOKIE_SAMESITE')
@@ -92,7 +92,7 @@ else:
 
 
 ### USER AUTHENTICATIONS
-SITE_ID = int(config('SITE_ID'))
+SITE_ID = config('SITE_ID', default=1, cast=int)
 AUTH_USER_MODEL = 'custom_auth.User'
 ACCOUNT_ACTIVATION_DAYS = None
 REGISTRATION_OPEN = config('REGISTRATION_OPEN', default=False, cast=bool)
@@ -101,7 +101,7 @@ LOGOUT_REDIRECT_URL = '/'
 AUTHENTICATION_BACKENDS = ('django.contrib.auth.backends.ModelBackend',)
 
 # API Key Expiry (days)
-API_KEY_EXPIRY_DAYS = int(config('API_KEY_EXPIRY_DAYS', default=30))
+API_KEY_EXPIRY_DAYS = config('API_KEY_EXPIRY_DAYS', default=30, cast=int)
 
 
 ### ADMIN HONEYPOT
@@ -213,7 +213,7 @@ DATABASES = {
 		'PASSWORD': config('DB_PASSWORD'),
 		'HOST': config('DB_HOST'),
 		'PORT': config('DB_PORT'),
-		'CONN_MAX_AGE': int(config('DB_CONN_MAX_AGE')),
+		'CONN_MAX_AGE': config('DB_CONN_MAX_AGE', default=600, cast=int),
 		'TIME_ZONE': config('DB_TIME_ZONE'),
 		'OPTIONS': {
 			'sslmode': config('DB_SSLMODE', default='prefer'),
@@ -228,7 +228,7 @@ AUTH_PASSWORD_VALIDATORS = [
 	{'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',},
 	{'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
 		'OPTIONS': {
-			'min_length': int(config('PASSWORD_MIN_LENGTH')),
+			'min_length': config('PASSWORD_MIN_LENGTH', default=10, cast=int),
 		},
 	},
 	{'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',},
@@ -284,9 +284,9 @@ AWS_S3_REGION_NAME = config('DO_SPACES_REGION')
 AWS_S3_OBJECT_PARAMETERS = {'CacheControl': 'max-age=86400'}
 DO_API_TOKEN=config('DO_API_TOKEN')
 AWS_QUERYSTRING_AUTH = True
-AWS_QUERYSTRING_EXPIRE = int(config('DO_QUERYSTRING_EXPIRE', default=1800))
+AWS_QUERYSTRING_EXPIRE = config('DO_QUERYSTRING_EXPIRE', default=1800, cast=int)
 AWS_DEFAULT_ACL = None
-UPLOAD_CLEANUP_HOURS = int(config('UPLOAD_CLEANUP_HOURS', default=24))
+UPLOAD_CLEANUP_HOURS = config('UPLOAD_CLEANUP_HOURS', default=24, cast=int)
 # Cloudflare CDN
 CF_ZONE_ID=config('CF_ZONE_ID')
 CF_API_TOKEN=config('CF_API_TOKEN')
@@ -400,10 +400,10 @@ FILE_UPLOAD_HANDLERS = [
 	'django.core.files.uploadhandler.TemporaryFileUploadHandler',
 ]
 
-DATA_UPLOAD_MAX_MEMORY_SIZE = int(config('UPLOAD_MAX_MEMORY_SIZE', default=2147483648)) 
+DATA_UPLOAD_MAX_MEMORY_SIZE = config('UPLOAD_MAX_MEMORY_SIZE', default=2147483648, cast=int) 
 
 # The maximum number of uploaded media per user
-UPLOAD_COUNT_SYSTEM_MAX = int(config('UPLOAD_COUNT_SYSTEM_MAX', default=10))
+UPLOAD_COUNT_SYSTEM_MAX = config('UPLOAD_COUNT_SYSTEM_MAX', default=10, cast=int)
 
 
 # FFMPEG
@@ -411,11 +411,11 @@ FFMPEG_BIN = config('FFMPEG_BIN')
 FFPROBE_BIN = config('FFPROBE_BIN')
 FFMPEG_THREADS = config('FFMPEG_THREADS')
 # The maximum duration of audio to extract for language detection
-EXTRACT_AUDIO_LIMIT = int(config('EXTRACT_AUDIO_LIMIT', default=300))
+EXTRACT_AUDIO_LIMIT = config('EXTRACT_AUDIO_LIMIT', default=300, cast=int)
 
 # TORCH
-TORCH_NUM_THREADS = int(config('TORCH_NUM_THREADS', default=4))
-TORCH_NUM_INTEROP_THREADS = int(config('TORCH_NUM_INTEROP_THREADS', default=4))
+TORCH_NUM_THREADS = config('TORCH_NUM_THREADS', default=4, cast=int)
+TORCH_NUM_INTEROP_THREADS = config('TORCH_NUM_INTEROP_THREADS', default=4, cast=int)
 TORCH_GRAD_ENABLED = config('TORCH_GRAD_ENABLED', default=False, cast=bool)
 
 # WHISPER
@@ -430,15 +430,15 @@ WHISPER_DEVICE = config('WHISPER_DEVICE', default='cpu')
 # Options: auto, int8, int16, float16, float32, int8_float32
 WHISPER_COMPUTE_TYPE = config('WHISPER_COMPUTE_TYPE', default='int8_float32')
 # Performance
-WHISPER_BATCH_SIZE = int(config('WHISPER_BATCH_SIZE'))
-WHISPER_CPU_THREADS = int(config('WHISPER_CPU_THREADS'))
-WHISPER_NUM_WORKERS = int(config('WHISPER_NUM_WORKERS'))
+WHISPER_BATCH_SIZE = config('WHISPER_BATCH_SIZE', default=16, cast=int)
+WHISPER_CPU_THREADS = config('WHISPER_CPU_THREADS', default=4, cast=int)
+WHISPER_NUM_WORKERS = config('WHISPER_NUM_WORKERS', default=4, cast=int)
 # Max duration (seconds) per SRT line for readability; segments are split at word boundaries
 WHISPER_SEGMENT_MAX_DURATION = float(config('WHISPER_SEGMENT_MAX_DURATION', default=5.0))
 WHISPER_SEGMENT_MIN_DURATION = float(config('WHISPER_SEGMENT_MIN_DURATION', default=1.0))
-WHISPER_SEGMENT_MAX_CHARS = int(config('WHISPER_SEGMENT_MAX_CHARS', default=42))
+WHISPER_SEGMENT_MAX_CHARS = config('WHISPER_SEGMENT_MAX_CHARS', default=42, cast=int)
 # The maximum number of audio segments to process for language detection
-WHISPER_MAX_AUDIO_SEGMENTS = int(config('WHISPER_MAX_AUDIO_SEGMENTS', default=20))
+WHISPER_MAX_AUDIO_SEGMENTS = config('WHISPER_MAX_AUDIO_SEGMENTS', default=20, cast=int)
 WHISPERX_ENABLED = config('WHISPERX_ENABLED', default=False, cast=bool)
 # WhisperX forced-alignment models (wav2vec2 / torchaudio)
 WHISPERX_ALIGN_MODELS_PATH = config('WHISPERX_ALIGN_MODELS_PATH')
@@ -450,7 +450,7 @@ KOKORO_REPO_ID = config('KOKORO_REPO_ID', default='hexgrad/Kokoro-82M')
 KOKORO_MODELS_PATH = Path(config('KOKORO_MODELS_PATH'))
 KOKORO_CONFIG_PATH = KOKORO_MODELS_PATH / config('KOKORO_CONFIG_FILE', default='config.json')
 KOKORO_WEIGHTS_PATH = KOKORO_MODELS_PATH / config('KOKORO_WEIGHTS_FILE', default='kokoro-v1_0.pth')
-KOKORO_SPEED = float(config('KOKORO_SPEED', default=1.0))
+KOKORO_SPEED = config('KOKORO_SPEED', default=0.8, cast=float)
 
 ### OLLAMA
 OLLAMA_MODEL = config('OLLAMA_MODEL', default='dolphin-llama3:8b')
@@ -645,13 +645,13 @@ CELERY_TASK_IGNORE_RESULT = False
 CELERY_RESULT_EXTENDED = True
 CELERY_TASK_MAX_RETRIES = 5
 CELERY_TASK_ACKS_LATE = True
-CELERY_WORKER_MAX_TASKS_PER_CHILD = int(config('CELERY_WORKER_MAX_TASKS_PER_CHILD', default=1))
-CELERY_WORKER_MAX_MEMORY_PER_CHILD = int(config('CELERY_WORKER_MAX_MEMORY_PER_CHILD', default=1024))  # 1GB
+CELERY_WORKER_MAX_TASKS_PER_CHILD = config('CELERY_WORKER_MAX_TASKS_PER_CHILD', default=1, cast=int)
+CELERY_WORKER_MAX_MEMORY_PER_CHILD = config('CELERY_WORKER_MAX_MEMORY_PER_CHILD', default=1024, cast=int)  # 1GB
 
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
-CELERY_WORKER_CONCURRENCY = int(config('CELERY_WORKER_CONCURRENCY', default=4))  # Number of CPU cores to use
-CELERY_WORKER_AUTOSCALE = (int(config('CELERY_WORKER_AUTOSCALE_MAX', default=4)),
-						   int(config('CELERY_WORKER_AUTOSCALE_MIN', default=1)))
+CELERY_WORKER_CONCURRENCY = config('CELERY_WORKER_CONCURRENCY', default=4, cast=int)  # Number of CPU cores to use
+CELERY_WORKER_AUTOSCALE = (config('CELERY_WORKER_AUTOSCALE_MAX', default=4, cast=int),
+						   config('CELERY_WORKER_AUTOSCALE_MIN', default=1, cast=int))
 
 CELERY_ENABLE_UTC = config('CELERY_ENABLE_UTC', default=False, cast=bool)
 CELERY_TIMEZONE = TIME_ZONE
@@ -659,18 +659,18 @@ CELERY_TASK_SOFT_TIME_LIMIT = 2 * 60 * 60  # 7200 seconds, 2 hrs
 CELERY_TASK_TIME_LIMIT = 2 * 60 * 60 + 30  # 7230 seconds, 2 hrs 30 sec, optional hard limit a bit above soft limit
 
 # Broker / transport options for Redis - reduce connection pressure and timeouts
-CELERY_BROKER_POOL_LIMIT = int(config('CELERY_BROKER_POOL_LIMIT', default=10))  # None means unlimited
-CELERY_BROKER_CONNECTION_RETRY = int(config('CELERY_BROKER_CONNECTION_RETRY', default=10))
-CELERY_BROKER_CONNECTION_TIMEOUT = int(config('CELERY_BROKER_CONNECTION_TIMEOUT', default=10))
+CELERY_BROKER_POOL_LIMIT = config('CELERY_BROKER_POOL_LIMIT', default=10, cast=int)  # None means unlimited
+CELERY_BROKER_CONNECTION_RETRY = config('CELERY_BROKER_CONNECTION_RETRY', default=10, cast=int)
+CELERY_BROKER_CONNECTION_TIMEOUT = config('CELERY_BROKER_CONNECTION_TIMEOUT', default=10, cast=int)
 CELERY_BROKER_TRANSPORT_OPTIONS = {
 	# keep results visible long enough for visibility reasons, not used by Redis backend,
 	# but nice place to add common options. For Redis, set 'fanout_prefix' or 'visibility_timeout' if needed.
-	'max_connections': int(config('CELERY_BROKER_TRANSPORT_MAX_CONNECTIONS', default=50)),
-	'visibility_timeout': int(config('CELERY_BROKER_TRANSPORT_VISIBILITY_TIMEOUT', default=60 * 60 * 24)),  # 1 day
+	'max_connections': config('CELERY_BROKER_TRANSPORT_MAX_CONNECTIONS', default=50, cast=int),
+	'visibility_timeout': config('CELERY_BROKER_TRANSPORT_VISIBILITY_TIMEOUT', default=60 * 60 * 24, cast=int),  # 1 day
 }
 # Result backend options (if needed)
 # For Redis you can set result_expires (seconds) so backend doesn't grow forever
-CELERY_RESULT_EXPIRES = int(config("CELERY_RESULT_EXPIRES", default=7200))  # 2 hours
+CELERY_RESULT_EXPIRES = config("CELERY_RESULT_EXPIRES", default=7200, cast=int)  # 2 hours
 
 # CELERY_TASK_QUEUES = (
 # 	Queue('sessions'),
@@ -731,11 +731,11 @@ UPLOADS_TEMP_PATH = config('UPLOADS_TEMP_PATH', default='/var/tmp/uploads/')
 DOWNLOADS_TEMP_PATH = config('DOWNLOADS_TEMP_PATH', default='/var/tmp/downloads/')
 DUBS_TEMP_PATH = config('DUBS_TEMP_PATH', default='/var/tmp/dubs/')
 ENCODES_TEMP_PATH = config('ENCODES_TEMP_PATH', default='/var/tmp/encodes/')
-TEMP_CLEANUP_HOURS = int(config('TEMP_CLEANUP_HOURS', default=24))
+TEMP_CLEANUP_HOURS = config('TEMP_CLEANUP_HOURS', default=24, cast=int)
 
 
 ### DJANGO REST FRAMEWORK
-DRF_PAGING_SIZE = int(config('DRF_PAGING_SIZE'))
+DRF_PAGING_SIZE = config('DRF_PAGING_SIZE', default=100, cast=int)
 
 REST_FRAMEWORK = {
 	'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -744,10 +744,6 @@ REST_FRAMEWORK = {
 	'DEFAULT_PERMISSION_CLASSES': [
 		'rest_framework.permissions.IsAuthenticated',
 		'apis.permissions.IsReadOnly',
-	],
-	'DEFAULT_RENDERER_CLASSES': [
-		'rest_framework.renderers.JSONRenderer', 
-		#'rest_framework.renderers.BrowsableAPIRenderer',
 	],
 	'DEFAULT_THROTTLE_CLASSES': [
 		'apis.throttling.AnonSustainedThrottle',
@@ -771,11 +767,19 @@ REST_FRAMEWORK = {
 	'UNICODE_JSON': True,
 	'COMPACT_JSON': True,
 }
+if PRODUCTION_ENABLED:
+	REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] += [
+		'rest_framework.renderers.JSONRenderer',
+	]
+else:
+	REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] += [
+		'rest_framework.renderers.BrowsableAPIRenderer',
+	]
 
 
 ### LOGGING
-LOG_SIZE_MB = int(config('LOG_SIZE_MB', default=10))
-LOG_FILES = int(config('LOG_FILES', default=10))
+LOG_SIZE_MB = config('LOG_SIZE_MB', default=10, cast=int)
+LOG_FILES = config('LOG_FILES', default=10, cast=int)
 LOGS_DIR = os.path.join(os.path.dirname(BASE_DIR), 'logs')
 os.makedirs(LOGS_DIR, exist_ok=True)
 
