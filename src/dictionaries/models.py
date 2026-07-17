@@ -21,6 +21,7 @@ class Dictionary(models.Model):
 
 	class Meta:
 		ordering = ['phrase']
+		verbose_name_plural = 'Site Dictionary'
 	def __str__(self):
 		return self.phrase
 
@@ -36,6 +37,7 @@ class DictionaryUser(models.Model):
 
 	class Meta:
 		ordering = ['phrase']
+		verbose_name_plural = 'User Dictionary'
 	def __str__(self):
 		return self.phrase
 

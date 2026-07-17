@@ -47,6 +47,7 @@ class Summary(models.Model):
 
 	class Meta:
 		ordering = ['-created_at']
+		verbose_name_plural = 'Summaries'
 		indexes = [
 			Index(fields=['status']),
 			Index(fields=['-created_at']),

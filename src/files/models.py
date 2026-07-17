@@ -91,6 +91,7 @@ class Media(models.Model):
 
 	class Meta:
 		ordering = ['-created']
+		verbose_name_plural = 'Media'
 		indexes = [
 			Index(fields=['status']),
 			Index(fields=['-created']),
@@ -105,6 +106,7 @@ class MediaStatus(models.Model):
 	status = models.CharField(max_length=32, default='', null=False, blank=False, unique=True)
 	class Meta:
 		ordering = ['status']
+		verbose_name_plural = 'Media status'
 	def __str__(self):
 		return self.status
 
