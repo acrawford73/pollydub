@@ -741,6 +741,9 @@ REST_FRAMEWORK = {
 	'DEFAULT_AUTHENTICATION_CLASSES': [
 		'apis.authentication.APIKeyAuthentication',
 	],
+	'DEFAULT_RENDERER_CLASSES': [
+		'rest_framework.renderers.JSONRenderer',
+	],
 	'DEFAULT_PERMISSION_CLASSES': [
 		'rest_framework.permissions.IsAuthenticated',
 		'apis.permissions.IsReadOnly',
@@ -767,12 +770,8 @@ REST_FRAMEWORK = {
 	'UNICODE_JSON': True,
 	'COMPACT_JSON': True,
 }
-if PRODUCTION_ENABLED:
-	REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] += [
-		'rest_framework.renderers.JSONRenderer',
-	]
-else:
-	REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] += [
+if not PRODUCTION_ENABLED:
+	REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = [
 		'rest_framework.renderers.BrowsableAPIRenderer',
 	]
 
