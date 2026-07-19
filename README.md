@@ -43,12 +43,11 @@ Some languages perform better than others. This is due to the language training 
 
 ## Software Integrations
 
-- [Ubuntu Linux](https://www.ubuntu.com)
 - [Debian Linux](https://www.debian.org)
 - [PostgreSQL](https://www.postgresql.com)
 - [Nginx](https://www.nginx.org)
 - [Redis](https://www.redis.io)
-- [Django 5.2.x](https://www.djangoproject.com)
+- [Django 5.2](https://www.djangoproject.com)
 - [Celery](https://docs.celeryq.dev/en/stable/django/first-steps-with-django.html)
 - [Gunicorn](https://gunicorn.org/)
 - [FFmpeg](https://ffmpeg.org/)
@@ -109,15 +108,15 @@ Django (Web)
 
 - 4 Core CPU
 - 8 GB RAM
-- 200 GB Storage
+- 100 GB Storage
 
 Redis (Cache, Queue)
 
 - 2 Core CPU
 - 4 GB RAM
-- 30 GB Storage
+- 50 GB Storage
 
-Celery (Transcription, Translations, FFmpeg)
+Celery (Transcription, Translations, Dubs, Encodes) per host
 
 - 32 Core CPU
 - 32 GB RAM

@@ -1,6 +1,6 @@
 # Encoding
 
-PollyDub supports exporting videos that have subtitles and/or audio dubs added. The subtitling method selected depends on the intended audience.
+PollyDub can export videos with subtitles only, or with voice dubbed audio. The subtitling method selected depends on the intended audience.
 
 ## Videos with Subtitles
 
@@ -14,19 +14,27 @@ Subtitles can be added to video in three ways:
 
 ### HardSub
 
-HardSubs have subtitle text rendered on top of the original video. The subtitle text is permanently 'burned' into the video and it cannot be removed. There is a default font pre-selected for each language. Users can chose a different font if they wish.
+HardSubs have subtitle text rendered with the original video. The subtitle text is permanently 'burned' into the video and cannot be removed. There is a default font pre-selected for each language. Prior to encoding, users may chose a different font if they wish.
 
 ### SoftSub
 
-SoftSubs are inserted into the original video as data on a separate elementary stream. To display these subtitles, the user has to enable them in the video player by selecting the subtitle language to display. For example, in [VLC](https://www.videolan.org/vlc/), go to `Subtitle` > `Sub Track` > `English`.
+SoftSubs are inserted into the original video as data on a separate elementary stream. When playing the video in the video player, the user chooses that subtitle language. For example, in [VLC](https://www.videolan.org/vlc/), go to `Subtitle` > `Sub Track` > `English`.
 
 ### MultiSub
 
-Multisub videos contain multiple SoftSubs. If two or more translations have been made, any combination of subtitles can be added to a MultiSub video. Example: Spanish, French, Italian translations have been made. The user can select any combination of these three languages to be added to the MultiSub video. To display one of the subtitle languages, the user has to enable them in the video player by selecting the subtitle language to display. For example, in VLC, go to `Subtitle` > `Sub Track` > `Italian`.
+Multisub videos contain multiple SoftSub subtitles. If two or more translations have been made, any combination of subtitles can be added to a MultiSub video. Example: Spanish, French, Italian translations have been made. The user may select any combination of these three languages to be added to the MultiSub video. When playing the video in the video player, the user chooses that subtitle language. For example, in VLC, go to `Subtitle` > `Sub Track` > `Italian`.
 
-## Videos with Audio Dubs (Voiceovers)
+## Videos with Voice Dubbed Audio
 
-TBD
+In addition to subtitles, translated voice dubbed audio may be added to videos as well.
+
+There are three dub types available.
+
+1. **Voiceover**: The source audio volume is lowered by 75%. The voice dubbed audio is merged with the attenuated source audio, at full volume. Documentaries often do this; the original language is still slightly heard.
+
+2. **Replace**: The source audio is removed and replaced with the voice dubbed audio.
+
+3. **Track**: The source audio remains as per the original video. The voice dubbed audio is added as an elementary stream. This additional audio track may be selected in the video player.
 
 ## Processing Expectations
 

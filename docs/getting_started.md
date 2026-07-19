@@ -62,7 +62,7 @@ Environment variables for system optimization.
 
 ## Third-Party Services
 
-PollyDub integrates with several third-party open-source projects which are installed and run locally. The following documentation files describe how to setup each of these services.
+PollyDub integrates with several third-party open-source projects which are installed and run locally. These files describe how to setup each of these services.
 
 ### PostgreSQL
 
@@ -113,7 +113,7 @@ PollyDub integrates with several third-party open-source projects which are inst
 - [Transcription](features/transcription.md)
 - [Translation](features/translation.md)
 - [Voice Dubbing](features/dubbing.md)
-- [Subtitle Insertion to Video](encoding.md)
+- [Subtitle Insertion to Video](features/encoding.md)
 - [Word/Phrase Replacements](features/dictionary.md)
 - [Redact Profanity/Text with Filters](features/profanity.md)
 - [Supported Languages](features/languages.md)

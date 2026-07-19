@@ -46,8 +46,7 @@ def create_srt_file(segments, file_path, language, user_id):
 	"""
 	segment_list = list(segments)
 	subtitles = "\r\n\r\n".join([
-		# extra space added for hardsub for background box appearance
-		f"{segment['idx']}\r\n{format_ts(segment['start'])} --> {format_ts(segment['end'])}\r\n {segment['text'] or ''} "
+		f"{segment['idx']}\r\n{format_ts(segment['start'])} --> {format_ts(segment['end'])}\r\n{segment['text'] or ''}"
 		for segment in segment_list
 	])
 	subtitles = apply_profanity_filter_to_text(subtitles, language, user_id)
