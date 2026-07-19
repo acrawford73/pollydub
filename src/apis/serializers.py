@@ -132,7 +132,7 @@ class EncodeSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Encode
 		fields = ['id', 'media', 'encode_file', 
-			'target_language', 'subtitle_type', 'stt_type',
+			'target_language', 'subtitle_type', 'stt_type', 'is_dubbed', 'dub_type',
 			'checksum_sha256', 'created_at', 'updated_at', 'status']
 
 class EncodeSerializerNested(serializers.ModelSerializer):
@@ -140,7 +140,7 @@ class EncodeSerializerNested(serializers.ModelSerializer):
 	target_language = serializers.CharField(source='target_language.language_code', read_only=True)
 	class Meta:
 		model = Encode
-		fields = ['id', 'stt_type', 'subtitle_type', 'target_language', 'status']
+		fields = ['id', 'stt_type', 'subtitle_type', 'is_dubbed', 'dub_type', 'target_language', 'status']
 
 class EncodeSerializerDetail(serializers.ModelSerializer):
 	""" Encode detail from a user's account. """
@@ -148,7 +148,7 @@ class EncodeSerializerDetail(serializers.ModelSerializer):
 	class Meta:
 		model = Encode
 		fields = ['id', 'media', 'encode_file', 'encode_profile', 
-			'target_language', 'subtitle_type', 'stt_type',  
+			'target_language', 'subtitle_type', 'stt_type', 'is_dubbed', 'dub_type',
 			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status', 'last_error']
 
@@ -187,7 +187,7 @@ class DubSerializerDetail(serializers.ModelSerializer):
 	voice = serializers.CharField(source='voice.voice_name_kokoro', read_only=True)
 	class Meta:
 		model = Dub
-		fields = ['id', 'media', 'dub_file_preview', 'target_language', 'voice',
+		fields = ['id', 'media', 'dub_file', 'dub_file_voiceover', 'dub_file_preview', 'target_language', 'voice',
 			'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status', 'last_error']
 
@@ -206,7 +206,7 @@ class MediaSerializerList(serializers.ModelSerializer):
 	original_language = serializers.CharField(source='original_language.language_code', read_only=True)
 	class Meta:
 		model = Media
-		fields = ['id', 'title', 'media_file', 'audio_file', 'media_type',
+		fields = ['id', 'title', 'media_file', 'audio_file', 'audio_file_dub', 'media_type',
 			'original_language', 'checksum_sha256', 'created', 'updated', 'status']
 
 
@@ -219,7 +219,7 @@ class MediaSerializerDetail(serializers.ModelSerializer):
 	original_language = serializers.CharField(source='original_language.language_code', read_only=True)
 	class Meta:
 		model = Media
-		fields = ['id', 'title', 'description', 'media_file', 'audio_file', 'media_type',
+		fields = ['id', 'title', 'description', 'media_file', 'audio_file', 'audio_file_dub', 'media_type',
 			'original_language', 'metadata', 'checksum_sha256', 'created', 'updated', 'status', 
 			'transcriptions', 'translations', 'encodes', 'dubs']
 
