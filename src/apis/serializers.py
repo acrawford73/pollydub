@@ -132,7 +132,7 @@ class EncodeSerializerList(serializers.ModelSerializer):
 	class Meta:
 		model = Encode
 		fields = ['id', 'media', 'encode_file', 
-			'target_language', 'subtitle_type', 'stt_type', 'is_dubbed', 'dub_type',
+			'target_language', 'subtitle_type', 'stt_type', 'dub_type',
 			'checksum_sha256', 'created_at', 'updated_at', 'status']
 
 class EncodeSerializerNested(serializers.ModelSerializer):
@@ -140,7 +140,7 @@ class EncodeSerializerNested(serializers.ModelSerializer):
 	target_language = serializers.CharField(source='target_language.language_code', read_only=True)
 	class Meta:
 		model = Encode
-		fields = ['id', 'stt_type', 'subtitle_type', 'is_dubbed', 'dub_type', 'target_language', 'status']
+		fields = ['id', 'stt_type', 'subtitle_type', 'dub_type', 'target_language', 'status']
 
 class EncodeSerializerDetail(serializers.ModelSerializer):
 	""" Encode detail from a user's account. """
@@ -148,7 +148,7 @@ class EncodeSerializerDetail(serializers.ModelSerializer):
 	class Meta:
 		model = Encode
 		fields = ['id', 'media', 'encode_file', 'encode_profile', 
-			'target_language', 'subtitle_type', 'stt_type', 'is_dubbed', 'dub_type',
+			'target_language', 'subtitle_type', 'stt_type', 'dub_type',
 			'metadata', 'checksum_sha256', 'started_at', 'finished_at', 
 			'runtime', 'created_at', 'updated_at', 'status', 'last_error']
 
