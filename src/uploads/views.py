@@ -612,7 +612,7 @@ class ChunkedUploadCompleteView(LoginRequiredMixin, NotSuspendedMixin, View):
 			from files.tasks import extract_audio_task
 			from transcriptions.tasks import transcribe_captions_task
 
-			chain(extract_audio_task.s(media_id, user_id), transcribe_captions_task.si(media_id, user_id)).delay()
+			chain(extract_audio_task.s(media_id, user_id), transcribe_captions_task.si(media_id, user_id)).apply_async()
 
 			# Just extract audio, user decides transcribe or translate in the UI.
 			# Useful when testing translations

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Encode, EncodeProfile
+from .models import Encode, EncodeProfile, EncodeMultiSubLanguage
 
 
 @admin.register(Encode)
@@ -22,3 +22,13 @@ class EncodeProfileAdmin(admin.ModelAdmin):
 	readonly_fields = ['id', 'extension']
 	class Meta:
 		model = EncodeProfile
+
+
+@admin.register(EncodeMultiSubLanguage)
+class EncodeMultiSubLanguageAdmin(admin.ModelAdmin):
+	list_display = ['encode__media__title', 'target_language']
+	search_fields = ['encode__media__title']
+	list_filter = ['target_language']
+	readonly_fields = ['id', 'encode', 'target_language']
+	class Meta:
+		model = EncodeMultiSubLanguage

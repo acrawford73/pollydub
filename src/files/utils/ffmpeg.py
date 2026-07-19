@@ -77,6 +77,7 @@ def ffprobe_duration(media_file: Path, media_id: str) -> float:
 		raise RuntimeError(error_msg) from e
 
 
+# deprecated
 def extract_audio_segment(src_path, out_path, duration):
 	logger.debug(f"Extracting audio segment: from path={src_path}, to path={out_path}, duration={duration}")
 	cmd = [
@@ -136,8 +137,11 @@ def find_audio_snr(src_path, media_id, user_id):
 # - Do not over filter
 
 def extract_audio_whisper(src_path, out_path, media_id, user_id): #, audio_snr):
-	# Whisper's ideal audio format
-	# WAV, PCM 16 bit, 16 kHz, Mono
+	"""
+	Export audio from media file as Whisper's ideal audio format
+	WAV, PCM 16 bit, 16 kHz, Mono
+	Returns: out_path
+	"""
 	cmd = [
 		settings.FFMPEG_BIN, "-y",
 		"-i", src_path,
@@ -158,6 +162,33 @@ def extract_audio_whisper(src_path, out_path, media_id, user_id): #, audio_snr):
 		return out_path
 	except RuntimeError as e:
 		error_msg = f"Failed to extract original audio for Whisper: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
+
+
+def extract_audio_dub(src_path, out_path, media_id, user_id):
+	"""
+	Extract audio from media video file as PCM24 format
+	Only called when encoding with dubs as voiceover type
+	WAV, PCM 24 bit
+	Returns: out_path
+	"""
+	cmd = [
+		settings.FFMPEG_BIN, "-y",
+		"-i", src_path,
+		"-vn",  # this is to remove video stream, ignored if audio only
+		# "-ac", "1", # Mono
+		"-c:a", "pcm_s24le",
+		"-threads", str(settings.FFMPEG_THREADS),
+		out_path,
+	]
+
+	try:
+		run_cmd(cmd)
+		logger.info(f"Successfully extracted original audio for Dubs: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
+		return out_path
+	except RuntimeError as e:
+		error_msg = f"Failed to extract original audio for Dubs: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 

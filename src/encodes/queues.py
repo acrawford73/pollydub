@@ -135,9 +135,8 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 
 	# Make sure the user selected at least two languages for a MultiSub encode
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
-		multisub_min_message = 'Please select at least two languages or more for a MultiSub.'
 		if len(request.POST.getlist('language')) < 2:
-			messages.error(request, multisub_min_message)
+			messages.error(request, 'Please select at least two languages or more for a MultiSub.')
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 	form = EncodeSelectTranslationDubForm(request.POST, media=media)
@@ -157,7 +156,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
 		# TODO: Add support for MultiSub with dubbed audio
-		messages.warning(request, 'MultiSub is not supported with dubbed audio (yet).')
+		messages.warning(request, 'Sorry, MultiSub is not supported with dubbed audio yet.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
 
 		# # Compile language IDs and Dub IDs
@@ -177,9 +176,21 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 				messages.error(request, DUB_MISSING_MESSAGE)
 				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
-			chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
+			# chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
+			if dub_type == Dub.DubType.VOICEOVER:
+				chain(
+					prep_dub_audio_voiceover_task.s(media.id, media.owner.id, dub.id, dub_type, subtitle_type, [lang.id]), 
+					encode_caption_dub_task.s(media.id, media.owner.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), 
+					calculate_checksum_task.s(),
+				).apply_async()
+			else:
+				chain(
+					prep_dub_audio_task.s(media.id, media.owner.id, dub.id, dub_type, subtitle_type, [lang.id]), 
+					encode_caption_dub_task.s(media.id, media.owner.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), 
+					calculate_checksum_task.s(),
+				).apply_async()
 			
-			logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
+			logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={media.owner.id}")
 			queued += 1
 
 		language_names = ', '.join(str(lang) for lang in languages)

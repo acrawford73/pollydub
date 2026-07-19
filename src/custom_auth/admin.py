@@ -72,27 +72,46 @@ class CustomUserAdmin(UserAdmin):
 	# 	return "Yes" if obj.suspension else "No"
 	# suspension.short_description = "Suspended"
 
+	def changelist_view(self, request, extra_context=None):
+		response = super().changelist_view(request, extra_context=extra_context)
+		try:
+			cl = response.context_data['cl']
+		except (AttributeError, KeyError):
+			return response
+
+		sessions_by_user = {}
+		for session in Session.objects.filter(expire_date__gte=now()).only('session_key', 'session_data'):
+			user_id = session.get_decoded().get('_auth_user_id')
+			if user_id:
+				sessions_by_user.setdefault(str(user_id), []).append(session.session_key)
+
+		for user in cl.result_list:
+			user_keys = sessions_by_user.get(str(user.id), [])
+			user._active_session_keys = user_keys
+			user._active_session_count = len(user_keys)
+
+		return response
+
 	def active_sessions_count(self, obj):
-		sessions = Session.objects.filter(expire_date__gte=now())  # Only get valid sessions
-		session_count = 0
-		for session in sessions:
-			data = session.get_decoded()
-			user_id = data.get('_auth_user_id')
-			if user_id and str(user_id) == str(obj.id):
-				session_count+=1
-		return str(session_count)
+		count = getattr(obj, '_active_session_count', None)
+		if count is not None:
+			return str(count)
+		return str(len(self.get_user_active_session_keys(obj)))
 
 	def active_sessions(self, obj):
-		sessions = Session.objects.filter(expire_date__gte=now())  # Only get valid sessions
-		active_sessions = []
+		keys = getattr(obj, '_active_session_keys', None)
+		if keys is not None:
+			return ", ".join(keys) if keys else "No active sessions"
+		user_keys = self.get_user_active_session_keys(obj)
+		return ", ".join(user_keys) if user_keys else "No active sessions"
 
-		for session in sessions:
-			data = session.get_decoded()
-			user_id = data.get('_auth_user_id')
-
-			# Check if the session belongs to the user
-			if user_id and str(user_id) == str(obj.id):  
-				active_sessions.append(session.session_key)
+	def get_user_active_session_keys(self, obj):
+		keys = []
+		for session in Session.objects.filter(expire_date__gte=now()).only('session_key', 'session_data'):
+			user_id = session.get_decoded().get('_auth_user_id')
+			if user_id and str(user_id) == str(obj.id):
+				keys.append(session.session_key)
+		return keys
 
 	# def active_sessions(self, obj):
 	# 	"""Retrieve active session keys from Redis for the user."""

@@ -453,6 +453,7 @@ KOKORO_MODELS_PATH = Path(config('KOKORO_MODELS_PATH'))
 KOKORO_CONFIG_PATH = KOKORO_MODELS_PATH / config('KOKORO_CONFIG_FILE', default='config.json')
 KOKORO_WEIGHTS_PATH = KOKORO_MODELS_PATH / config('KOKORO_WEIGHTS_FILE', default='kokoro-v1_0.pth')
 KOKORO_SPEED = config('KOKORO_SPEED', default=0.8, cast=float)
+KOKORO_SAMPLE_RATE = config('KOKORO_SAMPLE_RATE', default=24000, cast=int)
 
 ### OLLAMA
 OLLAMA_MODEL = config('OLLAMA_MODEL', default='dolphin-llama3:8b')

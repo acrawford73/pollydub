@@ -28,12 +28,12 @@ django-crispy-forms==2.6
 django-debug-toolbar==6.1.0
 django-filter==25.2
 django-ipware==7.0.1
-django-redis==6.0.0
+django-redis==7.0.0
 django-registration==5.2.1
 django-storages==1.14.6
 django-timezone-field==7.1
 django_celery_results==2.6.0
-djangorestframework==3.16.1
+djangorestframework==3.17.1
 drf-yasg==1.21.11
 ffmpeg-python==0.2.0
 filelock==3.20.3

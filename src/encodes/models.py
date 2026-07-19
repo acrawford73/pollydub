@@ -127,7 +127,7 @@ class Encode(models.Model):
 
 
 class EncodeMultiSubLanguage(models.Model):
-	""" Many to Many model for storing MultiSub languages for encoded videos. """
+	""" Many to Many model for storing selected languages for MultiSub encoded videos. """
 	encode = models.ForeignKey(Encode, on_delete=models.CASCADE, related_name='encode_multisub_languages')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_multisub_target_languages')
 

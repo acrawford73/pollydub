@@ -53,6 +53,7 @@ KOKORO_MODELS_PATH = settings.KOKORO_MODELS_PATH
 KOKORO_CONFIG_PATH = settings.KOKORO_CONFIG_PATH
 KOKORO_WEIGHTS_PATH = settings.KOKORO_WEIGHTS_PATH
 KOKORO_SPEED = settings.KOKORO_SPEED
+KOKORO_SAMPLE_RATE = settings.KOKORO_SAMPLE_RATE
 KOKORO_LANG_CODES = {
 	'en': 'a',
 	'es': 'e',
@@ -183,7 +184,7 @@ def create_dub(media_id, user_id, target_language_id, target_language_code, voic
 	# Some sentences may be too long and need to be split into multiple sentences. 
 	# This means more than one audio file may be created for a "sentence".
 	pipeline = KPipeline(lang_code=lang_code, repo_id=KOKORO_REPO_ID, model=get_kokoro_model(), device='cpu')
-	kokoro_sample_rate = 24000
+	kokoro_sample_rate = KOKORO_SAMPLE_RATE
 	voice_tensor = torch.load(voice_path, weights_only=True)
 
 	# Start at index 1 sentence 1 so the logs are consistent with the starting point.

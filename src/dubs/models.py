@@ -79,10 +79,10 @@ class Dub(models.Model):
 	owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dub_owners')
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
-	dub_file = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='Dubbed audio file based on dub type (voiceover, replace, track) for video encode. WAV format.')
-	dub_file_preview = models.FileField(upload_to=dub_path, storage=storages['media'], max_length=255, null=True, blank=True, help_text='Preview of dubbed audio. MP3 format.')
 	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, related_name='dub_voices')
-	dub_type = models.CharField(max_length=32, choices=DubType.choices, default=DubType.VOICEOVER, null=True, blank=True)
+	dub_file = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='Dubbed audio file for replace and track dub types. WAV format.')
+	dub_file_voiceover = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='Dubbed audio file for voiceover dub type. WAV format.')
+	dub_file_preview = models.FileField(upload_to=dub_path, storage=storages['media'], max_length=255, null=True, blank=True, help_text='Preview of dubbed audio. MP3 format.')
 
 	audio_codec = models.CharField(max_length=16, choices=AudioCodec.choices, default=AudioCodec.AAC, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)
@@ -106,7 +106,7 @@ class Dub(models.Model):
 			models.UniqueConstraint(fields=['media', 'target_language', 'voice'], name='unique_media_target_language_voice_dub')
 		]
 		indexes = [
-			Index(fields=['media', 'dub_file', 'dub_file_preview']),
+			Index(fields=['media', 'dub_file', 'dub_file_voiceover', 'dub_file_preview']),
 			Index(fields=['status']),
 			Index(fields=['-created_at']),
 			GinIndex(fields=['metadata']),

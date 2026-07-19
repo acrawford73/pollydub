@@ -24,7 +24,7 @@ from translations.models import Translation, TranslationSegment
 from dictionaries.utils import apply_profanity_filter_to_text
 from dubs.utils import ffmpeg as dubs_ffmpeg
 from encodes.utils import ffmpeg as encodes_ffmpeg
-from files.utils.ffmpeg import run_cmd
+from files.utils.ffmpeg import run_cmd, extract_audio_dub
 from files.utils.storage import resolve_media_source_path, sha256_file_field
 from languages.utils import get_font_settings_for_user
 from transcriptions.utils.srt_tools import format_ts
@@ -76,8 +76,8 @@ def verify_dub_audio_files(media_id, user_id, dub_id, playlist):
 		if not audio_file.exists():
 			logger.error(f"Dub audio file missing: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
 			return False
-		logger.debug(f"Dub source audio file found: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
-	logger.info(f"Dub source audio files verified successfully: {len(playlist)} files, dub={dub_id}, media={media_id}, user={user_id}")
+		logger.debug(f"Dub source audio WAV file found: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.info(f"Dub source audio WAV files verified successfully: {len(playlist)} files, dub={dub_id}, media={media_id}, user={user_id}")
 	return True
 
 
@@ -295,7 +295,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		else:
 			logger.debug(f"Updated existing Encode record: encode={encode.id}, task=encode_caption_task, language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, media={media_id}, user={user_id}")
 
-		# Save the MultiSub languages to M2M tablefor the encode
+		# Save the MultiSub languages to M2M table for the encode
 		if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids:
 			EncodeMultiSubLanguage.objects.filter(encode=encode).delete()
 			EncodeMultiSubLanguage.objects.bulk_create([
@@ -369,40 +369,52 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 	Each dub uses a unique language and voice.
 	Returns the new Encode record id.
 	"""
-	media = None
-	dub = None
-	encode = None
+	## Inital checks already done  in the view
+	# media = None
+	# encode = None
+	# dub = None
 
-	# Check that the media exists first
-	try:
-		media = Media.objects.get(pk=media_id)
-		media_id = media.id
-		user_id = media.owner.id
-		media_orientation = media.metadata.get('orientation')
-	except Media.DoesNotExist:
-		error_msg = f"Media not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
+	# ## Initial checks: Media record, Dub record
+	# # Check that the media exists first
+	# try:
+	# 	media = Media.objects.get(pk=media_id)
+	# 	media_id = media.id
+	# 	user_id = media.owner.id
+	# 	media_orientation = media.metadata.get('orientation')
+	# except Media.DoesNotExist:
+	# 	error_msg = f"Media not found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+	# 	logger.error(error_msg)
+	# 	raise RuntimeError(error_msg)
 
-	# Ignore if already running an encode on this media
-	# TODO: review this status logic
-	encode = Encode.objects.filter(media=media_id, owner=user_id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
-	if encode is not None:
-		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
-			logger.warning(f"Encode already in progress or complete, skipping request: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
-			return None
+	# # Check that the Dub record exists
+	# try:
+	# 	dub = Dub.objects.get(media=media_id, owner=user_id, pk=dub_id)
+	# 	logger.debug(f"Dub record found: dub={dub.id}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
+	# except Dub.DoesNotExist:
+	# 	error_msg = f"Dub not found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}"
+	# 	logger.error(error_msg)
+	# 	raise RuntimeError(error_msg)
 
-	# Check that the Dub record exists
-	try:
-		dub = Dub.objects.get(media=media_id, owner=user_id, pk=dub_id)
-		logger.debug(f"Dub record found: dub={dub.id}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
-	except Dub.DoesNotExist:
-		error_msg = f"Dub not found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
+	# Checks cleared, we're starting the encode task now
+	logger.info(f"Starting dubbed encode task: subtitle_type={subtitle_type}, stt_type={stt_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
 
+	### Prepare audio files first, then encode based on SubtitleType
+	# Skip if dub files are already prepared for the encode
+	if dub_type == Dub.DubType.VOICEOVER:
+		dub_audio_path = dubs_ffmpeg.dub_audio_voiceover()
+	else:
+		dub_audio_path = dubs_ffmpeg.dub_audio()
+
+	# These encoded files will be the source media for adding subtitles
+	if subtitle_type == Encode.SubtitleType.HARDSUB:
+		encode_dubbed_path = encodes_ffmpeg.encode_hardsub_dub(media_id, user_id, dub_id, dub_audio_path, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
+	elif subtitle_type == Encode.SubtitleType.SOFTSUB:
+		encode_dubbed_path = encodes_ffmpeg.encode_softsub_dub(media_id, user_id, dub_id, dub_audio_path, src_media_path, temp_srt_path, str(encode_path), language_code)
+	else:
+		encode_dubbed_paths = encodes_ffmpeg.encode_multisub_dub(media_id, user_id, dub_id, dub_audio_path, src_media_path, temp_srt_path, str(encode_path), subtitle_inputs)
+
+	# Get the DubPlaylist record for the Dub
 	if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
-		# Get the DubPlaylist record
 		try:
 			dub_playlist = DubPlaylist.objects.filter(dub=dub_id).order_by('idx')
 			logger.debug(f"Dub playlist found: task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
@@ -434,8 +446,6 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
 
-	logger.info(f"Starting dubbed encode task: subtitle_type={subtitle_type}, stt_type={stt_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-
 	try:
 		translation_filter = {'media': media, 'status': Translation.Status.COMPLETE}
 		if target_language_id:
@@ -450,7 +460,7 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Save encoded video in user's video folder
+	# Encoded video destination path
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
 
@@ -548,9 +558,9 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 			media=media,
 			target_language=language,
 			stt_type=stt_type,
+			subtitle_type=subtitle_type,
 			dubbed=True,
 			dub_type=dub_type,
-			subtitle_type=subtitle_type,
 			defaults={
 				'owner': media.owner,
 				'started_at': started_at,
@@ -563,6 +573,15 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 			logger.debug(f"Created new Encode record: {log_msg}")
 		else:
 			logger.debug(f"Updated existing Encode record: {log_msg}")
+
+		# Save the MultiSub languages to M2M table for the encode
+		if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids:
+			EncodeMultiSubLanguage.objects.filter(encode=encode).delete()
+			EncodeMultiSubLanguage.objects.bulk_create([
+				EncodeMultiSubLanguage(encode=encode, target_language_id=lang_id)
+				for lang_id in target_language_ids
+			])
+			logger.debug(f"Saved MultiSub languages: encode={encode.id}, task=encode_caption_dub_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}")
 
 		try:
 			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4
@@ -619,6 +638,84 @@ def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
 		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure: error processing encoding results")
 		raise RuntimeError(f"Error processing encoding results: language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_id):
+	"""
+	Prep the dub audio for voiceover.
+	Returns: dub_audio_path
+	"""
+	media = None
+	audio_file_dub_path = None
+	dub_audio_path = None
+
+	# Does this file exist already? If so, return the path
+	try:
+		media = Media.objects.get(pk=media_id)
+	except Media.DoesNotExist:
+		error_msg = f"Media not found: task=prep_dub_audio_voiceover_task, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+	
+	# Check that the Dub record exists
+	try:
+		dub = Dub.objects.get(pk=dub_id)
+	except Dub.DoesNotExist:
+		error_msg = f"Dub not found: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	# Does the source media media.audio_file_dub exist already?
+	if media.audio_file_dub and media.audio_file_dub.exists():
+		audio_file_dub_path = media.audio_file_dub.path
+		logger.debug(f"Source media audio_file_dub exists already: path={audio_file_dub_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+	else:
+		local_audio_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'audio'
+		local_audio_path.mkdir(parents=True, exist_ok=True)
+		audio_file_dub_path = local_audio_path / f'{media_id}_dub.wav'
+		try:
+			dub_audio_path = extract_audio_dub(audio_file_dub_path, audio_file_dub_path, media_id, user_id)
+			logger.info(f"Successfully extracted audio for Dubs: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+		except Exception as e:
+			error_msg = f"Error extracting audio for Dubs: task=prep_dub_audio_voiceover_task, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error_msg)
+			raise RuntimeError(error_msg) from e
+		
+		# Save the audio_file_dub path to the media record
+		media.audio_file_dub = audio_file_dub_path
+		media.save(update_fields=['audio_file_dub'])
+		logger.debug(f"Media audio_file_dub updated: path={audio_file_dub_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+
+	# Combine the dub audio with the source media audio
+	try:
+		dub_audio_path = dubs_ffmpeg.combine_dub_audio_voiceover(audio_file_dub_path, media.audio_file.path)
+		logger.info(f"Successfully combined dub audio with source media audio: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+	except Exception as e:
+		error_msg = f"Error combining dub audio with source media audio: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+		logger.exception(error_msg)
+		raise RuntimeError(error_msg) from e
+
+	# Save the dub audio path to the media record
+	dub.dub_file_voiceover = dub_audio_path
+	dub.save(update_fields=['dub_file_voiceover'])
+	logger.debug(f"Dub dub_file_voiceover updated: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.info(f"Successfully prepped dubbed audio for voiceover: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+	return dub_audio_path
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def prep_dub_audio_task(self, media_id, user_id, dub_id):
+	"""
+	Prep the dub audio for replace or track.
+	Returns: dub_audio_path
+	"""
+	dub_audio_path = None
+	# Does this file exist already? If so, return the path
+	# If not, create it
+
+
+	return dub_audio_path
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})

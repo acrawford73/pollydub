@@ -10,7 +10,9 @@ Install the Redis package for Ubuntu / Debian.
 sudo apt install redis-server
 ```
 
-A `redis.service` files will be created for Systemd. 
+A `redis.service` file will be created for Systemd. 
+
+**NOTE:** Notice the Redis version that was installed. It may install Redis version 7 or 8. The Pip packages `redis` and `django-redis` must be the same major version.
 
 After installation, a kernel parameter must be added to `/etc/sysctl.conf`. (Recommended by Redis)
 

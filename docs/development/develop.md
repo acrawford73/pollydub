@@ -1,8 +1,8 @@
 # Project Development
 
-Django Python files follow this basic file structure.
+Django Python files follow these basic rules.
 
-## Imports
+## Import Order
 
 - Python only packages
 - Django specific packages
@@ -23,4 +23,10 @@ Django Python files follow this basic file structure.
 
 ## Naming
 
-- No underscore character at beginning of functions
+- No underscore character at the beginning of functions or class names
+- All task function names must end with '_task'
+
+## Helper Functions
+
+- Only use if called from multiple places
+- Avoid unless necessary
