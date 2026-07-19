@@ -11,10 +11,11 @@
     {% if request.user.is_authenticated %}
 
     <h3 class="mt-5">Profile</h3>
-    <p>&nbsp;</p>
 
     {% if user.suspension %}
       {% include "custom_auth/user_suspension.html" %}
+    {% else %}
+      <p>&nbsp;</p>
     {% endif %}
 
     {% row %}
