@@ -1,7 +1,7 @@
 # /etc/logrotate.d/gunicorn
 
 /var/log/gunicorn/*.log {
-	daily
+	weekly
 	missingok
 	rotate 14
 	compress

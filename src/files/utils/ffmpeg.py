@@ -169,14 +169,14 @@ def extract_audio_whisper(src_path, out_path, media_id, user_id): #, audio_snr):
 def extract_audio_dub(src_path, out_path, media_id, user_id):
 	"""
 	Extract audio from media video file as PCM24 format
-	Only called when encoding with dubs as voiceover type
-	WAV, PCM 24 bit
+	Only called when encoding with dubs as 'VOICEOVER' type
+	WAV, PCM 24-bit
 	Returns: out_path
 	"""
 	cmd = [
 		settings.FFMPEG_BIN, "-y",
 		"-i", src_path,
-		"-vn",  # this is to remove video stream, ignored if audio only
+		"-vn",
 		# "-ac", "1", # Mono
 		"-c:a", "pcm_s24le",
 		"-threads", str(settings.FFMPEG_THREADS),

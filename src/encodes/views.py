@@ -7,7 +7,6 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest, Http404, HttpResponseRedirect
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views import View
 from django.views.generic import TemplateView, CreateView, ListView, DetailView, UpdateView, DeleteView, FormView
@@ -142,13 +141,31 @@ class EncodeQueueTranslationMultiSubDubView(OwnerView):
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
-@login_required
-def EncodeDownloadView(request, pk):
+class EncodeDownloadView(LoginRequiredMixin, View):
 	"""Redirect to a presigned URL that forces the browser to download the encode file."""
-	encode = get_object_or_404(Encode, pk=pk, owner=request.user)
-	if not encode.encode_file or not encode.encode_file.name:
-		raise Http404
-	return HttpResponseRedirect(attachment_download_url(encode.encode_file))
+	def get(self, request, *args, **kwargs):
+		encode = get_object_or_404(Encode, pk=kwargs['pk'], owner=request.user)
+		if not encode.encode_file or not encode.encode_file.name:
+			raise Http404
+		return HttpResponseRedirect(attachment_download_url(encode.encode_file))
+
+
+class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
+	""" Return encode status as JSON. """
+	def get(self, request, *args, **kwargs):
+		encode = get_object_or_404(Encode, pk=kwargs['pk'], owner=request.user)
+		encode_id = str(encode.id)
+
+		encode_cache = caches['celery_tasks_long']
+		cache_key = f"encode_status:{encode_id}:{request.user.id}"
+		encode_status = encode_cache.get(cache_key)
+
+		if not encode_status:
+			logger.warning(f"EncodeTaskStatusJSONView, status not available: encode={encode_id}, user={request.user.id}")
+			return HttpResponseBadRequest('Status not available')
+
+		logger.debug(f"EncodeTaskStatusJSONView, status retrieved from cache: status={encode_status['status']}, encode={encode_id}, user={request.user.id}")
+		return JsonResponse({'status': encode_status['status'], 'progress': encode_status['progress']})
 
 
 ###
@@ -202,22 +219,3 @@ class EncodeDeleteView(OwnerDeleteView):
 		context = super().get_context_data(**kwargs)
 		context['page_title'] = 'Encode Delete'
 		return context
-
-
-class EncodeTaskStatusJSONView(LoginRequiredMixin, View):
-	""" Return encode status as JSON. """
-	def get(self, request, *args, **kwargs):
-		encode = get_object_or_404(Encode, pk=kwargs['pk'], owner=request.user)
-		encode_id = str(encode.id)
-
-		encode_cache = caches['celery_tasks_long']
-		cache_key = f"encode_status:{encode_id}:{request.user.id}"
-		encode_status = encode_cache.get(cache_key)
-
-		if not encode_status:
-			logger.warning(f"EncodeTaskStatusJSONView, status not available: encode={encode_id}, user={request.user.id}")
-			return HttpResponseBadRequest('Status not available')
-
-		logger.debug(f"EncodeTaskStatusJSONView, status retrieved from cache: status={encode_status['status']}, encode={encode_id}, user={request.user.id}")
-		return JsonResponse({'status': encode_status['status'], 'progress': encode_status['progress']})
-

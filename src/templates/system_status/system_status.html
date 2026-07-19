@@ -19,7 +19,11 @@
       <thead>
         <tr class="table-primary">
           <th>Title</th>
-          <th>Status</th>
+          <th>Media</th>
+          <th>Transcription</th>
+          <th>Translation</th>
+          <th>Dubbing</th>
+          <th>Encoding</th>
         </tr>
       </thead>
       <tbody>
@@ -27,6 +31,26 @@
         <tr>
           <td><a href="{% url 'media-detail' media.id %}">{{ media.title }}</a></td>
           <td>{{ media.status }}</td>
+          <td>
+            {% for t in media.captions.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.translations.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.dubs.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.encodes.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
         </tr>
         {% endfor %}
       </tbody>
@@ -43,7 +67,11 @@
       <thead>
         <tr class="table-primary">
           <th>Title</th>
-          <th>Status</th>
+          <th>Media</th>
+          <th>Transcription</th>
+          <th>Translation</th>
+          <th>Dubbing</th>
+          <th>Encoding</th>
         </tr>
       </thead>
       <tbody>
@@ -51,12 +79,56 @@
         <tr>
           <td><a href="{% url 'media-detail' media.id %}">{{ media.title }}</a></td>
           <td>{{ media.status }}</td>
+          <td>
+            {% for t in media.captions.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.translations.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.dubs.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.encodes.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
     {% else %}
     <p>No audio files are processing.</p>
+    {% endif %}
+
+    <br />
+    <h4>Ollama Summaries</h4>
+    {% if summary_count > 0 %}
+    <p>There {% if summary_count == 1 %}is{% else %}are{% endif %} <strong>{{ summary_count }}</strong> summar{% if summary_count == 1 %}y{% else %}ies{% endif %} currently being generated.</p>
+    <table class="table table-striped table-hover table-md">
+      <thead>
+        <tr class="table-primary">
+          <th>Media</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for summary in active_summaries %}
+        <tr>
+          <td><a href="{% url 'media-detail' summary.transcription.media.id %}">{{ summary.transcription.media.title }}</a></td>
+          <td>{{ summary.status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>No Ollama summaries are being generated.</p>
     {% endif %}
 
   <!-- container end -->

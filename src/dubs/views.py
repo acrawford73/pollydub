@@ -5,7 +5,6 @@ from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest, Http404, HttpResponseRedirect
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views import View
 from django.views.generic import DeleteView, FormView
@@ -71,6 +70,15 @@ class DubQueueView(OwnerFormView):
 		return redirect(reverse('media-detail', kwargs={'pk': self.media.pk}) + '#nav-dubs')
 
 
+class DubDownloadPreviewView(LoginRequiredMixin, View):
+	"""Redirect to a presigned URL that forces the browser to download the dub preview MP3."""
+	def get(self, request, *args, **kwargs):
+		dub = get_object_or_404(Dub, pk=kwargs['pk'], owner=request.user)
+		if not dub.dub_file_preview or not dub.dub_file_preview.name:
+			raise Http404
+		return HttpResponseRedirect(attachment_download_url(dub.dub_file_preview))
+
+
 class DubTaskStatusJSONView(LoginRequiredMixin, View):
 	""" Return dub status as JSON. """
 	def get(self, request, *args, **kwargs):
@@ -87,16 +95,6 @@ class DubTaskStatusJSONView(LoginRequiredMixin, View):
 
 		logger.debug(f"DubTaskStatusJSONView, status retrieved from cache: status={dub_status['status']}, dub={dub_id}, user={request.user.id}")
 		return JsonResponse({'status': dub_status['status'], 'progress': dub_status['progress']})
-
-
-@login_required
-def DubDownloadPreviewView(request, pk):
-	"""Redirect to a presigned URL that forces the browser to download the dub preview MP3."""
-	dub = get_object_or_404(Dub, pk=pk, owner=request.user)
-	if not dub.dub_file_preview or not dub.dub_file_preview.name:
-		raise Http404
-	return HttpResponseRedirect(attachment_download_url(dub.dub_file_preview))
-
 
 
 # class DubDetailView(OwnerDetailView):
