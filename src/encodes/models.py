@@ -132,6 +132,8 @@ class EncodeMultiSubLanguage(models.Model):
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='encode_multisub_target_languages')
 
 	class Meta:
+		ordering = ['target_language']
+		verbose_name_plural = 'Encode MultiSub Languages'
 		constraints = [
 			models.UniqueConstraint(fields=['encode', 'target_language'], name='unique_encode_target_language')
 		]

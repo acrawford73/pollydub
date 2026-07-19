@@ -17,6 +17,7 @@ RuntimeDirectoryMode=0755
 WorkingDirectory=/home/django/pollydub/src
 
 Environment="PATH=/home/django/pollydub/bin"
+EnvironmentFile=/etc/pollydub/secrets.pro.env
 
 ExecStart=/home/django/pollydub/bin/gunicorn \
     --name=pollydub \

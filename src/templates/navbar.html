@@ -40,6 +40,7 @@
               </a>
             </li>
 
+            {% if not request.user.suspension %}
             <li class="nav-item">
               <a href="{% url 'search' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'search' or request.resolver_match.url_name == 'search-results' %}active text-white{% else %}text-white-50{% endif %}"
@@ -48,7 +49,6 @@
               </a>
             </li>
 
-            {% if not request.user.suspension %}
             <li class="nav-item">
               <a href="{% url 'translation-text' %}"
                  class="nav-link {% if request.resolver_match.url_name == 'translation-text' %}active text-white{% else %}text-white-50{% endif %}"
