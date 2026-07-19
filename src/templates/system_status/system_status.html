@@ -19,7 +19,11 @@
       <thead>
         <tr class="table-primary">
           <th>Title</th>
-          <th>Status</th>
+          <th>Media</th>
+          <th>Transcription</th>
+          <th>Translation</th>
+          <th>Dubbing</th>
+          <th>Encoding</th>
         </tr>
       </thead>
       <tbody>
@@ -29,6 +33,21 @@
           <td>{{ media.status }}</td>
           <td>
             {% for t in media.captions.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.translations.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.dubs.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.encodes.all %}
               {{ t.status }}{% if not forloop.last %}, {% endif %}
             {% empty %}-{% endfor %}
           </td>
@@ -49,6 +68,10 @@
         <tr class="table-primary">
           <th>Title</th>
           <th>Media</th>
+          <th>Transcription</th>
+          <th>Translation</th>
+          <th>Dubbing</th>
+          <th>Encoding</th>
         </tr>
       </thead>
       <tbody>
@@ -58,6 +81,21 @@
           <td>{{ media.status }}</td>
           <td>
             {% for t in media.captions.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.translations.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.dubs.all %}
+              {{ t.status }}{% if not forloop.last %}, {% endif %}
+            {% empty %}-{% endfor %}
+          </td>
+          <td>
+            {% for t in media.encodes.all %}
               {{ t.status }}{% if not forloop.last %}, {% endif %}
             {% empty %}-{% endfor %}
           </td>
