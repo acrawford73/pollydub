@@ -44,5 +44,3 @@ Sometimes:
 ## Processing Expectations
 
 The processing time to perform a transcription is about 35% of the media duration. So if a media file is 10 minutes, it will take approximately 3.5 minutes to transcribe.
-
-We are trying to find ways to speed up the transcription time.

@@ -22,8 +22,8 @@ These are prepared per-language.
 
 ## No Break After
 
-If these words / letters occur in the text, the segmentation rules will not cut the subtitle after it. For example, if the text "Dr." or "Mr." occurs, the subtitle will not be cut after this text because it is a name, as in "Mr. Lastname". 
+If these words or letters occur in the text, the segmentation rules will not cut the subtitle after it. For example, if the text "Dr." or "Mr." occurs, the subtitle will not be cut after this text because it is a name, as in "Mr. Lastname". 
 
-The period typically marks the end of a sentence (and the subtitle should be cut), but if these texts occur it will not be cut.
+The period typically marks the end of a sentence (and the subtitle should be cut), but if these texts occur it won't be cut.
 
 These are prepared per-language.

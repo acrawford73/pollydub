@@ -10,7 +10,9 @@ The platforms has a few limitations highlighted here.
 
 ## Ollama AI/ML
 
-- Ollama is extremely CPU intensive. Ideally, Ollama needs to be placed on separate redundant hosts to handle the processing load. When a summary generation is started, the Ollama service uses all CPU cores of the host by default. Ollama can be forced to use a fixed number of CPU cores so that summary generations are able to run in parallel. However, by reducing the number of CPU cores per summary, then each individual summary generation takes longer.
+- Ollama is extremely CPU intensive. Ollama needs to be placed on separate redundant hosts to handle the processing load. When a summary generation is started, the Ollama service uses all CPU cores of the host by default. Ollama can be forced to use a fixed number of CPU cores so that summary generations are able to run in parallel. However, by reducing the number of CPU cores per summary, then each individual summary generation takes longer.
+
+- Ideally, Ollama should be run with GPU hardware.
 
 ## Transcription
 

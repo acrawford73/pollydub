@@ -1,14 +1,14 @@
 # Subtitle Generation
 
-Subtitles are automatically generated for video media after the initial transcription is complete. Users can then create subtitled video using the Encode feature, which embeds subtitles into the original video media as HardSub, SoftSub, or MultiSub subtitles.
+Subtitles are automatically generated for video media after the initial transcription is complete. Users can then create subtitled video using the Encode feature, which embeds subtitles into the original video media as HardSub or SoftSub subtitles. After two or more translations have completed, videos with MultiSub subtitles may be generated.
 
 ## Transcription and Translation Sources
 
-Subtitles are prepared using the segment and word data derived from transcriptions or translations. Each segment and each word has a millisecond-based start time and end time, from the beginning of the media.
+Subtitles are prepared using the segment and word data derived from transcriptions or translations. Each segment and each word has a millisecond-based start and end timestamp.
 
 ## Timing Alignment
 
-After transcription where initial segment and word timings are acquired, WhisperX is used to further improve timing alignment with the spoken audio. WhisperX also makes several improvements to accuracy of the initial transcription, such as: punctuation, hyphenation, numbers, etc.
+After transcription, where initial segment and word timings are acquired, WhisperX is used to further improve timing alignment with the spoken audio. WhisperX also makes several improvements to accuracy of the initial transcription, such as: punctuation, hyphenation, numbers, etc.
 
 ## Subtitle Editing
 

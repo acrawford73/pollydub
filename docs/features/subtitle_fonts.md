@@ -1,10 +1,10 @@
 # Subtitle Fonts
 
-Every language has a default font assigned to it. The text based on that font is rendered into HardSub videos.
+Every language has a default font, font style, and font size assigned to it. The subtitle text rendered into HardSub videos use this default font.
 
-You may select a different font for a given language on the `Subtitle Fonts` menu.
+Users may select a different font for a given language in the `Subtitle Fonts` menu.
 
-Select the Language and the overriding font you'd like to use.
+Select the Language and the overriding font, style, and size.
 
 ## Adding additional fonts
 

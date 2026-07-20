@@ -9,10 +9,10 @@ Profanity is redacted when:
 - Transcription and Translation files are downloaded. This includes Word, Text, SRT, and VTT files.
 - HardSub, SoftSub, and MultiSub video encodes are created.
 
-Profanity is not redacted when:
+Profanity is not redacted:
 
-- Viewing Transcriptions and Translations on the website.
-- Audio dubs are generated. (planned for future release)
+- When viewing Transcriptions and Translations on the website.
+- When audio dubs are generated. (hope to implement in future release, beep)
 
 ## Filter Formats
 
@@ -28,8 +28,6 @@ There are five filter formats to choose from:
 
 ## Profanity Word Lists
 
-Up to 100 words are preloaded into the system.
+Up to 100 words per language are loaded into the system from fixture templates.
 
-Additional words may be added for any language that the system supports.
-
-Navigate to the `Profanity` menu to add words or phrases.
+Navigate to the `Profanity` menu to add new words or phrases. Additional words may be added to any supported language.
