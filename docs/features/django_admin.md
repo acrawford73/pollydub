@@ -1,6 +1,6 @@
 # Django Administration Site
 
-Django includes an administration area for staff users ("superusers"). Basic users by default do not have access to the admin area.
+Django includes an administration area for staff users ("superusers"). Basic users do not have access to the admin area.
 
 Staff are able to manage system lists such as:
 
