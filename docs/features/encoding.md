@@ -38,4 +38,6 @@ There are three dub types available.
 
 ## Processing Expectations
 
-The processing time to create a video is roughly 25-35% of the original video file duration. So if a video is 10 minutes, it will take about 2.5 to 3.5 minutes to be generated.
+The processing time to encode a video is roughly 25-35% of the original video file duration. So if a video is 10 minutes, it will take about 2.5 to 3.5 minutes to be generated. 
+
+Video encodes with dubbed audio may take slightly longer.

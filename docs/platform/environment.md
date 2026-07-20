@@ -1,24 +1,48 @@
 # Environment Files
 
----
-
-## Project environment file: `.env`
-
 How to configure the system and project environment files.
 
-### Production
+These files must be configured before starting Celery services.
 
-These parameters must be updated based on the production environment.
+## Environment Secrets
 
-- PROD_SECRET_KEY
-- PROD_SECRET_KEY_FALLBACK
-- PROD_ALLOWED_HOSTS
-- SECURE_SSL_HOST
-- CSRF_TRUSTED_ORIGINS
-- CORS_ALLOWED_ORIGINS
-- MEDIA_ROOT
+Production Django secrets are stored at `/etc/pollydub/secrets.pro.env`.
+
+The following parameters must be set:
+
+```ini
+PROD_SECRET_KEY=
+PROD_SECRET_KEY_FALLBACK=
+
+DO_SPACES_KEY=
+DO_SPACES_SECRET=
+DO_API_TOKEN=
+
+CF_API_TOKEN=
+
+DB_HOST=
+DB_NAME=
+DB_USER=
+DB_PASSWORD=
+DB_HOST=
+DB_PORT=
+```
 
 Secret keys can be generated at this website: [Djecrety](https://djecrety.ir/) , or search for 'django secret key generator'.
+
+Make sure the file has `root:django` ownership with `640` permissions.
+
+```bash
+sudo mkdir -p /etc/pollydub
+cp ~/pollydub/deploy/pro/secrets.pro.env /etc/pollydub/
+cd /etc
+chown -R root:django pollydub
+chmod 640 pollydub/secrets.pro.env
+```
+
+## Project Environment File
+
+Project prarameters are stored at `/home/django/pollydub/.env`.
 
 These parameters are set based on the web domain and hosting environment:
 
@@ -26,15 +50,7 @@ These parameters are set based on the web domain and hosting environment:
 - SECURE_SSL_HOST
 - CSRF_TRUSTED_ORIGINS
 - CORS_ALLOWED_ORIGIN
-
-### Database
-
-Customize the PostgreSQL database credentials accordingly.
-
-- DB_NAME
-- DB_USER
-- DB_PASSWORD
-- DB_HOST
+- MEDIA_ROOT
 
 ### Django
 
@@ -52,7 +68,7 @@ API_KEY_EXPIRY_DAYS set the maximum number of days that a user's API is active b
 
 ### CDN
 
-CDN configurations cover S3 compatible object storage. Consult the documentation of your S3 compatible service.
+CDN configurations cover S3 compatible object storage. Consult the documentation of the S3 compatible service.
 
 ### Uploads
 
@@ -66,7 +82,7 @@ FFMPEG_THREADS sets the number of CPU threads FFmpeg will use during an audio ex
 
 ### Language Models
 
-These are transcription and translation related configurations. These parameters are based on optimal CPU-only devices. The WHISPER_COMPUTE_TYPE chosen is int8_float32. Each model that is used in the project must be transformed using the `c2translate` tool. Instruction for this are in the `docs/whisper.md` file. Consult with the developer for guidance.
+These are transcription and translation related configurations. These parameters are based on optimal CPU-only devices. The WHISPER_COMPUTE_TYPE chosen is int8_float32. Each model that is used in the project must be transformed using the `c2translate` tool. Instruction for this are in the `docs/services/whisper.md` file. Consult with the developer for guidance.
 
 The following settings are architecture and environment based. They can be configured to optimize performance.
 
@@ -146,4 +162,4 @@ sudo systemctl restart celery celerybeat flower
 
 ## NOTE
 
-Additional system configurations may need to be updated in the `pollydub/src/pollydub/settings.py` file for the dev or pro environment.
+Additional system configurations may need to be updated in the `pollydub/src/pollydub/settings.py` file depending on dev or pro environment.

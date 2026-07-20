@@ -1,4 +1,6 @@
-# Backup Cron
+# Backup
+
+## Database Cron
 
 TODO: needs review
 
@@ -34,3 +36,7 @@ crontab -e
 
 0 6 * * * /home/user/project_folder/scripts/backupdb.sh >> /home/user/backups/backup.log 2>&1
 ```
+
+## Proxmox Backup
+
+Create a VM snapshot prior to deploying each production release. Rollback there are any issues.
