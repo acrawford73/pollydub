@@ -80,11 +80,11 @@ class Dub(models.Model):
 	media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name='dubs')
 	target_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='dub_languages')
 	voice = models.ForeignKey(Voice, on_delete=models.PROTECT, related_name='dub_voices')
-	dub_file = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='Dubbed audio file for replace and track dub types. WAV format.')
-	dub_file_voiceover = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='Dubbed audio file for voiceover dub type. WAV format.')
+
+	dub_file = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='Dubbed audio file for replace and track dub types. PCM24 WAV format.')
+	dub_file_voiceover = models.FileField(upload_to=dub_path, max_length=255, null=True, blank=True, help_text='Dubbed audio file for voiceover dub type. PCM24 WAV format.')
 	dub_file_preview = models.FileField(upload_to=dub_path, storage=storages['media'], max_length=255, null=True, blank=True, help_text='Preview of dubbed audio. MP3 format.')
 
-	audio_codec = models.CharField(max_length=16, choices=AudioCodec.choices, default=AudioCodec.AAC, null=True, blank=True)
 	metadata = models.JSONField(default=dict, blank=True)
 	checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
 
@@ -132,11 +132,11 @@ class DubType(models.Model):
 
 class DubPlaylist(models.Model):
 	""" 
-	Model for storing dub playlists.
+	Model for storing playlists of dub audio timelines.
 	Stores sentence index, start_time, and dub audio file path. 
 	This info is used to create a playlist of dub audio files for encoding dubs into a video.
 	The start_time sets the starting point when the speech begins. It helps keep the dubbed audio from drifting out of sync with the original audio.
-	The audio_path is the location of the dub audio files in the user's media_files/media/{user_id}/dubs/{media_id} folder.
+	The audio_path is the location of the dub audio files in the user's media_files/media/{user_id}/{media_id}/dubs/{dub_id} folder.
 	"""
 	dub = models.ForeignKey(Dub, on_delete=models.CASCADE, related_name='dub_playlists')
 	idx = models.PositiveIntegerField(default=1, null=False, blank=False)

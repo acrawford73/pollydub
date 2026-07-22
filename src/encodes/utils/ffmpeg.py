@@ -342,6 +342,7 @@ def dub_voiceover(media_id, user_id, src_media_path, dubbed_audio_path, encode_p
 def dub_audio(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
 	return False
 
+
 # Prepare Dubbed Audio, Audio Replace
 
 def dub_replace(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
@@ -404,7 +405,7 @@ def dub_replace(media_id, user_id, src_media_path, dubbed_audio_path, encode_pat
 
 def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
 	"""
-	METHOD 2: Insert Tracks - add audio tracks(s) with dubbed audio.
+	METHOD 3: Insert Tracks - add audio tracks(s) with dubbed audio.
 	Insert dubbed audio into secondary audio stream(s).
 	"""
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
@@ -433,8 +434,8 @@ def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path
 
 	# Stream mappings
 	cmd.extend([
-		'-map', '0:v', # copy video
-		'-map', '1:0',   # dubbed audio
+		'-map', '0:v',  # copy video
+		'-map', '1:0',  # dubbed audio
 	])
 
 	# Codecs AAC audio
@@ -458,7 +459,7 @@ def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path
 		raise RuntimeError(error_msg) from e
 
 
-# These functions take the dubbed audio already prepared - dubs.Dub.dub_file
+# These functions take the dubbed audio already prepared - dubs.Dub.dub_file or dubs.Dub.dub_file_voiceover
 
 def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
 	""" Encode video with hardsub subtitles and dubbed audio. """

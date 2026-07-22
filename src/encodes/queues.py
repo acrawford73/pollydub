@@ -6,16 +6,17 @@ from django.contrib import messages
 
 from celery import chain
 
+from dubs.models import Dub
 from encodes.models import Encode
 from files.models import Media
 from languages.models import Language
 from transcriptions.models import Transcription
 from translations.models import Translation
-from dubs.models import Dub
 
 from encodes.forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm, EncodeSelectTranslationDubForm
 from encodes.forms import DUB_MISSING_MESSAGE
 
+from files.tasks import extract_audio_file_dub_task
 from encodes.tasks import encode_caption_task, encode_caption_dub_task, calculate_checksum_task
 
 logger = logging.getLogger('encodes')
@@ -40,7 +41,7 @@ def redirect_encode_form_errors(request, media, form):
 # Transcription: Subtitles Only
 
 def queue_transcription_encode(request, pk, subtitle_type):
-	"""Queue a transcription encode task."""
+	""" Queue a transcription encode task. """
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
 
 	if media.status != Media.Status.READY and media.status != Media.Status.FAILED:
@@ -58,7 +59,7 @@ def queue_transcription_encode(request, pk, subtitle_type):
 # Translations: Subtitles Only
 
 def queue_translation_encode(request, pk, subtitle_type):
-	"""Validate language selection and queue a translation encode task."""
+	""" Validate language selection and queue a translation encode task. """
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
 
 	if media.status != Media.Status.READY and media.status != Media.Status.FAILED:
@@ -119,7 +120,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 # Translations: Subtitles with Dubs
 
 def queue_translation_encode_dub(request, pk, subtitle_type):
-	"""Validate language selection and queue a translation encode task with dubbed audio."""
+	""" Validate language selection and queue a translation encode task with dubbed audio. """
 	# Is the media available
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
 
@@ -156,16 +157,40 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
 		# TODO: Add support for MultiSub with dubbed audio
-		messages.warning(request, 'Sorry, MultiSub is not supported with dubbed audio yet.')
-		return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
+		# messages.warning(request, 'Sorry, MultiSub is not supported with dubbed audio yet.')
+		# return redirect(reverse('media-detail', kwargs={'pk': media.pk}))
 
-		# # Compile language IDs and Dub IDs
-		# language_ids = [lang.id for lang in languages]
-		# language_names = ', '.join(str(lang) for lang in languages)
+		# Compile language IDs and Dub IDs
+		# language_ids and dub_ids must be in the same order
+		language_ids = [lang.id for lang in languages]
+		language_names = ', '.join(str(lang) for lang in languages)
 
-		# chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, language_ids), calculate_checksum_task.s(),).apply_async()
-		# logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_languages={language_names}, dub_type={dub_type}, media={media.id}, user={request.user.id}")
-		# messages.success(request, f'Queued dubbed {stype}Sub encode for {len(languages)} languages, {language_names}.')
+		dub_ids = []
+		for lang in language_ids:
+			try:
+				dub = media.dubs.filter(media=media, target_language=lang, status=Dub.Status.COMPLETE).first()
+				dub_ids.append(dub.id)
+			except Dub.DoesNotExist:
+				messages.error(request, DUB_MISSING_MESSAGE)
+				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+
+		for lang in language_ids:
+			if dub_type == Dub.DubType.VOICEOVER:
+				chain(
+					extract_audio_file_dub_task.s(media.id, media.owner.id),
+					prep_dub_audio_voiceover_task.s(media.id, media.owner.id, dub.id, dub_type, subtitle_type, [lang.id]), 
+					encode_caption_dub_task.s(media.id, media.owner.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), 
+					calculate_checksum_task.s(),
+				).apply_async()
+			else:
+				chain(
+					prep_dub_audio_task.s(media.id, media.owner.id, dub.id, dub_type, subtitle_type, [lang.id]), 
+					encode_caption_dub_task.s(media.id, media.owner.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), 
+					calculate_checksum_task.s(),
+				).apply_async()
+		
+		logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_languages={language_names}, dub_type={dub_type}, dub={dub_id}, media={media.id}, user={request.user.id}")
+		messages.success(request, f'Queued dubbed {stype}Sub encode for {len(languages)} languages, {language_names}.')
 
 	# User can select more than one language for HARDSUB & SOFTSUB, each encode by language will be queued.
 	if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
@@ -179,6 +204,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 			# chain(encode_caption_dub_task.s(media.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
 			if dub_type == Dub.DubType.VOICEOVER:
 				chain(
+					extract_audio_file_dub_task.s(media.id, media.owner.id),
 					prep_dub_audio_voiceover_task.s(media.id, media.owner.id, dub.id, dub_type, subtitle_type, [lang.id]), 
 					encode_caption_dub_task.s(media.id, media.owner.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), 
 					calculate_checksum_task.s(),
@@ -189,7 +215,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 					encode_caption_dub_task.s(media.id, media.owner.id, dub.id, dub_type, stt_type, subtitle_type, [lang.id]), 
 					calculate_checksum_task.s(),
 				).apply_async()
-			
+
 			logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={media.owner.id}")
 			queued += 1
 

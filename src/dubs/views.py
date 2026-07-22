@@ -23,6 +23,7 @@ from .forms import DubSelectTranslationForm
 logger = logging.getLogger('dubs')
 
 
+
 class DubQueueView(OwnerFormView):
 	"""
 	Queue dubbing tasks for a media from the Dubs tab checklist form.

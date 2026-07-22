@@ -44,6 +44,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	Dubs are for translations only.
 	This task creates a dubbed audio preview MP3 file, and dubbed audio WAV files for encoding later.
 	Dubbed audio WAV files are stored in the user's media folder, under the 'dubs' subfolder.
+	Only the preview MP3 file is created, the dub_voiceover and dub_audio files are created by the encode task, when the user selects a dub for encoding.
 	Returns the new Dub record id.
 	"""
 
@@ -93,9 +94,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
 
-	# Generate:
-	# - Audio files for future encoding tasks with dubbed audio (Kokoro)
-	# - DubPlaylist for the translated media
+	# Generates:
+	# - WAV audio files for future encoding tasks with dubbed audio (Kokoro)
+	# - DubPlaylist for the translated media (Database)
 	# - Dubbed audio preview MP3 file (FFmpeg)
 	try:
 		started_at = timezone.now()

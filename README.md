@@ -4,7 +4,7 @@ Prototype web application for transcription, translation, dubbing and subtitling
 
 The goal is to run the service self-contained ("offline"), meaning it isn't dependent on any remote online third-party service or API.
 
-The platform is able to reduce the time spent doing speech-to-text (STT) by ~90% or more. Generally, only minor edits are needed to correct transcript and translation texts.
+The platform reduces the time spent doing speech-to-text (STT) by ~90% or more. Usually, only minor edits are needed to correct transcript and translation texts.
 
 Some languages perform better than others. This is due to the language training performed by the language model provider.
 
