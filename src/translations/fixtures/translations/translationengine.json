@@ -1,0 +1,1 @@
+[{"model": "translations.translationengine", "pk": 1, "fields": {"engine_name": "Whisper", "description": "OpenAI Whisper language models", "enabled": true}}, {"model": "translations.translationengine", "pk": 2, "fields": {"engine_name": "Argos", "description": "Argos Translate language models", "enabled": true}}]
