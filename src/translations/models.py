@@ -167,7 +167,7 @@ class TranslationMap(models.Model):
 	language_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesto')
 	translation_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL)
 	# moving to 
-	engine = models.ForeignKey(TranslationEngine, on_delete=models.PROTECT, related_name='translation_map_engines')
+	engine = models.ForeignKey(TranslationEngine, on_delete=models.PROTECT, null=True, blank=True, related_name='translation_map_engines')
 
 	class Meta:
 		ordering = ['language_to']
