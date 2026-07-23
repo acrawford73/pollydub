@@ -8,6 +8,7 @@ from .models import Media, MediaStatus, MediaFormat
 class ContentTypeAdmin(admin.ModelAdmin):
 	list_display = ['content']
 	search_fields = ['content']
+	readonly_fields = ['id']
 	class Meta:
 		model = ContentType
 
@@ -27,6 +28,7 @@ class MediaAdmin(admin.ModelAdmin):
 @admin.register(MediaStatus)
 class MediaStatusAdmin(admin.ModelAdmin):
 	list_display = ['status']
+	readonly_fields = ['id']
 	class Meta:
 		model = MediaStatus
 

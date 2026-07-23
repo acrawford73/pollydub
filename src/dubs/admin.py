@@ -19,6 +19,7 @@ class VoiceAdmin(admin.ModelAdmin):
 	list_display = ['voice_name', 'voice_name_kokoro', 'language', 'gender', 'grade', 'default', 'enabled']
 	search_fields = ['voice_name', 'voice_name_kokoro', 'style']
 	list_filter = ['language', 'gender', 'default', 'enabled']
+	readonly_fields = ['id']
 	class Meta:
 		model = Voice
 
@@ -28,6 +29,7 @@ class DubTypeAdmin(admin.ModelAdmin):
 	list_display = ['name', 'description']
 	search_fields = ['name']
 	list_filter = ['name']
+	readonly_fields = ['id']
 	class Meta:
 		model = DubType
 
@@ -37,6 +39,7 @@ class DubEngineAdmin(admin.ModelAdmin):
 	list_display = ['name', 'description', 'enabled']
 	search_fields = ['name']
 	list_filter = ['enabled']
+	readonly_fields = ['id']
 	class Meta:
 		model = DubEngine
 
@@ -46,5 +49,6 @@ class DubMapAdmin(admin.ModelAdmin):
 	list_display = ['language', 'engine', 'model', 'voice', 'enabled']
 	search_fields = ['language', 'engine', 'model', 'voice']
 	list_filter = ['language', 'enabled', 'support_ssml', 'support_cloning', 'gpu_required']
+	readonly_fields = ['id']
 	class Meta:
 		model = DubMap

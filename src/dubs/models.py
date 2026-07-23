@@ -119,8 +119,9 @@ class Dub(models.Model):
 class DubType(models.Model):
 	""" 
 	Model for storing dub types.
-	This model is not used. Dub.DubType is used instead.
+	This model is not used. Dub.DubType class is used instead.
 	"""
+	id = models.SmallAutoField(primary_key=True, null=False, blank=False, editable=False)
 	name = models.CharField(max_length=50, default='', null=False, blank=False)
 	description = models.TextField(default='', null=True, blank=True)
 

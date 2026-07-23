@@ -10,6 +10,7 @@ class DictionaryAdmin(admin.ModelAdmin):
 	list_display = ['phrase', 'replacement', 'language']
 	search_fields = ['phrase', 'replacement']
 	list_filter = ['language']
+	readonly_fields = ['id']
 	class Meta:
 		model = Dictionary
 
@@ -19,6 +20,7 @@ class DictionaryUserAdmin(admin.ModelAdmin):
 	list_display = ['phrase', 'replacement', 'language']
 	search_fields = ['phrase', 'replacement']
 	list_filter = ['language', 'owner__email']
+	readonly_fields = ['id']
 	class Meta:
 		model = DictionaryUser
 
@@ -28,6 +30,7 @@ class NoBreakAfterAdmin(admin.ModelAdmin):
 	list_display = ['item', 'language']
 	search_fields = ['item']
 	list_filter = ['language']
+	readonly_fields = ['id']
 	class Meta:
 		model = NoBreakAfter
 
@@ -37,6 +40,7 @@ class InterjectionAdmin(admin.ModelAdmin):
 	list_display = ['item', 'language']
 	search_fields = ['item']
 	list_filter = ['language']
+	readonly_fields = ['id']
 	class Meta:
 		model = Interjection
 
@@ -46,6 +50,7 @@ class ConjunctionAdmin(admin.ModelAdmin):
 	list_display = ['item', 'language']
 	search_fields = ['item']
 	list_filter = ['language']
+	readonly_fields = ['id']
 	class Meta:
 		model = Conjunction
 
@@ -55,6 +60,7 @@ class ProfanityPhraseAdmin(admin.ModelAdmin):
 	list_display = ['phrase', 'language']
 	search_fields = ['phrase']
 	list_filter = ['language']
+	readonly_fields = ['id']
 	class Meta:
 		model = ProfanityPhrase
 
@@ -64,5 +70,6 @@ class ProfanityFilterAdmin(admin.ModelAdmin):
 	list_display = ['filter_type', 'description']
 	search_fields = ['filter_type']
 	list_filter = ['filter_type']
+	readonly_fields = ['id']
 	class Meta:
 		model = ProfanityFilter

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Translation, TranslationMap
+from .models import Translation, TranslationMap, TranslationEngine
 from .models import WhisperModel, ArgosModel
 
 
@@ -16,16 +16,27 @@ class TranslationAdmin(admin.ModelAdmin):
 
 @admin.register(TranslationMap)
 class TranslationMapAdmin(admin.ModelAdmin):
-	list_display = ['language_from', 'language_to', 'translation_model']
+	list_display = ['language_from', 'language_to', 'translation_model', 'engine']
 	list_filter = ['translation_model', 'language_from', 'language_to']
+	readonly_fields = ['id']
 	class Meta:
 		model = TranslationMap
+
+
+@admin.register(TranslationEngine)
+class TranslationEngineAdmin(admin.ModelAdmin):
+	list_display = ['engine_name', 'description', 'enabled']
+	list_filter = ['enabled']
+	readonly_fields = ['id']
+	class Meta:
+		model = TranslationEngine
 
 
 @admin.register(WhisperModel)
 class WhisperModelAdmin(admin.ModelAdmin):
 	list_display = ['model_size', 'model_size_offline', 'device', 'compute_type']
 	list_filter = ['device', 'compute_type']
+	readonly_fields = ['id']
 	class Meta:
 		model = WhisperModel
 
@@ -33,5 +44,6 @@ class WhisperModelAdmin(admin.ModelAdmin):
 @admin.register(ArgosModel)
 class ArgosModelAdmin(admin.ModelAdmin):
 	list_display = ['language_name', 'language_code_from', 'language_code_to', 'model_name']
+	readonly_fields = ['id']
 	class Meta:
 		model = ArgosModel

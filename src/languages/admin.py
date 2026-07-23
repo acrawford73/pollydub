@@ -8,6 +8,7 @@ class LanguageAdmin(admin.ModelAdmin):
 		'transcribe', 'foreign_to_en', 'en_to_foreign', 'dub', 'rtl', 'enabled']
 	search_fields = ['language_name', 'notes']
 	list_filter = ['enabled', 'transcribe', 'en_to_foreign', 'foreign_to_en', 'foreign_to_foreign', 'dub', 'rtl']
+	readonly_fields = ['id']
 	class Meta:
 		model = Language
 
@@ -17,6 +18,7 @@ class FontAdmin(admin.ModelAdmin):
 	list_display = ['font_name', 'font_style__style', 'font_size', 'enabled']
 	search_fields = ['font_name']
 	list_filter = ['font_style__style', 'enabled']
+	readonly_fields = ['id']
 	class Meta:
 		model = Font
 
@@ -25,6 +27,7 @@ class FontAdmin(admin.ModelAdmin):
 class FontStyleAdmin(admin.ModelAdmin):
 	list_display = ['style']
 	search_fields = ['style']
+	readonly_fields = ['id']
 	class Meta:
 		model = FontStyle
 
@@ -43,5 +46,6 @@ class LanguageFontUserAdmin(admin.ModelAdmin):
 	list_display = ['owner', 'language', 'font', 'font_style__style']
 	search_fields = ['owner__email', 'language__language_name', 'font__font_name']
 	list_filter = ['language', 'font', 'font_style__style']
+	readonly_fields = ['id']
 	class Meta:
 		model = LanguageFontUser

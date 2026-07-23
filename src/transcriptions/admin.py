@@ -18,6 +18,7 @@ class TranscriptionAdmin(admin.ModelAdmin):
 class AlignmentModelAdmin(admin.ModelAdmin):
 	list_display = ['model_name', 'model_language']
 	search_fields = ['model_name']
+	readonly_fields = ['id']
 	class Meta:
 		model = AlignmentModel
 		ordering = ['model_language']

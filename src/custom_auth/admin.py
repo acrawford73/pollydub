@@ -140,6 +140,7 @@ class UserProfileAdmin(admin.ModelAdmin):
 	list_display = ['user', 'profanity_filter']
 	search_fields = ['user__email']
 	list_filter = ['profanity_filter']
+	readonly_fields = ['id']
 
 admin.site.register(UserProfile, UserProfileAdmin)
 
@@ -147,6 +148,7 @@ admin.site.register(UserProfile, UserProfileAdmin)
 class SuspensionReasonAdmin(admin.ModelAdmin):
 	list_display = ['reason', 'description']
 	search_fields = ['reason']
+	readonly_fields = ['id']
 	class Meta:
 		model = SuspensionReason
 

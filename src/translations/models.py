@@ -138,6 +138,19 @@ class TranslationSentence(models.Model):
 		return f"{self.translation.media.title} - {self.idx} - {self.start} - {self.end} - {self.text}"
 
 
+class TranslationEngine(models.Model):
+	""" Model for storing translation engines. """
+	id = models.SmallAutoField(primary_key=True, null=False, blank=False, editable=False)
+	engine_name = models.CharField(max_length=50, default='', null=False, blank=False)
+	description = models.TextField(default='', null=True, blank=True)
+	enabled = models.BooleanField(default=True)
+	
+	class Meta:
+		ordering = ['engine_name']
+	def __str__(self):
+		return self.engine_name
+
+
 class TranslationMap(models.Model):
 	""" 
 	Language pair mappings to translation model.
@@ -153,6 +166,8 @@ class TranslationMap(models.Model):
 	language_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesfrom')
 	language_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesto')
 	translation_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL)
+	# moving to 
+	engine = models.ForeignKey(TranslationEngine, on_delete=models.PROTECT, related_name='translation_map_engines')
 
 	class Meta:
 		ordering = ['language_to']
@@ -165,6 +180,10 @@ class TranslationMap(models.Model):
 	def __str__(self):
 		return f"{self.language_from.language_name} ({self.language_from.language_code.upper()}) to {self.language_to.language_name} ({self.language_to.language_code.upper()})"
 
+
+# These models are only used to keep an administrative record of available Whisper & Argos language models for the system.
+# The initial model information is populated through fixtures.
+# Ongoing support for these models by the open source community may change and is not guaranteed.
 
 class WhisperModel(models.Model):
 	class Device(models.TextChoices):
