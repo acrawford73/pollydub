@@ -15,7 +15,7 @@ from django.utils import timezone
 from languages.models import Language
 from files.models import Media
 from transcriptions.models import Transcription
-from translations.models import Translation, TranslationSegment, TranslationWord, TranslationSentence, TranslationMap
+from translations.models import Translation, TranslationSegment, TranslationWord, TranslationMap, TranslationEngine
 
 from transcriptions.utils import srt_tools
 from translations.utils import whisper_local, translate_local

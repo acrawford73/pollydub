@@ -16,6 +16,7 @@ class LoggerConfig(models.Model):
 		ERROR = 'ERROR'
 		CRITICAL = 'CRITICAL'
 
+	id = models.SmallAutoField(primary_key=True)
 	name = models.CharField(max_length=255, unique=True, help_text="Django application name")
 	level = models.CharField(max_length=20, choices=LogLevel.choices, default=LogLevel.INFO, help_text="Log Level")
 

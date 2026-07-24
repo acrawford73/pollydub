@@ -11,6 +11,7 @@ from django.conf import settings
 
 class SuspensionReason(models.Model):
 	""" User model for listing suspension reasons. """
+	id = models.SmallAutoField(primary_key=True)
 	reason = models.CharField(max_length=255, default="", null=False, blank=False, unique=True)
 	description = models.TextField(default="", null=True, blank=True)
 	class Meta:

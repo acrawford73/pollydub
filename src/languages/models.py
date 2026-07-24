@@ -9,6 +9,7 @@ class FontStyle(models.Model):
 	Supported system Font styles.
 	These styled fonts must be installed under /home/user/.fonts/
 	"""
+	id = models.SmallAutoField(primary_key=True)
 	style = models.CharField(max_length=50, default="", null=False, blank=False)
 	class Meta:
 		ordering = ['style']
@@ -21,6 +22,7 @@ class Font(models.Model):
 	Supported system Fonts for HardSub videos.
 	These fonts must be installed under /home/user/.fonts/
 	"""
+	id = models.SmallAutoField(primary_key=True)
 	font_name = models.CharField(max_length=50, default="", null=False, blank=False, unique=True)
 	font_style = models.ForeignKey(FontStyle, on_delete=models.PROTECT, null=True, blank=True, related_name='font_styles')
 	font_size = models.IntegerField(default=24, null=False, blank=False, help_text='The subtitle font size in points.')
@@ -63,9 +65,10 @@ class Language(models.Model):
 	The transcribe, en_to_foreign, foreign_to_en, and foreign_to_foreign fields are used for the translation language drop-downs.
 	Disabled languages are not be available for use.
 	"""
-	language_name = models.CharField(max_length=64, null=False, blank=False, help_text='The language name in English.')  # English, French, etc.
+	id = models.SmallAutoField(primary_key=True)
+	language_name = models.CharField(max_length=64, default='', null=False, blank=False, help_text='The language name in English.')  # English, French, etc.
 	language_name_native = models.CharField(max_length=64, null=True, blank=True, help_text='The language name in its native language.')  # Francais, Italiano, etc.
-	language_code = models.CharField(max_length=8, null=False, blank=False, unique=True, help_text='The two or three digit language code as per ISO-639-1.')  # en, fr, etc.
+	language_code = models.CharField(max_length=8, default='', null=False, blank=False, unique=True, help_text='The two or three digit language code as per ISO-639-1.')  # en, fr, etc.
 	font = models.ForeignKey(Font, on_delete=models.PROTECT, null=True, blank=True, related_name='font_names', help_text='The font used for burned captions.')
 	rtl = models.BooleanField(default=False, help_text='Language written from right to left.')
 	transcribe = models.BooleanField(default=False, help_text='Transcribe with Whisper.')

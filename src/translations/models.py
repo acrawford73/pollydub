@@ -140,7 +140,7 @@ class TranslationSentence(models.Model):
 
 class TranslationEngine(models.Model):
 	""" Model for storing translation engines. """
-	id = models.SmallAutoField(primary_key=True, null=False, blank=False, editable=False)
+	id = models.SmallAutoField(primary_key=True)
 	engine_name = models.CharField(max_length=50, default='', null=False, blank=False)
 	description = models.TextField(default='', null=True, blank=True)
 	enabled = models.BooleanField(default=True)
@@ -163,6 +163,7 @@ class TranslationMap(models.Model):
 		ARGOS_MODEL = 'Argos'
 		WHISPER_MODEL = 'Whisper'
 	
+	id = models.SmallAutoField(primary_key=True)
 	language_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesfrom')
 	language_to = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='languagesto')
 	translation_model = models.CharField(max_length=32, choices=TranslationModel.choices, default=TranslationModel.ARGOS_MODEL)
@@ -181,7 +182,8 @@ class TranslationMap(models.Model):
 		return f"{self.language_from.language_name} ({self.language_from.language_code.upper()}) to {self.language_to.language_name} ({self.language_to.language_code.upper()})"
 
 
-# These models are only used to keep an administrative record of available Whisper & Argos language models for the system.
+# The WhisperModel and ArgosModel tables are only used to keep an administrative 
+# record of available Whisper & Argos language models for the system.
 # The initial model information is populated through fixtures.
 # Ongoing support for these models by the open source community may change and is not guaranteed.
 
@@ -199,6 +201,7 @@ class WhisperModel(models.Model):
 		BFLOAT16 = 'bfloat16'
 		INT8_BFLOAT16 = 'int8_bfloat16'
 	
+	id = models.SmallAutoField(primary_key=True)
 	model_size = models.CharField(max_length=64, default="", null=False, blank=False, help_text='The model name based on its size.')
 	model_size_offline = models.CharField(max_length=64, default="", null=False, blank=False, help_text="The 'offline' converted model folder name.")
 	device = models.CharField(max_length=16, choices=Device.choices, default=Device.CPU)
@@ -221,6 +224,7 @@ class ArgosModel(models.Model):
 	NOTE: There are newer Italian models on Argos' Google Drive:
 	https://drive.google.com/drive/folders/11wxM3Ze7NCgOk_tdtRjwet10DmtvFu3i
 	'''
+	id = models.SmallAutoField(primary_key=True)
 	language_name = models.CharField(max_length=50, default="", blank=True)
 	model_name = models.CharField(max_length=50, null=True, blank=True)
 	language_code_from = models.ForeignKey(Language, on_delete=models.PROTECT, default=1, related_name='argoslanguagecodesfrom')

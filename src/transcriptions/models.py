@@ -120,6 +120,7 @@ class AlignmentModel(models.Model):
 	Example: https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-english
 	Purpose: To control the alignment models by pre-downloading and storing locally.
 	"""
+	id = models.SmallAutoField(primary_key=True)
 	model_name = models.CharField(max_length=255, default="", help_text="These model names come from HuggingFace.co, referred to 'wav2vec2.0' models.")
 	model_language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name='whisperx_align_models')
 

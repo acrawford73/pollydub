@@ -31,6 +31,7 @@ class Voice(models.Model):
 		MALE = 'Male'
 		FEMALE = 'Female'
 
+	id = models.SmallAutoField(primary_key=True)
 	voice_name = models.CharField(max_length=50, default='', null=False, blank=False)
 	voice_name_kokoro = models.CharField(max_length=50, default='', null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='voices')
@@ -121,7 +122,7 @@ class DubType(models.Model):
 	Model for storing dub types.
 	This model is not used. Dub.DubType class is used instead.
 	"""
-	id = models.SmallAutoField(primary_key=True, null=False, blank=False, editable=False)
+	id = models.SmallAutoField(primary_key=True)
 	name = models.CharField(max_length=50, default='', null=False, blank=False)
 	description = models.TextField(default='', null=True, blank=True)
 
@@ -158,6 +159,7 @@ class DubPlaylist(models.Model):
 
 class DubEngine(models.Model):
 	""" Model for storing TTS engines. """
+	id = models.SmallAutoField(primary_key=True)
 	name = models.CharField(max_length=50, default='', null=False, blank=False)
 	description = models.TextField(default='', null=True, blank=True)
 	enabled = models.BooleanField(default=True, null=False, blank=False)
@@ -173,6 +175,7 @@ class DubMap(models.Model):
 	Model for storing language to TTS engine, model, and voice mappings.
 	Allows for supporting multiple TTS engines.
 	"""
+	id = models.SmallAutoField(primary_key=True)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, related_name='dub_map_languages')
 	engine = models.ForeignKey(DubEngine, on_delete=models.PROTECT, related_name='dub_map_engines')
 	model = models.CharField(max_length=50, default='', null=True, blank=True)

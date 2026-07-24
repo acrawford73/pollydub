@@ -43,6 +43,7 @@ class EncodeProfile(models.Model):
 		VP9 = 'VP9'
 		AV1 = 'AV1'
 
+	id = models.SmallAutoField(primary_key=True)
 	profile_name = models.CharField(max_length=100)
 	extension = models.CharField(max_length=10, choices=EncodeExtension.choices, default=EncodeExtension.MP4)
 	resolution = models.IntegerField(choices=VIDEO_RESOLUTIONS, default=720)

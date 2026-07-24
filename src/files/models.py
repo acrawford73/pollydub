@@ -19,6 +19,7 @@ from languages.models import Language
 
 
 class ContentType(models.Model):
+	id = models.SmallAutoField(primary_key=True)
 	content = models.CharField(max_length=50, default="", null=False, blank=False)
 	class Meta:
 		ordering = ['content']
@@ -102,6 +103,7 @@ class Media(models.Model):
 
 
 class MediaStatus(models.Model):
+	id = models.SmallAutoField(primary_key=True)
 	status = models.CharField(max_length=32, default='', null=False, blank=False, unique=True)
 	class Meta:
 		ordering = ['status']
@@ -115,6 +117,7 @@ class MediaFormat(models.Model):
 		VIDEO = 'video'
 		AUDIO = 'audio'
 
+	id = models.SmallAutoField(primary_key=True)
 	media_format = models.CharField(max_length=32, null=False, blank=False, unique=True)
 	media_extension = models.CharField(max_length=32, null=False, blank=False)
 	media_format_name = models.CharField(max_length=64, null=False, blank=False)

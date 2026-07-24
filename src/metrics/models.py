@@ -19,6 +19,7 @@ class MetricApp(models.Model):
 	Model for the applications supported in this project.
 	Provides Metric model with applications names.
 	"""
+	id = models.SmallAutoField(primary_key=True)
 	app_name = models.CharField(max_length=100, default='', null=False, blank=False)
 	class Meta:
 		ordering = ['app_name']
@@ -31,6 +32,7 @@ class MetricType(models.Model):
 	Model for metric type.
 	Provides Metric model the types of metric for analytics.
 	"""
+	id = models.SmallAutoField(primary_key=True)
 	type_name = models.CharField(max_length=100, default='', null=False, blank=False)
 	class Meta:
 		ordering = ['type_name']

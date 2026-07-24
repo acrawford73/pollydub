@@ -29,11 +29,6 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 ### !!! WARNING: Code changes in tasks.py files requires restarting the Celery service !!!
 
 
-# Task Chaining
-# def video_task_chain(video_id, user_id)
-# 	chain = extract_audio_task.s(video_id, user_id) | transcribe_video_captions_task.si(video_id, user_id)
-# 	chain()
-
 def update_cache_status(media_id, status, progress, user_id):
 	try:
 		media_cache = caches['media_status']
@@ -46,9 +41,18 @@ def update_cache_status(media_id, status, progress, user_id):
 		return False
 
 
-@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 30})
+class BaseTaskWithRetry(Task):
+	""" Class for retrying tasks with a delay and exponential backoff. """
+	autoretry_for = (Exception,)
+	retry_kwargs = {'max_retries': 2, 'countdown': 30}
+	retry_backoff = True
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
 def extract_audio_task(self, media_id, user_id):
 	"""
+	Extract the audio from the source media video, for Whisper transcription.
+
 	Old method:
 	1. Extract audio from video or audio file
 	2. Detect the spoken language after extraction
@@ -174,9 +178,71 @@ def extract_audio_task(self, media_id, user_id):
 		raise
 
 
-@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def extract_audio_dub_task(self, media_id, user_id):
+	"""
+	Extract the audio from the source media video, for a voiceover Dub.
+	Saves as WAV PCM24 44100 Hz.
+	"""
+	try:
+		media = Media.objects.get(pk=media_id)
+		user_id = media.owner.id
+		logger.info(f"Starting audio extraction task: task=extract_audio_dub_task, media={media.id}, user={user_id}")
+		logger.debug(f"Media record retrieved: task=extract_audio_dub_task, media={media.id}, user={user_id}")
+		
+		# Get source path: local disk, or download from remote storage for FFmpeg
+		src_path, src_cleanup = resolve_media_source_path(media)
+		audio_path = None
+		try:
+			# Setup destination path for extracted audio file
+			audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / str(media_id) / 'audio'
+			audio_tmp.mkdir(parents=True, exist_ok=True)
+			audio_file = str(media_id) + '_dub.wav'
+			audio_dir = audio_tmp / audio_file
+			audio_path = Path(audio_dir)
+
+			logger.debug(f"Starting source media audio extraction for Dub: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
+			
+			try:
+				extract_audio_dub(str(src_path), str(audio_path), media_id, media.owner.id)
+
+				if not audio_path.exists():
+					raise FileNotFoundError(f"FFmpeg didn't extract audio file for Dub: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task,media={media_id}, user={user_id}")
+				# Saves the extracted audio file to the media object '_xxxxxxx.wav'
+				with audio_path.open('rb') as f:
+					media.audio_file_dub.save(audio_path.name, File(f), save=False)
+				media.save(update_fields=['audio_file_dub'])
+				logger.debug(f"Source media Dub audio file reference saved to database: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
+			except Exception:
+				logger.exception(f"Failed to extract or save source media Dub audio file: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
+				raise
+
+			logger.info(f"Completed audio extraction task successfully: task=extract_audio_dub_task, media={media_id}, path={audio_path}, user={user_id}")
+			return str(media_id)
+		finally:
+			if src_cleanup:
+				src_cleanup()
+			if audio_path and audio_path.exists():
+				try:
+					audio_path.unlink(missing_ok=True)
+					logger.debug(f"Temporary extracted audio file deleted: path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
+				except Exception as e:
+					error_msg = f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}, error='{e}'"
+					logger.exception(error_msg)
+					raise RuntimeError(error_msg) from e
+	except Media.DoesNotExist:
+		logger.error(f"Media record not found: media={media_id}, task=extract_audio_dub_task, user={user_id}")
+		raise
+	except Exception as e:
+		media.status = Media.Status.FAILED
+		media.save(update_fields=["status"])
+		logger.exception(f"Error in running task: task=extract_audio_dub_task, status={media.status}, media={media_id}, user={user_id}, error='{e}'")
+		raise
+
+
+@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 1, "countdown": 10})
 def calculate_checksum_task(self, media_id):
-	"""Calculate SHA256 checksum for media file and update checksum_sha256 field"""
+	""" Calculate SHA256 checksum for media file and update checksum_sha256 field """
 	logger.debug(f"Starting checksum calculation: media={media_id}")
 
 	try:

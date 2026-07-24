@@ -185,10 +185,10 @@ def extract_audio_dub(src_path, out_path, media_id, user_id):
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"Successfully extracted original audio for Dubs: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
+		logger.info(f"Successfully extracted original audio for Dub: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}")
 		return out_path
 	except RuntimeError as e:
-		error_msg = f"Failed to extract original audio for Dubs: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"Failed to extract original audio for Dub: from path={src_path}, to path={out_path}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 

@@ -88,7 +88,8 @@ class Download(models.Model):
 
 class DownloadPlatform(models.Model):
 	""" Supported platforms for downloading media. """
-	platform_name = models.CharField(max_length=128, default="", null=False, blank=False, unique=True)
+	id = models.SmallAutoField(primary_key=True)
+	platform_name = models.CharField(max_length=128, default='', null=False, blank=False, unique=True)
 	description = models.CharField(max_length=200, blank=True, null=True)
 	enabled = models.BooleanField(default=True)
 
