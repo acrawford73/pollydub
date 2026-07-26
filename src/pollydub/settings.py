@@ -107,7 +107,7 @@ API_KEY_EXPIRY_DAYS = config('API_KEY_EXPIRY_DAYS', default=30, cast=int)
 
 
 ### ADMIN HONEYPOT
-# pip -m install django-admin-honeypot-updated-2021
+# pip install django-admin-honeypot-updated-2021
 ADMIN_HONEYPOT_EMAIL_ADMINS = False
 
 

@@ -7,7 +7,7 @@ WhisperX also provides diarization (speaker identification), but this is not int
 ## Install
 
 ```bash
-pip -m install whisperx
+pip install whisperx
 ```
 
 Unfortunately, WhisperX requires torch==2.8.0, and will uninstall the following CPU-only Torch packages and install the GPU-based versions. At this time, a CPU-only installer for WhisperX is not available (as of July 2026). There is no workaround to keep the CPU-only Torch packages. The system will still work with these additional packages installed but it is just a waste of unecessary resources.

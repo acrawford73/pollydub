@@ -17,7 +17,7 @@ Celery is installed with Pip packages included in the `requirements.txt` file.
 To install directly:
 
 ```bash
-pip -m install celery django-celery-beat django_celery_results flower
+pip install celery django-celery-beat django_celery_results flower
 ```
 
 ## Configuration
