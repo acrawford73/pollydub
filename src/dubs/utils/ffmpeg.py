@@ -23,13 +23,13 @@ KOKORO_SAMPLE_RATE = settings.KOKORO_SAMPLE_RATE
 # These functions stitch the dubbed audio WAV files into the audio of the original media file.
 # Uses dubs.DubPlaylist as a timeline template.
 # These are called by encodes.utils.ffmpeg when the user selects a dub for encoding.
-# The audio files are prepared when the user generates an encode with dubbed audio, 
-#   so that disk space is preserved until the encode is created.
+# The audio files are prepared when the user generates a dubbed encode, 
+#   so that disk space is preserved until a dubbed encode is created.
 # ------------------------------------------------------------
 
-def dub_voiceover(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
+def create_dub_voiceover(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
-	Prepares the dub voiceover audio file for 'encode_caption_dub_task'.
+	Prepares the dub voiceover audio file.
 	Grabs the dub audio files from the DubPlaylist.
 	Database: dubs.Dub.dub_file_voiceover
 	Returns: dub_path
@@ -156,21 +156,21 @@ def dub_voiceover(media_id, user_id, dub_id, target_language_code, dub_media_pat
 	return dub_wav_path
 
 
-# Replace and Track methods can use the same function
+# Replace and Track methods use this same function
 
-def dub_audio(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
+def create_dub_audio(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
-	Prepares the dub audio file for 'encode_caption_dub_task'
+	Prepares the dub audio file.
 	This audio file is for 'replace' and 'track' dub types.
 	Grabs the dub audio files from the DubPlaylist.
 	Database: dubs.Dub.dub_file
 	Returns: dub_path
 	"""
-	DUB_MEDIA_PATH = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs'
+	DUB_MEDIA_PATH = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	DUB_MEDIA_PATH.mkdir(parents=True, exist_ok=True)
 	dub_voiceover_filename = f"{dub_id}_voiceover.wav"
 
-	# Make sure the dub record exists
+	# Make sure the dub record exists first
 	try:
 		dub = Dub.objects.get(pk=dub_id)
 		logger.debug(f"Dub record found: dub={dub.id}, media={media_id}, user={user_id}")
@@ -291,9 +291,9 @@ def dub_audio(media_id, user_id, dub_id, target_language_code, dub_media_path, v
 # ------------------------------------------------------------
 # Dubbed audio files from the DubPlaylist
 # ------------------------------------------------------------
-# TODO: rename
+
 # def dub_audio_preview(media_id, user_id, dub_id, target_language_code, dub_files_temp, voice_name_kokoro):
-def create_dub_audio_from_dub_playlist_preview(media_id, user_id, dub_id, target_language_code, dub_files_temp, voice_name_kokoro):
+def create_dub_audio_from_dub_playlist_preview(media_id, user_id, dub_id, target_language_code, dub_files_temp, voice_name_kokoro, preview=None):
 	"""
 	Generates the dub audio preview file (MP3) from the DubPlaylist.
 	Returns: dub_out_path
@@ -429,9 +429,9 @@ def create_dub_audio_from_dub_playlist_preview(media_id, user_id, dub_id, target
 		])
 		run_cmd(cmd)
 		logger.info(f"Combined dub audio file created: path={dub_out_path}, clips={len(dub_audio_list)}, dub={dub.id}, media={media_id}, user={user_id}")
+		return dub_out_path
+	
 	except RuntimeError as e:
 		error_msg = f"Failed to stitch dub audio into silent audio file: path={dub_out_path}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
-
-	return dub_out_path

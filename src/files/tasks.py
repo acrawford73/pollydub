@@ -51,7 +51,7 @@ class BaseTaskWithRetry(Task):
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def extract_audio_task(self, media_id, user_id):
 	"""
-	Extract the audio from the source media video, for Whisper transcription.
+	Extract the audio from the source media video for Whisper transcription.
 
 	Old method:
 	1. Extract audio from video or audio file
@@ -64,14 +64,14 @@ def extract_audio_task(self, media_id, user_id):
 	4. Convert to proper WAV format for Whisper
 	5. Perform short transcription with time limit, simultaneously detects the spoken language
 	"""
-	
+
 	try:
 		#media = Media.objects.select_related('owner').get(pk=media_id)
 		media = Media.objects.get(pk=media_id)
 		user_id = media.owner.id
 		logger.info(f"Starting audio extraction task: task=extract_audio_task, media={media.id}, user={user_id}")
 		logger.debug(f"Media record retrieved: task=extract_audio_task, media={media.id}, user={user_id}")
-		
+
 		media.status = Media.Status.PROCESSING
 		media.save(update_fields=["status"])
 		logger.debug(f"Media status updated: status={media.status}, task=extract_audio_task, media={media.id}, user={user_id}")
@@ -182,16 +182,23 @@ def extract_audio_task(self, media_id, user_id):
 def extract_audio_dub_task(self, media_id, user_id):
 	"""
 	Extract the audio from the source media video, for a voiceover Dub.
-	Saves as WAV PCM24 44100 Hz.
+	Extracted audio saved as WAV PCM24 44100 Hz.
 	"""
 	try:
 		media = Media.objects.get(pk=media_id)
 		user_id = media.owner.id
 		logger.info(f"Starting audio extraction task: task=extract_audio_dub_task, media={media.id}, user={user_id}")
 		logger.debug(f"Media record retrieved: task=extract_audio_dub_task, media={media.id}, user={user_id}")
-		
+
 		# Get source path: local disk, or download from remote storage for FFmpeg
 		src_path, src_cleanup = resolve_media_source_path(media)
+
+		# Check if the extracted audio file already exists
+		if media.audio_file_dub and media.audio_file_dub.name:
+			logger.info(f"Source media audio already exists: task=extract_audio_dub_task, path={media.audio_file_dub.name}, media={media.id}, user={user_id}")
+			logger.info(f"Source media audio extraction skipped: task=extract_audio_dub_task, media={media.id}, user={user_id}")
+			return str(media_id)
+
 		audio_path = None
 		try:
 			# Setup destination path for extracted audio file
@@ -201,13 +208,14 @@ def extract_audio_dub_task(self, media_id, user_id):
 			audio_dir = audio_tmp / audio_file
 			audio_path = Path(audio_dir)
 
-			logger.debug(f"Starting source media audio extraction for Dub: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
-			
-			try:
-				extract_audio_dub(str(src_path), str(audio_path), media_id, media.owner.id)
+			logger.debug(f"Starting source media audio extraction: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
 
-				if not audio_path.exists():
-					raise FileNotFoundError(f"FFmpeg didn't extract audio file for Dub: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task,media={media_id}, user={user_id}")
+			try:
+				extracted_audio_path = extract_audio_dub(str(src_path), str(audio_path), media_id, media.owner.id)
+
+				if not extracted_audio_path.exists():
+					raise FileNotFoundError(f"FFmpeg failed to extract audio file: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task,media={media_id}, user={user_id}")
+
 				# Saves the extracted audio file to the media object '_xxxxxxx.wav'
 				with audio_path.open('rb') as f:
 					media.audio_file_dub.save(audio_path.name, File(f), save=False)
@@ -217,7 +225,7 @@ def extract_audio_dub_task(self, media_id, user_id):
 				logger.exception(f"Failed to extract or save source media Dub audio file: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
 				raise
 
-			logger.info(f"Completed audio extraction task successfully: task=extract_audio_dub_task, media={media_id}, path={audio_path}, user={user_id}")
+			logger.info(f"Completed source media audio extraction task successfully: task=extract_audio_dub_task, media={media_id}, path={audio_path}, user={user_id}")
 			return str(media_id)
 		finally:
 			if src_cleanup:

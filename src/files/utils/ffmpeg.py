@@ -168,7 +168,7 @@ def extract_audio_whisper(src_path, out_path, media_id, user_id): #, audio_snr):
 
 def extract_audio_dub(src_path, out_path, media_id, user_id):
 	"""
-	Extract audio from media video file as PCM24 format
+	Extract audio from media video file as PCM24 WAV format
 	Only called when encoding with dubs as 'VOICEOVER' type
 	WAV, PCM 24-bit
 	Returns: out_path

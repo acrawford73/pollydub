@@ -29,6 +29,23 @@ logger = logging.getLogger('dubs')
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
+
+def verify_dub_audio_files(media_id, user_id, dub_id, playlist):
+	"""
+	Verify the existence of all audio files in the dub playlist.
+	Returns: True if all audio files exist, False otherwise.
+	"""
+	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
+	for audio in playlist:
+		audio_file = dub_media_path / audio.dub_file
+		if not audio_file.exists():
+			logger.error(f"Dub audio file missing: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
+			return False
+		logger.debug(f"Dub source audio WAV file found: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.info(f"Dub source audio WAV files verified successfully: {len(playlist)} files, dub={dub_id}, media={media_id}, user={user_id}")
+	return True
+
+
 # All tasks use these retry parameters
 class BaseTaskWithRetry(Task):
 	""" Class for retrying tasks with a delay and exponential backoff. """
@@ -231,6 +248,95 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			dub.save(update_fields=['status', 'last_error'])
 			logger.debug(f"Dub status updated: task=dub_task, status={dub.status}, media={media_id}, user={user_id}")
 		raise RuntimeError(error_msg) from e
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def prep_dub_audio_preview_task(self, media_id, user_id, dub_id):
+	"""
+	Prep the dub audio preview for encode.
+	Returns: dub_audio_path
+	"""
+	dub_audio_path = None
+
+	return dub_audio_path
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_id):
+	"""
+	Prep the dub audio for voiceover.
+	Returns: dub_audio_path
+	"""
+	media = None
+	audio_file_dub_path = None
+	dub_audio_path = None
+
+	# Does this file exist already? If so, return the path
+	try:
+		media = Media.objects.get(pk=media_id)
+	except Media.DoesNotExist:
+		error_msg = f"Media not found: task=prep_dub_audio_voiceover_task, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+	
+	# Check that the Dub record exists
+	try:
+		dub = Dub.objects.get(pk=dub_id)
+	except Dub.DoesNotExist:
+		error_msg = f"Dub not found: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	# Does the source media media.audio_file_dub exist already?
+	if media.audio_file_dub and media.audio_file_dub.exists():
+		audio_file_dub_path = media.audio_file_dub.path
+		logger.debug(f"Source media audio_file_dub exists already: path={audio_file_dub_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+	else:
+		local_audio_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'audio'
+		local_audio_path.mkdir(parents=True, exist_ok=True)
+		audio_file_dub_path = local_audio_path / f'{media_id}_dub.wav'
+		try:
+			dub_audio_path = extract_audio_dub(audio_file_dub_path, audio_file_dub_path, media_id, user_id)
+			logger.info(f"Successfully extracted audio for Dubs: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+		except Exception as e:
+			error_msg = f"Error extracting audio for Dubs: task=prep_dub_audio_voiceover_task, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error_msg)
+			raise RuntimeError(error_msg) from e
+		
+		# Save the audio_file_dub path to the media record
+		media.audio_file_dub = audio_file_dub_path
+		media.save(update_fields=['audio_file_dub'])
+		logger.debug(f"Media audio_file_dub updated: path={audio_file_dub_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+
+	# Combine the dub audio with the source media audio
+	try:
+		dub_audio_path = dubs_ffmpeg.combine_dub_audio_voiceover(audio_file_dub_path, media.audio_file.path)
+		logger.info(f"Successfully combined dub audio with source media audio: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+	except Exception as e:
+		error_msg = f"Error combining dub audio with source media audio: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+		logger.exception(error_msg)
+		raise RuntimeError(error_msg) from e
+
+	# Save the dub audio path to the media record
+	dub.dub_file_voiceover = dub_audio_path
+	dub.save(update_fields=['dub_file_voiceover'])
+	logger.debug(f"Dub dub_file_voiceover updated: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.info(f"Successfully prepped dubbed audio for voiceover: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+	return dub_audio_path
+
+
+@shared_task(bind=True, base=BaseTaskWithRetry)
+def prep_dub_audio_task(self, media_id, user_id, dub_id):
+	"""
+	Prep the dub audio for replace or track.
+	Returns: dub_audio_path
+	"""
+	dub_audio_path = None
+	# Does this file exist already? If so, return the path
+	# If not, create it
+
+
+	return dub_audio_path
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})

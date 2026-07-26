@@ -106,7 +106,7 @@ class EncodeQueueTranslationMultiSubView(OwnerView):
 # Translations: Subtitles and Dubs
 
 class EncodeQueueTranslationHardSubDubView(OwnerView):
-	""" Encode HardSub video with subtitles and dubs from the selected Translation. """
+	""" Encode HardSub video with subtitles and dubs from the selected Translation language. """
 	subtitle_type = Encode.SubtitleType.HARDSUB
 
 	def get(self, request, pk):
@@ -118,7 +118,7 @@ class EncodeQueueTranslationHardSubDubView(OwnerView):
 
 
 class EncodeQueueTranslationSoftSubDubView(OwnerView):
-	""" Encode SoftSub video with subtitles and dubs from the selected Translation. """
+	""" Encode SoftSub video with subtitles and dubs from the selected Translation language. """
 	subtitle_type = Encode.SubtitleType.SOFTSUB
 
 	def get(self, request, pk):
@@ -130,7 +130,7 @@ class EncodeQueueTranslationSoftSubDubView(OwnerView):
 
 
 class EncodeQueueTranslationMultiSubDubView(OwnerView):
-	""" Encode MultiSub video with subtitles and dubs from multiple languages. """
+	""" Encode MultiSub video with subtitles and dubs from multiple Translation languages. """
 	subtitle_type = Encode.SubtitleType.MULTISUB
 
 	def get(self, request, pk):

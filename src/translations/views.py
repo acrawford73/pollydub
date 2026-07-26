@@ -143,7 +143,6 @@ def TranslationDownloadVTT(request, pk):
 def TranslationDownloadText(request, pk):
 	""" Download Captions (TXT) """
 	translation = get_object_or_404(Translation, pk=pk, owner=request.user)
-	# TODO change this to translation=translation
 	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx')
 	segments_text = "\r\n".join([segment.text for segment in segments])
 	# arrange the text to have one complete sentence per line

@@ -130,7 +130,8 @@ PostgreSQL (Database)
 
 S3 Compatible Object Storage
 
-- DO Spaces starts at 250GB for $5, then $0.02 per GB. 1 TB egress.
+- For video files created from encoding
+- For audio files created from dubbing
 
 ## Transcription and Translation Disclaimer
 

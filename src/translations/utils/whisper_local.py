@@ -220,12 +220,13 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 		model_a, metadata = load_whisperx_align_model(target_language.language_code, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
 	except Exception as e:
 		logger.error(f"Error loading WhisperX alignment model: language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
-		raise e
+	#	raise e
 
 	# Only run the alignment if the model and metadata are loaded
 	# If not, just skip WhisperX alignment and use the unaligned segments from the transcription
 	if model_a is None or metadata is None:
 		logger.error(f"WhisperX alignment model missing or metadata not loaded: language={target_language.language_code}, media={media_id}, user={user_id}")
+		word_segments = compile_words(segments)
 	else:
 		# Grab the extracted audio file
 		# If it fails, just skip and use the unaligned segments from the translation

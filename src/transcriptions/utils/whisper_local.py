@@ -418,12 +418,13 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		# If not, just skip WhisperX alignment and use the unaligned segments from the transcription
 		if model_a is None or metadata is None:
 			logger.error(f"WhisperX alignment model missing or metadata not loaded: language={info.language}, media={media_id}, user={user_id}")
+			word_segments = compile_words(segments)
 		else:
 			# Grab the extracted audio file
 			# If it fails, just skip and use the unaligned segments from the transcription
 			audio = None
 			aligned_result = None
-			word_segments = []		
+			word_segments = []
 			try:
 				audio = whisperx.load_audio(audio_path)
 				logger.debug(f"WhisperX loaded audio: path={audio_path}, language={info.language}, media={media_id}, user={user_id}")
