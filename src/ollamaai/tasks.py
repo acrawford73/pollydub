@@ -45,7 +45,7 @@ def ollama_summary_task(self, media_id, user_id, transcription_id):
 		logger.error(error)
 		last_error = error
 		return RuntimeError(error)
-	
+
 	# join all the segments so that they form sentences
 	combined_text = combine_text(transcription_text)
 	

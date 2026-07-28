@@ -22,6 +22,7 @@ ExecStart=/home/django/pollydub/bin/celery -A pollydub worker -c 1 \
 	--logfile=${CELERYD_LOG_FILE} \
 	--pidfile=${CELERYD_PID_FILE} \
 	--time-limit=1800 --concurrency=4 --events
+
 ExecStop=/bin/kill -s TERM $MAINPID
 ExecReload=/bin/kill -HUP $MAINPID
 

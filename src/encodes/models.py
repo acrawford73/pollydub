@@ -91,7 +91,7 @@ class Encode(models.Model):
 
 	stt_type = models.CharField(max_length=32, choices=SttType.choices, default=SttType.TRANSCRIPTION)
 	subtitle_type = models.CharField(max_length=32, choices=SubtitleType.choices, default=SubtitleType.HARDSUB)
-	dub_type = models.CharField(max_length=32, choices=Dub.DubType.choices, null=True, blank=True, help_text='When this encode is dubbed, it will contain a dub type.')
+	dub_type = models.CharField(max_length=32, choices=Dub.DubType.choices, null=True, blank=True, help_text='When this encode contains dubbed audio, it will contain a dub type.')
 
 	encode_profile = models.ForeignKey(EncodeProfile, on_delete=models.PROTECT, null=True, blank=True, related_name='profiles')
 	encode_file = models.FileField(upload_to=encode_path, storage=storages['media'], max_length=255, null=True, blank=True)
@@ -113,7 +113,7 @@ class Encode(models.Model):
 	class Meta:
 		ordering = ['-created_at']
 		constraints = [
-			models.UniqueConstraint(fields=['media', 'target_language', 'stt_type', 'subtitle_type'], name='unique_media_target_language_encode')
+			models.UniqueConstraint(fields=['media', 'target_language', 'stt_type', 'subtitle_type', 'dub_type'], name='unique_media_target_language_dub_encode')
 		]
 		indexes = [
 			Index(fields=['media', 'encode_file']),

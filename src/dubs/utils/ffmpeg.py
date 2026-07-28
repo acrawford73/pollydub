@@ -21,11 +21,24 @@ KOKORO_SAMPLE_RATE = settings.KOKORO_SAMPLE_RATE
 
 # ------------------------------------------------------------
 # These functions stitch the dubbed audio WAV files into the audio of the original media file.
-# Uses dubs.DubPlaylist as a timeline template.
+# Uses dubs.DubPlaylist as the timeline template.
 # These are called by encodes.utils.ffmpeg when the user selects a dub for encoding.
 # The audio files are prepared when the user generates a dubbed encode, 
 #   so that disk space is preserved until a dubbed encode is created.
 # ------------------------------------------------------------
+
+def create_dub_preview(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
+	"""
+	Prepares the dub preview audio file.
+	Grabs the dub audio files from the DubPlaylist.
+	Database: dubs.Dub.dub_file_preview
+	Returns: dub_path
+	"""
+	dub_audio_preview_path = None
+
+
+	return dub_audio_preview_path
+
 
 def create_dub_voiceover(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""

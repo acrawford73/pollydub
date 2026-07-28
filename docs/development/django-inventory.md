@@ -395,7 +395,7 @@ python scripts/generate_django_inventory.py
 ### tasks.py
 - `def create_srt_file(segments, file_path, language, user_id):`
 - `def cleanup_encode_file(path, media_id, user_id, context="cleanup"):`
-- `def verify_dub_audio_files(media_id, user_id, playlist):`
+- `def verify_dubbed_audio_files(media_id, user_id, playlist):`
 - `class BaseTaskWithRetry(Task):`
 - `def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_ids=None):`
 - `def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle_type, target_language_ids=None):`

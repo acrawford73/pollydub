@@ -23,6 +23,7 @@ from translations.models import Translation, TranslationSegment
 from dubs.utils.kokoro import create_dub, cleanup_dub_temp_folder
 from dubs.utils.ffmpeg import create_dub_audio_from_dub_playlist_preview
 from files.utils.storage import resolve_media_source_path, sha256_file_field
+from files.utils.ffmpeg import extract_audio_dub
 
 logger = logging.getLogger('dubs')
 
@@ -30,7 +31,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 
-def verify_dub_audio_files(media_id, user_id, dub_id, playlist):
+def verify_dubbed_audio_files_exist(media_id, user_id, dub_id, playlist):
 	"""
 	Verify the existence of all audio files in the dub playlist.
 	Returns: True if all audio files exist, False otherwise.
@@ -59,9 +60,11 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	"""
 	Dub the media based on the selected target language.
 	Dubs are for translations only.
-	This task creates a dubbed audio preview MP3 file, and dubbed audio WAV files for encoding later.
-	Dubbed audio WAV files are stored in the user's media folder, under the 'dubs' subfolder.
-	Only the preview MP3 file is created, the dub_voiceover and dub_audio files are created by the encode task, when the user selects a dub for encoding.
+	The files that this task creates are the dubbed audio preview MP3 file AND dubbed audio WAV files for preparing dubbed audio files later.
+	The dubbed audio WAV files are stored in the user's media folder, under the 'dubs' subfolder (for each target language).
+	The dubbed audio WAV files must remain on the server, not in remote storage.
+	The preview MP3 file is saved to remote storage for download.
+	The 'DubPlaylist' information is generated during Kokoro's create_dub function.
 	Returns the new Dub record id.
 	"""
 
@@ -79,7 +82,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 	dub = Dub.objects.filter(media=media.id, target_language=target_language_id, voice=voice_id).only('id', 'status').first()
 	if dub:
 		if dub.status != Dub.Status.COMPLETE and media.status == Media.Status.DUBBING:
-			logger.warning(f"Dub already in progress or complete, skipping request: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
+			logger.warning(f"Dub already in progress, skipping task: status={dub.status}, task=dub_task, target_language={target_language_code}, voice={dub.voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
 			return None
 
 	# Does the selected voice exist and is it enabled?
@@ -250,25 +253,27 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		raise RuntimeError(error_msg) from e
 
 
+# TODO: Separate dub_task and dub_audio_preview for chained tasks
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def prep_dub_audio_preview_task(self, media_id, user_id, dub_id):
 	"""
-	Prep the dub audio preview for encode.
+	Prep the dub audio preview from the DubPlaylist and dubbed audio WAV files.
 	Returns: dub_audio_path
 	"""
-	dub_audio_path = None
+	dub_audio_preview_path = None
 
-	return dub_audio_path
+	return dub_audio_preview_path
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_id):
 	"""
-	Prep the dub audio for voiceover.
+	Prep the dub audio for a 'voiceover' dub type.
+	Generates dub_audio_voiceover file based on the DubPlaylist and the source media 'audio_file_dub' file.
+	This audio file will be used during encoding to replace the source media audio with this dubbed audio.
 	Returns: dub_audio_path
 	"""
 	media = None
-	audio_file_dub_path = None
 	dub_audio_path = None
 
 	# Does this file exist already? If so, return the path
@@ -302,7 +307,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_id):
 			error_msg = f"Error extracting audio for Dubs: task=prep_dub_audio_voiceover_task, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error_msg)
 			raise RuntimeError(error_msg) from e
-		
+
 		# Save the audio_file_dub path to the media record
 		media.audio_file_dub = audio_file_dub_path
 		media.save(update_fields=['audio_file_dub'])
@@ -328,18 +333,18 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_id):
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def prep_dub_audio_task(self, media_id, user_id, dub_id):
 	"""
-	Prep the dub audio for replace or track.
+	Prep the dub audio for a 'replace' or 'track' dub type.
+	Generates dub_audio file based on the DubPlaylist, the dubbed audio WAV files, and the temporary silent WAV file.
+	This audio file will be used during encoding to replace the source media audio with this dubbed audio.
 	Returns: dub_audio_path
 	"""
 	dub_audio_path = None
-	# Does this file exist already? If so, return the path
-	# If not, create it
 
 
 	return dub_audio_path
 
 
-@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
+@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={'max_retries': 2, 'countdown': 10})
 def calculate_checksum_task(self, dub_id):
 	""" Calculate SHA256 checksum for dub file and update checksum_sha256 field. """
 	try:

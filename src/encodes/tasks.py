@@ -75,7 +75,8 @@ class BaseTaskWithRetry(Task):
 @shared_task(bind=True, base=BaseTaskWithRetry)
 def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_ids=None):
 	"""
-	Add Transcribed or Translated Subtitles into the video stream.
+	Encode one video with subtitles. 
+	Add Transcribed or Translated Subtitles.
 	target_language_ids is always a list of language IDs, even if there is only one language.
 	Returns the new Encode record id.
 	Keep 'target_language_ids=None' for Transcription encodes.
@@ -84,7 +85,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	encode = None
 	transcriptions = None
 	translations = None
-	
+
 	# ------------------------------------------------------------
 	# Phase 1: Check that objects exists first
 	# ------------------------------------------------------------
@@ -100,14 +101,14 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Ignore if already running an encode on this media
+	# Skip this taskif already running an encode on this media
 	# TODO: review this status logic
 	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
 	if encode is not None:
 		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
-			logger.warning(f"Encode already in progress or complete, skipping request: status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
+			logger.warning(f"Encode already in progress or complete, skipping task: task=encode_caption_task, status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
 			return None
-	
+
 	if stt_type == Encode.SttType.TRANSCRIPTION:
 		# Transcription encodes require one target language IDs
 		try:
@@ -159,7 +160,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	# ------------------------------------------------------------
 	# Phase 3: Prepare the final encoded video file path
 	# ------------------------------------------------------------
-	
+
 	# Save encoded video in user's encodes folder
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'encodes'
 	encode_dir.mkdir(parents=True, exist_ok=True)
@@ -234,7 +235,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
 				temp_srt_path = temp_srt_file.name
 				create_srt_file(segments, temp_srt_file.name, language, user_id)
-				logger.debug(f"Subtitles data written to temporary SRT file: path={temp_srt_path}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
+				logger.debug(f"Subtitle data written to temporary SRT file: path={temp_srt_path}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
 
 				if subtitle_type == Encode.SubtitleType.HARDSUB:
 					logger.info(f"Creating HardSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
@@ -245,9 +246,11 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 						font_size = int(font_size * 0.8)
 
 					encoded_abs_path = encodes_ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
+				
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.info(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 					encoded_abs_path = encodes_ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
+				
 				else:
 					error_msg = f"Invalid subtitle type: task=encode_caption_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
 					logger.error(error_msg)
@@ -262,7 +265,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-		cleanup_encode_file(encode_path, media_id, user_id, "Phase 3 failure")
+		cleanup_encode_file(encode_path, media_id, user_id, "Phase 4 failure")
 		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}") from e
 	finally:
 		if src_media_cleanup:
@@ -271,35 +274,36 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	# ------------------------------------------------------------
 	# Phase 5 - Database: Persist results (update_or_create, save file, metadata, statuses)
 	# ------------------------------------------------------------
-	
+
 	encode = None
 	try:
-		encode, created = Encode.objects.update_or_create(
-			media=media,
-			target_language=language,
-			stt_type=stt_type,
-			subtitle_type=subtitle_type,
-			defaults={
-				'owner': media.owner,
-				'started_at': started_at,
-				'finished_at': finished_at,
-				'runtime': runtime,
-			}
-		)
-		log_msg = f"language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, task=encode_caption_task, encode={encode.id}, media={media_id}, user={user_id}"
-		if created:
-			logger.debug(f"Created new Encode record: {log_msg}")
-		else:
-			logger.debug(f"Updated existing Encode record: {log_msg}")
+		with transaction.atomic():
+			encode, _ = Encode.objects.select_for_update().update_or_create(
+				media=media,
+				target_language=language,
+				stt_type=stt_type,
+				subtitle_type=subtitle_type,
+				defaults={
+					'owner': media.owner,
+					'started_at': started_at,
+					'finished_at': finished_at,
+					'runtime': runtime,
+				}
+			)
 
-		# Save the MultiSub languages to M2M table for the encode
-		if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids:
-			EncodeMultiSubLanguage.objects.filter(encode=encode).delete()
-			EncodeMultiSubLanguage.objects.bulk_create([
-				EncodeMultiSubLanguage(encode=encode, target_language_id=lang_id)
-				for lang_id in target_language_ids
-			])
-			logger.debug(f"Saved MultiSub languages: encode={encode.id}, task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}")
+			# Save the MultiSub languages to M2M table for the encode
+			if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids:
+				EncodeMultiSubLanguage.objects.filter(encode=encode).delete()
+				EncodeMultiSubLanguage.objects.bulk_create(
+					[
+						EncodeMultiSubLanguage(
+							encode=encode,
+							target_language_id=lang_id
+						)
+						for lang_id in target_language_ids
+					]
+				)
+				logger.debug(f"Saved MultiSub languages: task=encode_caption_task, target_language_ids={target_language_ids}, encode={encode.id}, media={media_id}, user={user_id}")
 
 		try:
 			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/encodes/*.mp4
@@ -340,7 +344,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			encode.last_error = error_message
 			encode.save(update_fields=['status', 'last_error'])
 			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-			cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure: invalid metadata")
+			cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: invalid metadata")
 			raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_task,media={media_id}, user={user_id}, error='{error_message}'")
 
 	except Exception as e:
@@ -354,23 +358,28 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
-		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure: error processing encoding results")
+		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: error processing encoding results")
 		raise RuntimeError(f"Error processing encoding results: media={media_id}, task=encode_caption_task, language={language_code}, user={user_id}, error='{str(e)}'") from e
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type, subtitle_type, target_language_ids=None):
+def encode_caption_dub_task(self, media_id, user_id, dub_ids=None, dub_type, stt_type, subtitle_type, target_language_ids=None):
 	"""
-	Encode a video with subtitles and dubbed audio.
+	Encode one video with subtitles and dubbed audio.
+	Add Transcribed or Translated Subtitles.
 	target_language_ids is always a list of language IDs, even if there is only one language.
 	Each dub uses a unique language and voice.
 	Returns the new Encode record id.
 	"""
 	media = None
-	encode = None
 	dub = None
+	encode = None
 	translations = None
 
+	# ------------------------------------------------------------
+	# Phase 1: Check that the records exist
+	# ------------------------------------------------------------
+	
 	## Initial checks: Media record, Dub record
 	# Check that the media exists first
 	try:
@@ -383,17 +392,16 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Ignore if already running an encode on this media
+	# Skip this task if already running an encode on this media
+	# The query must include the media, stt_type, subtitle_type, and dub_type to match the unique constraint.
 	# TODO: review this status logic
-	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
+	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, subtitle_type=subtitle_type, dub_type=dub_type).only('id', 'status').first()
 	if encode is not None:
 		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
-			logger.warning(f"Encode already in progress or complete, skipping request: status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
+			logger.warning(f"Encode already in progress or complete, skipping task: task=encode_caption_dub_task, status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
 			return None
-	
-	# ------------------------------------------------------------
-	# Phase 1: Check that the Dub record exists
-	# ------------------------------------------------------------
+
+	# Check that the Dub record exists
 	try:
 		dub = Dub.objects.get(media=media_id, owner=user_id, pk=dub_id)
 		dub_id = dub.id
@@ -403,20 +411,24 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	logger.info(f"Starting dubbed encode task: subtitle_type={subtitle_type}, stt_type={stt_type}, dub_type={dub_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+	if not dub_ids:
+		error_msg = f"Dub IDs are required for translation encode: task=encode_caption_dub_task, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	# Dubbed encodes only use translations
 	# Translation encodes require target language IDs
 	if not target_language_ids:
-		error_msg = f"Target language IDs required for translation encode: task=encode_caption_task, media={media_id}, user={user_id}"
+		error_msg = f"Target language IDs are required for translation encode: task=encode_caption_dub_task, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
 	if subtitle_type in (Encode.SubtitleType.HARDSUB, Encode.SubtitleType.SOFTSUB) and len(target_language_ids) != 1:
-		error_msg = f"HardSub and SoftSub require exactly one target language: task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}"
+		error_msg = f"HardSub and SoftSub require exactly one target language: task=encode_caption_dub_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
+	# Pull Translation records based on language IDs
 	translation_records = list(
 		Translation.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').filter(
 			media=media,
@@ -424,8 +436,23 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 			target_language_id__in=target_language_ids,
 		).order_by('target_language__language_name')
 	)
+
 	if len(translation_records) != len(target_language_ids):
-		error_msg = f"Translation not found for one or more languages: task=encode_caption_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}"
+		error_msg = f"Translation not found for one or more languages: task=encode_caption_dub_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	# Pull Dub records based on language IDs
+	dub_records = list(
+		Dub.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').filter(
+			media=media,
+			owner=user_id,
+			pk__in=dub_ids,
+		).order_by('target_language__language_name')
+	)
+
+	if len(dub_records) != len(dub_ids):
+		error_msg = f"Dub not found for one or more languages: task=encode_caption_dub_task, dub_ids={dub_ids}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
@@ -433,13 +460,13 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 		translations = translation_records
 		language = translations[0].target_language
 		language_code = '_'.join(translation.target_language.language_code for translation in translations)
-		logger.debug(f"Translations found for MultiSub: task=encode_caption_task, languages={language_code}, media={media_id}, user={user_id}")
+		logger.debug(f"Translations found for MultiSub: task=encode_caption_dub_task, languages={language_code}, media={media_id}, user={user_id}")
 	else:
 		translation = translation_records[0]
 		segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 		language = translation.target_language
 		language_code = language.language_code
-		logger.debug(f"Translation found: translation={translation.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
+		logger.debug(f"Translation found: translation={translation.id}, task=encode_caption_dub_task, language={language_code}, media={media_id}, user={user_id}")
 
 	# ------------------------------------------------------------
 	# Phase 2: Prepare the source audio extracts
@@ -516,12 +543,13 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 	src_media_name = media.media_file.name or media.file_name
 	# src_media_ext = Path(src_media_name).suffix.lower() if src_media_name else ''
 
-	# Encodes with dubs MUST be transcoded to MP4 format.
+	# Encodes with Dubs MUST be encoded in MP4 format.
 	src_media_ext = '.mp4'
 
 	encode_file = f"{media.id}_{language_code}_{sub_type}_{t_type}_{d_type}_{src_media_ext}"
 	encode_path = encode_dir / encode_file
 
+	# ???
 	# Resolve source media to a local path (download from remote storage for FFmpeg when needed)
 	src_media_path, src_media_cleanup = resolve_media_source_path(media)
 
@@ -544,9 +572,11 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 	# Phase 4: SRT + FFmpeg (temp file auto-deletes when context exits)
 	# ------------------------------------------------------------
 
+	logger.info(f"Starting dubbed encode task: subtitle_type={subtitle_type}, stt_type={stt_type}, dub_type={dub_type}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
+
 	media.status = Media.Status.ENCODING
 	media.save(update_fields=['status'])
-	logger.debug(f"Media status updated: status={media.status}, language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.debug(f"Media status updated: status={media.status}, language={language_code}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 
 	try:
 		started_at = timezone.now()
@@ -565,7 +595,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 					selected_languages.append(translation.target_language)
 					logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_dub_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
-				logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, media={media_id}, from path={src_media_path}, to path={encode_path}, languages={language_code}, user={user_id}")
+				logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={language_code}, media={media_id}, user={user_id}")
 				encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
 			finally:
 				# cleanup the temporary SRT files
@@ -576,7 +606,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 			with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
 				temp_srt_path = temp_srt_file.name
 				create_srt_file(segments, temp_srt_file.name, language, user_id)
-				logger.debug(f"Subtitles data written to temporary SRT file: path={temp_srt_path}, task=encode_caption_dub_task, language={language_code}, media={media_id}, user={user_id}")
+				logger.debug(f"Subtitle data written to temporary SRT file: path={temp_srt_path}, task=encode_caption_dub_task, language={language_code}, media={media_id}, user={user_id}")
 
 				if subtitle_type == Encode.SubtitleType.HARDSUB:
 					logger.info(f"Creating HardSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
@@ -600,88 +630,52 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
-
-		# with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
-		# 	temp_srt_path = temp_srt_file.name
-		# 	create_srt_file(segments, temp_srt_path, language, user_id)
-		# 	logger.debug(f"Subtitles data written to temporary SRT file: path={temp_srt_path}, language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-			
-		# 	started_at = timezone.now()
-
-		# 	if subtitle_type == Encode.SubtitleType.HARDSUB:
-		# 		logger.debug(f"Creating HardSub video: from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-		# 		language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
-
-		# 		# Adjust the font size based on the portrait orientation
-		# 		if media_orientation == Media.Orientation.PORTRAIT:
-		# 			font_size = int(font_size * 0.8)
-
-		# 		encoded_abs_path = dubs_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
-			
-		# 	elif subtitle_type == Encode.SubtitleType.SOFTSUB:
-		# 		logger.debug(f"Creating SoftSub video: from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-		# 		encoded_abs_path = dubs_ffmpeg.encode_softsub_dub(media.id, user_id, dub_id, dub_type, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
-			
-		# 	elif subtitle_type == Encode.SubtitleType.MULTISUB:
-		# 		# need a tuple of selected language objects and srt paths from the form submission
-		# 		# Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
-		# 		subtitle_inputs = list(zip(srt_paths, selected_languages))
-		# 		logger.debug(f"Creating MultiSub video: from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-		# 		encoded_abs_path = dubs_ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, src_media_path, str(encode_path), subtitle_inputs)
-
-		# 	else:
-		# 		error_msg = f"Invalid subtitle type: subtitle_type={subtitle_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
-		# 		logger.error(error_msg)
-		# 		raise RuntimeError(error_msg)
-			
-		# finished_at = timezone.now()
-		# runtime = round((finished_at - started_at).total_seconds(), 3)
-	
 	except Exception as e:
 		logger.exception(f"Error creating temporary SRT file or encoding failed: language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-		cleanup_encode_file(encode_path, media_id, user_id, "Phase 3 failure")
+		cleanup_encode_file(encode_path, media_id, user_id, "Phase 4 failure")
 		raise RuntimeError(f"Encoding failed: task=encode_caption_dub_task, path={encode_path}, dub={dub_id}, media={media_id}, user={user_id}") from e
 	finally:
 		if src_media_cleanup:
 			src_media_cleanup()
-	
+
 	# ------------------------------------------------------------
 	# Phase 5 - Database: Persist results (update_or_create, save file, metadata, statuses)
 	# ------------------------------------------------------------
 
 	encode = None
 	try:
-		encode, created = Encode.objects.update_or_create(
-			media=media,
-			target_language=language,
-			stt_type=stt_type,
-			subtitle_type=subtitle_type,
-			dub_type=dub_type,
-			defaults={
-				'owner': media.owner,
-				'started_at': started_at,
-				'finished_at': finished_at,
-				'runtime': runtime,
-			}
-		)
-		log_msg = f"language={language_code}, stt_type={stt_type}, subtitle_type={subtitle_type}, dub_type={dub_type}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}"
-		if created:
-			logger.debug(f"Created new Encode record: {log_msg}")
-		else:
-			logger.debug(f"Updated existing Encode record: {log_msg}")
+		with transaction.atomic():
+			encode, _ = Encode.objects.select_for_update().update_or_create(
+				media=media,
+				target_language=language,
+				stt_type=stt_type,
+				subtitle_type=subtitle_type,
+				dub_type=dub_type,
+				defaults={
+					'owner': media.owner,
+					'started_at': started_at,
+					'finished_at': finished_at,
+					'runtime': runtime,
+				}
+			)
 
-		# Save the MultiSub languages to M2M table for the encode
-		if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids:
-			EncodeMultiSubLanguage.objects.filter(encode=encode).delete()
-			EncodeMultiSubLanguage.objects.bulk_create([
-				EncodeMultiSubLanguage(encode=encode, target_language_id=lang_id)
-				for lang_id in target_language_ids
-			])
-			logger.debug(f"Saved MultiSub languages to database: encode={encode.id}, task=encode_caption_dub_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}")
+			# Save the MultiSub languages to M2M table for the encode
+			if subtitle_type == Encode.SubtitleType.MULTISUB and target_language_ids:
+				EncodeMultiSubLanguage.objects.filter(encode=encode).delete()
+				EncodeMultiSubLanguage.objects.bulk_create(
+					[
+						EncodeMultiSubLanguage(
+							encode=encode,
+							target_language_id=lang_id
+						)
+						for lang_id in target_language_ids
+					]
+				)
+				logger.debug(f"Saved MultiSub languages: task=encode_caption_dub_task, target_language_ids={target_language_ids}, encode={encode.id}, media={media_id}, user={user_id}")
 
 		try:
 			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4 
@@ -722,7 +716,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 			encode.last_error = error_message
 			encode.save(update_fields=['status', 'last_error'])
 			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
-			cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure: invalid metadata")
+			cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: invalid metadata")
 			raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}, error='{error_message}'")
 
 	except Exception as e:
@@ -736,11 +730,11 @@ def encode_caption_dub_task(self, media_id, user_id, dub_id, dub_type, stt_type,
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 4 failure: error processing encoding results")
+		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: error processing encoding results")
 		raise RuntimeError(f"Error processing encoding results: language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
-@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 2, "countdown": 10})
+@shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={'max_retries': 2, 'countdown': 10})
 def calculate_checksum_task(self, encode_id):
 	"""Calculate SHA256 checksum for encode file and update checksum_sha256 field"""
 	try:

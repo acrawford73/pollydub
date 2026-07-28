@@ -32,14 +32,15 @@ def run_cmd(cmd, env=None):
 
 
 def probe(path):
-	logger.debug(f"FFMPEG probing video file: path={path}")
+	logger.debug(f"FFMPEG probing media file: path={path}")
 	cmd = [
 		settings.FFPROBE_BIN, 
-		"-v", "quiet", 
-		"-print_format", "json", 
-		"-show_format", "-show_streams", 
+		'-v', 'quiet', 
+		'-print_format', 'json', 
+		'-show_format', '-show_streams', 
 		path
 	]
+
 	try:
 		out = run_cmd(cmd)
 	except RuntimeError as e:
@@ -59,20 +60,20 @@ def probe(path):
 
 def ffprobe_duration(media_file: Path, media_id: str) -> float:
 	"""Return duration in seconds (used for sanity checks)."""
-	logger.debug(f"Getting duration: media={media_id}, path={media_file}")
+	logger.debug(f"Getting media duration: path={media_file}, media={media_id}")
 	cmd = [
-		"ffprobe",
-		"-v", "error", "-show_entries", "format=duration",
-		"-of", "default=noprint_wrappers=1:nokey=1",
+		'ffprobe',
+		'-v', 'error', '-show_entries', 'format=duration',
+		'-of', 'default=noprint_wrappers=1:nokey=1',
 		str(media_file),
 	]
 	try:
 		out = run_cmd(cmd)
 		duration = round(float(out.strip()), 3)
-		logger.info(f"Media duration={duration}, media={media_id}, path={media_file}")
+		logger.info(f"Media duration={duration}, path={media_file}, media={media_id}")
 		return duration
 	except RuntimeError as e:
-		error_msg = f"Failed to get duration: media={media_id}, path={media_file}, error='{e}'"
+		error_msg = f"Failed to get media duration: path={media_file}, media={media_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
@@ -136,20 +137,20 @@ def find_audio_snr(src_path, media_id, user_id):
 # - Avoid clipping at all costs
 # - Do not over filter
 
-def extract_audio_whisper(src_path, out_path, media_id, user_id): #, audio_snr):
+def extract_audio_whisper(src_path, out_path, media_id, user_id):
 	"""
 	Export audio from media file as Whisper's ideal audio format
 	WAV, PCM 16 bit, 16 kHz, Mono
 	Returns: out_path
 	"""
 	cmd = [
-		settings.FFMPEG_BIN, "-y",
-		"-i", src_path,
-		"-vn",  # this is to remove video stream, ignored if audio only
-		"-ac", "1",
-		"-ar", "16000",
-		"-c:a", "pcm_s16le",
-		"-threads", str(settings.FFMPEG_THREADS),
+		settings.FFMPEG_BIN, '-y',
+		'-i', src_path,
+		'-vn',  # this is to remove video stream, ignored if audio only
+		'-ac', '1',
+		'-ar', '16000',
+		'-c:a', 'pcm_s16le',
+		'-threads', str(settings.FFMPEG_THREADS),
 		out_path,
 	]
 
@@ -170,16 +171,17 @@ def extract_audio_dub(src_path, out_path, media_id, user_id):
 	"""
 	Extract audio from media video file as PCM24 WAV format
 	Only called when encoding with dubs as 'VOICEOVER' type
-	WAV, PCM 24-bit
+	WAV, PCM 24-bit, 44.1 kHz
 	Returns: out_path
 	"""
 	cmd = [
-		settings.FFMPEG_BIN, "-y",
-		"-i", src_path,
-		"-vn",
-		# "-ac", "1", # Mono
-		"-c:a", "pcm_s24le",
-		"-threads", str(settings.FFMPEG_THREADS),
+		settings.FFMPEG_BIN, '-y',
+		'-i', src_path,
+		'-vn',
+		# '-ac', '1', # Mono
+		'-ar', '44100',
+		'-c:a', 'pcm_s24le',
+		'-threads', str(settings.FFMPEG_THREADS),
 		out_path,
 	]
 

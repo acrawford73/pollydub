@@ -24,10 +24,10 @@ References:
 
 [Ollama FAQ](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud)
 
-2. Copy the environment file for Ollama, from `deploy/pro/ollama/environment.conf` to `/etc/systemsd/system/ollams.service.d/environment.conf`.
+2. Copy the environment file for Ollama, from `deploy/pro/ollama/environment.conf` to `/etc/systemsd/system/ollama.service.d/environment.conf`.
 
 ```bash
-sudo mkdir /etc/systemd/system/ollama.service.d
+sudo mkdir -p /etc/systemd/system/ollama.service.d
 sudo cp ~/pollydub/deploy/pro/ollama/environment.conf /etc/systemd/system/ollama.service.d/
 ```
 
