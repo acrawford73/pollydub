@@ -28,6 +28,7 @@ logger = logging.getLogger('dubs')
 class DubQueueView(OwnerFormView):
 	"""
 	Queue dubbing tasks for a media from the Dubs tab checklist form.
+	Users can select multiple languages, each language will be queued for dubbing and preview creation.
 	POST /dubs/<media_uuid>/queue/
 	"""
 	form_class = DubSelectTranslationForm

@@ -414,6 +414,8 @@ FFPROBE_BIN = config('FFPROBE_BIN')
 FFMPEG_THREADS = config('FFMPEG_THREADS')
 # The maximum duration of audio to extract for language detection
 EXTRACT_AUDIO_LIMIT = config('EXTRACT_AUDIO_LIMIT', default=300, cast=int)
+# The percentage to attenuate the audio for dubbing
+FFMPEG_ATTENUATION = config('FFMPEG_ATTENUATION_PERCENTAGE', default=75, cast=int)
 
 # TORCH
 TORCH_NUM_THREADS = config('TORCH_NUM_THREADS', default=4, cast=int)

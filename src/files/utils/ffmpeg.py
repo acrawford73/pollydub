@@ -171,15 +171,20 @@ def extract_audio_dub(src_path, out_path, media_id, user_id):
 	"""
 	Extract audio from media video file as PCM24 WAV format
 	Only called when encoding with dubs as 'VOICEOVER' type
-	WAV, PCM 24-bit, 44.1 kHz
+	WAV, PCM 24-bit, 24 kHz, Mono
+	Attenuate volume
 	Returns: out_path
 	"""
+	attenuation_percentage = settings.FFMPEG_ATTENUATION_PERCENTAGE
+	attenuation_factor = 1 - (attenuation_percentage / 100)
+
 	cmd = [
 		settings.FFMPEG_BIN, '-y',
 		'-i', src_path,
 		'-vn',
-		# '-ac', '1', # Mono
-		'-ar', '44100',
+		'-ac', '1', # Mono
+		'-af', f'volume={attenuation_factor}',
+		'-ar', str(settings.KOKORO_SAMPLE_RATE),
 		'-c:a', 'pcm_s24le',
 		'-threads', str(settings.FFMPEG_THREADS),
 		out_path,
