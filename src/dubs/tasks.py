@@ -21,7 +21,7 @@ from transcriptions.models import Transcription, TranscriptionSegment
 from translations.models import Translation, TranslationSegment
 
 from dubs.utils.kokoro import create_dub, cleanup_dub_temp_folder
-from dubs.utils.ffmpeg import create_dub_audio_from_dub_playlist_preview
+from dubs.utils.ffmpeg import create_dub_preview
 from files.utils.storage import resolve_media_source_path, sha256_file_field
 from files.utils.ffmpeg import extract_audio_dub
 
@@ -29,22 +29,6 @@ logger = logging.getLogger('dubs')
 
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
-
-
-def verify_dubbed_audio_files_exist(media_id, user_id, dub_id, playlist):
-	"""
-	Verify the existence of all audio files in the dub playlist.
-	Returns: True if all audio files exist, False otherwise.
-	"""
-	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
-	for audio in playlist:
-		audio_file = dub_media_path / audio.dub_file
-		if not audio_file.exists():
-			logger.error(f"Dub audio file missing: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
-			return False
-		logger.debug(f"Dub source audio WAV file found: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
-	logger.info(f"Dub source audio WAV files verified successfully: {len(playlist)} files, dub={dub_id}, media={media_id}, user={user_id}")
-	return True
 
 
 # All tasks use these retry parameters
@@ -168,8 +152,9 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# Create the combined preview dub audio file in /var/tmp/..., then save to media storage.
 		# 'dub_temp_path' is the location of the dub audio file compiled from the temporary wav files
 		dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
+		
 		try:
-			dub_file_temp_preview = create_dub_audio_from_dub_playlist_preview(media_id, user_id, dub.id, language_code, dub_files_temp, voice.voice_name_kokoro)
+			dub_file_temp_preview = create_dub_preview(media_id, user_id, dub.id, language_code, dub_files_temp, voice.voice_name_kokoro)
 			if dub_file_temp_preview:
 				logger.info(f"Successfully created preview dub audio MP3 file: path={dub_file_temp_preview}, target_language={language_code}, voice={voice.voice_name_kokoro}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 		except Exception as e:
@@ -258,11 +243,34 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 def prep_dub_audio_preview_task(self, media_id, user_id, dub_id):
 	"""
 	Prep the dub audio preview from the DubPlaylist and dubbed audio WAV files.
+	Receives dub_id from dub_task via a Celery chain.
 	Returns: dub_audio_path
 	"""
 	dub_audio_preview_path = None
+	media_id = None
+	user_id = None
 
-	return dub_audio_preview_path
+	# Get the dub record
+	try:
+		dub = Dub.objects.select_related('target_language', 'voice').get(pk=dub_id)
+		user_id = dub.owner.id
+		media_id = dub.media.id
+		language_code = dub.target_language.language_code
+		voice_name_kokoro = dub.voice.voice_name_kokoro
+	except Dub.DoesNotExist as e:
+		error_msg = f"Dub record not found: task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
+
+	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
+	try:
+		dub_audio_preview_path = create_dub_preview(media_id, user_id, dub_id, language_code, dub_media_path, voice_name_kokoro)
+		logger.info(f"Successfully created dub audio preview: path={dub_audio_preview_path}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")
+		return dub_audio_preview_path
+	except Exception as e:
+		error_msg = f"Error creating dub audio preview: task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+		logger.exception(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)

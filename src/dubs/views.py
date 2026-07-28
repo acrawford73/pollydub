@@ -1,6 +1,7 @@
 import uuid
 import logging
 
+from celery import chain
 from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest, Http404, HttpResponseRedirect
@@ -47,11 +48,13 @@ class DubQueueView(OwnerFormView):
 
 	def form_valid(self, form):
 		queued = 0
-		from .tasks import dub_task
+		from .tasks import dub_task, prep_dub_audio_preview_task
 
 		for lang, voice in form.cleaned_data['selections']:
-
-			dub_task.delay(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id)
+			chain(
+				dub_task.s(self.media.id, self.request.user.id, lang.id, lang.language_code, voice.id),
+				prep_dub_audio_preview_task.s(self.media.id, self.request.user.id),
+			).apply_async()
 
 			logger.debug(f"DubQueueView, dubbing task queued: task=dub_task, target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
 			queued += 1
