@@ -366,11 +366,11 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 	Returns: dub_audio_path
 	"""
 
-	dub.id = dub_list[0]
+	dub_id = dub_list[0]
 
 	# Get the dub record
 	try:
-		dub = Dub.objects.select_related('target_language', 'voice').get(pk=dub.id)
+		dub = Dub.objects.select_related('target_language', 'voice').get(pk=dub_id)
 		user_id = dub.owner.id
 		media_id = dub.media.id
 		language_code = dub.target_language.language_code
