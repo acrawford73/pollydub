@@ -265,7 +265,7 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 		logger.debug(f"Dub audio file preview exists already: path={dub_audio_path}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")
 		return dub_audio_path
 
-	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={target_language_code}, voice={voice.voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 	
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	dub_media_path.mkdir(parents=True, exist_ok=True)
@@ -287,12 +287,12 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 		with open(dub_audio_path, 'rb') as f:
 			dub.dub_file_preview.save(dub_filename, File(f), save=False)
 			dub.save(update_fields=['dub_file_preview'])
-		logger.debug(f"Dub audio file preview updated: path={dub.dub_file_preview}, task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
-		logger.info(f"Dub audio file preview saved to media folder: path={dub.dub_file_preview}, task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
-		logger.info(f"Task completed successfully: task=prep_dub_audio_preview_task, dub_type={dub_type}, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.debug(f"Dub audio file preview updated: path={dub.dub_file_preview}, task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.info(f"Dub audio file preview saved to media folder: path={dub.dub_file_preview}, task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.info(f"Task completed successfully: task=prep_dub_audio_preview_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
 		return dub_audio_path
 	except Exception as e:
-		error_msg = f"Error saving dub audio file preview to media folder: task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"Error saving dub audio file preview to media folder: task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.exception(error_msg)
 		raise RuntimeError(error_msg) from e
 	finally:
@@ -307,6 +307,8 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 	This audio file will be used during encoding to replace the source media audio with this dubbed audio.
 	Returns: dub_audio_path
 	"""
+	dub_id = dub_list[0]
+
 	# Check that the Dub record exists
 	try:
 		dub = Dub.objects.select_related('media','target_language', 'voice').get(pk=dub_id)
@@ -325,7 +327,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 		logger.debug(f"Dub audio file voiceover exists already: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
 		return dub_audio_path
 
-	logger.info(f"Starting task: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={target_language_code}, voice={voice.voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.info(f"Starting task: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	# Combine the dub audio with the source media audio
 	try:
@@ -347,10 +349,10 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 			dub.save(update_fields=['dub_file_voiceover'])
 		logger.debug(f"Dub dub_file_voiceover updated: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
 		logger.info(f"Successfully prepped dubbed audio for voiceover: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
-		logger.info(f"Task completed successfully: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.info(f"Task completed successfully: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 		return dub_audio_path
 	except Exception as e:
-		error_msg = f"Error saving dub audio file preview to media folder: task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"Error saving dub audio file preview to media folder: task=prep_dub_audio_voiceover_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.exception(error_msg)
 		raise RuntimeError(error_msg) from e
 	finally:
@@ -386,7 +388,7 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 		logger.debug(f"Dub audio file exists already: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
 		return dub_audio_path
 
-	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={target_language_code}, voice={voice.voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	dub_media_path.mkdir(parents=True, exist_ok=True)
@@ -409,10 +411,10 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 			dub.save(update_fields=['dub_file'])
 		logger.debug(f"Dub dub_file updated: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
 		logger.info(f"Successfully prepped dubbed audio for replace or track types: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
-		logger.info(f"Task completed successfully: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
+		logger.info(f"Task completed successfully: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
 		return dub_audio_path
 	except Exception as e:
-		error_msg = f"Error saving dub audio file to media folder: task=prep_dub_audio_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"Error saving dub audio file to media folder: task=prep_dub_audio_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.exception(error_msg)
 		raise RuntimeError(error_msg) from e
 	finally:

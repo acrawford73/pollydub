@@ -109,7 +109,7 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 			status=Translation.Status.COMPLETE,
 		)
 	except Translation.DoesNotExist:
-		error_msg = f"Translation not found: dub={dub.id}, media={media_id}, user={user_id}, target_language={target_language_code}"
+		error_msg = f"Translation not found: target_language={target_language_code}, dub={dub.id}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
