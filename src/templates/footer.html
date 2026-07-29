@@ -15,7 +15,6 @@
 
     <p>
       {% if user.is_authenticated %}
-      <a style="margin-right:15px;" href="{% url 'guidelines' %}">Guidelines</a>
       <a style="margin-right:15px;" href="{% url 'help' %}">Help</a>
       {% endif %}
       <a style="margin-right:15px;" href="{% url 'terms' %}">Terms</a>
