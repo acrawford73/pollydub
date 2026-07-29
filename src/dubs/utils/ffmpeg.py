@@ -70,8 +70,8 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 		logger.info(f"Dub file already exists, skipping task: context={context}, path={dub_out_path}, dub={dub.id}, media={media_id}, user={user_id}")
 		return dub.id
 
-	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
-	dub_media_path.mkdir(parents=True, exist_ok=True)
+	# dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
+	# dub_media_path.mkdir(parents=True, exist_ok=True)
 
 	# Get the related dub playlist
 	dub_playlist = DubPlaylist.objects.filter(dub=dub).order_by('idx')
