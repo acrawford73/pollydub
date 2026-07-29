@@ -543,7 +543,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# Encodes with Dubs MUST be encoded in MP4 format.
 	src_media_ext = '.mp4'
 
-	encode_file = f"{media.id}_{language_code}_{sub_type}_{t_type}_{d_type}_{src_media_ext}"
+	encode_file = f"{media.id}_{language_code}_{sub_type}_{t_type}_{d_type}{src_media_ext}"
 	encode_path = encode_dir / encode_file
 
 	# ???
