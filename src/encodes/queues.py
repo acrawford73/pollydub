@@ -129,9 +129,9 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 	# Is the there an existing encode already running for this media
-	if not media.encodes.filter(status=Encode.Status.COMPLETE).exists():
-		messages.error(request, 'An encode is already running for this media. Please wait for it to finish.')
-		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+	# if not media.encodes.filter(status=Encode.Status.COMPLETE).exists():
+	# 	messages.error(request, 'An encode is already running for this media. Please wait for it to finish.')
+	# 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 	# Make sure the user selected at least two languages for a MultiSub encode
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
