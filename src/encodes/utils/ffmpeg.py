@@ -517,7 +517,7 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 	cmd = [
 		settings.FFMPEG_BIN, 
 		'-y', 					# always overwrite output file
-		'-i', str(src_path),	# source original media file
+		'-i', str(src_media_path),	# source original media file
 		'-i', str(dub_audio_path),	# dubbed audio file
 		'-map', '0:v:0',		# video from source media
 		'-map', '1:0',			# dubbed audio stream
