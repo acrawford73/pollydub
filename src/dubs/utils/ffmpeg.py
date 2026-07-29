@@ -26,7 +26,7 @@ def verify_dubbed_audio_files_exist(media_id, user_id, dub_id, playlist):
 	"""
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	for audio in playlist:
-		audio_file = dub_media_path / audio.dub_file
+		audio_file = dub_media_path / audio['dub_file']
 		if not audio_file.exists():
 			logger.error(f"Dubbed audio WAV file missing: path={audio_file}, dub={dub_id}, media={media_id}, user={user_id}")
 			return False
@@ -70,9 +70,6 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 		logger.info(f"Dub file already exists, skipping task: context={context}, path={dub_out_path}, dub={dub.id}, media={media_id}, user={user_id}")
 		return dub.id
 
-	# dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
-	# dub_media_path.mkdir(parents=True, exist_ok=True)
-
 	# Get the related dub playlist
 	dub_playlist = DubPlaylist.objects.filter(dub=dub).order_by('idx')
 	if not dub_playlist:
@@ -85,9 +82,9 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 	# Build a list of dictionaries from the dub playlist query result
 	dub_playlist_list = [
 		{
-			"idx": item.idx,
-			"start_time": item.start_time,
-			"dub_file": item.dub_file,
+			'idx': item.idx,
+			'start_time': item.start_time,
+			'dub_file': item.dub_file,
 		}
 		for item in dub_playlist
 	]
