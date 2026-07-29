@@ -478,46 +478,51 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# Prepare the source audio extracts first, then encode based on SubtitleType
 	# Skip if dubbed audio files are already prepared for the encode
 
+	# if dub_type == Dub.DubType.VOICEOVER:
+	# 	if dub.dub_file_voiceover and dub.dub_file_voiceover.exists():
+	# 		logger.warning(f"Dubbed audio file already exists: task=encode_caption_dub_task, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
+	# 	else:
+	# 		logger.debug(f"Preparing audio file for 'voiceover' dub type: subtitle_type={subtitle_type}, stt_type={stt_type}, dub_type={dub_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+	# 		dub_audio_path = dubs_ffmpeg.dub_audio_voiceover()
+
+	# 	try:
+	# 		with open(dub_audio_path, 'rb') as f:
+	# 			dub.dub_file_voiceover.save(dub_audio_path.name, File(f), save=False)
+	# 			dub.save(update_fields=['dub_file_voiceover'])
+	# 		logger.info(f"Dubbed audio file voiceover saved: path={dub.dub_file_voiceover}, task=encode_caption_dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
+	# 		dubbed_audio_path = dub.dub_file_voiceover
+	# 	except Exception as e:
+	# 		error_msg = f"Error saving dub audio file voiceover: task=encode_caption_dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+	# 		logger.exception(error_msg)
+	# 		raise RuntimeError(error_msg) from e
+	# 	finally:
+	# 		Path(dub_audio_path).unlink(missing_ok=True)
+	# 		logger.debug(f"Dubbed audio file cleaned up: task=encode_caption_dub_task, path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
+	# else:
+	# 	if dub.dub_file and dub.dub_file.exists():
+	# 		logger.warning(f"Dubbed audio file already exists: task=encode_caption_dub_task, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
+	# 	else:
+	# 		logger.debug(f"Preparing audio file for 'replace, track' dub type: subtitle_type={subtitle_type}, stt_type={stt_type}, dub_type={dub_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+	# 		dub_audio_path = dubs_ffmpeg.dub_audio()
+
+	# 	try:
+	# 		with open(dub_audio_path, 'rb') as f:
+	# 			dub.dub_file.save(dub_audio_path.name, File(f), save=False)
+	# 			dub.save(update_fields=['dub_file'])
+	# 		logger.info(f"Dubbed audio file voiceover saved: path={dub.dub_file}, task=encode_caption_dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
+	# 		dubbed_audio_path = dub.dub_file
+	# 	except Exception as e:
+	# 		error_msg = f"Error saving dub audio file voiceover: task=encode_caption_dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+	# 		logger.exception(error_msg)
+	# 		raise RuntimeError(error_msg) from e
+	# 	finally:
+	# 		Path(dub_audio_path).unlink(missing_ok=True)
+	# 		logger.debug(f"Dubbed audio file cleaned up: task=encode_caption_dub_task, path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
+
 	if dub_type == Dub.DubType.VOICEOVER:
-		if dub.dub_file_voiceover and dub.dub_file_voiceover.exists():
-			logger.warning(f"Dubbed audio file already exists: task=encode_caption_dub_task, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
-		else:
-			logger.debug(f"Preparing audio file for 'voiceover' dub type: subtitle_type={subtitle_type}, stt_type={stt_type}, dub_type={dub_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-			dub_audio_path = dubs_ffmpeg.dub_audio_voiceover()
-
-		try:
-			with open(dub_audio_path, 'rb') as f:
-				dub.dub_file_voiceover.save(dub_audio_path.name, File(f), save=False)
-				dub.save(update_fields=['dub_file_voiceover'])
-			logger.info(f"Dubbed audio file voiceover saved: path={dub.dub_file_voiceover}, task=encode_caption_dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
-			dubbed_audio_path = dub.dub_file_voiceover
-		except Exception as e:
-			error_msg = f"Error saving dub audio file voiceover: task=encode_caption_dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-			logger.exception(error_msg)
-			raise RuntimeError(error_msg) from e
-		finally:
-			Path(dub_audio_path).unlink(missing_ok=True)
-			logger.debug(f"Dubbed audio file cleaned up: task=encode_caption_dub_task, path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
+		dubbed_audio_path = dub.dub_file_voiceover
 	else:
-		if dub.dub_file and dub.dub_file.exists():
-			logger.warning(f"Dubbed audio file already exists: task=encode_caption_dub_task, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
-		else:
-			logger.debug(f"Preparing audio file for 'replace, track' dub type: subtitle_type={subtitle_type}, stt_type={stt_type}, dub_type={dub_type}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
-			dub_audio_path = dubs_ffmpeg.dub_audio()
-
-		try:
-			with open(dub_audio_path, 'rb') as f:
-				dub.dub_file.save(dub_audio_path.name, File(f), save=False)
-				dub.save(update_fields=['dub_file'])
-			logger.info(f"Dubbed audio file voiceover saved: path={dub.dub_file}, task=encode_caption_dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
-			dubbed_audio_path = dub.dub_file
-		except Exception as e:
-			error_msg = f"Error saving dub audio file voiceover: task=encode_caption_dub_task, target_language={language_code}, voice={voice.voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-			logger.exception(error_msg)
-			raise RuntimeError(error_msg) from e
-		finally:
-			Path(dub_audio_path).unlink(missing_ok=True)
-			logger.debug(f"Dubbed audio file cleaned up: task=encode_caption_dub_task, path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
+		dubbed_audio_path = dub.dub_file
 
 	# ------------------------------------------------------------
 	# Phase 3: Prepare the final encoded video file path
