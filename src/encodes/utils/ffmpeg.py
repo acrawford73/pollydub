@@ -464,15 +464,15 @@ def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path
 def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
 	""" Encode video with hardsub subtitles and dubbed audio. """
 
-	# # not needed if consistently delivering a Path object.
-	# source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	# srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
-	# output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+	# not needed if consistently delivering a Path object.
+	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
+	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
 
-	# src_path = source_path.resolve()
-	# srt_path = srt_path.resolve()
-	# output_path = output_path.resolve()
-	# #
+	src_path = source_path.resolve()
+	srt_path = srt_path.resolve()
+	output_path = output_path.resolve()
+	#
 
 	# Verify these paths before the function call.
 	if not Path(src_media_path).exists():
@@ -548,13 +548,13 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 	Insert captions into video as subtitle program stream. 
 	Returns: Path to the encoded media file
 	"""
-	# source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	# srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
-	# output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
+	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
 
-	# src_path = source_path.resolve()
-	# srt_path = srt_path.resolve()
-	# output_path = output_path.resolve()
+	src_path = source_path.resolve()
+	srt_path = srt_path.resolve()
+	output_path = output_path.resolve()
 
 	if not src_path.exists():
 		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
@@ -629,10 +629,10 @@ def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path_list
 	Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
 	Returns: Path to the encoded media file
 	"""
-	# source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	# output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
-	# src_path = source_path.resolve()
-	# output_path = output_path.resolve()
+	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+	src_path = source_path.resolve()
+	output_path = output_path.resolve()
 
 	if not src_path.exists():
 		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
