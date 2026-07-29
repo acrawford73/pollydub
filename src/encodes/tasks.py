@@ -520,9 +520,9 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# 		logger.debug(f"Dubbed audio file cleaned up: task=encode_caption_dub_task, path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	if dub_type == Dub.DubType.VOICEOVER:
-		dubbed_audio_path = Path(dub.dub_file_voiceover).resolve()
+		dubbed_audio_path = dub.dub_file_voiceover.path
 	else:
-		dubbed_audio_path = Path(dub.dub_file).resolve()
+		dubbed_audio_path = dub.dub_file.path
 
 	if not dubbed_audio_path.exists():
 		error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"
@@ -620,12 +620,12 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 					if media_orientation == Media.Orientation.PORTRAIT:
 						font_size = int(font_size * 0.8)
 
-					encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
+					encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
 				
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.info(f"Creating SoftSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 					
-					encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
+					encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
 				
 				else:
 					error_msg = f"Invalid subtitle type: task=encode_caption_dub_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
