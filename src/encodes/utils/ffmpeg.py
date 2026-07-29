@@ -466,10 +466,12 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
+	dub_path = dub_audio_path if isinstance(dub_audio_path, Path) else Path(dub_audio_path)
 	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
 
 	src_path = source_path.resolve()
 	srt_path = srt_path.resolve()
+	dub_path = dub_path.resolve()
 	output_path = output_path.resolve()
 
 	# Verify these paths before the function call.
@@ -477,17 +479,17 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
-
+	
 	if not Path(srt_path).exists():
 		error_msg = f"SRT file not found: path={srt_path}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# if not Path(dub_audio_path).exists():
-	# 	error_msg = f"Dubbed audio file not found: path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}"
-	# 	logger.error(error_msg)
-	# 	raise RuntimeError(error_msg)
-
+	if not Path(dub_path).exists():
+		error_msg = f"Dubbed audio file not found: path={dub_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+	
 	# Use subtitles filter with UTF-8 encoding
 	# Escape the path properly for ffmpeg filter: colons need to be escaped as \:
 	# Backslashes need to be escaped as \\, and the path should be in single quotes
@@ -516,7 +518,7 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 		settings.FFMPEG_BIN, 
 		'-y', 					# always overwrite output file
 		'-i', str(src_path),	# source original media file
-		'-i', str(dub_audio_path),	# dubbed audio file
+		'-i', str(dub_path),	# dubbed audio file
 		'-map', '0:v:0',		# video from source media
 		'-map', '1:0',			# dubbed audio stream
 		'-vf', filter_expr, 	# video filter expression, with font info
@@ -552,6 +554,7 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 
 	src_path = source_path.resolve()
 	srt_path = srt_path.resolve()
+	dub_path = dub_path.resolve()
 	output_path = output_path.resolve()
 
 	if not Path(src_path).exists():
@@ -561,6 +564,11 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 
 	if not Path(srt_path).exists():
 		error_msg = f"SRT file not found: path={srt_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	if not Path(dub_path).exists():
+		error_msg = f"Dubbed audio file not found: path={dub_path}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
@@ -576,7 +584,7 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 		# Inputs
 		'-i', str(src_path),
 		'-i', str(srt_path),
-		'-i', str(dub_audio_path),
+		'-i', str(dub_path),
 
 		# Stream mapping
 		'-map', '0:v:0',	# Video
@@ -643,6 +651,15 @@ def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path_list
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
+	dub_path_list = []
+	for dub_audio_path in dub_audio_path_list:
+		dub_audio_path = Path(dub_audio_path).resolve()
+		if not dub_audio_path.exists():
+			error_msg = f"Dubbed audio file not found: path={dub_audio_path}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
+		dub_path_list.append(dub_audio_path)
+
 	# if not dub_audio_path_list:
 	# 	error_msg = f"No dub_audio_path_list provided: media={media_id}, user={user_id}"
 	# 	logger.error(error_msg)
@@ -650,8 +667,7 @@ def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path_list
 
 	# Input Media & SRT
 	cmd = [
-		settings.FFMPEG_BIN, 
-		'-y',
+		settings.FFMPEG_BIN, '-y',
 		'-i', str(src_path),
 	]
 
