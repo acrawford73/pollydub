@@ -205,7 +205,7 @@ def extract_audio_dub_task(self, media_id, user_id):
 
 	try:
 		# Setup destination path for extracted audio file
-		audio_tmp = BASE_MEDIA_ROOT / str(media.owner.id) / str(media_id) / 'audio'
+		audio_tmp = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'audio'
 		audio_tmp.mkdir(parents=True, exist_ok=True)
 		audio_file = str(media_id) + '_dub.wav'
 		audio_dir = audio_tmp / audio_file
@@ -214,7 +214,7 @@ def extract_audio_dub_task(self, media_id, user_id):
 		logger.debug(f"Starting source media audio extraction: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
 
 		try:
-			extracted_audio_path = extract_audio_dub(str(src_path), str(audio_path), media_id, media.owner.id)
+			extracted_audio_path = extract_audio_dub(str(src_path), str(audio_path), media_id, user_id)
 
 			if not extracted_audio_path.exists():
 				raise FileNotFoundError(f"FFmpeg failed to extract audio file: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task,media={media_id}, user={user_id}")
@@ -224,27 +224,25 @@ def extract_audio_dub_task(self, media_id, user_id):
 				media.audio_file_dub.save(audio_path.name, File(f), save=False)
 			media.save(update_fields=['audio_file_dub'])
 			logger.debug(f"Source media Dub audio file reference saved to database: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
+			logger.info(f"Completed source media audio extraction task successfully: task=extract_audio_dub_task, media={media_id}, path={audio_path}, user={user_id}")
+			return str(media_id)
 		except Exception:
-			logger.exception(f"Failed to extract or save source media Dub audio file: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
-			raise
-
-		logger.info(f"Completed source media audio extraction task successfully: task=extract_audio_dub_task, media={media_id}, path={audio_path}, user={user_id}")
-		return str(media_id)
-	finally:
-		if src_cleanup:
-			src_cleanup()
-		if audio_path and audio_path.exists():
-			try:
-				audio_path.unlink(missing_ok=True)
-				logger.debug(f"Temporary extracted audio file deleted: path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
-			except Exception as e:
-				error_msg = f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}, error='{e}'"
-				logger.exception(error_msg)
-				raise RuntimeError(error_msg) from e
+			error_msg = f"Failed to extract or save source media Dub audio file: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}"
+			logger.exception(error_msg)
+			raise RuntimeError(error_msg) from e
+		finally:
+			if src_cleanup:
+				src_cleanup()
+			if audio_path and audio_path.exists():
+				try:
+					audio_path.unlink(missing_ok=True)
+					logger.debug(f"Temporary extracted audio file deleted: path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
+				except Exception as e:
+					error_msg = f"Error deleting temporary extracted audio file: path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}, error='{e}'"
+					logger.exception(error_msg)
+					raise RuntimeError(error_msg) from e
 
 	except Exception as e:
-		# media.status = Media.Status.FAILED
-		# media.save(update_fields=["status"])
 		logger.exception(f"Error in running task: task=extract_audio_dub_task, media={media_id}, user={user_id}, error='{e}'")
 		raise
 
