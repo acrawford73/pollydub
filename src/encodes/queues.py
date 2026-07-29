@@ -172,14 +172,14 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		if dub_type == Dub.DubType.VOICEOVER:
 			chain(
 				extract_audio_dub_task.s(media.id, media.owner.id),
-				prep_dub_audio_voiceover_task.s(media.id, media.owner.id, dub_type, subtitle_type, dub_list, lang_list), 
-				encode_caption_dub_task.s(media.id, media.owner.id, dub_type, stt_type, subtitle_type, dub_list, lang_list), 
+				prep_dub_audio_voiceover_task.si(media.id, media.owner.id, dub_type, subtitle_type, dub_list, lang_list),
+				encode_caption_dub_task.si(media.id, media.owner.id, dub_type, stt_type, subtitle_type, dub_list, lang_list),
 				calculate_checksum_task.s(),
 			).apply_async()
 		else:
 			chain(
-				prep_dub_audio_task.s(media.id, media.owner.id, dub_type, subtitle_type, dub_list, lang_list), 
-				encode_caption_dub_task.s(media.id, media.owner.id, dub_type, stt_type, subtitle_type, dub_list, lang_list), 
+				prep_dub_audio_task.s(media.id, media.owner.id, dub_type, subtitle_type, dub_list, lang_list),
+				encode_caption_dub_task.si(media.id, media.owner.id, dub_type, stt_type, subtitle_type, dub_list, lang_list),
 				calculate_checksum_task.s(),
 			).apply_async()
 
@@ -200,14 +200,14 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 			if dub_type == Dub.DubType.VOICEOVER:
 				chain(
 					extract_audio_dub_task.s(media.id, media.owner.id),
-					prep_dub_audio_voiceover_task.s(media.id, media.owner.id, dub_type, subtitle_type, dub_list, lang_list),
-					encode_caption_dub_task.s(media.id, media.owner.id, dub_type, stt_type, subtitle_type, dub_list, lang_list),
+					prep_dub_audio_voiceover_task.si(media.id, media.owner.id, dub_type, subtitle_type, dub_list, lang_list),
+					encode_caption_dub_task.si(media.id, media.owner.id, dub_type, stt_type, subtitle_type, dub_list, lang_list),
 					calculate_checksum_task.s(),
 				).apply_async()
 			else:
 				chain(
 					prep_dub_audio_task.s(media.id, media.owner.id, dub_type, subtitle_type, dub_list, lang_list),
-					encode_caption_dub_task.s(media.id, media.owner.id, dub_type, stt_type, subtitle_type, dub_list, lang_list),
+					encode_caption_dub_task.si(media.id, media.owner.id, dub_type, stt_type, subtitle_type, dub_list, lang_list),
 					calculate_checksum_task.s(),
 				).apply_async()
 
