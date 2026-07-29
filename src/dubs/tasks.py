@@ -267,10 +267,9 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 		raise RuntimeError(error_msg) from e
 	
 	# Does this Dub file exist already?
-	if dub.dub_file_preview and dub.dub_file_preview.exists():
-		dub_audio_path = dub.dub_file_preview.path
-		logger.debug(f"Dub audio file preview exists already: path={dub_audio_path}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")
-		return dub_audio_path
+	if dub.dub_file_preview and dub.dub_file_preview.name and dub.dub_file_preview.storage.exists(dub.dub_file_preview.name):
+		logger.debug(f"Dub audio file preview exists already: path={dub.dub_file_preview.name}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")
+		return dub.dub_file_preview.name
 
 	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 	
@@ -328,10 +327,9 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 		raise RuntimeError(error_msg)
 	
 	# Does this Dub file exist already?
-	if dub.dub_file_voiceover and dub.dub_file_voiceover.exists():
-		dub_audio_path = dub.dub_file_voiceover.path
-		logger.debug(f"Dub audio file voiceover exists already: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
-		return dub_audio_path
+	if dub.dub_file_voiceover and dub.dub_file_voiceover.name and dub.dub_file_voiceover.storage.exists(dub.dub_file_voiceover.name):
+		logger.debug(f"Dub audio file voiceover exists already: path={dub.dub_file_voiceover.name}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+		return dub.dub_file_voiceover.name
 
 	logger.info(f"Starting task: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
@@ -397,10 +395,9 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 		raise RuntimeError(error_msg) from e
 
 	# Does this Dub file exist already?
-	if dub.dub_file and dub.dub_file.exists():
-		dub_audio_path = dub.dub_file.path
-		logger.debug(f"Dub audio file exists already: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
-		return dub_audio_path
+	if dub.dub_file and dub.dub_file.name and dub.dub_file.storage.exists(dub.dub_file.name):
+		logger.debug(f"Dub audio file exists already: path={dub.dub_file.name}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
+		return dub.dub_file.name
 
 	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
