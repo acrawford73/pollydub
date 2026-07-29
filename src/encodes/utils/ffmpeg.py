@@ -461,18 +461,18 @@ def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path
 
 # These functions take the dubbed audio already prepared - dubs.Dub.dub_file or dubs.Dub.dub_file_voiceover
 
-def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
+def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
 	""" Encode video with hardsub subtitles and dubbed audio. """
 
-	# not needed if consistently delivering a Path object.
-	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
-	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+	# # not needed if consistently delivering a Path object.
+	# source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	# srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
+	# output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
 
-	src_path = source_path.resolve()
-	srt_path = srt_path.resolve()
-	output_path = output_path.resolve()
-	#
+	# src_path = source_path.resolve()
+	# srt_path = srt_path.resolve()
+	# output_path = output_path.resolve()
+	# #
 
 	# Verify these paths before the function call.
 	if not src_path.exists():
@@ -482,6 +482,11 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_me
 
 	if not srt_path.exists():
 		error_msg = f"SRT file not found: path={srt_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
+
+	if not dub_audio_path.exists():
+		error_msg = f"Dubbed audio file not found: path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
@@ -509,55 +514,47 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_me
 
 	ffmpeg_threads = settings.FFMPEG_THREADS  # str
 
-	# Prepare the dubbed audio based on dub_type
-	if dub_type == Dub.DubType.VOICEOVER:
-		dub_voiceover(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	elif dub_type == Dub.DubType.REPLACE:
-		dub_replace(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	elif dub_type == Dub.DubType.TRACKS:
-		dub_tracks(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	else:
-		error_msg = f"Invalid dub type: dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		logger.info(f"FFmpeg Encode with Dub skipped: dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
-		raise RuntimeError(error_msg)
-
 	cmd = [
 		settings.FFMPEG_BIN, 
 		'-y', 					# always overwrite output file
 		'-i', str(src_path),	# source original media file
+		'-i', str(dub_audio_path),	# dubbed audio file
+		'-map', '0:v:0',		# video from source media
+		'-map', '1:0',			# dubbed audio stream
 		'-vf', filter_expr, 	# video filter expression, with font info
-		'-c:a', 'copy', 		# copy audio stream
 		'-c:v', 'libx264', 		# encode video stream H.264
 		'-x264-params', f'threads={ffmpeg_threads}',	# number of threads to run
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
 		'-crf', '23', 			# constant rate factor (default)
+		'-c:a', 'aac',			# encode dubbed audio stream
+		'-b:a', '128k',
+		'-af', 'loudnorm',
 		str(output_path),		# output encode file path
 	]
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"FFmpeg Hardsub with encoding with Dub successful: dub_type={dub_type}, language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}")
+		logger.info(f"FFmpeg Hardsub with encoding with Dub successful: dub_type={dub_type}, language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, dub_id={dub_id}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		error_msg = f"FFmpeg Hardsub encoding with Dub failed: dub_type={dub_type}, language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"FFmpeg Hardsub encoding with Dub failed: dub_type={dub_type}, language={language_code}, from path={src_path}, to path={output_path}, srt_path={srt_path}, dub_id={dub_id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
 
-def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_name_native):
+def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_name_native):
 	"""
 	Encode video with softsub subtitles and dubbed audio.
 	Insert captions into video as subtitle program stream. 
 	Returns: Path to the encoded media file
 	"""
-	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
-	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+	# source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	# srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
+	# output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
 
-	src_path = source_path.resolve()
-	srt_path = srt_path.resolve()
-	output_path = output_path.resolve()
+	# src_path = source_path.resolve()
+	# srt_path = srt_path.resolve()
+	# output_path = output_path.resolve()
 
 	if not src_path.exists():
 		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
@@ -569,17 +566,9 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_me
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Prepare the dubbed audio based on dub_type
-	if dub_type == Dub.DubType.VOICEOVER:
-		dub_voiceover(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	elif dub_type == Dub.DubType.REPLACE:
-		dub_replace(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	elif dub_type == Dub.DubType.TRACKS:
-		dub_tracks(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	else:
-		error_msg = f"Invalid dub type: dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}"
+	if not dub_audio_path.exists():
+		error_msg = f"Dubbed audio file not found: path={dub_audio_path}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
-		logger.info(f"FFmpeg Encode with Dub skipped: dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
 		raise RuntimeError(error_msg)
 
 	cmd = [
@@ -589,23 +578,26 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_me
 		# Inputs
 		'-i', str(src_path),
 		'-i', str(srt_path),
+		'-i', str(dub_audio_path),
 
 		# Stream mapping
 		'-map', '0:v:0',	# Video
-		'-map', '0:a?',		# Audio if present
+		'-map', '2:0',		# Dubbed audio
 		'-map', '1:0',		# Subtitles
 
 		# Codecs
 		'-c:v', 'copy',		# copy video
-		'-c:a', 'copy',		# copy audio
+		'-c:a', 'aac',		# encode dubbed audio stream
+		'-b:a', '128k',
+		'-af', 'loudnorm',
 	]
 
-	# Subtitles codec
-	output_ext = Path(output_path).suffix.lower()
-	if output_ext == '.mkv':
-		cmd.extend(['-c:s', 'srt',])
-	else:
-		cmd.extend(['-c:s', 'mov_text',])
+	# # Subtitles codec
+	# output_ext = Path(output_path).suffix.lower()
+	# if output_ext == '.mkv':
+	# 	cmd.extend(['-c:s', 'srt',])
+	# else:
+	cmd.extend(['-c:s', 'mov_text',])
 
 	cmd.extend([
 		'-metadata:s:s:0', f'language={language_code.lower()}',
@@ -627,7 +619,7 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_me
 		raise RuntimeError(error_msg) from e
 
 
-def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_playlist_inputs, src_media_path, srt_path, encode_path, subtitle_inputs):
+def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path_list, src_media_path, srt_path, encode_path, subtitle_inputs):
 	"""
 	Encode video with multiple subtitles and multiple dubbed audio streams.
 	Insert multiple captions into video as subtitle streams.
@@ -637,10 +629,10 @@ def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_playlist_inputs
 	Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
 	Returns: Path to the encoded media file
 	"""
-	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
-	src_path = source_path.resolve()
-	output_path = output_path.resolve()
+	# source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
+	# output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
+	# src_path = source_path.resolve()
+	# output_path = output_path.resolve()
 
 	if not src_path.exists():
 		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
@@ -652,20 +644,11 @@ def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_playlist_inputs
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# TODO: multiple dubbed audio files
-	# Prepare the dubbed audio based on dub_type
-	if dub_type == Dub.DubType.VOICEOVER:
-		dub_voiceover(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	elif dub_type == Dub.DubType.REPLACE:
-		dub_replace(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	elif dub_type == Dub.DubType.TRACKS:
-		dub_tracks(media_id, user_id, src_media_path, dub_playlist, encode_path)
-	else:
-		error_msg = f"Invalid dub type: dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}"
+	if not dub_audio_path_list:
+		error_msg = f"No dub_audio_path_list provided: media={media_id}, user={user_id}"
 		logger.error(error_msg)
-		logger.info(f"FFmpeg Encode with Dub skipped: dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
 		raise RuntimeError(error_msg)
-	
+
 	# Input Media & SRT
 	cmd = [
 		settings.FFMPEG_BIN, 

@@ -379,7 +379,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# ------------------------------------------------------------
 	# Phase 1: Check that the records exist
 	# ------------------------------------------------------------
-	
+
 	## Initial checks: Media record, Dub record
 	# Check that the media exists first
 	try:
@@ -515,18 +515,6 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			Path(dub_audio_path).unlink(missing_ok=True)
 			logger.debug(f"Dubbed audio file cleaned up: task=encode_caption_dub_task, path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
 
-	# ### Generate the encoded video file with dubbed audio based on the subtitle type
-	# # These encoded files will be the source media for adding subtitles
-	# # These are intermediary files prior to adding subtitles
-
-	# if subtitle_type == Encode.SubtitleType.HARDSUB:
-	# 	encode_dubbed_path = encodes_ffmpeg.encode_hardsub_dub(media_id, user_id, dub_id, dubbed_audio_path, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
-	# elif subtitle_type == Encode.SubtitleType.SOFTSUB:
-	# 	encode_dubbed_path = encodes_ffmpeg.encode_softsub_dub(media_id, user_id, dub_id, dubbed_audio_path, src_media_path, temp_srt_path, str(encode_path), language_code)
-	# else:
-	# 	# multiple dubbed audio files are needed for multisub encodes
-	# 	encode_dubbed_paths = encodes_ffmpeg.encode_multisub_dub(media_id, user_id, dub_id, dubbed_audio_path, src_media_path, temp_srt_path, str(encode_path), subtitle_inputs)
-	
 	# ------------------------------------------------------------
 	# Phase 3: Prepare the final encoded video file path
 	# ------------------------------------------------------------
@@ -596,7 +584,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 					logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_dub_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
 				logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={language_code}, media={media_id}, user={user_id}")
-				encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
+				encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path_list, src_media_path, str(encode_path), subtitle_inputs)
 			finally:
 				# cleanup the temporary SRT files
 				for temp_srt_file in temp_srt_files:
@@ -616,11 +604,12 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 					if media_orientation == Media.Orientation.PORTRAIT:
 						font_size = int(font_size * 0.8)
 
-					encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
+					encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
 				
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.info(f"Creating SoftSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
-					encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
+					
+					encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
 				
 				else:
 					error_msg = f"Invalid subtitle type: task=encode_caption_dub_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"

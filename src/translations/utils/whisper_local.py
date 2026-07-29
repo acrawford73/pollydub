@@ -195,69 +195,75 @@ def translate_to_srt(media_id, user_id, audio_path, target_language):
 	# 2. WhisperX Alignment (precise timing)
 	# -----------------------------
 
-	# Convert transcription segments to WhisperX format
-	result = {
-		"segments": [
-			{
-				"start": seg.start,
-				"end": seg.end,
-				"text": seg.text,
-			}
-			for seg in segments
-		]
-	}
+	aligned_word_segments = None
 
-	# -----------------------------
-	# 2. WhisperX aligns the transcription segments based on the original extracted audio
-	# Creates accurate word timestamps aligned to voice
-	# -----------------------------
+	if settings.WHISPERX_ENABLED:
+		logger.info(f"WhisperX alignment is enabled: media={media_id}, user={user_id}")
+		import whisperx
+		from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
 
-	logger.info(f"WhisperX alignment started: language={target_language.language_code}, media={media_id}, user={user_id}")
+		# Convert translation segments to WhisperX format
+		result = {
+			"segments": [
+				{
+					"start": seg.start,
+					"end": seg.end,
+					"text": seg.text,
+				}
+				for seg in segments
+			]
+		}
 
-	logger.debug(f"Torch max CPU threads and interop threads: num_threads={settings.TORCH_NUM_THREADS}, num_interop_threads={settings.TORCH_NUM_INTEROP_THREADS}, grad_enabled={settings.TORCH_GRAD_ENABLED}")
+		logger.info(f"WhisperX alignment started: language={target_language.language_code}, media={media_id}, user={user_id}")
 
-	try:
-		model_a, metadata = load_whisperx_align_model(target_language.language_code, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
-	except Exception as e:
-		logger.error(f"Error loading WhisperX alignment model: language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
-	#	raise e
+		logger.debug(f"Torch max CPU threads and interop threads: num_threads={settings.TORCH_NUM_THREADS}, num_interop_threads={settings.TORCH_NUM_INTEROP_THREADS}, grad_enabled={settings.TORCH_GRAD_ENABLED}")
 
-	# Only run the alignment if the model and metadata are loaded
-	# If not, just skip WhisperX alignment and use the unaligned segments from the transcription
-	if model_a is None or metadata is None:
-		logger.error(f"WhisperX alignment model missing or metadata not loaded: language={target_language.language_code}, media={media_id}, user={user_id}")
-		word_segments = compile_words(segments)
-	else:
-		# Grab the extracted audio file
-		# If it fails, just skip and use the unaligned segments from the translation
-		audio = None
-		aligned_result = None
-		word_segments = []
 		try:
-			audio = whisperx.load_audio(audio_path)
-			logger.debug(f"WhisperX loaded audio: path={audio_path}, language={target_language.language_code}, media={media_id}, user={user_id}")
+			model_a, metadata = load_whisperx_align_model(target_language.language_code, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
 		except Exception as e:
-			logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
-			logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
+			logger.error(f"Error loading WhisperX alignment model: language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
+		#	raise e
 
-		if audio is not None:
-			# Align the translation segments based on the original extracted audio
-			# If it fails, just skip and use the unaligned segments from the translation
-			try:
-				aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
-				word_segments = aligned_result['word_segments']
-				logger.info(f"WhisperX alignment completed: language={target_language.language_code}, media={media_id}, user={user_id}")
-			except Exception as e:
-				logger.error(f"Error occurred during WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
-				logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
-				# Fallback to unaligned word segments
-				word_segments = compile_words(segments)
-			finally:
-				del audio
-				if aligned_result is not None:
-					del aligned_result
-		else:
+		# Only run the alignment if the model and metadata are loaded
+		# If not, just skip WhisperX alignment and use the unaligned segments from the transcription
+		if model_a is None or metadata is None:
+			logger.error(f"WhisperX alignment model missing or metadata not loaded: language={target_language.language_code}, media={media_id}, user={user_id}")
 			word_segments = compile_words(segments)
+		else:
+			# Grab the extracted audio file
+			# If it fails, just skip and use the unaligned segments from the translation
+			audio = None
+			aligned_result = None
+			word_segments = []
+			try:
+				audio = whisperx.load_audio(audio_path)
+				logger.debug(f"WhisperX loaded audio: path={audio_path}, language={target_language.language_code}, media={media_id}, user={user_id}")
+			except Exception as e:
+				logger.error(f"Error loading audio for WhisperX alignment: path={audio_path}, language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
+				logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
+
+			if audio is not None:
+				# Align the translation segments based on the original extracted audio
+				# If it fails, just skip and use the unaligned segments from the translation
+				try:
+					aligned_result = whisperx.align(result['segments'], model_a, metadata, audio, settings.WHISPER_DEVICE)
+					word_segments = aligned_result['word_segments']
+					logger.info(f"WhisperX alignment completed: language={target_language.language_code}, media={media_id}, user={user_id}")
+				except Exception as e:
+					logger.error(f"Error occurred during WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}, error='{e}'")
+					logger.warning(f"Skipping WhisperX alignment: language={target_language.language_code}, media={media_id}, user={user_id}")
+					# Fallback to unaligned word segments
+					word_segments = compile_words(segments)
+				finally:
+					del audio
+					if aligned_result is not None:
+						del aligned_result
+			else:
+				word_segments = compile_words(segments)
+
+	else:
+		logger.warning(f"WhisperX alignment is disabled: media={media_id}, user={user_id}")
+		word_segments = compile_words(segments)
 
 	# -----------------------------
 	# 3. Rebuild subtitle segments from word segments (aligned or unaligned)

@@ -330,6 +330,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	# It is WHISPERX. SO, allegedly only the timing should be used with the original transcription text.
 	# But to implement this means I have to develop a merge strategy (from difflib import SequenceMatcher)
 	if settings.WHISPERX_ENABLED:
+		logger.info(f"WhisperX alignment is enabled: media={media_id}, user={user_id}")
 		import whisperx
 		from transcriptions.utils.whisperx_local import load_align_model as load_whisperx_align_model
 
@@ -454,7 +455,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 				word_segments = compile_words(segments)
 
 	else:
-		logger.warning(f"WhisperX alignment is disabled: language={info.language}, media={media_id}, user={user_id}")
+		logger.warning(f"WhisperX alignment is disabled: media={media_id}, user={user_id}")
 
 		# Flat word list for subtitle_segmentation_rules: {"word", "start", "end"} dict per item
 		word_segments = compile_words(segments)
