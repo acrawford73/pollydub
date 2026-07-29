@@ -278,7 +278,7 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 	dub_media_path.mkdir(parents=True, exist_ok=True)
 	
 	try:
-		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
+		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, str(dub_media_path), voice_name_kokoro)
 		logger.info(f"Successfully created dub audio preview: path={dub_audio_path}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")
 	except Exception as e:
 		error_msg = f"Error creating dub audio for preview: task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
@@ -326,7 +326,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 		error_msg = f"Dub record not found: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
-	
+
 	# # Does this Dub file exist already?
 	# if dub.dub_file_voiceover and dub.dub_file_voiceover.name and dub.dub_file_voiceover.storage.exists(dub.dub_file_voiceover.name):
 	# 	logger.debug(f"Dub audio file voiceover exists already: path={dub.dub_file_voiceover.name}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
@@ -339,7 +339,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 
 	# Combine the dub audio with the source media audio
 	try:
-		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
+		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, str(dub_media_path), voice_name_kokoro)
 		logger.info(f"Successfully combined dub audio with source media audio: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
 	except Exception as e:
 		error_msg = f"Error combining dub audio with source media audio: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
@@ -350,7 +350,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 	dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
 	dub_dir.mkdir(parents=True, exist_ok=True)
 	dub_filename = dub_audio_path.name
-	
+
 	try:
 		with open(dub_audio_path, 'rb') as f:
 			dub.dub_file_voiceover.save(dub_filename, File(f), save=False)
@@ -406,7 +406,7 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 	dub_media_path.mkdir(parents=True, exist_ok=True)
 
 	try:
-		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
+		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, str(dub_media_path), voice_name_kokoro)
 		logger.info(f"Successfully created dub audio: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
 		return str(dub_audio_path)
 	except Exception as e:
@@ -416,7 +416,7 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 
 	# Save the dub audio path to the media record
 	dub_filename = dub_audio_path.name
-	
+
 	try:
 		with open(dub_audio_path, 'rb') as f:
 			dub.dub_file.save(dub_filename, File(f), save=False)
