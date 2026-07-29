@@ -520,9 +520,14 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# 		logger.debug(f"Dubbed audio file cleaned up: task=encode_caption_dub_task, path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	if dub_type == Dub.DubType.VOICEOVER:
-		dubbed_audio_path = dub.dub_file_voiceover
+		dubbed_audio_path = Path(dub.dub_file_voiceover).resolve()
 	else:
-		dubbed_audio_path = dub.dub_file
+		dubbed_audio_path = Path(dub.dub_file).resolve()
+
+	if not dubbed_audio_path.exists():
+		error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg)
 
 	# ------------------------------------------------------------
 	# Phase 3: Prepare the final encoded video file path
@@ -593,7 +598,9 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 					logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_dub_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
 				logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={language_code}, media={media_id}, user={user_id}")
+				
 				encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path_list, src_media_path, str(encode_path), subtitle_inputs)
+			
 			finally:
 				# cleanup the temporary SRT files
 				for temp_srt_file in temp_srt_files:
