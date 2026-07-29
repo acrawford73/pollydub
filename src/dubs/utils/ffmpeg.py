@@ -229,9 +229,9 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 		return dub_out_path
 
 	except RuntimeError as e:
-	error_msg = f"Failed to combine dubbed audio with source audio file: dub_type={dub_type}, path={dub_out_path}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-	logger.error(error_msg)
-	raise RuntimeError(error_msg) from e
+		error_msg = f"Failed to combine dubbed audio with source audio file: dub_type={dub_type}, path={dub_out_path}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
 
 
 
