@@ -66,13 +66,13 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 		raise RuntimeError(error_msg)
 
 	# Does this dub file already exist? If so, abort the task.
-	if dub_type == 'preview':
+	if dub_type == 'Preview':
 		dub_out_path = dub_media_path / f"{dub_id}_{target_language_code}_{voice_name_kokoro}.mp3"
 	else:
 		dub_out_path = dub_media_path / f"{dub_id}_{target_language_code}_{voice_name_kokoro}.wav"
 	if dub_out_path.exists():
-		logger.info(f"Dub file already exists, skipping task: context={context}, path={dub_out_path}, dub={dub.id}, media={media_id}, user={user_id}")
-		return dub.id
+		logger.info(f"Dub file already exists, skipping task: dub_type={dub_type}, path={dub_out_path}, dub={dub.id}, media={media_id}, user={user_id}")
+		return dub_out_path
 
 	# Get the related dub playlist
 	dub_playlist = DubPlaylist.objects.filter(dub=dub).order_by('idx')
@@ -130,7 +130,7 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 	# --------------------------------------------------------------------------------
 	
 	# Previews are MP3 format; others are WAV format.
-	if dub_type == 'PREVIEW':
+	if dub_type == 'Preview':
 		dub_out_path = dub_media_path / f"{dub_id}_{target_language_code}_{voice_name_kokoro}.mp3"
 	else:
 		dub_out_path = dub_media_path / f"{dub_id}_{target_language_code}_{voice_name_kokoro}.wav"
@@ -166,7 +166,7 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 	# Merge the dubbed audio with the source audio file.
 	try:
 		if dub_type == Dub.DubType.VOICEOVER:
-			media = Media.objects.get(pk=media_id).only('audio_file_dub')
+			media = Media.objects.only('audio_file_dub').get(pk=media_id)
 			audio_file_dub_path = media.audio_file_dub.path
 			cmd = [settings.FFMPEG_BIN, '-y', '-i', str(audio_file_dub_path)]
 		else:
@@ -196,7 +196,7 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 		)
 
 		# Previews are MP3, others are WAV.
-		if dub_type == 'PREVIEW':
+		if dub_type == 'Preview':
 			cmd.extend([
 				'-filter_complex', ';'.join(filter_parts),
 				'-map', '[out]',
@@ -222,7 +222,7 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 
 		if dub_type == Dub.DubType.VOICEOVER:
 			logger.info(f"Voiceover dubbed audio file created successfully: dub_type={dub_type}, path={dub_out_path}, files={len(dub_playlist_list)}, duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}")
-		elif dub_type == 'PREVIEW':
+		elif dub_type == 'Preview':
 			logger.info(f"Preview dubbed audio file created successfully: dub_type={dub_type}, path={dub_out_path}, files={len(dub_playlist_list)}, duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}")
 		else:
 			logger.info(f"Replace or Track dubbed audio file created successfully: dub_type={dub_type}, path={dub_out_path}, files={len(dub_playlist_list)}, duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}")
