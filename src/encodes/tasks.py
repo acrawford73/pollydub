@@ -14,6 +14,7 @@ from django.utils import timezone
 
 from celery import shared_task, chain, group, Task
 
+from dubs.models import Dub
 from encodes.models import Encode, EncodeMultiSubLanguage
 from files.models import Media
 from languages.models import Language, Font
