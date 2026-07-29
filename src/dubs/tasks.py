@@ -153,7 +153,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# Create the combined preview dub audio file in /var/tmp/..., then save to media storage.
 		# 'dub_temp_path' is the location of the dub audio file compiled from the temporary wav files
 		# dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
-		# dub_type = 'PREVIEW'
+		# dub_type = 'Preview'
 		# try:
 		# 	dub_file_temp_preview = create_dub_audio(media_id, user_id, dub.id, dub_type, language_code, dub_files_temp, voice.voice_name_kokoro)
 		# 	if dub_file_temp_preview:
@@ -193,6 +193,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
 		dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
 		dub_dir.mkdir(parents=True, exist_ok=True)
+		
 		try:
 			for item in dub_playlist:
 				src = dub_files_temp / item['dub_file']
@@ -251,6 +252,8 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 	Receives dub_id from dub_task via a Celery chain.
 	Returns: dub_audio_path
 	"""
+	dub_type = 'Preview'  # override the dub type so create_dub_audio() can be reused
+	
 	# Get the dub record
 	try:
 		dub = Dub.objects.select_related('target_language', 'voice').get(pk=dub_id)
@@ -274,7 +277,6 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	dub_media_path.mkdir(parents=True, exist_ok=True)
 	
-	dub_type = 'PREVIEW'  # override the dub type so create_dub_audio() can be reused
 	try:
 		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
 		logger.info(f"Successfully created dub audio preview: path={dub_audio_path}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")
