@@ -402,9 +402,12 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			logger.warning(f"Encode already in progress or complete, skipping task: task=encode_caption_dub_task, status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
 			return None
 
+	# TODO: temporary
+	dub_id = dub_ids[0]
+
 	# Check that the Dub record exists
 	try:
-		dub = Dub.objects.get(media=media_id, owner=user_id, pk=dub_id)
+		dub = Dub.objects.get(pk=dub_id)
 		dub_id = dub.id
 		logger.debug(f"Dub record found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 	except Dub.DoesNotExist:
