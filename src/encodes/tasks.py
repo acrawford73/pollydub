@@ -363,7 +363,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def encode_caption_dub_task(self, media_id, user_id, dub_ids=None, dub_type, stt_type, subtitle_type, target_language_ids=None):
+def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitle_type, dub_ids=None, target_language_ids=None):
 	"""
 	Encode one video with subtitles and dubbed audio.
 	Add Transcribed or Translated Subtitles.

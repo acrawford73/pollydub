@@ -300,7 +300,7 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_list, dub_type, subtitle_type, lang_list):
+def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_type, dub_list, lang_list):
 	"""
 	Prep the dub audio for a 'voiceover' dub type.
 	Generates dub_audio_voiceover file based on the DubPlaylist and the source media 'audio_file_dub' file.
@@ -358,7 +358,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_list, dub_type, s
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def prep_dub_audio_task(self, media_id, user_id, dub_list, dub_type, subtitle_type, lang_list):
+def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_list, lang_list):
 	"""
 	Prep the dub audio for a 'replace' or 'track' dub type.
 	Generates dub_audio file based on the DubPlaylist, the dubbed audio WAV files, and the temporary silent WAV file.
