@@ -52,6 +52,10 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 	Database: dubs.Dub.dub_file_preview
 	Returns: dub_out_path
 	"""
+
+	# TODO: Examine record existence check overuse
+	# It exists because dub_id is already passed to it.
+
 	# Make sure the dub record exists first
 	try:
 		dub = Dub.objects.get(pk=dub_id)

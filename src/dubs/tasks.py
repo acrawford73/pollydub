@@ -189,6 +189,10 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		# item["dub_file"] is a filename, such as '1.wav', '2.wav', etc.
 		# src is the path to the temporary dub audio file, such as '/var/tmp/dubs/{user}/{media}/{language_code}/{voice_name_kokoro}/1.wav'
 		# dest is the path to the user's media folder, such as '/media/{user}/dubs/{dub}/1.wav'
+		
+		dub_files_temp = Path(settings.DUBS_TEMP_PATH) / f'{user_id}' / f'{media_id}' / language_code / voice.voice_name_kokoro
+		dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
+		dub_dir.mkdir(parents=True, exist_ok=True)
 		try:
 			for item in dub_playlist:
 				src = dub_files_temp / item['dub_file']
@@ -331,7 +335,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	dub_media_path.mkdir(parents=True, exist_ok=True)
-	
+
 	# Combine the dub audio with the source media audio
 	try:
 		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
@@ -372,6 +376,11 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 	"""
 
 	dub_id = dub_list[0]
+	
+	# if subtitle_type != Encode.SubtitleType.MULTISUB:
+	# 	dub_id = dub_list[0]
+	# else:
+	# 	dub_id = 
 
 	# Get the dub record
 	try:
