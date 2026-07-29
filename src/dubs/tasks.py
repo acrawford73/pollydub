@@ -272,7 +272,7 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 	
 	dub_type = 'PREVIEW'  # override the dub type so create_dub_audio() can be reused
 	try:
-		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
+		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_audio_path, voice_name_kokoro)
 		logger.info(f"Successfully created dub audio preview: path={dub_audio_path}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")
 	except Exception as e:
 		error_msg = f"Error creating dub audio for preview: task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
@@ -331,7 +331,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 
 	# Combine the dub audio with the source media audio
 	try:
-		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, src_dub_audio_path, voice_name_kokoro)
+		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_audio_path, voice_name_kokoro)
 		logger.info(f"Successfully combined dub audio with source media audio: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
 	except Exception as e:
 		error_msg = f"Error combining dub audio with source media audio: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
@@ -394,7 +394,7 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 	dub_media_path.mkdir(parents=True, exist_ok=True)
 
 	try:
-		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
+		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_audio_path, voice_name_kokoro)
 		logger.info(f"Successfully created dub audio: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
 		return dub_audio_path
 	except Exception as e:
