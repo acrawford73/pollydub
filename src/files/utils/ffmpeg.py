@@ -21,18 +21,19 @@ def run_cmd(cmd, env=None):
 	else:
 		args = cmd
 	
-	logger.debug(f"Running command: command='{' '.join(args) if isinstance(args, list) else args}'")
+	logger.debug(f"Running shell command: command='{' '.join(args) if isinstance(args, list) else args}'")
 	proc = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
 	if proc.returncode != 0:
-		error_msg = f"Command failed: command='{cmd}'\nstdout: '{proc.stdout}'\nstderr: '{proc.stderr}'"
+		error_msg = f"Shell command failed: command='{cmd}'\nstdout: '{proc.stdout}'\nstderr: '{proc.stderr}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
-	logger.info(f"Command completed successfully (run_cmd): command='{cmd}'")
+	logger.info(f"Shell command completed successfully: command='{cmd}'")
 	return proc.stdout
 
 
 def probe(path):
-	logger.debug(f"FFMPEG probing media file: path={path}")
+	logger.debug(f"FFprobe probing media file: path={path}")
+
 	cmd = [
 		settings.FFPROBE_BIN, 
 		'-v', 'quiet', 
@@ -44,98 +45,41 @@ def probe(path):
 	try:
 		out = run_cmd(cmd)
 	except RuntimeError as e:
-		error_msg = f"Failed to probe video: path={path}, error='{e}'"
+		error_msg = f"FFprobe failed to probe video: path={path}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
 	try:
 		probe_data = json.loads(out)
-		logger.info(f"Successfully probed video: path={path}")
+		logger.info(f"FFprobe probed video successfully: path={path}")
 		return probe_data
 	except json.JSONDecodeError as e:
-		error_msg = f"Failed to parse ffprobe JSON output: path={path}, error='{e}'"
+		error_msg = f"FFprobe failed to parse JSON output: path={path}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
 
 def ffprobe_duration(media_file: Path, media_id: str) -> float:
 	"""Return duration in seconds (used for sanity checks)."""
-	logger.debug(f"Getting media duration: path={media_file}, media={media_id}")
+	logger.debug(f"FFprobe getting media duration: path={media_file}, media={media_id}")
+	
 	cmd = [
 		'ffprobe',
 		'-v', 'error', '-show_entries', 'format=duration',
 		'-of', 'default=noprint_wrappers=1:nokey=1',
 		str(media_file),
 	]
+
 	try:
 		out = run_cmd(cmd)
 		duration = round(float(out.strip()), 3)
-		logger.info(f"Media duration={duration}, path={media_file}, media={media_id}")
+		logger.info(f"FFprobe determined media duration successfully: duration={duration}, path={media_file}, media={media_id}")
 		return duration
 	except RuntimeError as e:
-		error_msg = f"Failed to get media duration: path={media_file}, media={media_id}, error='{e}'"
+		error_msg = f"FFprobe failed to get media duration: path={media_file}, media={media_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
-
-# deprecated
-def extract_audio_segment(src_path, out_path, duration):
-	logger.debug(f"Extracting audio segment: from path={src_path}, to path={out_path}, duration={duration}")
-	cmd = [
-		settings.FFMPEG_BIN, "-y",
-		"-i", src_path,
-		"-vn",
-		"-t", str(duration),
-		"-ac", "1",
-		"-ar", "16000",
-		"-c:a", "pcm_s16le",
-		out_path,
-	]
-	try:
-		run_cmd(cmd)
-		logger.info(f"Successfully extracted audio segment: from path={src_path}, to path={out_path}, duration={duration}")
-		return out_path
-	except RuntimeError as e:
-		error_msg = f"Failed to extract audio segment: from path={src_path}, to path={out_path}, duration={duration}, error='{e}'"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg) from e
-
-
-def find_audio_snr(src_path, media_id, user_id):
-	"""
-	Determine the SNR of the audio file.
-	Finds the average volume level of the audio file.
-	"""
-	with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
-		out_path = temp_file.name
-
-	logger.debug(f"Finding audio SNR: path={src_path}, media={media_id}, user={user_id}")
-	cmd = [
-		settings.FFMPEG_BIN, "-y",
-		"-i", src_path,
-		"-af", "volumedetect",
-		"-threads", str(settings.FFMPEG_THREADS),
-		out_path,
-	]
-
-	try:
-		out = run_cmd(cmd)
-		logger.info(f"Found Audio SNR: {out}dB, path={src_path}, media={media_id}, user={user_id}")
-		if os.path.exists(out_path):
-			os.remove(out_path)
-		return out
-	except RuntimeError as e:
-		error_msg = f"Failed to find SNR: path={src_path}, media={media_id}, user={user_id}, error='{e}'"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg) from e
-
-
-## What Actually Improves Transcription Quality
-## Real world production usage:
-# - Consistent loudness helps more than heavy denoise
-# - Removing very low frequency rumble with highpass at 80 to 120 Hz helps
-# - Avoid clipping at all costs
-# - Do not over filter
 
 def extract_audio_whisper(src_path, out_path, media_id, user_id):
 	"""
@@ -169,10 +113,10 @@ def extract_audio_whisper(src_path, out_path, media_id, user_id):
 
 def extract_audio_dub(src_path, out_path, media_id, user_id):
 	"""
-	Extract audio from media video file as PCM24 WAV format
-	Only called when encoding with dubs as 'VOICEOVER' type
+	Extract audio from media video file as PCM24 WAV format.
+	Only called when encoding with dubs as 'VOICEOVER' type.
 	WAV, PCM 24-bit, 24 kHz, Mono
-	Attenuate volume
+	Audio filter: Attenuate volume
 	Returns: out_path
 	"""
 	attenuation_percentage = settings.FFMPEG_ATTENUATION_PERCENTAGE
@@ -417,3 +361,62 @@ def validate_audio_file(file_path):
 	except Exception as e:
 		logger.exception(f"Validation error: path={file_path}, error='{e}'")
 		return False, f"Validation error: {str(e)}", None
+
+
+## What Actually Improves Transcription Quality
+## Real world production usage:
+# - Consistent loudness helps more than heavy denoise
+# - Removing very low frequency rumble with highpass at 80 to 120 Hz helps
+# - Avoid clipping at all costs
+# - Do not over filter
+
+def find_audio_snr(src_path, media_id, user_id):
+	"""
+	Determine the SNR of the audio file.
+	Finds the average volume level of the audio file.
+	"""
+	with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+		out_path = temp_file.name
+
+	logger.debug(f"Finding audio SNR: path={src_path}, media={media_id}, user={user_id}")
+	cmd = [
+		settings.FFMPEG_BIN, "-y",
+		"-i", src_path,
+		"-af", "volumedetect",
+		"-threads", str(settings.FFMPEG_THREADS),
+		out_path,
+	]
+
+	try:
+		out = run_cmd(cmd)
+		logger.info(f"Found Audio SNR: {out}dB, path={src_path}, media={media_id}, user={user_id}")
+		if os.path.exists(out_path):
+			os.remove(out_path)
+		return out
+	except RuntimeError as e:
+		error_msg = f"Failed to find SNR: path={src_path}, media={media_id}, user={user_id}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e
+
+
+# deprecated
+def extract_audio_segment(src_path, out_path, duration):
+	logger.debug(f"Extracting audio segment: from path={src_path}, to path={out_path}, duration={duration}")
+	cmd = [
+		settings.FFMPEG_BIN, "-y",
+		"-i", src_path,
+		"-vn",
+		"-t", str(duration),
+		"-ac", "1",
+		"-ar", "16000",
+		"-c:a", "pcm_s16le",
+		out_path,
+	]
+	try:
+		run_cmd(cmd)
+		logger.info(f"Successfully extracted audio segment: from path={src_path}, to path={out_path}, duration={duration}")
+		return out_path
+	except RuntimeError as e:
+		error_msg = f"Failed to extract audio segment: from path={src_path}, to path={out_path}, duration={duration}, error='{e}'"
+		logger.error(error_msg)
+		raise RuntimeError(error_msg) from e

@@ -11,7 +11,6 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
-from django.contrib.postgres.indexes import GinIndex
 from django.core.files.storage import storages
 
 from languages.models import Language
@@ -93,9 +92,8 @@ class Media(models.Model):
 		ordering = ['-created']
 		verbose_name_plural = 'Media'
 		indexes = [
-			Index(fields=['status']),
-			Index(fields=['-created']),
-			GinIndex(fields=['metadata']),
+			Index(fields=['status', '-created']),
+			Index(fields=['owner', '-created']),
 		]
 
 	def __str__(self):

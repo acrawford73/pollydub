@@ -10,7 +10,6 @@ from django.contrib.auth.models import User
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
-from django.contrib.postgres.indexes import GinIndex
 from django.core.files.storage import storages
 
 from files.models import Media
@@ -117,9 +116,8 @@ class Encode(models.Model):
 		]
 		indexes = [
 			Index(fields=['media', 'encode_file']),
-			Index(fields=['status']),
-			Index(fields=['-created_at']),
-			GinIndex(fields=['metadata']),
+			Index(fields=['status', '-created_at']),
+			Index(fields=['owner', '-created_at']),
 		]
 
 	def __str__(self):

@@ -60,8 +60,7 @@ class ChunkedUpload(models.Model):
 		ordering = ['-created_at']
 		indexes = [
 			Index(fields=['status', '-created_at']),
-			Index(fields=['owner', 'status']),
-			Index(fields=['-created_at']),
+			Index(fields=['owner', '-created_at']),
 		]
 
 	def __str__(self):

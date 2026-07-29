@@ -219,7 +219,7 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 			])
 		
 		run_cmd(cmd)
-					
+
 		if dub_type == Dub.DubType.VOICEOVER:
 			logger.info(f"Voiceover dubbed audio file created successfully: dub_type={dub_type}, path={dub_out_path}, files={len(dub_playlist_list)}, duration={silent_duration}s, dub={dub.id}, media={media_id}, user={user_id}")
 		elif dub_type == 'PREVIEW':
@@ -234,7 +234,11 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 	raise RuntimeError(error_msg) from e
 
 
-# deprecated
+
+################################################################################
+# deprecated now - all handled in create_dub_audio()
+################################################################################
+
 def create_dub_preview(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
 	Prepares the dub preview audio file.

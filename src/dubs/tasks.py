@@ -223,7 +223,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		logger.debug(f"Dub record updated: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 
 		logger.info(f"Dub task completed successfully: status={dub.status}, runtime={runtime}s, task=dub_task, target_language={language_code}, dub={dub.id}, media={media_id}, user={user_id}")
-		return str(dub.id)
+		return dub.id
 
 	except Exception as e:
 		error_msg = f"Error processing dub task results: task=dub_task, target_language={language_code}, media={media_id}, user={user_id}, error='{e}'"
@@ -241,7 +241,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def prep_dub_audio_preview_task(self, dub_id, media_id, user_id, dub_list, dub_type, subtitle_type, lang_list):
+def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 	"""
 	Prep the dub audio preview from the DubPlaylist and dubbed audio WAV files.
 	Receives dub_id from dub_task via a Celery chain.
@@ -270,7 +270,7 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id, dub_list, dub_t
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	dub_media_path.mkdir(parents=True, exist_ok=True)
 	
-	dub_type = 'PREVIEW'  # override the dub type
+	dub_type = 'PREVIEW'  # override the dub type so create_dub_audio() can be reused
 	try:
 		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
 		logger.info(f"Successfully created dub audio preview: path={dub_audio_path}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")

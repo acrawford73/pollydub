@@ -1,5 +1,7 @@
 # Gunicorn WSGI Server for Django
 
+Gunicorn a.k.a. 'Green Unicorn' is a Python WSGI HTTP Server for UNIX.
+
 [Gunicorn](https://gunicorn.org/)
 
 This article helped solve Gunicorn & Nginx performance issue.
@@ -79,7 +81,7 @@ The expected status output:
              ├─2186 /home/django/pollydub/bin/python /home/django/pollydub/bin/gunicorn --name=pollydub --bind unix:/run/pollydub/gunicorn.sock --config /etc/gunicorn.d/gunicorn.py --capture-output pollydub.wsgi:application
              └─2187 /home/django/pollydub/bin/python /home/django/pollydub/bin/gunicorn --name=pollydub --bind unix:/run/pollydub/gunicorn.sock --config /etc/gunicorn.d/gunicorn.py --capture-output pollydub.wsgi:application
 
-Jul 05 23:24:42 pollydub.site systemd[1]: Started pollydub.service - PollyDub-Gunicorn.
+Jul 05 23:24:42 pollydub.com systemd[1]: Started pollydub.service - PollyDub-Gunicorn.
 ```
 
 The `/var/log/gunicorn/gunicorn.log` should appear similar to this:

@@ -10,7 +10,6 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.fields import ArrayField
-from django.contrib.postgres.indexes import GinIndex
 
 
 
@@ -52,7 +51,6 @@ class Metric(models.Model):
 		indexes = [
 			Index(fields=['metric_app', 'metric_type', 'owner']),
 			Index(fields=['-created_at']),
-			GinIndex(fields=['metadata']),
 		]
 	def __str__(self):
 		return str(self.id)
