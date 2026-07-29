@@ -475,8 +475,8 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 	# #
 
 	# Verify these paths before the function call.
-	if not src_path.exists():
-		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
+	if not src_mediapath.exists():
+		error_msg = f"Original media file not found: path={src_media_path}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
