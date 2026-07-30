@@ -325,7 +325,7 @@ if PRODUCTION_ENABLED == True:
 				'location': 'static',
 			},
 		},
-		# Uploaded media files
+		# Uploaded media files, and encoded video files for download
 		'media': {
 			'BACKEND': 'pollydub.backends.MediaStorage',
 			'OPTIONS': {
@@ -333,30 +333,6 @@ if PRODUCTION_ENABLED == True:
 				'location': 'media',
 			},
 		},
-		# # Extracted audio files
-		# 'audio': {
-		# 	'BACKEND': 'pollydub.backends.MediaStorage',
-		# 	'OPTIONS': {
-		# 		'bucket_name': AWS_STORAGE_BUCKET_NAME,
-		# 		'location': 'audio',
-		# 	},
-		# },
-		# # Dubbed audio files
-		# 'dubs': {
-		# 	'BACKEND': 'pollydub.backends.MediaStorage',
-		# 	'OPTIONS': {
-		# 		'bucket_name': AWS_STORAGE_BUCKET_NAME,
-		# 		'location': 'dubs',
-		# 	},
-		# },
-		# # Encoded video files
-		# 'encodes': {
-		# 	'BACKEND': 'pollydub.backends.MediaStorage',
-		# 	'OPTIONS': {
-		# 		'bucket_name': AWS_STORAGE_BUCKET_NAME,
-		# 		'location': 'encodes',
-		# 	},
-		# },
 	}
 else:
 	# Static files
@@ -382,9 +358,6 @@ else:
 			'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
 		},
 		'media': FILESYSTEM_MEDIA_STORAGE,
-		# 'audio': FILESYSTEM_MEDIA_STORAGE,
-		# 'dubs': FILESYSTEM_MEDIA_STORAGE,
-		# 'encodes': FILESYSTEM_MEDIA_STORAGE,
 	}
 
 
@@ -451,7 +424,7 @@ ARGOS_MODELS_PATH = config('ARGOS_MODELS_PATH')
 
 ### KOKORO
 KOKORO_REPO_ID = config('KOKORO_REPO_ID', default='hexgrad/Kokoro-82M')
-KOKORO_MODELS_PATH = Path(config('KOKORO_MODELS_PATH'))
+KOKORO_MODELS_PATH = Path(config('KOKORO_MODELS_PATH', default='/home/django/models/kokoro'))
 KOKORO_CONFIG_PATH = KOKORO_MODELS_PATH / config('KOKORO_CONFIG_FILE', default='config.json')
 KOKORO_WEIGHTS_PATH = KOKORO_MODELS_PATH / config('KOKORO_WEIGHTS_FILE', default='kokoro-v1_0.pth')
 KOKORO_SPEED = config('KOKORO_SPEED', default=0.8, cast=float)
