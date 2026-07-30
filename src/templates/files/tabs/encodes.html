@@ -125,7 +125,7 @@
 	{% endif %}
 
 	{% for e in encodes %}
-		{% if e.stt_type == "Translation" %}
+		{% if e.stt_type == "Translation" and not e.dub_type %}
 		<div class="card mb-3">
 			<div class="card-body">
 				<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
@@ -261,7 +261,7 @@
 	{% endif %}
 
 	{% for e in encodes %}
-		{% if e.stt_type == "Translation" and e.dubbed %}	
+		{% if e.stt_type == "Translation" and e.dub_type %}	
 		<div class="card mb-3">
 			<div class="card-body">
 				<div class="d-flex flex-column flex-md-row justify-content-between gap-3">
