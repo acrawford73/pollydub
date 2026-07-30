@@ -3,7 +3,6 @@ import datetime
 
 from django.db import models
 from django.db.models import Index
-from django.contrib.postgres.indexes import GinIndex
 from django.db.models import Q, F
 from django.db.models import Avg
 from django.conf import settings
@@ -86,7 +85,6 @@ class TranslationSegment(models.Model):
 		indexes = [
 			Index(fields=['translation', 'idx']),
 			Index(fields=['start', 'end']),
-			GinIndex(fields=['text'], name='transl_seg_text_gin_idx', opclasses=['gin_trgm_ops']),
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['translation', 'idx'], name='unique_segment_per_translation'),
