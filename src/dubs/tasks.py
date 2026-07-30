@@ -252,8 +252,6 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 	Receives dub_id from dub_task via a Celery chain.
 	Returns: dub_audio_path
 	"""
-	dub_type = 'Preview'  # override the dub type so create_dub_audio() can be reused
-	
 	# Get the dub record
 	try:
 		dub = Dub.objects.select_related('target_language', 'voice').get(pk=dub_id)
@@ -277,6 +275,7 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	dub_media_path.mkdir(parents=True, exist_ok=True)
 	
+	dub_type = 'Preview'  # override the dub type so create_dub_audio() can be reused
 	try:
 		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
 		logger.info(f"Successfully created dub audio preview: path={dub_audio_path}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")

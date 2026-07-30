@@ -20,6 +20,8 @@ from files.utils.storage import attachment_download_url
 
 from .forms import DubSelectTranslationForm
 
+from .tasks import dub_task, prep_dub_audio_preview_task
+
 
 logger = logging.getLogger('dubs')
 
@@ -49,7 +51,7 @@ class DubQueueView(OwnerFormView):
 
 	def form_valid(self, form):
 		queued = 0
-		from .tasks import dub_task, prep_dub_audio_preview_task
+		# from .tasks import dub_task, prep_dub_audio_preview_task
 
 		for lang, voice in form.cleaned_data['selections']:
 			chain(
