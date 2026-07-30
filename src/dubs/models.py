@@ -106,6 +106,7 @@ class Dub(models.Model):
 			models.UniqueConstraint(fields=['media', 'target_language', 'voice'], name='unique_media_target_language_voice_dub')
 		]
 		indexes = [
+			Index(fields=['media', 'target_language', 'status', '-created_at']),
 			Index(fields=['status', '-created_at']),
 			Index(fields=['owner', '-created_at']),
 		]

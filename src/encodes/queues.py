@@ -170,7 +170,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		lang_list = []
 		dub_list = []
 		for lang in languages:
-			dub = media.dubs.filter(media=media, target_language=lang, status=Dub.Status.COMPLETE).order_by('-created_at').first()
+			dub = media.dubs.filter(target_language=lang, status=Dub.Status.COMPLETE).first()
 			if not dub:
 				messages.error(request, DUB_MISSING_MESSAGE)
 				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
@@ -198,7 +198,8 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		messages.success(request, f'Queued dubbed {stype}Sub encode for {len(languages)} languages, {language_names}.')
 
 	# User can select more than one language for HARDSUB & SOFTSUB, each encode by language will be queued.
-	if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
+	# if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
+	else:
 		queued = 0
 		for lang in languages:
 			dub = media.dubs.filter(media=media, target_language=lang, status=Dub.Status.COMPLETE).order_by('-created_at').first()

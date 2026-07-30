@@ -91,7 +91,7 @@ def extract_audio_whisper(src_path, out_path, media_id, user_id):
 		settings.FFMPEG_BIN, '-y',
 		'-i', src_path,
 		'-vn',  # this is to remove video stream, ignored if audio only
-		'-ac', '1',
+		'-ac', '1',  # Mono required for Whisper
 		'-ar', '16000',
 		'-c:a', 'pcm_s16le',
 		'-threads', str(settings.FFMPEG_THREADS),
@@ -126,7 +126,7 @@ def extract_audio_dub(src_path, out_path, media_id, user_id):
 		settings.FFMPEG_BIN, '-y',
 		'-i', src_path,
 		'-vn',
-		'-ac', '1', # Mono
+		# '-ac', '1', # Mono
 		'-af', f'volume={attenuation_factor}',
 		'-ar', str(settings.KOKORO_SAMPLE_RATE),
 		'-c:a', 'pcm_s24le',
