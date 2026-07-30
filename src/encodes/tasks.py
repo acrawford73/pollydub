@@ -520,9 +520,9 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# 		logger.debug(f"Dubbed audio file cleaned up: task=encode_caption_dub_task, path={dub_audio_path}, dub_type={dub_type}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	if dub_type == Dub.DubType.VOICEOVER:
-		dubbed_audio_path = dub.dub_file_voiceover.path
+		dubbed_audio_path = Path(dub.dub_file_voiceover.path)
 	else:
-		dubbed_audio_path = dub.dub_file.path
+		dubbed_audio_path = Path(dub.dub_file.path)
 
 	if not dubbed_audio_path.exists():
 		error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"

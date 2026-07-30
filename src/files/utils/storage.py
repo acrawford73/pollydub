@@ -3,8 +3,9 @@ import logging
 import os
 import shutil
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Callable, Optional, Tuple
+from typing import Callable, Generator, Optional, Tuple
 
 from django.core.files.storage import storages
 from django.db.models.fields.files import FieldFile
@@ -48,6 +49,22 @@ def materialize_file_field_to_local(file_field: FieldFile) -> Tuple[Path, Option
 		temp_path.unlink(missing_ok=True)
 
 	return temp_path, cleanup
+
+
+def local_file_path(file_field: FieldFile) -> Tuple[Path, Optional[Callable[[], None]]]:
+	"""Return a local filesystem path for task processing (alias for materialize_file_field_to_local)."""
+	return materialize_file_field_to_local(file_field)
+
+
+@contextmanager
+def use_local_file(file_field: FieldFile) -> Generator[Path, None, None]:
+	"""Yield a local path for a FileField; cleans up temp files when remote storage was materialized."""
+	path, cleanup = local_file_path(file_field)
+	try:
+		yield path
+	finally:
+		if cleanup:
+			cleanup()
 
 
 def resolve_media_source_path(media) -> Tuple[Path, Optional[Callable[[], None]]]:
@@ -100,22 +117,27 @@ def delete_exact_storage_files(storage, prefix: str, file_names, user_id, media_
 
 def delete_media_storage_dir(user_id, media_id, context="media delete", file_names=None):
 	"""Delete all files for a media item under {user_id}/{media_id}/."""
-	storage = storages['media']
 	prefix = f"{user_id}/{media_id}/"
 	file_names = file_names or []
 
 	try:
-		if storage_supports_local_path(storage):
-			media_dir = Path(storage.path(prefix))
-			if not media_dir.exists():
-				logger.debug(f"Media storage folder not found, skipping delete: path={media_dir}, context='{context}', media={media_id}, user={user_id}")
-				return
-			shutil.rmtree(media_dir)
-			logger.info(f"Deleted media storage folder: path={media_dir}, context='{context}', media={media_id}, user={user_id}")
+		default_storage = storages['default']
+		if storage_supports_local_path(default_storage):
+			local_dir = Path(default_storage.path(prefix))
+			if local_dir.exists():
+				shutil.rmtree(local_dir)
+				logger.info(f"Deleted local media storage folder: path={local_dir}, context='{context}', media={media_id}, user={user_id}")
+			else:
+				logger.debug(f"Local media storage folder not found, skipping delete: path={local_dir}, context='{context}', media={media_id}, user={user_id}")
+
+		remote_storage = storages['media']
+		if storage_supports_local_path(remote_storage):
+			if file_names:
+				delete_exact_storage_files(remote_storage, prefix, file_names, user_id, media_id, context)
 			return
 
 		if file_names:
-			delete_exact_storage_files(storage, prefix, file_names, user_id, media_id, context)
+			delete_exact_storage_files(remote_storage, prefix, file_names, user_id, media_id, context)
 			return
 
 		logger.debug(f"No media storage files captured, skipping remote delete: prefix={prefix}, context='{context}', media={media_id}, user={user_id}")

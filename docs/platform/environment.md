@@ -52,6 +52,8 @@ These parameters are set based on the web domain and hosting environment:
 - CORS_ALLOWED_ORIGIN
 - MEDIA_ROOT
 
+In production, `MEDIA_ROOT` is the local filesystem path for pipeline and intermediate files (extracted audio, dub WAVs, encode temps). It must be writable by both the Django app and Celery workers, and should be sized for concurrent processing workloads. User-downloadable assets are stored on DO Spaces via the `media` storage alias, not under `MEDIA_ROOT`.
+
 ### Django
 
 SITE_ID starts at `1` for the primary host. Additional Django hosts must have a unique SITE_ID.

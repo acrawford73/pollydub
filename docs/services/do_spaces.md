@@ -1,10 +1,22 @@
 # Digital Ocean Spaces
 
-DO Spaces is an S3 compatible object store / CDN for all static and media files for the platform.
+DO Spaces is an S3 compatible object store / CDN for static files and user-downloadable media on the platform.
 
-The user files that are stored in remote storage are files that are downloadable from the platform, such as the original media video or audio, the dubbed audio preview, and the encoded video files. This is to offload user-produced files from the server onto long-term storage, until the user deletes the media content from their account.
+## Storage layout
+
+Production uses two Django storage backends:
+
+| Alias | Backend | Purpose |
+|---|---|---|
+| `default` | Local `FileSystemStorage` at `MEDIA_ROOT` | Pipeline and intermediate files (extracted audio, dub WAVs, Kokoro segments). Tasks access these via `.path` or `local_file_path()`. |
+| `media` | `MediaStorage` (DO Spaces) | User-downloadable assets only: original media, dub MP3 preview, encoded video. |
+| `staticfiles` | `StaticStorage` (DO Spaces) | CSS, JS, and other static assets. |
+
+FileFields without an explicit `storage=` parameter use `default` (local). FileFields with `storage=storages['media']` are stored on DO Spaces and served via presigned CDN URLs.
 
 Transcription and translation data is not stored in remote storage; this is kept in the database only.
+
+Processing files that were created before this split may still exist on Spaces until the media record is deleted or the item is re-processed.
 
 ## Install
 

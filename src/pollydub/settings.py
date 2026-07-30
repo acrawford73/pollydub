@@ -308,15 +308,17 @@ if PRODUCTION_ENABLED == True:
 
 	MEDIA_ROOT = config('MEDIA_ROOT', default=str(Path(BASE_DIR).parent / 'media_files' / 'media'))
 
+	FILESYSTEM_MEDIA_STORAGE = {
+		'BACKEND': 'django.core.files.storage.FileSystemStorage',
+		'OPTIONS': {
+			'location': MEDIA_ROOT,
+			'base_url': '/media_files/',
+		},
+	}
+
 	STORAGES = {
 		# Default file storage (FileField uses this alias when storage= is omitted)
-		'default': {
-			'BACKEND': 'pollydub.backends.MediaStorage',
-			'OPTIONS': {
-				'bucket_name': AWS_STORAGE_BUCKET_NAME,
-				'location': 'media',
-			},
-		},
+		'default': FILESYSTEM_MEDIA_STORAGE,
 		# Django static files
 		'staticfiles': {
 			'BACKEND': 'pollydub.backends.StaticStorage',

@@ -196,7 +196,7 @@ def extract_audio_dub_task(self, media_id, user_id):
 		raise
 
 	# Get source path: local disk, or download from remote storage for FFmpeg
-	# src_path, src_cleanup = resolve_media_source_path(media)
+	src_path, src_cleanup = resolve_media_source_path(media)
 
 	# Check if the extracted audio file already exists
 	if media.audio_file_dub and media.audio_file_dub.name and media.audio_file_dub.exists():
