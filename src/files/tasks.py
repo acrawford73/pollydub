@@ -16,7 +16,7 @@ from encodes.models import Encode
 from languages.models import Language, Font
 from transcriptions.models import Transcription
 
-from files.utils.ffmpeg import extract_audio_whisper
+from files.utils.ffmpeg import extract_audio_whisper, extract_audio_dub
 from files.utils.storage import resolve_media_source_path, sha256_file_field
 from transcriptions.utils import whisper_local, srt_tools
 from transcriptions.tasks import transcribe_captions_task
@@ -219,7 +219,7 @@ def extract_audio_dub_task(self, media_id, user_id):
 			raise FileNotFoundError(f"FFmpeg failed to extract audio file: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task,media={media_id}, user={user_id}")
 
 		# Saves the extracted audio file to the media object '_xxxxxxx.wav'
-		with audio_path.open('rb') as f:
+		with extracted_audio_path.open('rb') as f:
 			media.audio_file_dub.save(audio_path.name, File(f), save=False)
 		media.save(update_fields=['audio_file_dub'])
 		logger.debug(f"Source media Dub audio file reference saved to database: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
