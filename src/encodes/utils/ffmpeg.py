@@ -387,6 +387,7 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 	"""
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
 	srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
+	dub_path = dub_audio_path if isinstance(dub_audio_path, Path) else Path(dub_audio_path)
 	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
 
 	src_path = source_path.resolve()
@@ -415,7 +416,7 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 	# 	raise RuntimeError(error_msg)
 
 	cmd = [
-		settings.FFMPEG_BIN, 
+		settings.FFMPEG_BIN,
 		'-y',
 
 		# Inputs
@@ -425,15 +426,39 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 
 		# Stream mapping
 		'-map', '0:v:0',	# Video
-		'-map', '2:0',		# Dubbed audio
-		'-map', '1:0',		# Subtitles
-
-		# Codecs
-		'-c:v', 'copy',		# copy video
-		'-c:a', 'aac',		# encode dubbed audio stream
-		'-b:a', '128k',
-		'-af', 'loudnorm',
 	]
+
+	if dub_type == Dub.DubType.TRACK:
+		cmd.extend([
+			'-map', '0:a:0',	# primary audio from source media
+			'-map', '2:0',		# dubbed audio as secondary stream
+		])
+	else:
+		cmd.extend([
+			'-map', '2:0',		# dubbed audio replaces source audio
+		])
+
+	cmd.extend([
+		'-map', '1:0',		# Subtitles
+		'-c:v', 'copy',		# copy video
+	])
+
+	if dub_type == Dub.DubType.TRACK:
+		cmd.extend([
+			'-c:a:0', 'aac',	# encode original audio stream for MP4 compatibility
+			'-b:a:0', '128k',
+			'-c:a:1', 'aac',	# encode dubbed audio stream
+			'-b:a:1', '128k',
+			'-af:a:1', 'loudnorm',
+			'-metadata:s:a:1', f'language={language_code.lower()}',
+			'-disposition:a:0', 'default',
+		])
+	else:
+		cmd.extend([
+			'-c:a', 'aac',		# encode dubbed audio stream
+			'-b:a', '128k',
+			'-af', 'loudnorm',
+		])
 
 	# # Subtitles codec
 	# output_ext = Path(output_path).suffix.lower()
