@@ -213,13 +213,13 @@ def extract_audio_dub_task(self, media_id, user_id):
 	logger.debug(f"Starting source media audio extraction: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
 
 	try:
-		extracted_audio_path = extract_audio_dub(str(src_path), str(audio_path), media_id, user_id)
+		extract_audio_dub(str(src_path), str(audio_path), media_id, user_id)
 
-		if not extracted_audio_path.exists():
+		if not audio_path.exists():
 			raise FileNotFoundError(f"FFmpeg failed to extract audio file: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task,media={media_id}, user={user_id}")
 
 		# Saves the extracted audio file to the media object '_xxxxxxx.wav'
-		with extracted_audio_path.open('rb') as f:
+		with audio_path.open('rb') as f:
 			media.audio_file_dub.save(audio_path.name, File(f), save=False)
 		media.save(update_fields=['audio_file_dub'])
 		logger.debug(f"Source media Dub audio file reference saved to database: from path={src_path}, to path={audio_path}, task=extract_audio_dub_task, media={media_id}, user={user_id}")
