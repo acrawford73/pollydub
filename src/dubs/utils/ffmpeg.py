@@ -43,11 +43,18 @@ def verify_dubbed_audio_files_exist(media_id, user_id, dub_id, playlist):
 #   so that disk space is preserved until a dubbed encode is created.
 # ------------------------------------------------------------
 
+# ------------------------------------------------------------
+# Three dub types:
+# 1. 'Voiceover' - attenuate original language volume, merge dub audio with media audio stream.
+# 2. 'Replace' - replace audio stream with dub audio.
+# 3. 'Track' - insert dubbed audio into secondary audio program stream(s).
+# ------------------------------------------------------------
+
 def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, dub_media_path, voice_name_kokoro):
 	"""
 	Prepares the dub audio file, based on the context purpose.
 	Dub types: 'preview', 'voiceover', 'replace', 'track'
-	Changed to context-based for code reuse.
+	Changed to dub_type based for code reuse.
 	Grabs the dub audio files from the DubPlaylist.
 	Database: dubs.Dub.dub_file_preview
 	Returns: dub_out_path
@@ -194,51 +201,52 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 		filter_parts.append(f'{"".join(mix_labels)}amix=inputs={mix_input_count}:duration=longest:dropout_transition=0:normalize=0[out]')
 
 		# Previews are MP3, others are WAV.
-		cmd.extend([
-			'-filter_complex', ';'.join(filter_parts),
-			'-map', '[out]',
-			'-ac', '1',
-			'-ar', str(KOKORO_SAMPLE_RATE),
-		])
 
+		# These two commands are the same except for format. Visually better written this way.
 		if dub_type == 'Preview':
 			cmd.extend([
+				'-filter_complex', ';'.join(filter_parts),
+				'-map', '[out]',
+				'-ac', '1',
+				'-ar', str(KOKORO_SAMPLE_RATE),
 				'-c:a', 'libmp3lame',
 				'-b:a', '128k',
+				'-threads', str(settings.FFMPEG_THREADS),
+				str(dub_out_path),
 			])
 		else:
 			cmd.extend([
+				'-filter_complex', ';'.join(filter_parts),
+				'-map', '[out]',
+				'-ac', '1',
+				'-ar', str(KOKORO_SAMPLE_RATE),
 				'-c:a', 'pcm_s24le',
+				'-threads', str(settings.FFMPEG_THREADS),
+				str(dub_out_path),
 			])
-		
-		cmd.extend([
-			'-threads', str(settings.FFMPEG_THREADS),
-			str(dub_out_path),
-		])
 
-		# These two commands are the same except for format. Visually better written this way.
+		# cmd.extend([
+		# 	'-filter_complex', ';'.join(filter_parts),
+		# 	'-map', '[out]',
+		# 	'-ac', '1',
+		# 	'-ar', str(KOKORO_SAMPLE_RATE),
+		# ])
+
 		# if dub_type == 'Preview':
 		# 	cmd.extend([
-		# 		'-filter_complex', ';'.join(filter_parts),
-		# 		'-map', '[out]',
-		# 		'-ac', '1',
-		# 		'-ar', str(KOKORO_SAMPLE_RATE),
 		# 		'-c:a', 'libmp3lame',
 		# 		'-b:a', '128k',
-		# 		'-threads', str(settings.FFMPEG_THREADS),
-		# 		str(dub_out_path),
 		# 	])
 		# else:
 		# 	cmd.extend([
-		# 		'-filter_complex', ';'.join(filter_parts),
-		# 		'-map', '[out]',
-		# 		'-ac', '1',
-		# 		'-ar', str(KOKORO_SAMPLE_RATE),
 		# 		'-c:a', 'pcm_s24le',
-		# 		'-threads', str(settings.FFMPEG_THREADS),
-		# 		str(dub_out_path),
 		# 	])
-
+		
+		# cmd.extend([
+		# 	'-threads', str(settings.FFMPEG_THREADS),
+		# 	str(dub_out_path),
+		# ])
+		
 		run_cmd(cmd)
 
 		if dub_type == 'Preview':

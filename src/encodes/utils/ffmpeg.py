@@ -267,199 +267,9 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 
 
 # ------------------------------------------------------------
-# Encode video with Subtitles and Dubbed Audio.
-# Three dub types:
-# 1. 'Voiceover' - attenuate original language volume, merge dub audio with media audio stream.
-# 2. 'Replace' - replace audio stream with dub audio.
-# 3. 'Track' - insert dubbed audio into secondary audio program stream(s).
+# Encode video with Subtitles and Dubbed audio already prepared.
+# dubs.Dub.dub_file or dubs.Dub.dub_file_voiceover
 # ------------------------------------------------------------
-
-# ! WORK-IN-PROGRESS !
-
-# Prepare Dubbed Audio, Voiceover
-
-def dub_voiceover(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
-	"""
-	METHOD 1: Voiceover - attenuate original language volume, merge dub audio with media audio stream. (Documentaries)
-	Encode the dubbed audio into the original media file.
-	Args:
-		media_id: Media ID
-		user_id: User ID
-		src_media_path: Original media file path
-		dubbed_audio_path: Dubbed audio file path
-		encode_path: Final output encode file path
-	Returns:
-		Path to the encoded media file
-	"""
-	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	dubbed_audio_path = dubbed_audio_path if isinstance(dubbed_audio_path, Path) else Path(dubbed_audio_path)
-	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
-	
-	src_path = source_path.resolve()
-	dubbed_audio_path = dubbed_audio_path.resolve()
-	output_path = output_path.resolve()
-	
-	if not src_path.exists():
-		raise RuntimeError(f"Original media file not found: {src_path}, media={media_id}, user={user_id}")
-
-	if not dubbed_audio_path.exists():
-		raise RuntimeError(f"Dubbed audio file not found: {dubbed_audio_path}, media={media_id}, user={user_id}")
-
-	cmd = [
-		settings.FFMPEG_BIN, '-y',
-		'-i', str(src_path),
-		'-i', str(dubbed_audio_path),
-	]
-
-	# Stream mappings
-	cmd.extend([
-		'-map', '0:v', # copy video
-		'-map', '0:a?',  # copy audio if present
-		'-map', '1:0',   # dubbed audio
-	])
-
-	# Codecs AAC audio
-	cmd.extend([
-		'-c:v', 'copy',
-		'-c:a', 'aac',
-		'-b:a', '128k',
-		'-af', 'loudnorm',
-	])
-
-	# Final Output
-	cmd.extend([str(output_path)])
-
-	try:
-		run_cmd(cmd)
-		logger.info(f"FFmpeg Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
-		return output_path
-	except RuntimeError as e:
-		error_msg = f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg) from e
-
-
-def dub_audio(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
-	return False
-
-
-# Prepare Dubbed Audio, Audio Replace
-
-def dub_replace(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
-	"""
-	METHOD 2: Replace - replace audio with dub audio.
-	Replace the original audio stream with the dubbed audio stream.
-	"""
-	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	dubbed_audio_path = dubbed_audio_path if isinstance(dubbed_audio_path, Path) else Path(dubbed_audio_path)
-	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
-	
-	src_path = source_path.resolve()
-	dubbed_audio_path = dubbed_audio_path.resolve()
-	output_path = output_path.resolve()
-	
-	if not src_path.exists():
-		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
-
-	if not dubbed_audio_path.exists():
-		error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
-
-	cmd = [
-		settings.FFMPEG_BIN, '-y',
-		'-i', str(src_path),
-		'-i', str(dubbed_audio_path),
-	]
-
-	# Stream mappings
-	cmd.extend([
-		'-map', '0:v', # copy video
-		'-map', '1:0',   # dubbed audio
-	])
-
-	# Codecs AAC audio
-	cmd.extend([
-		'-c:v', 'copy',
-		'-c:a', 'aac',
-		'-b:a', '128k',
-		'-af', 'loudnorm',
-	])
-
-	# Final Output
-	cmd.extend([str(output_path)])
-
-	try:
-		run_cmd(cmd)
-		logger.info(f"FFmpeg Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
-		return output_path
-	except RuntimeError as e:
-		error_msg = f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg) from e
-
-
-# Prepare Dubbed Audio, Insert Audio Tracks(s)
-
-def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):
-	"""
-	METHOD 3: Insert Tracks - add audio tracks(s) with dubbed audio.
-	Insert dubbed audio into secondary audio stream(s).
-	"""
-	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
-	dubbed_audio_path = dubbed_audio_path if isinstance(dubbed_audio_path, Path) else Path(dubbed_audio_path)
-	output_path = encode_path if isinstance(encode_path, Path) else Path(encode_path)
-	
-	src_path = source_path.resolve()
-	dubbed_audio_path = dubbed_audio_path.resolve()
-	output_path = output_path.resolve()
-	
-	if not src_path.exists():
-		error_msg = f"Original media file not found: path={src_path}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
-
-	if not dubbed_audio_path.exists():
-		error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
-
-	cmd = [
-		settings.FFMPEG_BIN, '-y',
-		'-i', str(src_path),
-		'-i', str(dubbed_audio_path),
-	]
-
-	# Stream mappings
-	cmd.extend([
-		'-map', '0:v',  # copy video
-		'-map', '1:0',  # dubbed audio
-	])
-
-	# Codecs AAC audio
-	cmd.extend([
-		'-c:v', 'copy',
-		'-c:a', 'aac',
-		'-b:a', '128k',
-		'-af', 'loudnorm',
-	])
-
-	# Final Output
-	cmd.extend([str(output_path)])
-
-	try:
-		run_cmd(cmd)
-		logger.info(f"FFmpeg Dubbed Audio encoding successful: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}")
-		return output_path
-	except RuntimeError as e:
-		error_msg = f"FFmpeg Dubbed Audio encoding failed: from path={src_path}, to path={output_path}, dubbed_audio_path={dubbed_audio_path}, media={media_id}, user={user_id}, error='{e}'"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg) from e
-
-
-# These functions take the dubbed audio already prepared - dubs.Dub.dub_file or dubs.Dub.dub_file_voiceover
 
 def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
 	""" Encode video with hardsub subtitles and dubbed audio. """
@@ -515,22 +325,49 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 	ffmpeg_threads = settings.FFMPEG_THREADS  # str
 
 	cmd = [
-		settings.FFMPEG_BIN, 
-		'-y', 					# always overwrite output file
+		settings.FFMPEG_BIN,
+		'-y',					# always overwrite output file
 		'-i', str(src_path),	# source original media file
 		'-i', str(dub_path),	# dubbed audio file
 		'-map', '0:v:0',		# video from source media
-		'-map', '1:0',			# dubbed audio stream
-		'-vf', filter_expr, 	# video filter expression, with font info
-		'-c:v', 'libx264', 		# encode video stream H.264
-		'-x264-params', f'threads={ffmpeg_threads}',	# number of threads to run
-		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
-		'-crf', '23', 			# constant rate factor (default)
-		'-c:a', 'aac',			# encode dubbed audio stream
-		'-b:a', '128k',
-		'-af', 'loudnorm',
-		str(output_path),		# output encode file path
 	]
+
+	if dub_type == Dub.DubType.TRACK:
+		cmd.extend([
+			'-map', '0:a:0',	# primary audio from source media
+			'-map', '1:0',		# dubbed audio as secondary stream
+		])
+	else:
+		cmd.extend([
+			'-map', '1:0',		# dubbed audio replaces source audio
+		])
+
+	cmd.extend([
+		'-vf', filter_expr,		# video filter expression, with font info
+		'-c:v', 'libx264',		# encode video stream H.264
+		'-x264-params', f'threads={ffmpeg_threads}',	# number of threads to run
+		'-preset', 'medium',	# safe default encoding speed and quality tradeoff
+		'-crf', '23',			# constant rate factor (default)
+	])
+
+	if dub_type == Dub.DubType.TRACK:
+		cmd.extend([
+			'-c:a:0', 'aac',	# encode original audio stream for MP4 compatibility
+			'-b:a:0', '128k',
+			'-c:a:1', 'aac',	# encode dubbed audio stream
+			'-b:a:1', '128k',
+			'-af:a:1', 'loudnorm',
+			'-metadata:s:a:1', f'language={language_code.lower()}',
+			'-disposition:a:0', 'default',
+		])
+	else:
+		cmd.extend([
+			'-c:a', 'aac',		# encode dubbed audio stream
+			'-b:a', '128k',
+			'-af', 'loudnorm',
+		])
+
+	cmd.append(str(output_path))
 
 	try:
 		run_cmd(cmd)
