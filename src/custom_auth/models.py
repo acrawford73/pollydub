@@ -7,8 +7,6 @@ from django.conf import settings
 
 # https://testdriven.io/blog/django-custom-user-model/
 
-
-
 class SuspensionReason(models.Model):
 	""" User model for listing suspension reasons. """
 	id = models.SmallAutoField(primary_key=True)

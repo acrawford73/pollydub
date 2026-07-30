@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Index
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -38,6 +39,9 @@ class DictionaryUser(models.Model):
 	class Meta:
 		ordering = ['phrase']
 		verbose_name_plural = 'User Dictionary'
+		indexes = [
+			Index(fields=['owner', 'language']),
+		]
 	def __str__(self):
 		return self.phrase
 

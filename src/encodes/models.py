@@ -116,6 +116,8 @@ class Encode(models.Model):
 		]
 		indexes = [
 			Index(fields=['media', 'encode_file']),
+			Index(fields=['media', 'stt_type', 'subtitle_type', 'dub_type']),
+			Index(fields=['media', 'owner']),
 			Index(fields=['status', '-created_at']),
 			Index(fields=['owner', '-created_at']),
 		]

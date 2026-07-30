@@ -3,6 +3,7 @@ import datetime
 
 from django.db import models
 from django.db.models import Index
+from django.contrib.postgres.indexes import GinIndex
 from django.db.models import Q, F
 from django.db.models import Avg
 from django.conf import settings
@@ -61,9 +62,12 @@ class Transcription(models.Model):
 			models.UniqueConstraint(fields=["media", "original_language"], name="unique_media_original_language_transcription")
 		]
 		indexes = [
-			Index(fields=["media", "original_language"]),
-			Index(fields=["status"]),
-			Index(fields=["-created_at"]),
+			Index(fields=['media', '-updated_at']),
+			Index(fields=['media', 'status']),
+			Index(fields=['media', 'owner']),
+			Index(fields=['owner', '-created_at']),
+			Index(fields=['status']),
+			Index(fields=['-created_at']),
 		]
 	
 	def __str__(self):
@@ -84,6 +88,7 @@ class TranscriptionSegment(models.Model):
 		indexes = [
 			Index(fields=['transcription', 'idx']),
 			Index(fields=['start', 'end']),
+			GinIndex(fields=['text'], opclasses=['gin_trgm_ops']),
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['transcription', 'idx'], name='unique_segment_per_transcription'),

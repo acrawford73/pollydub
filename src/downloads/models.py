@@ -95,9 +95,6 @@ class DownloadPlatform(models.Model):
 
 	class Meta:
 		ordering = ['platform_name']
-		indexes = [
-			Index(fields=['platform_name']),
-		]
 
 	def __str__(self):
 		return f"{self.platform_name}"

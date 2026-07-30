@@ -49,6 +49,8 @@ class Summary(models.Model):
 		ordering = ['-created_at']
 		verbose_name_plural = 'Summaries'
 		indexes = [
+			Index(fields=['transcription', 'owner', 'status']),
+			Index(fields=['transcription', 'owner', '-updated_at']),
 			Index(fields=['status', '-created_at']),
 			Index(fields=['owner', '-created_at']),
 		]

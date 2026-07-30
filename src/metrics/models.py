@@ -50,6 +50,7 @@ class Metric(models.Model):
 		ordering = ['-created_at']
 		indexes = [
 			Index(fields=['metric_app', 'metric_type', 'owner']),
+			Index(fields=['owner', '-created_at']),
 			Index(fields=['-created_at']),
 		]
 	def __str__(self):

@@ -94,6 +94,7 @@ class Media(models.Model):
 		indexes = [
 			Index(fields=['status', '-created']),
 			Index(fields=['owner', '-created']),
+			Index(fields=['owner', 'media_type']),
 		]
 
 	def __str__(self):
@@ -123,6 +124,9 @@ class MediaFormat(models.Model):
 	
 	class Meta:
 		ordering = ['media_format']
+		indexes = [
+			Index(fields=['media_type']),
+		]
 
 	def __str__(self):
 		return str(self.media_format) + " (" + str(self.media_format_name) + ")"

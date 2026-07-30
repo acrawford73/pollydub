@@ -42,6 +42,10 @@ class Voice(models.Model):
 
 	class Meta:
 		ordering = ['language', 'grade', 'voice_name']
+		indexes = [
+			Index(fields=['voice_name_kokoro', 'enabled']),
+			Index(fields=['language', 'enabled']),
+		]
 	def __str__(self):
 		return f"{self.voice_name}, {self.gender}, {self.grade}"
 
@@ -107,6 +111,7 @@ class Dub(models.Model):
 		]
 		indexes = [
 			Index(fields=['media', 'target_language', 'status', '-created_at']),
+			Index(fields=['media', 'owner']),
 			Index(fields=['status', '-created_at']),
 			Index(fields=['owner', '-created_at']),
 		]

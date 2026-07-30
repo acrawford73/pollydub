@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib import admin
 from django.db import models
+from django.db.models import Index
 from django.urls import reverse
 from django.utils.timezone import now
 
@@ -16,6 +17,11 @@ class SubscriptionPlan(models.Model):
 	stripe_price_id = models.CharField(max_length=100)
 	price = models.DecimalField(max_digits=6, decimal_places=2)
 	billing_cycle = models.CharField(max_length=10, choices=[('monthly', 'Monthly'), ('yearly', 'Yearly')])
+
+	class Meta:
+		indexes = [
+			Index(fields=['stripe_price_id']),
+		]
 
 	def __str__(self):
 		return f"{self.name} - {self.billing_cycle}"

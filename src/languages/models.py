@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.db.models import Index
 from django.urls import reverse
 from django.contrib.contenttypes.fields import GenericForeignKey
 
@@ -85,6 +86,9 @@ class Language(models.Model):
 		return reverse('language-list')
 	class Meta:
 		ordering = ['language_name']
+		indexes = [
+			Index(fields=['enabled']),
+		]
 	def __str__(self):
 		return f"{self.language_name} ({self.language_code.upper()})"
 
