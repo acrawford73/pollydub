@@ -28,6 +28,8 @@ from files.utils.storage import attachment_download_url
 
 from .forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm
 
+from encodes.queues import queue_translation_encode_dub #, queue_translation_encode
+
 logger = logging.getLogger('encodes')
 
 
@@ -113,7 +115,7 @@ class EncodeQueueTranslationHardSubDubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		from encodes.queues import queue_translation_encode_dub
+		# from encodes.queues import queue_translation_encode_dub
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
@@ -125,7 +127,7 @@ class EncodeQueueTranslationSoftSubDubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		from encodes.queues import queue_translation_encode_dub
+		# from encodes.queues import queue_translation_encode_dub
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 
@@ -137,7 +139,7 @@ class EncodeQueueTranslationMultiSubDubView(OwnerView):
 		return redirect('media-detail', pk=pk)
 
 	def post(self, request, pk):
-		from encodes.queues import queue_translation_encode_dub
+		# from encodes.queues import queue_translation_encode_dub
 		return queue_translation_encode_dub(request, pk, self.subtitle_type)
 
 

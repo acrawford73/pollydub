@@ -51,7 +51,10 @@ def queue_transcription_encode(request, pk, subtitle_type):
 
 	stt_type = Encode.SttType.TRANSCRIPTION
 
-	chain(encode_caption_task.s(media.id, stt_type, subtitle_type), calculate_checksum_task.s()).apply_async()
+	chain(
+		encode_caption_task.s(media.id, stt_type, subtitle_type), 
+		calculate_checksum_task.s()
+	).apply_async()
 
 	logger.debug(f"EncodeQueueTranscriptionView, encode task queued: subtitle_type={subtitle_type}, media={media.id}, user={request.user.id}")
 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
@@ -94,17 +97,25 @@ def queue_translation_encode(request, pk, subtitle_type):
 			return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 		language_ids = [lang.id for lang in languages]	
 
-		chain(encode_caption_task.s(media.id, stt_type, subtitle_type, language_ids), calculate_checksum_task.s(),).apply_async()
+		chain(
+			encode_caption_task.s(media.id, stt_type, subtitle_type, language_ids), 
+			calculate_checksum_task.s(),
+		).apply_async()
 
 		logger.debug(f"EncodeQueueTranslation{stype}SubView, encode task queued: subtitle_type={subtitle_type}, target_language={language_names}, media={media.id}, user={request.user.id}")
 		messages.success(request, f'Queued {stype}Sub encode for {len(languages)} languages, {language_names}.')
 
 	# User can select more than one language for HARDSUB & SOFTSUB, each encode by language will be queued.
-	if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
+	# if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
+	else:
 		queued = 0
 		for lang in languages:
 
-			chain(encode_caption_task.s(media.id, stt_type, subtitle_type, [lang.id]), calculate_checksum_task.s(),).apply_async()
+			chain(
+				encode_caption_task.s(media.id, stt_type, subtitle_type, [lang.id]), 
+				calculate_checksum_task.s(),
+			).apply_async()
+			
 			logger.debug(f"EncodeQueueTranslation{stype}SubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, media={media.id}, user={request.user.id}")
 			queued += 1
 
@@ -154,7 +165,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 	languages = form.cleaned_data['language']
 	dub_type = form.cleaned_data['dub_type']
 	language_names = ', '.join(str(lang) for lang in languages)
-	
+
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
 		lang_list = []
 		dub_list = []

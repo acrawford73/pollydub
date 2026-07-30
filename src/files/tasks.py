@@ -195,13 +195,12 @@ def extract_audio_dub_task(self, media_id, user_id):
 		logger.error(f"Media record not found: media={media_id}, task=extract_audio_dub_task, user={user_id}")
 		raise
 
-	# Get source path: local disk, or download from remote storage for FFmpeg
-	src_path, src_cleanup = resolve_media_source_path(media)
-
-	# Check if the extracted audio file already exists
-	if media.audio_file_dub and media.audio_file_dub.name and media.audio_file_dub.exists():
+	if media.audio_file_dub and media.audio_file_dub.name and media.audio_file_dub.storage.exists(media.audio_file_dub.name):
 		logger.info(f"Source media audio file dub already created, skipping task: task=extract_audio_dub_task, path={media.audio_file_dub.name}, media={media.id}, user={user_id}")
 		return str(media_id)
+
+	# Get source path: local disk, or download from remote storage for FFmpeg
+	src_path, src_cleanup = resolve_media_source_path(media)
 
 	# Setup destination path for extracted audio file
 	audio_tmp = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'audio'
