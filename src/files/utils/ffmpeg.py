@@ -119,7 +119,7 @@ def extract_audio_dub(src_path, out_path, media_id, user_id):
 	Audio filter: Attenuate volume
 	Returns: out_path
 	"""
-	attenuation_percentage = settings.FFMPEG_ATTENUATION_PERCENTAGE
+	attenuation_percentage = settings.FFMPEG_ATTENUATION
 	attenuation_factor = 1 - (attenuation_percentage / 100)
 
 	cmd = [
