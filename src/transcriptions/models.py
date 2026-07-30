@@ -88,7 +88,7 @@ class TranscriptionSegment(models.Model):
 		indexes = [
 			Index(fields=['transcription', 'idx']),
 			Index(fields=['start', 'end']),
-			GinIndex(fields=['text'], opclasses=['gin_trgm_ops']),
+			GinIndex(fields=['text'], name='transcription_segment_text_gin_idx', opclasses=['gin_trgm_ops']),
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['transcription', 'idx'], name='unique_segment_per_transcription'),

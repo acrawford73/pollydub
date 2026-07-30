@@ -86,7 +86,7 @@ class TranslationSegment(models.Model):
 		indexes = [
 			Index(fields=['translation', 'idx']),
 			Index(fields=['start', 'end']),
-			GinIndex(fields=['text'], opclasses=['gin_trgm_ops']),
+			GinIndex(fields=['text'], name='translation_segment_text_gin_idx', opclasses=['gin_trgm_ops']),
 		]
 		constraints = [
 			models.UniqueConstraint(fields=['translation', 'idx'], name='unique_segment_per_translation'),
