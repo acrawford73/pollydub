@@ -62,13 +62,13 @@ class Transcription(models.Model):
 		]
 		indexes = [
 			Index(fields=['media', '-updated_at']),
-			Index(fields=['media', 'status']),
+			Index(fields=['media', 'original_language', 'status']),
 			Index(fields=['media', 'owner']),
 			Index(fields=['owner', '-created_at']),
 			Index(fields=['status']),
 			Index(fields=['-created_at']),
 		]
-	
+
 	def __str__(self):
 		return f"{self.media.title}"
 

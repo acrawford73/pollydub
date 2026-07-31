@@ -60,6 +60,7 @@ class Translation(models.Model):
 			models.UniqueConstraint(fields=["media", "target_language"], name="unique_media_target_language_translation")
 		]
 		indexes = [
+			Index(fields=['media', '-updated_at']),
 			Index(fields=['media', 'target_language', 'status']),
 			Index(fields=['media', 'owner']),
 			Index(fields=['owner', '-created_at']),
