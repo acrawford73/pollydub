@@ -111,7 +111,7 @@ class Dub(models.Model):
 		]
 		indexes = [
 			Index(fields=['media', 'target_language', 'status', '-created_at']),
-			Index(fields=['media', 'owner']),
+			Index(fields=['media', 'owner', 'target_language', 'status']),
 			Index(fields=['status', '-created_at']),
 			Index(fields=['owner', '-created_at']),
 		]

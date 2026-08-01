@@ -340,6 +340,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 	# Combine the dub audio with the source media audio
 	try:
 		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
+		
 		logger.info(f"Successfully combined dub audio with source media audio: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
 	except Exception as e:
 		error_msg = f"Error combining dub audio with source media audio: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
@@ -347,8 +348,8 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 		raise RuntimeError(error_msg) from e
 
 	# Save the dub audio path to the media record
-	dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
-	dub_dir.mkdir(parents=True, exist_ok=True)
+	# dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
+	# dub_dir.mkdir(parents=True, exist_ok=True)
 	dub_filename = dub_audio_path.name
 
 	try:

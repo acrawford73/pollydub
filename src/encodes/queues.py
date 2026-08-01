@@ -166,6 +166,8 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 	dub_type = form.cleaned_data['dub_type']
 	language_names = ', '.join(str(lang) for lang in languages)
 
+	# MultiSub
+
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
 		lang_list = []
 		dub_list = []
@@ -202,7 +204,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 	else:
 		queued = 0
 		for lang in languages:
-			dub = media.dubs.filter(media=media, target_language=lang, status=Dub.Status.COMPLETE).order_by('-created_at').first()
+			dub = media.dubs.filter(target_language=lang, status=Dub.Status.COMPLETE).order_by('-created_at').first()
 			if not dub:
 				messages.error(request, DUB_MISSING_MESSAGE)
 				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
