@@ -105,7 +105,12 @@ class SearchResultsView(OwnerTemplateView):
 				context['selected_language'] = None
 		
 		results = []
-		page_obj = Paginator([], per_page).get_page(1)
+		paginator = Paginator([], per_page, orphans=0)
+		try:
+			page_number = int(self.request.GET.get('page', 1))
+		except (ValueError, TypeError):
+			page_number = 1
+		page_obj = paginator.get_page(page_number)
 
 		if query:
 			if whole_word:
@@ -157,12 +162,12 @@ class SearchResultsView(OwnerTemplateView):
 			hit_rows.sort(key=lambda row: row['idx'])
 			hit_rows.sort(key=lambda row: row['media_created'], reverse=True)
 
-			paginator = Paginator(hit_rows, per_page)
-			page_number = self.request.GET.get('page', 1)
+			paginator = Paginator(hit_rows, per_page, orphans=0)
 			page_obj = paginator.get_page(page_number)
+			page_hit_rows = page_obj.object_list
 
-			transcription_pks = [row['pk'] for row in page_obj if row['result_type'] == 'Transcription']
-			translation_pks = [row['pk'] for row in page_obj if row['result_type'] == 'Translation']
+			transcription_pks = [row['pk'] for row in page_hit_rows if row['result_type'] == 'Transcription']
+			translation_pks = [row['pk'] for row in page_hit_rows if row['result_type'] == 'Translation']
 
 			transcription_segments = {
 				segment.pk: segment
@@ -177,7 +182,7 @@ class SearchResultsView(OwnerTemplateView):
 				).select_related('translation', 'translation__media', 'translation__target_language')
 			}
 
-			for row in page_obj:
+			for row in page_hit_rows:
 				if row['result_type'] == 'Transcription':
 					segment = transcription_segments[row['pk']]
 					results.append({
@@ -209,9 +214,7 @@ class SearchResultsView(OwnerTemplateView):
 					whole_word
 				)
 
-			page_obj.object_list = results
-
-		context['results'] = page_obj
+		context['results'] = results
 		context['page_obj'] = page_obj
 		
 		return context

@@ -117,7 +117,7 @@
       {% include 'pagination_top.html' %}
     {% endif %}
 
-    {% if results %}
+    {% if page_obj.paginator.count %}
       <div class="table-responsive">
         <table class="table table-striped table-hover">
           <thead>
