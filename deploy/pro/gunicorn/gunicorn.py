@@ -25,12 +25,29 @@ errorlog = "/var/log/gunicorn/gunicorn.log"
 loglevel = "info"
 
 
-def post_worker_init(worker):
-	"""Warm lazy Django imports before the first user request reaches a worker."""
+def post_fork(server, worker):
+	"""Drop inherited DB/Redis connections opened in the master before fork."""
 	try:
+		from django.db import connections
+		from django.core.cache import caches
+
+		connections.close_all()
+		caches.close_all()
+	except Exception:
+		worker.log.exception("Failed to reset worker connections after fork")
+
+
+def post_worker_init(worker):
+	"""Warm lazy Django imports and connections before the first user request."""
+	try:
+		from django.db import connection
+		from django.core.cache import caches
 		from django.template.loader import get_template
 		from django.urls import get_resolver
 
+		connection.ensure_connection()
+		for cache_alias in caches:
+			caches[cache_alias].get('__gunicorn_warm__')
 		list(get_resolver().url_patterns)
 		get_template('home/home.html')
 	except Exception:
