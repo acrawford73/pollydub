@@ -18,6 +18,7 @@
         
         <form method="get" action="{% url 'search-results' %}" class="mt-4">
           <input type="hidden" name="from_form" value="1">
+          <input type="hidden" name="per_page" value="{{ page_obj.paginator.per_page }}">
           <div class="row">
             <div class="col-md-6">
               <div class="mb-3">
@@ -101,10 +102,12 @@
           <input type="hidden" name="language" value="{% if selected_language %}{{ selected_language.id }}{% endif %}">
           <label for="id_per_page" class="form-label d-inline me-2">Results per page:</label>
           <select name="per_page" id="id_per_page" class="form-select d-inline-block" style="width: auto;" onchange="this.form.submit()">
-            <option value="25" {% if per_page == 25 %}selected{% endif %}>25</option>
-            <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
-            <option value="75" {% if per_page == 75 %}selected{% endif %}>75</option>
-            <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+            {% with current_per_page=page_obj.paginator.per_page|stringformat:"s" %}
+            <option value="25" {% if current_per_page == "25" %}selected{% endif %}>25</option>
+            <option value="50" {% if current_per_page == "50" %}selected{% endif %}>50</option>
+            <option value="75" {% if current_per_page == "75" %}selected{% endif %}>75</option>
+            <option value="100" {% if current_per_page == "100" %}selected{% endif %}>100</option>
+            {% endwith %}
           </select>
         </form>
       </div>
