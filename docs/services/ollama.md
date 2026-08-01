@@ -179,7 +179,11 @@ curl -X POST -H "Content-Type: application/json" -d '{"model":"qwen3:1.7b", "thi
 
 Possible models (more testing is needed)
 
-- dolphin-llama3:8b
+- dolphin-llama3:8b (2M downloads, ~4-6 min to summary)
+- dolphin3:8b (4M downloads, slower than dolphin-llama3:8b, ~9 min to summary)
+
+All these need GPUs
+
 - qwen2.5:4b
 - qwen3:4b
 - qwen3:8b

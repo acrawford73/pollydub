@@ -665,14 +665,16 @@ CELERY_RESULT_EXPIRES = config("CELERY_RESULT_EXPIRES", default=7200, cast=int) 
 # Long Queue:  celery_tasks_long
 CELERY_TASK_ROUTES = {
 	'core.tasks': {'queue': 'sessions'},
-	'custom_auth.tasks': {'queue': 'celery_tasks'},
+	'uploads.tasks': {'queue': 'uploads'},
 	'downloads.tasks': {'queue': 'downloads'},
+	# Short Queue
+	'custom_auth.tasks': {'queue': 'celery_tasks'},
+	'files.tasks': {'queue': 'celery_tasks'},
+	# Long Queue
 	'dubs.tasks': {'queue': 'celery_tasks_long'},
 	'encodes.tasks': {'queue': 'celery_tasks_long'},
-	'files.tasks': {'queue': 'celery_tasks'},
 	'transcriptions.tasks': {'queue': 'celery_tasks_long'},
 	'translations.tasks': {'queue': 'celery_tasks_long'},
-	'uploads.tasks': {'queue': 'uploads'},
 }
 
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
@@ -684,7 +686,7 @@ CELERY_BEAT_SCHEDULE = {
 		'task': 'core.tasks.clear_sessions',
 		'schedule': crontab(hour=1, minute=1, day_of_week=0),
 	},
-	# Purge django_celery_results entries older than 30 days, every Sunday 2:01am
+	# Purge django_celery_results entries older than 30 days, every Saturday 2:01am
 	'cleanup_task_results': {
 		'task': 'core.tasks.cleanup_task_results',
 		'schedule': crontab(hour=2, minute=1, day_of_week=6),
