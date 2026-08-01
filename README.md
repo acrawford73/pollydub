@@ -130,11 +130,11 @@ PostgreSQL (Database)
 
 S3 Compatible Object Storage
 
-- For video files created from encoding
-- For audio files created from dubbing
+- Video files created from Encoding
+- Audio files created from Dubbing
 
 ## Transcription and Translation Disclaimer
 
-The transcriptions and translations performed by Whisper and Argos models vary in accuracy, either due to model training or the language. For English, transcriptions are excellent most of the time, and often almost perfect. Other languages vary in accuracy. Please review all transcribed and translated text.
+The transcriptions and translations performed by Whisper and Argos models vary in accuracy, either due to model training or the language. For English, transcriptions are excellent most of the time, and often almost perfect. Other languages vary in accuracy. Please review all transcribed and translated text prior to publishing.
 
-Faster-Whisper, WhisperX, and Argos Translate are free open-source software integrated into this project. The goal is to provide the best possible solution. Several methods have been implemented to mitigate transcription word issues. However, we are not responsible for the original transcription or translation errors. Please review all text.
+Faster-Whisper, WhisperX, and Argos Translate are free open-source software integrated into this project. The goal is to provide the best possible solution. Several methods have been implemented to mitigate transcription word issues. However, we are not responsible for the original transcription or translation errors. Please review all text prior to publishing or sharing.

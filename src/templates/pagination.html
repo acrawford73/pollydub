@@ -1,16 +1,5 @@
 {% load core_filters %}
 
-{% comment %}
-Build query string with all search parameters
-{% endcomment %}
-{% with query_string="" %}
-  {% if request.GET|query_param:'q' %}{% with query_string=query_string|add:"&q="|add:request.GET|query_param:'q' %}{% endwith %}{% endif %}
-  {% if request.GET|query_param:'case_sensitive' %}{% with query_string=query_string|add:"&case_sensitive="|add:request.GET|query_param:'case_sensitive' %}{% endwith %}{% endif %}
-  {% if request.GET|query_param:'whole_word' %}{% with query_string=query_string|add:"&whole_word="|add:request.GET|query_param:'whole_word' %}{% endwith %}{% endif %}
-  {% if request.GET|query_param:'language' %}{% with query_string=query_string|add:"&language="|add:request.GET|query_param:'language' %}{% endwith %}{% endif %}
-  {% if request.GET|query_param:'per_page' %}{% with query_string=query_string|add:"&per_page="|add:request.GET|query_param:'per_page' %}{% endwith %}{% endif %}
-{% endwith %}
-
 <nav>
   <span class="text-center d-block">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><br />
   <ul class="pagination justify-content-center">
