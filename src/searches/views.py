@@ -5,6 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import View
 from django.core.paginator import Paginator
 from django.shortcuts import redirect
+from django.db.models import F
 
 from custom_auth.owner import OwnerListView, OwnerDeleteView, OwnerTemplateView, OwnerView
 
@@ -104,102 +105,112 @@ class SearchResultsView(OwnerTemplateView):
 				context['selected_language'] = None
 		
 		results = []
+		page_obj = Paginator([], per_page).get_page(1)
 
 		if query:
-			# Build search query
-			if case_sensitive:
-				lookup = 'text__contains'
-			else:
-				lookup = 'text__icontains'
-			
-			# Search in TranscriptionSegments
-			transcription_segments = TranscriptionSegment.objects.filter(
-				transcription__owner=self.request.user
-			).select_related('transcription', 'transcription__media', 'transcription__original_language')
-			
-			# Filter by language if specified
-			if context['selected_language']:
-				transcription_segments = transcription_segments.filter(
-					transcription__original_language=context['selected_language']
-				)
-			
-			# Apply text search
-			if whole_word:
-				# Explicit boundaries: not in middle of a word (portable across DB regex engines)
-				pattern = r'(^|[^a-zA-Z0-9_])' + re.escape(query) + r'([^a-zA-Z0-9_]|$)'
-				if case_sensitive:
-					transcription_segments = transcription_segments.filter(text__regex=pattern)
-				else:
-					transcription_segments = transcription_segments.filter(text__iregex=pattern)
-			else:
-				# Regular contains/icontains
-				transcription_segments = transcription_segments.filter(**{lookup: query})
-			
-			# Convert to results
-			for segment in transcription_segments:
-				results.append({
-					'type': 'Transcription',
-					'transcription': segment.transcription,
-					'translation': None,
-					'segment': segment,
-					'media': segment.transcription.media,
-					'media_type': segment.transcription.media.media_type,
-					'segment_idx': segment.idx,
-					'segment_text': segment.text,
-				})
-			
-			# Search in TranslationSegments
-			translation_segments = TranslationSegment.objects.filter(
-				translation__owner=self.request.user
-			).select_related('translation', 'translation__media', 'translation__target_language')
-			
-			# Filter by language if specified
-			if context['selected_language']:
-				translation_segments = translation_segments.filter(
-					translation__target_language=context['selected_language']
-				)
-			
-			# Apply text search
 			if whole_word:
 				pattern = r'(^|[^a-zA-Z0-9_])' + re.escape(query) + r'([^a-zA-Z0-9_]|$)'
 				if case_sensitive:
-					translation_segments = translation_segments.filter(text__regex=pattern)
+					text_filters = {'text__regex': pattern}
 				else:
-					translation_segments = translation_segments.filter(text__iregex=pattern)
+					text_filters = {'text__iregex': pattern}
+			elif case_sensitive:
+				text_filters = {'text__contains': query}
 			else:
-				translation_segments = translation_segments.filter(**{lookup: query})
-			
-			# Convert to results
-			for segment in translation_segments:
-				results.append({
-					'type': 'Translation',
-					'transcription': None,
-					'translation': segment.translation,
-					'segment': segment,
-					'media': segment.translation.media,
-					'media_type': segment.translation.media.media_type,
-					'segment_idx': segment.idx,
-					'segment_text': segment.text,
-				})
-			
-			# Sort results by media created descending (newest first), then by segment index
-			results.sort(key=lambda x: x['segment_idx'])
-			results.sort(key=lambda x: x['media'].created, reverse=True)
-			
-			# Highlight matched text in results
-			for result in results:
-				result['highlighted_text'] = self._highlight_text(
-					result['segment_text'],
+				text_filters = {'text__icontains': query}
+
+			selected_language = context['selected_language']
+
+			transcriptions = Transcription.objects.filter(owner=self.request.user)
+			if selected_language:
+				transcriptions = transcriptions.filter(original_language=selected_language)
+
+			transcription_hits = list(
+				TranscriptionSegment.objects.filter(
+					transcription_id__in=transcriptions.values('id'),
+					**text_filters,
+				).annotate(
+					media_created=F('transcription__media__created'),
+				).values('pk', 'media_created', 'idx')
+			)
+
+			translations = Translation.objects.filter(owner=self.request.user)
+			if selected_language:
+				translations = translations.filter(target_language=selected_language)
+
+			translation_hits = list(
+				TranslationSegment.objects.filter(
+					translation_id__in=translations.values('id'),
+					**text_filters,
+				).annotate(
+					media_created=F('translation__media__created'),
+				).values('pk', 'media_created', 'idx')
+			)
+
+			hit_rows = [
+				{'pk': hit['pk'], 'media_created': hit['media_created'], 'idx': hit['idx'], 'result_type': 'Transcription'}
+				for hit in transcription_hits
+			] + [
+				{'pk': hit['pk'], 'media_created': hit['media_created'], 'idx': hit['idx'], 'result_type': 'Translation'}
+				for hit in translation_hits
+			]
+			hit_rows.sort(key=lambda row: row['idx'])
+			hit_rows.sort(key=lambda row: row['media_created'], reverse=True)
+
+			paginator = Paginator(hit_rows, per_page)
+			page_number = self.request.GET.get('page', 1)
+			page_obj = paginator.get_page(page_number)
+
+			transcription_pks = [row['pk'] for row in page_obj if row['result_type'] == 'Transcription']
+			translation_pks = [row['pk'] for row in page_obj if row['result_type'] == 'Translation']
+
+			transcription_segments = {
+				segment.pk: segment
+				for segment in TranscriptionSegment.objects.filter(
+					pk__in=transcription_pks
+				).select_related('transcription', 'transcription__media', 'transcription__original_language')
+			}
+			translation_segments = {
+				segment.pk: segment
+				for segment in TranslationSegment.objects.filter(
+					pk__in=translation_pks
+				).select_related('translation', 'translation__media', 'translation__target_language')
+			}
+
+			for row in page_obj:
+				if row['result_type'] == 'Transcription':
+					segment = transcription_segments[row['pk']]
+					results.append({
+						'type': 'Transcription',
+						'transcription': segment.transcription,
+						'translation': None,
+						'segment': segment,
+						'media': segment.transcription.media,
+						'media_type': segment.transcription.media.media_type,
+						'segment_idx': segment.idx,
+						'segment_text': segment.text,
+					})
+				else:
+					segment = translation_segments[row['pk']]
+					results.append({
+						'type': 'Translation',
+						'transcription': None,
+						'translation': segment.translation,
+						'segment': segment,
+						'media': segment.translation.media,
+						'media_type': segment.translation.media.media_type,
+						'segment_idx': segment.idx,
+						'segment_text': segment.text,
+					})
+				results[-1]['highlighted_text'] = self._highlight_text(
+					results[-1]['segment_text'],
 					query,
 					case_sensitive,
 					whole_word
 				)
-		
-		# Paginate results
-		paginator = Paginator(results, per_page)
-		page_number = self.request.GET.get('page', 1)
-		page_obj = paginator.get_page(page_number)
-		
+
+			page_obj.object_list = results
+
 		context['results'] = page_obj
 		context['page_obj'] = page_obj
 		
