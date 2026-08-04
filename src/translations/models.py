@@ -221,7 +221,7 @@ class ArgosModel(models.Model):
 	https://github.com/argosopentech/argos-translate
 	List of available language pairs:
 	https://www.argosopentech.com/argospm/index/
-	NOTE: There are newer Italian models on Argos' Google Drive:
+	NOTE: There are newer Italian and Spanish models on Argos's Google Drive:
 	https://drive.google.com/drive/folders/11wxM3Ze7NCgOk_tdtRjwet10DmtvFu3i
 	'''
 	id = models.SmallAutoField(primary_key=True)

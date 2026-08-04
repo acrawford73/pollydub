@@ -415,19 +415,14 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Data structure for single and multi encodes, bag of dicts
+	# Data structure for single and multi encodes
 	dub_bag = []
 	asset = {
 		'dub_id': None,
 		'dub_file': None,
 		'dub_file_preview': None,
 		'dub_file_voiceover': None,
-		'target_language_id': None,
-		'target_language_code': None,
-		'target_language_name': None,
-		'target_language_font': None,
-		'target_language_font_style': None,
-		'target_language_font_size': None,
+		'target_language': None,
 		'translation': None,
 		'translation_segments': None,
 	}
@@ -438,9 +433,9 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			dub = Dub.objects.get(media=media_id, owner=user_id, target_language=language, status=Dub.Status.COMPLETE)
 
 			asset['dub_id'] = dub.id
-			asset['dub_file'] = Path(dub.dub_file.path)
-			asset['dub_file_preview'] = Path(dub.dub_file_preview.path)
-			asset['dub_file_voiceover'] = Path(dub.dub_file_voiceover.path)
+			asset['dub_file'] = Path(dub.dub_file.path) if dub.dub_file else None
+			asset['dub_file_preview'] = Path(dub.dub_file_preview.path) if dub.dub_file_preview else None
+			asset['dub_file_voiceover'] = Path(dub.dub_file_voiceover.path) if dub.dub_file_voiceover else None
 			asset['target_language'] = dub.target_language
 
 			logger.debug(f"Dub record found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
@@ -448,7 +443,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			error_msg = f"Dub not found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}"
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
-		
+
 		# Translation
 		try:
 			translation = Translation.objects.select_related(
@@ -458,11 +453,11 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 					'target_language__font__font_size',
 				).filter(
 					media=media,
+					owner=media.owner,
 					target_language=language,
 					status=Translation.Status.COMPLETE,
 				).first()
-
-			asset['translation'] = translation
+			asset['translation'] = translation if translation else None
 			logger.debug(f"Translation found: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}")
 		except Translation.DoesNotExist:
 			error_msg = f"Translation record does not exist: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}, error='{e}'"
@@ -472,7 +467,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		# TranslationSegments
 		try:
 			translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
-			asset['translation_segments'] = list(translation_segments)
+			asset['translation_segments'] = list(translation_segments) if translation_segments else None
 			logger.debug(f"Translation segments found: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}")
 		except TranslationSegment.DoesNotExist:
 			error_msg = f"TranslationSegment records do not exist: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}, error='{e}'"
@@ -481,7 +476,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 
 		dub_bag.append(asset)
 
-
+def hide():
 	# # Pull Translation records based on language IDs
 	# translation_records = list(
 	# 	Translation.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').filter(
@@ -513,7 +508,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# if subtitle_type == Encode.SubtitleType.MULTISUB: # or len(translation_records) > 1:
 	# 	#translations = translation_records
 	# 	#language = translations[0].target_language
-	language_codes = '_'.join(asset['target_language'].language_code for asset in dub_bag)
+	# language_codes = '_'.join(asset['target_language'].language_code for asset in dub_bag)
 	# 	logger.debug(f"Translations found for MultiSub: task=encode_caption_dub_task, languages={language_codes}, media={media_id}, user={user_id}")
 	# else:
 	# 	translation = translation_records[0]
@@ -535,10 +530,13 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# 	error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"
 	# 	logger.error(error_msg)
 	# 	raise RuntimeError(error_msg)
+	return None
 
 	# ------------------------------------------------------------
 	# Phase 3: Prepare the final encoded video file path
 	# ------------------------------------------------------------
+
+	language_codes = '_'.join(asset['target_language'].language_code for asset in dub_bag)
 
 	# Save encoded video from ffmpeg into user's encodes folder
 	encode_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'encodes'
