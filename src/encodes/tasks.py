@@ -532,9 +532,9 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		# Phase 2: Choose the source audio based on DubType
 		# ------------------------------------------------------------
 
-		if dub_type == 'Preview'
+		if dub_type == 'Preview':
 			dubbed_audio_path = Path(dub.dub_file_preview.path)
-		if dub_type == Dub.DubType.VOICEOVER:
+		elif dub_type == Dub.DubType.VOICEOVER:
 			dubbed_audio_path = Path(dub.dub_file_voiceover.path)
 		else:
 			dubbed_audio_path = Path(dub.dub_file.path)
