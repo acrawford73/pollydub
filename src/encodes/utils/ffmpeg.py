@@ -483,14 +483,14 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 		raise RuntimeError(error_msg) from e
 
 
-def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path_list, src_media_path, srt_path, encode_path, subtitle_inputs):
+def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path, dub_sub_data):
 	"""
 	Encode video with multiple subtitles and multiple dubbed audio streams.
 	Insert multiple captions into video as subtitle streams.
-	Parameter 'subtitle_inputs' accepts a list of tuples, each containing an SRT file path and language object.
+	Parameter 'dub_sub_data' accepts a list of tuples, each containing a dubbed audio path, SRT file path, and language object.
 	Use before calling this function:
-	subtitle_inputs = list(zip(srt_paths, languages))
-	Example: subtitle_inputs = list(zip(['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
+	dub_sub_data = list(zip(dubbed_audio_paths, srt_paths, languages))
+	Example: dub_sub_data = list(zip(['path/to/audio1.wav', 'path/to/audio2.wav'], ['path/to/srt1.srt', 'path/to/srt2.srt'], [language.object(name, code), language.object(name, code)]))
 	Returns: Path to the encoded media file
 	"""
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
@@ -504,31 +504,29 @@ def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path_list
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	if not subtitle_inputs:
-		error_msg = f"No subtitle_inputs provided: media={media_id}, user={user_id}"
+	if not dub_sub_data:
+		error_msg = f"No dub and subtitle data provided: media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Inspect the list of dubbed audio paths whether they exist before using them
-	dub_path_list = []
-	for dub_audio_path in dub_audio_path_list:
-		dub_path = dub_audio_path if isinstance(dub_audio_path, Path) else Path(dub_audio_path)
-		dub_path = dub_path.resolve()
-		if not dub_path.exists():
-			error_msg = f"Dubbed audio file not found: path={dub_path}, media={media_id}, user={user_id}"
-			logger.error(error_msg)
-			raise RuntimeError(error_msg)
-		dub_path_list.append(dub_path)
+	probe_data = probe(str(src_path))
+	has_original_audio = any(stream.get('codec_type') == 'audio' for stream in probe_data.get('streams', []))
 
-
-	# Input Media
+	# Input 0: source media; inputs 1+2*i and 2+2*i: dubbed audio and SRT per language
 	cmd = [
 		settings.FFMPEG_BIN, '-y',
 		'-i', str(src_path),
 	]
 
-	# add subtitle file paths
-	for srt_path, language in subtitle_inputs:
+	for dubbed_audio_path, srt_path, language in dub_sub_data:
+		dub_audio_path = dubbed_audio_path if isinstance(dubbed_audio_path, Path) else Path(dubbed_audio_path)
+		dub_audio_path = dub_audio_path.resolve()
+		if not dub_audio_path.exists():
+			error_msg = f"Dubbed audio file not found: path={dub_audio_path}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
+		cmd.extend(['-i', str(dub_audio_path)])
+
 		srt_path = srt_path if isinstance(srt_path, Path) else Path(srt_path)
 		srt_path = srt_path.resolve()
 		if not srt_path.exists():
@@ -536,52 +534,60 @@ def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path_list
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
 		cmd.extend(['-i', str(srt_path)])
-	
-	# add dubbed audio file paths
-	for dub_path in dub_path_list:
-		cmd.extend(['-i', str(dub_path)])
 
-	# Stream mappings
-	cmd.extend([
-		'-map', '0:v:0', # copy video
-	])
+	# Stream mappings: video, original audio, dubbed audio tracks, subtitle tracks
+	cmd.extend(['-map', '0:v:0'])
 
-	cmd.extend([
-		'-map', '0:a?',  # copy audio if present
-	])
+	if has_original_audio:
+		cmd.extend(['-map', '0:a:0'])
 
-	for i, _ in enumerate(subtitle_inputs):
-		cmd.extend(['-map', f'{i + 1}:0'])
+	for i, _ in enumerate(dub_sub_data):
+		cmd.extend(['-map', f'{2 * i + 1}:0'])
+
+	for i, _ in enumerate(dub_sub_data):
+		cmd.extend(['-map', f'{2 * i + 2}:0'])
 
 	# Codecs
-	cmd.extend([
-		'-c:v', 'copy',
-		'-c:a', 'copy',
-	])
+	cmd.extend(['-c:v', 'copy'])
 
-	# output_ext = Path(output_path).suffix.lower()
+	dub_audio_offset = 1 if has_original_audio else 0
+
+	if has_original_audio:
+		cmd.extend([
+			'-c:a:0', 'aac',
+			'-b:a:0', '128k',
+			'-disposition:a:0', 'default',
+		])
+
+	for i, (_, _, language) in enumerate(dub_sub_data):
+		audio_index = dub_audio_offset + i
+		cmd.extend([
+			f'-c:a:{audio_index}', 'aac',
+			f'-b:a:{audio_index}', '128k',
+			f'-af:a:{audio_index}', 'loudnorm',
+			f'-metadata:s:a:{audio_index}', f'language={language.language_code.lower()}',
+			f'-metadata:s:a:{audio_index}', f'title={language.language_name_native}',
+		])
+
+	# Subtitle codec
+	# output_ext = output_path.suffix.lower()
 	# if output_ext == '.mkv':
-	# 	cmd.extend(['-c:s', 'srt',])
+	# 	cmd.extend(['-c:s', 'srt'])
 	# else:
-	cmd.extend(['-c:s', 'mov_text',])
+	# 	cmd.extend(['-c:s', 'mov_text'])
+	cmd.extend(['-c:s', 'mov_text'])
 
-	# Subtitle Metadata
-	for i, (_, language) in enumerate(subtitle_inputs):
+	for i, (_, _, language) in enumerate(dub_sub_data):
 		cmd.extend([
 			f'-metadata:s:s:{i}', f'language={language.language_code.lower()}',
 			f'-metadata:s:s:{i}', f'title={language.language_name_native}',
 		])
 
-	# Set default subtitle for player
-	cmd.extend(['-disposition:s:0', 'default',])
-
-	# Performance
+	cmd.extend(['-disposition:s:0', 'default'])
 	cmd.extend(['-threads', '2'])
-
-	# Final Output
 	cmd.extend([str(output_path)])
 
-	language_codes = ','.join(language.language_code.lower() for _, language in subtitle_inputs)
+	language_codes = ','.join(language.language_code.lower() for _, _, language in dub_sub_data)
 
 	try:
 		run_cmd(cmd)

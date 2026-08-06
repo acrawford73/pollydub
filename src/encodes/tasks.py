@@ -212,10 +212,12 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		started_at = timezone.now()
 
 		if subtitle_type == Encode.SubtitleType.MULTISUB:
+
 			temp_srt_files = []
+			srt_paths = []
+			selected_languages = []
+			
 			try:
-				srt_paths = []
-				selected_languages = []
 				for translation in translations:
 					translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 					temp_srt_file = tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=False, suffix='.srt', dir=tempfile.gettempdir())
@@ -224,14 +226,23 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 					srt_paths.append(temp_srt_file.name)
 					selected_languages.append(translation.target_language)
 					logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
+				
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
 				logger.info(f"Creating MultiSub video: task=encode_caption_task, media={media_id}, from path={src_media_path}, to path={encode_path}, languages={language_code}, user={user_id}")
+				
 				encoded_abs_path = encodes_ffmpeg.encode_multisub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
+			
+			except Exception as e:
+				error_msg = f"Error creating MultiSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, languages={language_code}, media={media_id}, user={user_id}, error='{e}'"
+				logger.exception(error_msg)
+				raise RuntimeError(error_msg) from e
 			finally:
 				# cleanup the temporary SRT files
 				for temp_srt_file in temp_srt_files:
 					temp_srt_file.close()
 					Path(temp_srt_file.name).unlink(missing_ok=True)
+		
+		# HardSub, SoftSub
 		else:
 			with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
 				temp_srt_path = temp_srt_file.name
@@ -250,6 +261,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.info(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
+					
 					encoded_abs_path = encodes_ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
 				
 				else:
@@ -415,122 +427,123 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Data structure for single and multi encodes
-	dub_bag = []
-	asset = {
-		'dub_id': None,
-		'dub_file': None,
-		'dub_file_preview': None,
-		'dub_file_voiceover': None,
-		'target_language': None,
-		'translation': None,
-		'translation_segments': None,
-	}
 
-	for language in target_language_ids:
-		# Dubs
-		try:
-			dub = Dub.objects.get(media=media_id, owner=user_id, target_language=language, status=Dub.Status.COMPLETE)
+	if subtitle_type == Encode.SubtitleType.MULTISUB:
+		# Data structure for single and multi encodes
+		# the intent is to help simplify the dub + subtitle data into one iterable dataset
+		dub_bag = []
 
-			asset['dub_id'] = dub.id
-			asset['dub_file'] = Path(dub.dub_file.path) if dub.dub_file else None
-			asset['dub_file_preview'] = Path(dub.dub_file_preview.path) if dub.dub_file_preview else None
-			asset['dub_file_voiceover'] = Path(dub.dub_file_voiceover.path) if dub.dub_file_voiceover else None
-			asset['target_language'] = dub.target_language
+		for language in target_language_ids:
+			asset = {
+				'dub_id': None,
+				'dub_file': None,
+				'dub_file_preview': None,
+				'dub_file_voiceover': None,
+				'target_language': None,
+				'translation': None,
+				'translation_segments': None,
+			}
+			# Dubs
+			try:
+				dub = Dub.objects.get(media=media_id, owner=user_id, target_language=language, status=Dub.Status.COMPLETE)
 
-			logger.debug(f"Dub record found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
-		except Dub.DoesNotExist:
-			error_msg = f"Dub not found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}"
+				asset['dub_id'] = dub.id
+				asset['dub_file'] = Path(dub.dub_file.path) if dub.dub_file else None
+				asset['dub_file_preview'] = Path(dub.dub_file_preview.path) if dub.dub_file_preview else None
+				asset['dub_file_voiceover'] = Path(dub.dub_file_voiceover.path) if dub.dub_file_voiceover else None
+				asset['target_language'] = dub.target_language
+
+				logger.debug(f"Dub record found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
+			except Dub.DoesNotExist:
+				error_msg = f"Dub not found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}"
+				logger.error(error_msg)
+				raise RuntimeError(error_msg)
+
+			# Translation
+			try:
+				translation = Translation.objects.select_related(
+						'owner',
+						'target_language__font',
+						'target_language__font__font_style',
+						'target_language__font__font_size',
+					).filter(
+						media=media,
+						owner=media.owner,
+						target_language=language,
+						status=Translation.Status.COMPLETE,
+					).first()
+				asset['translation'] = translation if translation else None
+				logger.debug(f"Translation found: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}")
+			except Translation.DoesNotExist:
+				error_msg = f"Translation record does not exist: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}, error='{e}'"
+				logger.exception(error_msg)
+				raise RuntimeError(error_msg)
+
+			# TranslationSegments
+			try:
+				translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
+				asset['translation_segments'] = list(translation_segments) if translation_segments else None
+				logger.debug(f"Translation segments found: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}")
+			except TranslationSegment.DoesNotExist:
+				error_msg = f"TranslationSegment records do not exist: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}, error='{e}'"
+				logger.exception(error_msg)
+				raise RuntimeError(error_msg)
+
+			dub_bag.append(asset)
+	else:
+		# There is only one language for HS & SS
+		target_language = target_language_ids[0]
+
+		# Pull Translation records based on language IDs
+		translation = Translation.objects.select_related('owner', 'target_language').filter(
+			media=media,
+			owner=user_id,
+			status=Translation.Status.COMPLETE,
+			target_language=target_language,
+		).first()
+
+		if len(translation) == 0:
+			error_msg = f"Translation not found for one or more languages: task=encode_caption_dub_task, target_language={translation.target_language.language_code}, media={media_id}, user={user_id}"
+			logger.error(error_msg)``
+			raise RuntimeError(error_msg)
+
+		segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
+		language = translation.target_language
+		language_code = language.language_code
+		logger.debug(f"Translation found: translation={translation.id}, task=encode_caption_dub_task, language={language.language_code}, media={media_id}, user={user_id}")
+
+		# Pull Dub records based on language IDs
+		dub_id = dub_ids[0]
+		dub = Dub.objects.select_related('owner', 'target_language').filter(
+			media=media,
+			owner=user_id,
+			pk=dub_id,
+			target_language=language,
+			status=Dub.Status.COMPLETE,
+		).first()
+
+		if len(dub) == 0:
+			error_msg = f"Dub not found for language: language={language.language_code}, task=encode_caption_dub_task, dub_ids={dub_ids}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
+	
+
+		# ------------------------------------------------------------
+		# Phase 2: Choose the source audio based on DubType
+		# ------------------------------------------------------------
+
+		if dub_type == 'Preview'
+			dubbed_audio_path = Path(dub.dub_file_preview.path)
+		if dub_type == Dub.DubType.VOICEOVER:
+			dubbed_audio_path = Path(dub.dub_file_voiceover.path)
+		else:
+			dubbed_audio_path = Path(dub.dub_file.path)
+
+		if not dubbed_audio_path.exists():
+			error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
 
-		# Translation
-		try:
-			translation = Translation.objects.select_related(
-					'owner', 
-					'target_language__font', 
-					'target_language__font__font_style',
-					'target_language__font__font_size',
-				).filter(
-					media=media,
-					owner=media.owner,
-					target_language=language,
-					status=Translation.Status.COMPLETE,
-				).first()
-			asset['translation'] = translation if translation else None
-			logger.debug(f"Translation found: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}")
-		except Translation.DoesNotExist:
-			error_msg = f"Translation record does not exist: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}, error='{e}'"
-			logger.exception(error_msg)
-			raise RuntimeError(error_msg)
-
-		# TranslationSegments
-		try:
-			translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
-			asset['translation_segments'] = list(translation_segments) if translation_segments else None
-			logger.debug(f"Translation segments found: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}")
-		except TranslationSegment.DoesNotExist:
-			error_msg = f"TranslationSegment records do not exist: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}, error='{e}'"
-			logger.exception(error_msg)
-			raise RuntimeError(error_msg)
-
-		dub_bag.append(asset)
-
-def hide():
-	# # Pull Translation records based on language IDs
-	# translation_records = list(
-	# 	Translation.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').filter(
-	# 		media=media,
-	# 		status=Translation.Status.COMPLETE,
-	# 		target_language_id__in=target_language_ids,
-	# 	).order_by('target_language__language_name')
-	# )
-
-	# if len(translation_records) != len(target_language_ids):
-	# 	error_msg = f"Translation not found for one or more languages: task=encode_caption_dub_task, target_language_ids={target_language_ids}, media={media_id}, user={user_id}"
-	# 	logger.error(error_msg)
-	# 	raise RuntimeError(error_msg)
-
-	# Pull Dub records based on language IDs
-	# dub_records = list(
-	# 	Dub.objects.select_related('owner', 'target_language__font', 'target_language__font__font_style').filter(
-	# 		media=media,
-	# 		owner=user_id,
-	# 		pk__in=dub_ids,
-	# 	).order_by('target_language__language_name')
-	# )
-
-	# if len(dub_records) != len(dub_ids):
-	# 	error_msg = f"Dub not found for one or more languages: task=encode_caption_dub_task, dub_ids={dub_ids}, media={media_id}, user={user_id}"
-	# 	logger.error(error_msg)
-	# 	raise RuntimeError(error_msg)
-
-	# if subtitle_type == Encode.SubtitleType.MULTISUB: # or len(translation_records) > 1:
-	# 	#translations = translation_records
-	# 	#language = translations[0].target_language
-	# language_codes = '_'.join(asset['target_language'].language_code for asset in dub_bag)
-	# 	logger.debug(f"Translations found for MultiSub: task=encode_caption_dub_task, languages={language_codes}, media={media_id}, user={user_id}")
-	# else:
-	# 	translation = translation_records[0]
-	# 	segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
-	# 	language = translation.target_language
-	# 	language_code = language.language_code
-	# 	logger.debug(f"Translation found: translation={translation.id}, task=encode_caption_dub_task, language={language_code}, media={media_id}, user={user_id}")
-
-	# ------------------------------------------------------------
-	# Phase 2: Choose the source audio based on DubType
-	# ------------------------------------------------------------
-
-	# if dub_type == Dub.DubType.VOICEOVER:
-	# 	dubbed_audio_path = Path(dub.dub_file_voiceover.path)
-	# else:
-	# 	dubbed_audio_path = Path(dub.dub_file.path)
-
-	# if not dubbed_audio_path.exists():
-	# 	error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, media={media_id}, user={user_id}"
-	# 	logger.error(error_msg)
-	# 	raise RuntimeError(error_msg)
-	return None
 
 	# ------------------------------------------------------------
 	# Phase 3: Prepare the final encoded video file path
@@ -575,9 +588,9 @@ def hide():
 	except Encode.DoesNotExist:
 		pass  # No existing record, nothing to delete
 
-	# ------------------------------------------------------------
+	# -----------------------------------------------------------------
 	# Phase 4: SRT + FFmpeg (temp file auto-deletes when context exits)
-	# ------------------------------------------------------------
+	# -----------------------------------------------------------------
 
 	logger.info(f"Starting dubbed encode task: subtitle_type={subtitle_type}, stt_type={stt_type}, dub_type={dub_type}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 
@@ -585,82 +598,97 @@ def hide():
 	media.save(update_fields=['status'])
 	logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 
+	started_at = timezone.now()
+
+	# MultiSub
 	try:
-		started_at = timezone.now()
+		if subtitle_type == Encode.SubtitleType.MULTISUB:
+			dubbed_audio_paths = []
+			temp_srt_files = []
+			srt_paths = []
+			selected_languages = []
 
-		### TODO: REWRITE - don't need multisub check - loops over dub_assets_list
+			for asset in dub_bag:
+				# Dub
+				dub_id = asset['dub_id']
+				dub_file = asset['dub_file'] if asset['dub_file'] else None
+				dub_file_preview = asset['dub_file_preview'] if asset['dub_file_preview'] else None
+				dub_file_voiceover = asset['dub_file_voiceover'] if asset['dub_file_voiceover'] else None
+				target_language = asset['target_language']
 
-		temp_srt_files = []
-		srt_paths = []
-		selected_languages = []
+				# Translation
+				translation = asset['translation']
+				translation_segments = asset['translation_segments']
 
-		for asset in dub_bag:
-			# Dub
-			dub_id = asset['dub_id']
-			dub_file = asset['dub_file'] if asset['dub_file'] else None
-			dub_file_preview = asset['dub_file_preview'] if asset['dub_file_preview'] else None
-			dub_file_voiceover = asset['dub_file_voiceover'] if asset['dub_file_voiceover'] else None
-			target_language = asset['target_language']
+				# Grab the correct dubbed audio file path based on DubType
+				if dub_type == 'Preview':
+					dubbed_audio_path = dub_file_preview
+				elif dub_type == Dub.DubType.VOICEOVER:
+					dubbed_audio_path = dub_file_voiceover
+				else:
+					dubbed_audio_path = dub_file
 
-			# Translation
-			translation = asset['translation']
-			translation_segments = asset['translation_segments']
+				if not dubbed_audio_path.exists():
+					error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, target_language={target_language.language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+					logger.error(error_msg)
+					raise RuntimeError(error_msg)
 
-			# Gather the correct dubbed audio file
-			if dub_type == 'Preview':
-				dubbed_audio_path = Path(dub_file_preview.path)
-			elif dub_type == Dub.DubType.VOICEOVER:
-				dubbed_audio_path = Path(dub_file_voiceover.path)
+				dubbed_audio_paths.append(dubbed_audio_path)
+
+				# Subtitle SRT file(s)
+				temp_srt_file = tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=False, suffix='.srt', dir=tempfile.gettempdir())
+				temp_srt_files.append(temp_srt_file)
+
+				create_srt_file(translation_segments, temp_srt_file.name, target_language, user_id)
+
+				srt_paths.append(temp_srt_file.name)
+				selected_languages.append(target_language)
+				logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_dub_task, path={temp_srt_file.name}, language={target_language.language_code}, media={media_id}, user={user_id}")
+
+			dub_sub_data = list(zip(dubbed_audio_paths, srt_paths, selected_languages))
+			# subtitle_inputs = list(zip(srt_paths, selected_languages))
+
+			logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={selected_languages}, media={media_id}, user={user_id}")
+			encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_type, src_media_path, str(encode_path), dub_sub_data)
+			# encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path_list, src_media_path, str(encode_path), subtitle_inputs)
+	
+		# HardSub, SoftSub
+		# TODO: REFACTOR so that HS & SS use the same loop over dub_bag
+		else:
+			if subtitle_type == Encode.SubtitleType.HARDSUB:
+				logger.info(f"Creating HardSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
+				language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
+
+				# Adjust the font size based on the portrait orientation
+				if media_orientation == Media.Orientation.PORTRAIT:
+					font_size = int(font_size * 0.8)
+
+				encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), target_language.language_code, target_language.font, target_language.font.font_style, target_language.font.font_size)
+				# encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_type, src_media_path, str(encode_path), target_language, target_language.font, target_language.font.font_style, target_language.font.font_size, dub_sub_data)
+
+			elif subtitle_type == Encode.SubtitleType.SOFTSUB:
+				logger.info(f"Creating SoftSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
+
+				encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), target_language.language_code, target_language.language_name_native)
+				# encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_type, src_media_path, str(encode_path), target_language.language_code, target_language.language_name_native, dub_sub_data)		
 			else:
-				dubbed_audio_path = Path(dub_file.path)
-
-			if not dubbed_audio_path.exists():
-				error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, target_language={asset['target_language'].language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+				error_msg = f"Invalid subtitle type! (MUST be MultiSub|HardSub|SoftSub): task=encode_caption_dub_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
 				logger.error(error_msg)
 				raise RuntimeError(error_msg)
-
-			# Subtitle SRT file(s)
-			temp_srt_file = tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=False, suffix='.srt', dir=tempfile.gettempdir())
-			temp_srt_files.append(temp_srt_file)
-
-			create_srt_file(translation_segments, temp_srt_file.name, translation.target_language, user_id)
-
-			srt_paths.append(temp_srt_file.name)
-			selected_languages.append(translation.target_language)
-			logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_dub_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
-
-		subtitle_inputs = list(zip(srt_paths, selected_languages))
-
-		if subtitle_type == Encode.SubtitleType.MULTISUB:
-			logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={selected_languages}, media={media_id}, user={user_id}")
-			encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path_list, src_media_path, str(encode_path), subtitle_inputs)
-
-		elif subtitle_type == Encode.SubtitleType.HARDSUB:
-			logger.info(f"Creating HardSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
-			language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
-
-			# Adjust the font size based on the portrait orientation
-			if media_orientation == Media.Orientation.PORTRAIT:
-				font_size = int(font_size * 0.8)
-
-			encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), asset['target_language_code'], asset['target_language_font'], asset['target_language_font_style'], asset['target_language_font_size'])
-
-		elif subtitle_type == Encode.SubtitleType.SOFTSUB:
-			logger.info(f"Creating SoftSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
-			encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), asset['target_language_code'], asset['target_language_name_native'])
-		else:
-			error_msg = f"Invalid subtitle type! (Must be Multisub, HardSub, or SoftSub): task=encode_caption_dub_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
-			logger.error(error_msg)
-			raise RuntimeError(error_msg)
 
 
 
 #------------------------------------------------------------------------------------------------
+# REWRITE
+
+		# MultiSub
 		if subtitle_type == Encode.SubtitleType.MULTISUB:
+
 			temp_srt_files = []
+			srt_paths = []
+			selected_languages = []
+
 			try:
-				srt_paths = []
-				selected_languages = []
 				for translation in translations:
 					translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 					temp_srt_file = tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=False, suffix='.srt', dir=tempfile.gettempdir())
@@ -669,16 +697,23 @@ def hide():
 					srt_paths.append(temp_srt_file.name)
 					selected_languages.append(translation.target_language)
 					logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_dub_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
+
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
 				logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={language_code}, media={media_id}, user={user_id}")
 				
 				encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path_list, src_media_path, str(encode_path), subtitle_inputs)
 			
+			except Exception as e:
+				error_msg = f"Error creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={language_code}, media={media_id}, user={user_id}, error='{e}'"
+				logger.exception(error_msg)
+				raise RuntimeError(error_msg) from e
 			finally:
 				# cleanup the temporary SRT files
 				for temp_srt_file in temp_srt_files:
 					temp_srt_file.close()
 					Path(temp_srt_file.name).unlink(missing_ok=True)
+
+		# HardSub, SoftSub
 		else:
 			with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
 				temp_srt_path = temp_srt_file.name
@@ -704,6 +739,7 @@ def hide():
 					error_msg = f"Invalid subtitle type: task=encode_caption_dub_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
 					logger.error(error_msg)
 					raise RuntimeError(error_msg)
+
 #------------------------------------------------------------------------------------------------
 
 		finished_at = timezone.now()
@@ -754,15 +790,15 @@ def hide():
 						for lang_id in target_language_ids
 					]
 				)
-				logger.debug(f"Saved MultiSub languages: task=encode_caption_dub_task, target_language_ids={target_language_ids}, encode={encode.id}, media={media_id}, user={user_id}")
+				logger.debug(f"Saved MultiSub languages: task=encode_caption_dub_task, target_languages={language_codes}, encode={encode.id}, media={media_id}, user={user_id}")
 
 		try:
-			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4 
+			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4
 			encoded_filename = encode_path.name
 			with open(encoded_abs_path, 'rb') as f:
 				encode.encode_file.save(encoded_filename, File(f), save=False)
 				encode.save(update_fields=['encode_file'])
-			logger.debug(f"Encode file reference saved in database: path={encoded_abs_path}, language={language_code}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode file reference saved in database: path={encoded_abs_path}, languages={language_code}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
 		except Exception as e:
 			error_msg = f"Error saving encode file to database: task=encode_caption_dub_task, path={encoded_abs_path}, language={language_code}, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error_msg)

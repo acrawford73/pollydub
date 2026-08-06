@@ -16,3 +16,4 @@ globs: **/*.py
 - There is no Python virtual environment installed on this local development PC. Therefore, do not create or run tests after building out code changes.
 - Avoid making single use helper functions. Only create helper functions when there are two or more calls needed.
 - STOP MAKING HELPER FUNCTIONS FOR EVERYTHING!!!
+- Migrations are not performed on this PC. Migrations are only performed on the remote server.
