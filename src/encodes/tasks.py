@@ -504,7 +504,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 
 		if len(translation) == 0:
 			error_msg = f"Translation not found for one or more languages: task=encode_caption_dub_task, target_language={translation.target_language.language_code}, media={media_id}, user={user_id}"
-			logger.error(error_msg)``
+			logger.error(error_msg)
 			raise RuntimeError(error_msg)
 
 		segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
