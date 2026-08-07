@@ -451,7 +451,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 
 
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
-		# Data structure for single and multi encodes
+		# Data structure for multisub encodes
 		# the intent is to help simplify the dub + subtitle data into one iterable dataset
 		dub_bag = []
 
@@ -679,11 +679,6 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 					dubbed_audio_path = dub_file_voiceover
 				else:
 					dubbed_audio_path = dub_file
-
-				if not dubbed_audio_path:
-					error_msg = f"Dubbed audio file not found: target_language={target_language.language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
-					logger.error(error_msg)
-					raise RuntimeError(error_msg)
 
 				if not dubbed_audio_path.exists():
 					error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, target_language={target_language.language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
