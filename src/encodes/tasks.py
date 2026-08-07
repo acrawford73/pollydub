@@ -627,9 +627,9 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			old_encode_file_name = old_encode.encode_file.name
 			try:
 				old_encode.encode_file.delete(save=False)
-				logger.debug(f"Deleted old encode file: name={old_encode_file_name}, encode={old_encode.id}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+				logger.debug(f"Deleted old encode file: name={old_encode_file_name}, task=encode_caption_dub_task, encode={old_encode.id}, media={media_id}, user={user_id}")
 			except Exception as e:
-				logger.warning(f"Failed to delete old encode file: name={old_encode_file_name}, encode={old_encode.id}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'")
+				logger.warning(f"Failed to delete old encode file: name={old_encode_file_name}, task=encode_caption_dub_task, encode={old_encode.id}, media={media_id}, user={user_id}, error='{e}'")
 	except Encode.DoesNotExist:
 		pass  # No existing record, nothing to delete
 
