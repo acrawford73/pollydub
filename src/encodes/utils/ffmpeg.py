@@ -272,7 +272,7 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 # dubs.Dub.dub_file or dubs.Dub.dub_file_voiceover
 # ------------------------------------------------------------
 
-def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
+def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_name_native, language_font, font_style, font_size):
 	""" Encode video with hardsub subtitles and dubbed audio. """
 
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
@@ -359,6 +359,7 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 			'-b:a:1', '128k',
 			'-af:a:1', 'loudnorm',
 			'-metadata:s:a:1', f'language={language_code.lower()}',
+			'-metadata:s:a:1', f'title={language_name_native}',
 			'-disposition:a:0', 'default',
 		])
 	else:
@@ -447,6 +448,7 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 			'-b:a:1', '128k',
 			'-af:a:1', 'loudnorm',
 			'-metadata:s:a:1', f'language={language_code.lower()}',
+			'-metadata:s:a:1', f'title={language_name_native}',
 			'-disposition:a:0', 'default',
 		])
 	else:
