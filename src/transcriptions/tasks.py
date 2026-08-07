@@ -60,7 +60,7 @@ def mark_transcription_failed(media, transcription, exc):
 		try:
 			transcription.status = Transcription.Status.FAILED
 			transcription.last_error = error_msg
-			transcription.save(update_fields=["status", "last_error"])
+			transcription.save(update_fields=["status", "last_error", "updated_at"])
 		except Exception:
 			logger.exception("Failed to update transcription failure state: transcription=%s", transcription.id)
 
@@ -166,6 +166,7 @@ def transcribe_captions_task(self, media_id, user_id):
 					"runtime",
 					"status",
 					"last_error",
+					"updated_at",
 				])
 			else:
 				transcription = Transcription.objects.create(
@@ -222,7 +223,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 			# 7. Final media states
 			transcription.status = Transcription.Status.COMPLETE
-			transcription.save(update_fields=['status'])
+			transcription.save(update_fields=['status', 'updated_at'])
 			logger.debug("Transcription status updated: status=%s, task=transcribe_captions_task, transcription=%s, media=%s, user=%s", transcription.status, transcription.id, media.id, user_id)
 			
 			media.status = Media.Status.READY

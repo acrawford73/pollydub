@@ -129,6 +129,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 					'finished_at': finished_at,
 					'runtime': runtime,
 					'status': Dub.Status.DUBBING,
+					'updated_at': timezone.now(),
 				}
 			)
 
@@ -224,7 +225,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		dub.started_at = started_at
 		dub.finished_at = finished_at
 		dub.runtime = runtime
-		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime'])
+		dub.save(update_fields=['status', 'started_at', 'finished_at', 'runtime', 'updated_at'])
 		logger.debug(f"Dub record updated: status={dub.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 
 		logger.info(f"Dub task completed successfully: status={dub.status}, runtime={runtime}s, task=dub_task, target_language={language_code}, dub={dub.id}, media={media_id}, user={user_id}")
@@ -240,7 +241,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 			logger.debug(f"Media status updated: status={media.status}, task=dub_task, media={media_id}, user={user_id}")
 			dub.status = Dub.Status.FAILED
 			dub.last_error = str(e)
-			dub.save(update_fields=['status', 'last_error'])
+			dub.save(update_fields=['status', 'last_error', 'updated_at'])
 			logger.debug(f"Dub status updated: task=dub_task, status={dub.status}, media={media_id}, user={user_id}")
 		raise RuntimeError(error_msg) from e
 
@@ -293,7 +294,7 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 	try:
 		with open(dub_audio_path, 'rb') as f:
 			dub.dub_file_preview.save(dub_filename, File(f), save=False)
-			dub.save(update_fields=['dub_file_preview'])
+			dub.save(update_fields=['dub_file_preview', 'updated_at'])
 		logger.debug(f"Dub audio file preview updated: path={dub.dub_file_preview}, task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
 		logger.info(f"Dub audio file preview saved to media folder: path={dub.dub_file_preview}, task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
 		logger.info(f"Task completed successfully: task=prep_dub_audio_preview_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
@@ -358,7 +359,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 	try:
 		with open(dub_audio_path, 'rb') as f:
 			dub.dub_file_voiceover.save(dub_filename, File(f), save=False)
-			dub.save(update_fields=['dub_file_voiceover'])
+			dub.save(update_fields=['dub_file_voiceover', 'updated_at'])
 		logger.debug(f"Dub dub_file_voiceover updated: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
 		logger.info(f"Successfully prepped dubbed audio for voiceover: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
 		logger.info(f"Task completed successfully: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
@@ -424,7 +425,7 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 	try:
 		with open(dub_audio_path, 'rb') as f:
 			dub.dub_file.save(dub_filename, File(f), save=False)
-			dub.save(update_fields=['dub_file'])
+			dub.save(update_fields=['dub_file', 'updated_at'])
 		logger.debug(f"Dub dub_file updated: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
 		logger.info(f"Successfully prepped dubbed audio for replace or track types: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
 		logger.info(f"Task completed successfully: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
@@ -467,14 +468,14 @@ def calculate_checksum_task(self, dub_id):
 		checksum = sha256_file_field(dub_file_field)
 		logger.info(f"Dub checksum calculated: checksum={checksum}, task=calculate_checksum_task, dub={dub.id}, file={dub_file_field.name}, media={media_id}, user={user_id}")
 		dub.checksum_sha256 = checksum
-		dub.save(update_fields=["checksum_sha256"])
+		dub.save(update_fields=["checksum_sha256", "updated_at"])
 		logger.debug(f"Dub checksum updated: checksum={checksum}, task=calculate_checksum_task, dub={dub.id}, file={dub_file_field.name}, media={media_id}, user={user_id}")
 		return checksum
 	except Exception as e:
 		logger.exception(f"Error calculating checksum: dub={dub.id}, task=calculate_checksum_task, file={dub_file_field.name}, media={media_id}, user={user_id}, error='{e}'")
 		dub.status = Dub.Status.FAILED
 		dub.last_error = str(e)
-		dub.save(update_fields=["last_error"])
+		dub.save(update_fields=["last_error", "updated_at"])
 		return None
 
 

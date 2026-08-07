@@ -308,6 +308,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 					'started_at': started_at,
 					'finished_at': finished_at,
 					'runtime': runtime,
+					'updated_at': timezone.now(),
 				}
 			)
 
@@ -330,7 +331,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			encoded_filename = encode_path.name
 			with open(encoded_abs_path, 'rb') as f:
 				encode.encode_file.save(encoded_filename, File(f), save=False)
-				encode.save(update_fields=['encode_file'])
+				encode.save(update_fields=['encode_file', 'updated_at'])
 			logger.debug(f"Encode file reference saved in database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
 		except Exception as e:
 			error_msg = f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'"
@@ -343,7 +344,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		if is_valid:
 			encode.status = Encode.Status.COMPLETE
 			encode.metadata = metadata or {}
-			encode.save(update_fields=['status', 'metadata'])
+			encode.save(update_fields=['status', 'metadata', 'updated_at'])
 			logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
 			logger.debug(f"Encode file reference saved in database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
 			media.status = Media.Status.READY
@@ -362,7 +363,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 			encode.status = Encode.Status.FAILED
 			encode.last_error = error_message
-			encode.save(update_fields=['status', 'last_error'])
+			encode.save(update_fields=['status', 'last_error', 'updated_at'])
 			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 			cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: invalid metadata")
 			raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_task,media={media_id}, user={user_id}, error='{error_message}'")
@@ -372,7 +373,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		if encode is not None:
 			encode.status = Encode.Status.FAILED
 			encode.last_error = str(e)
-			encode.save(update_fields=['status', 'last_error'])
+			encode.save(update_fields=['status', 'last_error', 'updated_at'])
 			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
@@ -762,6 +763,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 					'started_at': started_at,
 					'finished_at': finished_at,
 					'runtime': runtime,
+					'updated_at': timezone.now(),
 				}
 			)
 
@@ -784,7 +786,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			encoded_filename = encode_path.name
 			with open(encoded_abs_path, 'rb') as f:
 				encode.encode_file.save(encoded_filename, File(f), save=False)
-				encode.save(update_fields=['encode_file'])
+				encode.save(update_fields=['encode_file', 'updated_at'])
 			logger.debug(f"Encode file reference saved in database: path={encoded_abs_path}, languages={language_codes}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 		except Exception as e:
 			error_msg = f"Error saving encode file to database: task=encode_caption_dub_task, path={encoded_abs_path}, languages={language_codes}, encode={encode.id}, media={media_id}, user={user_id}, error='{e}'"
@@ -797,7 +799,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		if is_valid:
 			encode.status = Encode.Status.COMPLETE
 			encode.metadata = metadata or {}
-			encode.save(update_fields=['status', 'metadata'])
+			encode.save(update_fields=['status', 'metadata', 'updated_at'])
 			logger.debug(f"Encode status updated: status={encode.status}, languages={language_codes}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 			logger.debug(f"Encode file reference saved in database: path={encoded_abs_path}, languages={language_codes}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 			media.status = Media.Status.READY
@@ -816,7 +818,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 			encode.status = Encode.Status.FAILED
 			encode.last_error = error_message
-			encode.save(update_fields=['status', 'last_error'])
+			encode.save(update_fields=['status', 'last_error', 'updated_at'])
 			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 			cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: invalid metadata")
 			raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_dub_task, encode={encode.id},  media={media_id}, user={user_id}, error='{error_message}'")
@@ -826,7 +828,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		if encode is not None:
 			encode.status = Encode.Status.FAILED
 			encode.last_error = str(e)
-			encode.save(update_fields=['status', 'last_error'])
+			encode.save(update_fields=['status', 'last_error', 'updated_at'])
 			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
@@ -859,14 +861,14 @@ def calculate_checksum_task(self, encode_id):
 		checksum = sha256_file_field(encode.encode_file)
 		logger.info(f"Encode checksum calculated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, file={encode.encode_file.name}, media={media_id}, user={user_id}")
 		encode.checksum_sha256 = checksum
-		encode.save(update_fields=["checksum_sha256"])
+		encode.save(update_fields=["checksum_sha256", "updated_at"])
 		logger.debug(f"Encode checksum updated: checksum={checksum}, task=calculate_checksum_task, encode={encode.id}, file={encode.encode_file.name}, media={media_id}, user={user_id}")
 		return checksum
 	except Exception as e:
 		logger.exception(f"Error calculating checksum: encode={encode.id}, task=calculate_checksum_task, file={encode.encode_file.name}, media={media_id}, user={user_id}, error='{e}'")
 		encode.status = Encode.Status.FAILED
 		encode.last_error = str(e)
-		encode.save(update_fields=["last_error"])
+		encode.save(update_fields=["last_error", "updated_at"])
 		return None
 
 
