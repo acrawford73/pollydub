@@ -734,13 +734,13 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				if media_orientation == Media.Orientation.PORTRAIT:
 					font_size = int(font_size * 0.8)
 
-				encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), target_language.language_code, target_language.font, target_language.font.font_style, target_language.font.font_size)
+				encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), target_language.language_code, language_font, font_style, font_size)
 				# encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_type, src_media_path, str(encode_path), target_language, target_language.font, target_language.font.font_style, target_language.font.font_size, dub_sub_data)
 
 			elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 				logger.info(f"Creating SoftSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={target_language.language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 
-				encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), target_language.language_code, target_language.language_name_native)
+				encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), target_language.language_code, target_language.language_name_native)
 				# encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_type, src_media_path, str(encode_path), target_language.language_code, target_language.language_name_native, dub_sub_data)		
 			else:
 				error_msg = f"Invalid subtitle type! (MUST be MultiSub|HardSub|SoftSub): task=encode_caption_dub_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
