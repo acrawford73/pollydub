@@ -728,7 +728,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			
 			if subtitle_type == Encode.SubtitleType.HARDSUB:
 				logger.info(f"Creating HardSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={target_language.language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
-				language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
+				language_font, font_style, font_size = get_font_settings_for_user(media.owner, target_language)
 
 				# Adjust the font size based on the portrait orientation
 				if media_orientation == Media.Orientation.PORTRAIT:
