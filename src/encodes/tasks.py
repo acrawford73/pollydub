@@ -488,9 +488,9 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			try:
 				translation = Translation.objects.select_related(
 						'owner',
+						'target_language',
 						'target_language__font',
 						'target_language__font__font_style',
-						'target_language__font__font_size',
 					).filter(
 						media=media,
 						owner=media.owner,
@@ -521,12 +521,17 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		target_language = target_language_ids[0]
 
 		# Pull Translation records based on language IDs
-		translation = Translation.objects.select_related('owner', 'target_language').filter(
-			media=media,
-			owner=user_id,
-			status=Translation.Status.COMPLETE,
-			target_language=target_language,
-		).first()
+		translation = Translation.objects.select_related(
+				'owner',
+				'target_language',
+				'target_language__font',
+				'target_language__font__font_style',
+			).filter(
+				media=media,
+				owner=media.owner,
+				status=Translation.Status.COMPLETE,
+				target_language=target_language,
+			).first()
 
 		if len(translation) == 0:
 			error_msg = f"Translation not found for one or more languages: task=encode_caption_dub_task, target_language={translation.target_language.language_code}, media={media_id}, user={user_id}"
