@@ -14,7 +14,7 @@ from transcriptions.models import Transcription
 from translations.models import Translation
 
 from encodes.forms import EncodeSelectTranscriptionForm, EncodeSelectTranslationForm, EncodeSelectTranslationDubForm
-from encodes.forms import DUB_MISSING_MESSAGE
+from encodes.forms import dub_missing_message
 
 from files.tasks import extract_audio_dub_task
 from dubs.tasks import prep_dub_audio_voiceover_task, prep_dub_audio_task
@@ -176,7 +176,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		for lang in languages:
 			dub = media.dubs.filter(target_language=lang, status=Dub.Status.COMPLETE).first()
 			if not dub:
-				messages.error(request, DUB_MISSING_MESSAGE)
+				messages.error(request, dub_missing_message(lang.language_name))
 				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 			lang_list.append(lang.id)
 			dub_list.append(dub.id)
@@ -208,7 +208,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		for lang in languages:
 			dub = media.dubs.filter(target_language=lang, status=Dub.Status.COMPLETE).order_by('-created_at').first()
 			if not dub:
-				messages.error(request, DUB_MISSING_MESSAGE)
+				messages.error(request, dub_missing_message(lang.language_name))
 				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 			lang_list = [lang.id]
 			dub_list = [dub.id]

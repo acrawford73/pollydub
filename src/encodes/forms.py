@@ -10,10 +10,21 @@ from transcriptions.models import Transcription
 from translations.models import Translation
 
 
-DUB_MISSING_MESSAGE = (
-	"The dubbed audio for that language doesn't exist yet. "
-	"Please create dubbed audio for that language, then create the encode."
-)
+def dub_missing_message(language_names):
+	if isinstance(language_names, str):
+		names = language_names
+	else:
+		name_list = [getattr(lang, 'language_name', str(lang)) for lang in language_names]
+		if len(name_list) == 1:
+			names = name_list[0]
+		elif len(name_list) == 2:
+			names = f"{name_list[0]} and {name_list[1]}"
+		else:
+			names = ", ".join(name_list[:-1]) + f", and {name_list[-1]}"
+	return (
+		f"The dubbed audio for {names} doesn't exist yet. "
+		f"Please create dubbed audio for {names}, then create the encode."
+	)
 
 
 class EncodeSelectTranscriptionForm(forms.Form):
@@ -137,5 +148,5 @@ class EncodeSelectTranslationDubForm(forms.Form):
 			return cleaned_data
 		missing = [lang for lang in languages if lang.id not in self._dubbed_language_ids]
 		if missing:
-			raise ValidationError(DUB_MISSING_MESSAGE)
+			raise ValidationError(dub_missing_message(missing))
 		return cleaned_data

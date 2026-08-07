@@ -217,15 +217,31 @@
 			const dubbedLanguageIds = new Set([
 				{% for lang_id in encode_dub_translation_form.dubbed_language_ids %}{{ lang_id }}{% if not forloop.last %}, {% endif %}{% endfor %}
 			]);
-			const dubMissingMessage = "The dubbed audio for that language doesn't exist yet. Please create dubbed audio for that language, then create the encode.";
+			const languageNames = {
+				{% for lang in encode_dub_translation_form.language.field.queryset %}
+				{{ lang.id }}: "{{ lang.language_name|escapejs }}"{% if not forloop.last %},{% endif %}
+				{% endfor %}
+			};
+			function formatDubMissingMessage(languageNames) {
+				let names;
+				if (languageNames.length === 1) {
+					names = languageNames[0];
+				} else if (languageNames.length === 2) {
+					names = languageNames[0] + ' and ' + languageNames[1];
+				} else {
+					names = languageNames.slice(0, -1).join(', ') + ', and ' + languageNames[languageNames.length - 1];
+				}
+				return "The dubbed audio for " + names + " doesn't exist yet. Please create dubbed audio for " + names + ", then create the encode.";
+			}
 
-			function selectedLanguagesHaveDubs(checked) {
+			function getMissingDubLanguageNames(checked) {
+				const missing = [];
 				for (const input of checked) {
 					if (!dubbedLanguageIds.has(parseInt(input.value, 10))) {
-						return false;
+						missing.push(languageNames[parseInt(input.value, 10)] || 'that language');
 					}
 				}
-				return true;
+				return missing;
 			}
 
 			form.querySelectorAll('.encode-dub-single-language-btn').forEach(function (button) {
@@ -237,9 +253,12 @@
 					// } else if (checked.length > 1) {
 					// 	event.preventDefault();
 					// 	alert('Please select only one language for HardSubs or SoftSubs.');
-					} else if (!selectedLanguagesHaveDubs(checked)) {
-						event.preventDefault();
-						alert(dubMissingMessage);
+					} else {
+						const missingNames = getMissingDubLanguageNames(checked);
+						if (missingNames.length > 0) {
+							event.preventDefault();
+							alert(formatDubMissingMessage(missingNames));
+						}
 					}
 				});
 			});
@@ -250,9 +269,12 @@
 					if (checked.length < 2) {
 						event.preventDefault();
 						alert('Please select at least two languages or more for a MultiSub.');
-					} else if (!selectedLanguagesHaveDubs(checked)) {
-						event.preventDefault();
-						alert(dubMissingMessage);
+					} else {
+						const missingNames = getMissingDubLanguageNames(checked);
+						if (missingNames.length > 0) {
+							event.preventDefault();
+							alert(formatDubMissingMessage(missingNames));
+						}
 					}
 				});
 			}
