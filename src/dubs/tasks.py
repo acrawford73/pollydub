@@ -270,7 +270,7 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 	# Remove the old dub audio file from disk if it exists
 	if dub_audio_path.exists():
 		dub_audio_path.unlink()
-		logger.debug(f"Old dub audio file removed: task=prep_dub_audio_preview_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
+		logger.debug(f"Old dub audio file preview removed: task=prep_dub_audio_preview_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	logger.info(f"Starting task: task=prep_dub_audio_preview_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 	
@@ -331,7 +331,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 	# Remove the old dub audio file from disk if it exists
 	if dub_audio_path.exists():
 		dub_audio_path.unlink()
-		logger.debug(f"Old dub audio file removed: task=prep_dub_audio_voiceover_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
+		logger.debug(f"Old dub audio voiceoverfile removed: task=prep_dub_audio_voiceover_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	logger.info(f"Starting task: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
@@ -341,7 +341,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 	# Combine the dub audio with the source media audio
 	try:
 		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
-		
+
 		logger.info(f"Successfully combined dub audio with source media audio: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
 	except Exception as e:
 		error_msg = f"Error combining dub audio with source media audio: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"

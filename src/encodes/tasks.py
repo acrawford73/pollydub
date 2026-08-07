@@ -423,11 +423,11 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			logger.warning(f"Encode already in progress or complete, skipping task: task=encode_caption_dub_task, status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
 			return None
 
-	# check the dub and language inputs
-	if not dub_ids:
-		error_msg = f"Dub IDs are required for translation encode: task=encode_caption_dub_task, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
+	# # check the dub input
+	# if not dub_ids:
+	# 	error_msg = f"Dub IDs are required for translation encode: task=encode_caption_dub_task, media={media_id}, user={user_id}"
+	# 	logger.error(error_msg)
+	# 	raise RuntimeError(error_msg)
 
 	# Dubbed encodes only use translations
 	# Translation encodes require target language IDs
@@ -463,8 +463,8 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				asset['dub_id'] = dub.id
 				# dub_file_preview is on remote storage; dub_file and dub_file_voiceover are local
 				asset['dub_file'] = Path(dub.dub_file.path) if dub.dub_file and dub.dub_file.name else None
-				asset['dub_file_preview'] = dub.dub_file_preview if dub.dub_file_preview and dub.dub_file_preview.name else None
 				asset['dub_file_voiceover'] = Path(dub.dub_file_voiceover.path) if dub.dub_file_voiceover and dub.dub_file_voiceover.name else None
+				asset['dub_file_preview'] = dub.dub_file_preview if dub.dub_file_preview and dub.dub_file_preview.name else None
 				asset['target_language'] = dub.target_language
 			except Dub.DoesNotExist:
 				error_msg = f"Dub not found: task=encode_caption_dub_task, media={media_id}, user={user_id}"
@@ -666,7 +666,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				else:
 					dubbed_audio_path = dub_file
 
-				if not dubbed_audio_path.exists():
+				if not Path(dubbed_audio_path).exists():
 					error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, target_language={target_language.language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
 					logger.error(error_msg)
 					raise RuntimeError(error_msg)

@@ -168,6 +168,8 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 
 	# MultiSub
 
+	# TODO: Remove dub_list - not needed because 
+
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
 		lang_list = []
 		dub_list = []
