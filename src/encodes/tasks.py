@@ -504,7 +504,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				logger.exception(error_msg)
 				raise RuntimeError(error_msg)
 
-			# TranslationSegments
+			# TranslationSegment
 			try:
 				translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 				asset['translation_segments'] = list(translation_segments) if translation_segments else None
@@ -518,7 +518,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 
 	else:
 		# There is only one language for HS & SS
-		target_language = target_language_ids[0]
+		target_language_id = target_language_ids[0]
 
 		# Pull Translation records based on language IDs
 		translation = Translation.objects.select_related(
@@ -530,18 +530,25 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				media=media,
 				owner=media.owner,
 				status=Translation.Status.COMPLETE,
-				target_language=target_language,
+				target_language=target_language_id,
 			).first()
 
 		if not translation:
-			error_msg = f"Translation not found for one or more languages: task=encode_caption_dub_task, language={target_language.language_code}, media={media_id}, user={user_id}"
+			error_msg = f"Translation not found for one or more languages: task=encode_caption_dub_task, media={media_id}, user={user_id}"
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
 
-		segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
-		#language = translation.target_language
-		#language_code = language.language_code
+		target_language = translation.target_language
+
 		logger.debug(f"Translation found: translation={translation.id}, task=encode_caption_dub_task, language={target_language.language_code}, media={media_id}, user={user_id}")
+
+		try:
+			translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
+			logger.debug(f"Translation segments found: task=encode_caption_dub_task, translation={translation.id}, media={media_id}, user={user_id}")
+		except TranslationSegment.DoesNotExist:
+			error_msg = f"Translation segments not found: task=encode_caption_dub_task, translation={translation.id}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 
 		# Pull Dub records based on language IDs
 		dub_id = dub_ids[0]
@@ -549,7 +556,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			media=media,
 			owner=user_id,
 			pk=dub_id,
-			target_language=target_language,
+			target_language=translation.target_language,
 			status=Dub.Status.COMPLETE,
 		).first()
 
