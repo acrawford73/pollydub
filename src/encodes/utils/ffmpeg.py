@@ -297,7 +297,7 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 		raise RuntimeError(error_msg)
 
 	if not Path(dub_path).exists():
-		error_msg = f"Dubbed audio file not found: path={dub_path}, media={media_id}, user={user_id}"
+		error_msg = f"Dubbed audio file not found: path={dub_path}, dub_type={dub_type}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 	
@@ -407,7 +407,7 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 		raise RuntimeError(error_msg)
 
 	if not Path(dub_path).exists():
-		error_msg = f"Dubbed audio file not found: path={dub_path}, media={media_id}, user={user_id}"
+		error_msg = f"Dubbed audio file not found: path={dub_path}, dub_type={dub_type}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
@@ -505,7 +505,7 @@ def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path
 		raise RuntimeError(error_msg)
 
 	if not dub_sub_data:
-		error_msg = f"No dub and subtitle data provided: media={media_id}, user={user_id}"
+		error_msg = f"No dub and subtitle data provided: dub_type={dub_type}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
