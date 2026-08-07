@@ -629,21 +629,6 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# Resolve source media to a local path (download from remote storage for FFmpeg when needed)
 	src_media_path, src_media_cleanup = resolve_media_source_path(media)
 
-	# Check if same Encode record exists already and delete old video file before creating new video
-	# is this even needed? Just overwrite it!
-	try:
-		old_encode = Encode.objects.get(media=media, owner=media.owner, target_language=target_language, dub_type=dub_type, stt_type=stt_type, subtitle_type=subtitle_type)
-		# Delete old video encode_file if it exists
-		if old_encode.encode_file:
-			old_encode_file_name = old_encode.encode_file.name
-			try:
-				old_encode.encode_file.delete(save=False)
-				logger.debug(f"Deleted old encode file: name={old_encode_file_name}, task=encode_caption_dub_task, encode={old_encode.id}, media={media_id}, user={user_id}")
-			except Exception as e:
-				logger.warning(f"Failed to delete old encode file: name={old_encode_file_name}, task=encode_caption_dub_task, encode={old_encode.id}, media={media_id}, user={user_id}, error='{e}'")
-	except Encode.DoesNotExist:
-		pass  # No existing record, nothing to delete
-
 	# -----------------------------------------------------------------
 	# Phase 4: SRT + FFmpeg (temp file auto-deletes when context exits)
 	# -----------------------------------------------------------------
