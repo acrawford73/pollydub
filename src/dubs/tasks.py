@@ -267,12 +267,11 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Remove the old dub audio file from disk if it exists
+	# Remove the old dub audio file from storage if it exists (remote storage has no .path)
 	if dub.dub_file_preview:
-		old_dub_audio_path = Path(dub.dub_file_preview.path)
-		if old_dub_audio_path.exists():
-			old_dub_audio_path.unlink()
-			logger.debug(f"Old dub audio file preview removed: task=prep_dub_audio_preview_task, path={old_dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
+		old_dub_file_preview = dub.dub_file_preview.name
+		dub.dub_file_preview.delete(save=False)
+		logger.debug(f"Old dub audio file preview removed: task=prep_dub_audio_preview_task, path={old_dub_file_preview}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	logger.info(f"Starting task: task=prep_dub_audio_preview_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 	
