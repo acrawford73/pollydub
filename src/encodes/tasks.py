@@ -721,6 +721,11 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		# HardSub, SoftSub
 		# TODO: REFACTOR so that HS & SS use the same loop over dub_bag
 		else:
+			with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
+				temp_srt_path = temp_srt_file.name
+				create_srt_file(translation_segments, temp_srt_file.name, target_language, user_id)
+				logger.debug(f"Subtitle data written to temporary SRT file: path={temp_srt_path}, task=encode_caption_dub_task, language={target_language.language_code}, media={media_id}, user={user_id}")
+			
 			if subtitle_type == Encode.SubtitleType.HARDSUB:
 				logger.info(f"Creating HardSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={target_language.language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 				language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
