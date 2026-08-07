@@ -719,72 +719,6 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 					logger.error(error_msg)
 					raise RuntimeError(error_msg)
 
-
-
-#------------------------------------------------------------------------------------------------
-# REWRITE
-
-		# # MultiSub
-		# if subtitle_type == Encode.SubtitleType.MULTISUB:
-
-		# 	temp_srt_files = []
-		# 	srt_paths = []
-		# 	selected_languages = []
-
-		# 	try:
-		# 		for translation in translations:
-		# 			translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
-		# 			temp_srt_file = tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=False, suffix='.srt', dir=tempfile.gettempdir())
-		# 			temp_srt_files.append(temp_srt_file)
-		# 			create_srt_file(translation_segments, temp_srt_file.name, translation.target_language, user_id)
-		# 			srt_paths.append(temp_srt_file.name)
-		# 			selected_languages.append(translation.target_language)
-		# 			logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_dub_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
-
-		# 		subtitle_inputs = list(zip(srt_paths, selected_languages))
-		# 		logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={language_code}, media={media_id}, user={user_id}")
-				
-		# 		encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path_list, src_media_path, str(encode_path), subtitle_inputs)
-			
-		# 	except Exception as e:
-		# 		error_msg = f"Error creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={language_code}, media={media_id}, user={user_id}, error='{e}'"
-		# 		logger.exception(error_msg)
-		# 		raise RuntimeError(error_msg) from e
-		# 	finally:
-		# 		# cleanup the temporary SRT files
-		# 		for temp_srt_file in temp_srt_files:
-		# 			temp_srt_file.close()
-		# 			Path(temp_srt_file.name).unlink(missing_ok=True)
-
-		# # HardSub, SoftSub
-		# else:
-		# 	with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
-		# 		temp_srt_path = temp_srt_file.name
-		# 		create_srt_file(segments, temp_srt_file.name, language, user_id)
-		# 		logger.debug(f"Subtitle data written to temporary SRT file: path={temp_srt_path}, task=encode_caption_dub_task, language={language_code}, media={media_id}, user={user_id}")
-
-		# 		if subtitle_type == Encode.SubtitleType.HARDSUB:
-		# 			logger.info(f"Creating HardSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
-		# 			language_font, font_style, font_size = get_font_settings_for_user(media.owner, language)
-
-		# 			# Adjust the font size based on the portrait orientation
-		# 			if media_orientation == Media.Orientation.PORTRAIT:
-		# 				font_size = int(font_size * 0.8)
-
-		# 			encoded_abs_path = encodes_ffmpeg.encode_hardsub_dub(media.id, user_id, dub_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
-				
-		# 		elif subtitle_type == Encode.SubtitleType.SOFTSUB:
-		# 			logger.info(f"Creating SoftSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
-					
-		# 			encoded_abs_path = encodes_ffmpeg.encode_softsub_dub(media.id, user_id, dub_id, dub_type, str(dubbed_audio_path), src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
-				
-		# 		else:
-		# 			error_msg = f"Invalid subtitle type: task=encode_caption_dub_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
-		# 			logger.error(error_msg)
-		# 			raise RuntimeError(error_msg)
-
-#------------------------------------------------------------------------------------------------
-
 		finished_at = timezone.now()
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
@@ -837,8 +771,8 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				)
 				logger.debug(f"Saved MultiSub languages: task=encode_caption_dub_task, languages={language_codes}, encode={encode.id}, media={media_id}, user={user_id}")
 
+		# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4
 		try:
-			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4
 			encoded_filename = encode_path.name
 			with open(encoded_abs_path, 'rb') as f:
 				encode.encode_file.save(encoded_filename, File(f), save=False)

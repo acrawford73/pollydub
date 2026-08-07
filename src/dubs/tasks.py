@@ -261,18 +261,18 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 		media_id = dub.media.id
 		language_code = dub.target_language.language_code
 		voice_name_kokoro = dub.voice.voice_name_kokoro
+		dub_audio_path = dub.dub_file_preview.path
 	except Dub.DoesNotExist:
 		error_msg = f"Dub record not found: task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 	
-	# Overwrite any existing Dub audio preview file.
-	# # Does this Dub file exist already?
-	# if dub.dub_file_preview and dub.dub_file_preview.name and dub.dub_file_preview.storage.exists(dub.dub_file_preview.name):
-	# 	logger.debug(f"Dub audio file preview exists already: path={dub.dub_file_preview.name}, task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}")
-	# 	return dub.dub_file_preview.name
+	# Remove the old dub audio file from disk if it exists
+	if dub_audio_path.exists():
+		dub_audio_path.unlink()
+		logger.debug(f"Old dub audio file removed: task=prep_dub_audio_preview_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
-	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
+	logger.info(f"Starting task: task=prep_dub_audio_preview_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 	
 	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
 	dub_media_path.mkdir(parents=True, exist_ok=True)
@@ -322,15 +322,16 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 		media_id = dub.media.id
 		language_code = dub.target_language.language_code
 		voice_name_kokoro = dub.voice.voice_name_kokoro
+		dub_audio_path = dub.dub_file_voiceover.path
 	except Dub.DoesNotExist:
 		error_msg = f"Dub record not found: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# # Does this Dub file exist already?
-	# if dub.dub_file_voiceover and dub.dub_file_voiceover.name and dub.dub_file_voiceover.storage.exists(dub.dub_file_voiceover.name):
-	# 	logger.debug(f"Dub audio file voiceover exists already: path={dub.dub_file_voiceover.name}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
-	# 	return dub.dub_file_voiceover.name
+	# Remove the old dub audio file from disk if it exists
+	if dub_audio_path.exists():
+		dub_audio_path.unlink()
+		logger.debug(f"Old dub audio file removed: task=prep_dub_audio_voiceover_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	logger.info(f"Starting task: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
@@ -391,15 +392,16 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 		media_id = dub.media.id
 		language_code = dub.target_language.language_code
 		voice_name_kokoro = dub.voice.voice_name_kokoro
+		dub_audio_path = dub.dub_file.path
 	except Dub.DoesNotExist:
 		error_msg = f"Dub record not found: task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
-	# # Does this Dub file exist already?
-	# if dub.dub_file and dub.dub_file.name and dub.dub_file.storage.exists(dub.dub_file.name):
-	# 	logger.debug(f"Dub audio file exists already: path={dub.dub_file.name}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
-	# 	return dub.dub_file.name
+	# Remove the old dub audio file from disk if it exists
+	if dub_audio_path.exists():
+		dub_audio_path.unlink()
+		logger.debug(f"Old dub audio file removed: task=prep_dub_audio_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
