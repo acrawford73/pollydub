@@ -261,16 +261,17 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 		media_id = dub.media.id
 		language_code = dub.target_language.language_code
 		voice_name_kokoro = dub.voice.voice_name_kokoro
-		dub_audio_path = dub.dub_file_preview.path
 	except Dub.DoesNotExist:
-		error_msg = f"Dub record not found: task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"Dub record not found: task=prep_dub_audio_preview_task, dub={dub_id}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
-		raise RuntimeError(error_msg) from e
-	
+		raise RuntimeError(error_msg)
+
 	# Remove the old dub audio file from disk if it exists
-	if dub_audio_path.exists():
-		dub_audio_path.unlink()
-		logger.debug(f"Old dub audio file preview removed: task=prep_dub_audio_preview_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
+	if dub.dub_file_preview:
+		old_dub_audio_path = Path(dub.dub_file_preview.path)
+		if old_dub_audio_path.exists():
+			old_dub_audio_path.unlink()
+			logger.debug(f"Old dub audio file preview removed: task=prep_dub_audio_preview_task, path={old_dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	logger.info(f"Starting task: task=prep_dub_audio_preview_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 	
@@ -322,16 +323,17 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 		media_id = dub.media.id
 		language_code = dub.target_language.language_code
 		voice_name_kokoro = dub.voice.voice_name_kokoro
-		dub_audio_path = dub.dub_file_voiceover.path
 	except Dub.DoesNotExist:
 		error_msg = f"Dub record not found: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
 	# Remove the old dub audio file from disk if it exists
-	if dub_audio_path.exists():
-		dub_audio_path.unlink()
-		logger.debug(f"Old dub audio voiceoverfile removed: task=prep_dub_audio_voiceover_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
+	if dub.dub_file_voiceover:
+		old_dub_audio_path = Path(dub.dub_file_voiceover.path)
+		if old_dub_audio_path.exists():
+			old_dub_audio_path.unlink()
+			logger.debug(f"Old dub audio voiceoverfile removed: task=prep_dub_audio_voiceover_task, path={old_dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	logger.info(f"Starting task: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
@@ -392,16 +394,17 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_li
 		media_id = dub.media.id
 		language_code = dub.target_language.language_code
 		voice_name_kokoro = dub.voice.voice_name_kokoro
-		dub_audio_path = dub.dub_file.path
 	except Dub.DoesNotExist:
-		error_msg = f"Dub record not found: task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"Dub record not found: task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
-		raise RuntimeError(error_msg) from e
+		raise RuntimeError(error_msg)
 
 	# Remove the old dub audio file from disk if it exists
-	if dub_audio_path.exists():
-		dub_audio_path.unlink()
-		logger.debug(f"Old dub audio file removed: task=prep_dub_audio_task, path={dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
+	if dub.dub_file:
+		old_dub_audio_path = Path(dub.dub_file.path)
+		if old_dub_audio_path.exists():
+			old_dub_audio_path.unlink()
+			logger.debug(f"Old dub audio file removed: task=prep_dub_audio_task, path={old_dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
 	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 

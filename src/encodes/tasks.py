@@ -689,7 +689,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={selected_languages}, dub={dub_id}, media={media_id}, user={user_id}")
 			encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_type, src_media_path, str(encode_path), dub_sub_data)
 			# encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_id, dub_type, dubbed_audio_path_list, src_media_path, str(encode_path), subtitle_inputs)
-	
+
 		# HardSub, SoftSub
 		# TODO: REFACTOR so that HS & SS use the same loop over dub_bag
 		else:
