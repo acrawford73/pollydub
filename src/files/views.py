@@ -51,7 +51,7 @@ class MediaListView(OwnerListView):
 	template_name = 'files/media_list.html'
 	context_object_name = 'assets'
 	paginate_by = 20
-	ordering = ['-created']
+	ordering = ['-created_at']
 
 	def get_queryset(self):
 		qs = super().get_queryset()

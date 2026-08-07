@@ -37,8 +37,8 @@ class ChunkedUploadListAPI(generics.ListAPIView):
 	serializer_class = ChunkedUploadSerializerList
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'is_validated']
-	ordering_fields = ['created']
-	ordering = ['-created']
+	ordering_fields = ['created_at']
+	ordering = ['-created_at']
 	
 	def get_queryset(self):
 		return ChunkedUpload.objects.filter(owner=self.request.user)
@@ -82,8 +82,8 @@ class MediaListAPI(generics.ListAPIView):
 	#renderer_classes = [JSONRenderer, BrowsableAPIRenderer]
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'media_type', 'original_language']
-	ordering_fields = ['created']
-	ordering = ['-created']
+	ordering_fields = ['created_at']
+	ordering = ['-created_at']
 	
 	def get_queryset(self):
 		return Media.objects.filter(owner=self.request.user).select_related('original_language', 'content_type')
@@ -136,8 +136,8 @@ class TranscriptionListAPI(generics.ListAPIView):
 	serializer_class = TranscriptionSerializerList
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'original_language__language_code']
-	ordering_fields = ['created']
-	ordering = ['-created']
+	ordering_fields = ['created_at']
+	ordering = ['-created_at']
 	
 	def get_queryset(self):
 		return Transcription.objects.filter(owner=self.request.user).select_related('original_language')
@@ -180,8 +180,8 @@ class TranslationListAPI(generics.ListAPIView):
 	serializer_class = TranslationSerializerList
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'target_language']
-	ordering_fields = ['created']
-	ordering = ['-created']
+	ordering_fields = ['created_at']
+	ordering = ['-created_at']
 	
 	def get_queryset(self):
 		return Translation.objects.filter(owner=self.request.user).select_related('target_language')
@@ -268,8 +268,8 @@ class EncodeListAPI(generics.ListAPIView):
 	serializer_class = EncodeSerializerList
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['status', 'target_language', 'subtitle_type', 'stt_type']
-	ordering_fields = ['created']
-	ordering = ['-created']
+	ordering_fields = ['created_at']
+	ordering = ['-created_at']
 	
 	def get_queryset(self):
 		return Encode.objects.filter(owner=self.request.user).select_related('target_language')

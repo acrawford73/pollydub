@@ -211,7 +211,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	logger.info(f"Starting encode task: task=encode_caption_task, subtitle_type={subtitle_type}, stt_type={stt_type}, media={media_id}, user={user_id}")
 
 	media.status = Media.Status.ENCODING
-	media.save(update_fields=['status', 'updated'])
+	media.save(update_fields=['status', 'updated_at'])
 	logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, language={language_code}, user={user_id}")
 
 	try:
@@ -282,7 +282,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 		logger.exception(f"Error creating temporary SRT file or encoding failed: task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}, error='{e}'")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
-		media.save(update_fields=['status', 'last_error', 'updated'])
+		media.save(update_fields=['status', 'last_error', 'updated_at'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 		cleanup_encode_file(encode_path, media_id, user_id, "Phase 4 failure")
 		raise RuntimeError(f"Encoding failed: task=encode_caption_task, path={encode_path}, media={media_id}, user={user_id}") from e
@@ -348,7 +348,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.debug(f"Encode status updated: status={encode.status}, encode={encode.id}, task=encode_caption_task, language={language_code}, media={media_id}, user={user_id}")
 			logger.debug(f"Encode file reference saved in database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}")
 			media.status = Media.Status.READY
-			media.save(update_fields=['status', 'updated'])
+			media.save(update_fields=['status', 'updated_at'])
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 			cleanup_encode_file(encode_path, media_id, user_id, "Cleanup old encode file post DB save")
 
@@ -359,7 +359,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.error(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_task, media={media_id}, user={user_id}, error='{error_message}'")
 			media.status = Media.Status.FAILED
 			media.last_error = error_message
-			media.save(update_fields=['status', 'last_error', 'updated'])
+			media.save(update_fields=['status', 'last_error', 'updated_at'])
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 			encode.status = Encode.Status.FAILED
 			encode.last_error = error_message
@@ -377,7 +377,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
-		media.save(update_fields=['status', 'last_error', 'updated'])
+		media.save(update_fields=['status', 'last_error', 'updated_at'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_task, media={media_id}, user={user_id}")
 		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: error processing encoding results")
 		raise RuntimeError(f"Error processing encoding results: media={media_id}, task=encode_caption_task, language={language_code}, user={user_id}, error='{str(e)}'") from e
@@ -627,7 +627,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		logger.info(f"Starting dubbed encode task: subtitle_type={subtitle_type}, stt_type={stt_type}, dub_type={dub_type}, language={target_language.language_code}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 
 	media.status = Media.Status.ENCODING
-	media.save(update_fields=['status', 'updated'])
+	media.save(update_fields=['status', 'updated_at'])
 	logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 
 	started_at = timezone.now()
@@ -735,7 +735,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		logger.exception(f"Error creating temporary SRT file or encoding failed: language={target_language.language_code}, task=encode_caption_dub_task, media={media_id}, user={user_id}, error='{e}'")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
-		media.save(update_fields=['status', 'last_error', 'updated'])
+		media.save(update_fields=['status', 'last_error', 'updated_at'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 		cleanup_encode_file(encode_path, media_id, user_id, "Phase 4 failure")
 		raise RuntimeError(f"Encoding failed: task=encode_caption_dub_task, path={encode_path}, target_language={target_language.language_code}, media={media_id}, user={user_id}") from e
@@ -803,7 +803,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			logger.debug(f"Encode status updated: status={encode.status}, languages={language_codes}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 			logger.debug(f"Encode file reference saved in database: path={encoded_abs_path}, languages={language_codes}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 			media.status = Media.Status.READY
-			media.save(update_fields=['status', 'updated'])
+			media.save(update_fields=['status', 'updated_at'])
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 			cleanup_encode_file(encode_path, media_id, user_id, "Cleanup old encode file post DB save")
 			
@@ -814,7 +814,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			logger.error(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_dub_task, media={media_id}, user={user_id}, error='{error_message}'")
 			media.status = Media.Status.READY
 			media.last_error = error_message
-			media.save(update_fields=['status', 'last_error', 'updated'])
+			media.save(update_fields=['status', 'last_error', 'updated_at'])
 			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 			encode.status = Encode.Status.FAILED
 			encode.last_error = error_message
@@ -832,7 +832,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
-		media.save(update_fields=['status', 'last_error', 'updated'])
+		media.save(update_fields=['status', 'last_error', 'updated_at'])
 		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: error processing encoding results")
 		raise RuntimeError(f"Error processing encoding results: languages={language_codes}, task=encode_caption_dub_task, media={media_id}, user={user_id}, error='{str(e)}'") from e

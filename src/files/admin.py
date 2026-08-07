@@ -15,12 +15,12 @@ class ContentTypeAdmin(admin.ModelAdmin):
 
 @admin.register(Media)
 class MediaAdmin(admin.ModelAdmin):
-	list_display = ['title', 'media_type', 'original_language', 'status', 'created']
+	list_display = ['title', 'media_type', 'original_language', 'status', 'created_at']
 	search_fields = ['title', 'owner__email', 'last_error']
 	list_filter = ['status', 'media_type', 'original_language', 'owner__email']
 	readonly_fields = ['id', 'owner', 'media_file', 'file_name', 'file_size', 
 		'audio_file', 'media_type', 'metadata', 'checksum_sha256',
-		'last_error', 'created', 'updated']
+		'last_error', 'created_at', 'updated_at']
 	class Meta:
 		model = Media
 

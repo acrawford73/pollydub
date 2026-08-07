@@ -413,7 +413,7 @@ def translate_captions_task_foreign(self, media_id, user_id, target_language, ta
 			logger.debug("Translation status updated: status=%s, task=translate_captions_task_foreign, translation=%s, media=%s, user=%s", translation.status, translation.id, media.id, user_id)
 
 			media.status = Media.Status.READY
-			media.save(update_fields=['status', 'updated'])
+			media.save(update_fields=['status', 'updated_at'])
 			logger.debug("Media status updated: status=%s, task=translate_captions_task_foreign, media=%s, user=%s", media.status, media.id, user_id)
 
 		logger.info("Translation completed successfully: runtime=%ss, task=translate_captions_task_foreign, media=%s, translation=%s, runtime=%ss, user=%s", runtime, media.id, translation.id, runtime, user_id)

@@ -96,7 +96,7 @@ def transcribe_captions_task(self, media_id, user_id):
 		logger.error("Transcription failed: media=%s, user=%s, error=%s", media_id, user_id, error_msg)
 		media.status = Media.Status.FAILED
 		media.last_error = error_msg
-		media.save(update_fields=['status', 'last_error', 'updated'])
+		media.save(update_fields=['status', 'last_error', 'updated_at'])
 		raise ValueError(error_msg)
 
 	# Idempotency guard - is this media transcription already done or in progress?
@@ -119,7 +119,7 @@ def transcribe_captions_task(self, media_id, user_id):
 
 	# 2. Update Media state
 	media.status = Media.Status.TRANSCRIBING
-	media.save(update_fields=['status', 'updated'])
+	media.save(update_fields=['status', 'updated_at'])
 
 	# 3. Transcribe audio with performance timing
 	try:
@@ -227,7 +227,7 @@ def transcribe_captions_task(self, media_id, user_id):
 			logger.debug("Transcription status updated: status=%s, task=transcribe_captions_task, transcription=%s, media=%s, user=%s", transcription.status, transcription.id, media.id, user_id)
 			
 			media.status = Media.Status.READY
-			media.save(update_fields=['status', 'updated'])
+			media.save(update_fields=['status', 'updated_at'])
 			logger.debug("Media status updated: status=%s, task=transcribe_captions_task, media=%s, user=%s", media.status, media.id, user_id)
 
 		logger.info("Transcription completed successfully: runtime=%ss, task=transcribe_captions_task, media=%s, transcription=%s, user=%s", runtime, media.id, transcription.id, user_id)

@@ -95,7 +95,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		raise RuntimeError(error_msg)
 
 	media.status = Media.Status.DUBBING
-	media.save(update_fields=['status', 'updated'])
+	media.save(update_fields=['status', 'updated_at'])
 	logger.debug(f"Media status updated: status={media.status}, task=dub_task, language={language_code}, media={media_id}, user={user_id}")
 
 	# Generates:
@@ -218,7 +218,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 
 		# Update the completed dub record
 		media.status = Media.Status.READY
-		media.save(update_fields=['status', 'updated'])
+		media.save(update_fields=['status', 'updated_at'])
 		logger.debug(f"Media status updated: status={media.status}, task=dub_task, dub={dub.id}, media={media_id}, user={user_id}")
 
 		dub.status = Dub.Status.COMPLETE
@@ -237,7 +237,7 @@ def dub_task(self, media_id, user_id, target_language_id, target_language_code, 
 		if dub is not None:
 			media.status = Media.Status.FAILED
 			media.last_error = str(e)
-			media.save(update_fields=['status', 'last_error', 'updated'])
+			media.save(update_fields=['status', 'last_error', 'updated_at'])
 			logger.debug(f"Media status updated: status={media.status}, task=dub_task, media={media_id}, user={user_id}")
 			dub.status = Dub.Status.FAILED
 			dub.last_error = str(e)

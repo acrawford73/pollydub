@@ -82,18 +82,18 @@ class Media(models.Model):
 	status = models.CharField(max_length=32, choices=Status.choices, default=Status.PENDING)
 	last_error = models.TextField(blank=True, null=True)
 
-	created = models.DateTimeField(auto_now_add=True)
-	updated = models.DateTimeField(auto_now=True)
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
 
 	def get_absolute_url(self):
 		return reverse('media-list')
 
 	class Meta:
-		ordering = ['-created']
+		ordering = ['-created_at']
 		verbose_name_plural = 'Media'
 		indexes = [
-			Index(fields=['status', '-created']),
-			Index(fields=['owner', '-created']),
+			Index(fields=['status', '-created_at']),
+			Index(fields=['owner', '-created_at']),
 			Index(fields=['owner', 'media_type']),
 		]
 
