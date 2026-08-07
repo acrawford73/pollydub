@@ -662,8 +662,16 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 					if dub_cleanup:
 						dub_cleanups.append(dub_cleanup)
 				elif dub_type == Dub.DubType.VOICEOVER:
+					if not dub_file_voiceover:
+						error_msg = f"Dubbed audio voiceover file not found: target_language={target_language.language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+						logger.error(error_msg)
+						raise RuntimeError(error_msg)
 					dubbed_audio_path = dub_file_voiceover
 				else:
+					if not dub_file:
+						error_msg = f"Dubbed audio file not found: target_language={target_language.language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+						logger.error(error_msg)
+						raise RuntimeError(error_msg)
 					dubbed_audio_path = dub_file
 
 				if not Path(dubbed_audio_path).exists():
