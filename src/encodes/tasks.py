@@ -803,13 +803,13 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		runtime = round((finished_at - started_at).total_seconds(), 3)
 
 	except Exception as e:
-		logger.exception(f"Error creating temporary SRT file or encoding failed: language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'")
+		logger.exception(f"Error creating temporary SRT file or encoding failed: language={target_language.language_code}, task=encode_caption_dub_task, media={media_id}, user={user_id}, error='{e}'")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
-		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 		cleanup_encode_file(encode_path, media_id, user_id, "Phase 4 failure")
-		raise RuntimeError(f"Encoding failed: task=encode_caption_dub_task, path={encode_path}, dub={dub_id}, media={media_id}, user={user_id}") from e
+		raise RuntimeError(f"Encoding failed: task=encode_caption_dub_task, path={encode_path}, target_language={target_language.language_code}, media={media_id}, user={user_id}") from e
 	finally:
 		if src_media_cleanup:
 			src_media_cleanup()
@@ -825,7 +825,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		with transaction.atomic():
 			encode, _ = Encode.objects.select_for_update().update_or_create(
 				media=media,
-				target_language=language,
+				target_language=target_language,
 				stt_type=stt_type,
 				subtitle_type=subtitle_type,
 				dub_type=dub_type,
@@ -849,7 +849,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 						for lang_id in target_language_ids
 					]
 				)
-				logger.debug(f"Saved MultiSub languages: task=encode_caption_dub_task, target_languages={language_codes}, encode={encode.id}, media={media_id}, user={user_id}")
+				logger.debug(f"Saved MultiSub languages: task=encode_caption_dub_task, languages={language_codes}, encode={encode.id}, media={media_id}, user={user_id}")
 
 		try:
 			# Save this encoded video file from /var/tmp/encodes/user_id/media_id/*.mp4
@@ -857,9 +857,9 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			with open(encoded_abs_path, 'rb') as f:
 				encode.encode_file.save(encoded_filename, File(f), save=False)
 				encode.save(update_fields=['encode_file'])
-			logger.debug(f"Encode file reference saved in database: path={encoded_abs_path}, languages={language_code}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode file reference saved in database: path={encoded_abs_path}, languages={language_codes}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 		except Exception as e:
-			error_msg = f"Error saving encode file to database: task=encode_caption_dub_task, path={encoded_abs_path}, language={language_code}, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+			error_msg = f"Error saving encode file to database: task=encode_caption_dub_task, path={encoded_abs_path}, languages={language_codes}, encode={encode.id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error_msg)
 			raise RuntimeError(error_msg) from e
 
@@ -870,42 +870,42 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			encode.status = Encode.Status.COMPLETE
 			encode.metadata = metadata or {}
 			encode.save(update_fields=['status', 'metadata'])
-			logger.debug(f"Encode status updated: status={encode.status}, language={language_code}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
-			logger.debug(f"Encode file reference saved in database: path={encoded_abs_path}, language={language_code}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode status updated: status={encode.status}, languages={language_codes}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode file reference saved in database: path={encoded_abs_path}, languages={language_codes}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 			media.status = Media.Status.READY
 			media.save(update_fields=['status'])
-			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 			cleanup_encode_file(encode_path, media_id, user_id, "Cleanup old encode file post DB save")
 			
 			# Encoding task completed successfully
-			logger.info(f"Dubbed encoding completed successfully: runtime={runtime}s, path={encoded_abs_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.info(f"Dubbed encoding completed successfully: runtime={runtime}s, path={encoded_abs_path}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 			return encode.id
 		else:
-			logger.error(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{error_message}'")
+			logger.error(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_dub_task, media={media_id}, user={user_id}, error='{error_message}'")
 			media.status = Media.Status.READY
 			media.last_error = error_message
 			media.save(update_fields=['status', 'last_error'])
-			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 			encode.status = Encode.Status.FAILED
 			encode.last_error = error_message
 			encode.save(update_fields=['status', 'last_error'])
-			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 			cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: invalid metadata")
-			raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}, error='{error_message}'")
+			raise RuntimeError(f"Invalid encoded video: path={encoded_abs_path}, task=encode_caption_dub_task, encode={encode.id},  media={media_id}, user={user_id}, error='{error_message}'")
 
 	except Exception as e:
-		logger.exception(f"Error processing encoding results: language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'")
+		logger.exception(f"Error processing encoding results: languages={language_codes}, task=encode_caption_dub_task, media={media_id}, user={user_id}, error='{e}'")
 		if encode is not None:
 			encode.status = Encode.Status.FAILED
 			encode.last_error = str(e)
 			encode.save(update_fields=['status', 'last_error'])
-			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.debug(f"Encode status updated: status={encode.status}, task=encode_caption_dub_task, encode={encode.id}, media={media_id}, user={user_id}")
 		media.status = Media.Status.FAILED
 		media.last_error = str(e)
 		media.save(update_fields=['status', 'last_error'])
-		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}")
+		logger.debug(f"Media status updated: status={media.status}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
 		cleanup_encode_file(encoded_abs_path, media_id, user_id, "Phase 5 failure: error processing encoding results")
-		raise RuntimeError(f"Error processing encoding results: language={language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}, error='{str(e)}'") from e
+		raise RuntimeError(f"Error processing encoding results: languages={language_codes}, task=encode_caption_dub_task, media={media_id}, user={user_id}, error='{str(e)}'") from e
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={'max_retries': 2, 'countdown': 10})
