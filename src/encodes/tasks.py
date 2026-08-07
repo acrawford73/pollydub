@@ -25,7 +25,7 @@ from dictionaries.utils import apply_profanity_filter_to_text
 from dubs.utils import ffmpeg as dubs_ffmpeg
 from encodes.utils import ffmpeg as encodes_ffmpeg
 from files.utils.ffmpeg import run_cmd, extract_audio_dub
-from files.utils.storage import resolve_media_source_path, sha256_file_field
+from files.utils.storage import materialize_file_field_to_local, resolve_media_source_path, sha256_file_field
 from languages.utils import get_font_settings_for_user
 from transcriptions.utils.srt_tools import format_ts
 
@@ -388,6 +388,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	dub = None
 	encode = None
 	translations = None
+	dub_cleanups = []
 
 	# ------------------------------------------------------------
 	# Phase 1: Check that the records exist
@@ -448,9 +449,10 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				dub = Dub.objects.get(media=media_id, owner=user_id, target_language=language, status=Dub.Status.COMPLETE)
 
 				asset['dub_id'] = dub.id
-				asset['dub_file'] = Path(dub.dub_file.path) if dub.dub_file else None
-				asset['dub_file_preview'] = Path(dub.dub_file_preview.path) if dub.dub_file_preview else None
-				asset['dub_file_voiceover'] = Path(dub.dub_file_voiceover.path) if dub.dub_file_voiceover else None
+				# dub_file_preview is on remote storage; dub_file and dub_file_voiceover are local
+				asset['dub_file'] = Path(dub.dub_file.path) if dub.dub_file and dub.dub_file.name else None
+				asset['dub_file_preview'] = dub.dub_file_preview if dub.dub_file_preview and dub.dub_file_preview.name else None
+				asset['dub_file_voiceover'] = Path(dub.dub_file_voiceover.path) if dub.dub_file_voiceover and dub.dub_file_voiceover.name else None
 				asset['target_language'] = dub.target_language
 
 				logger.debug(f"Dub record found: dub={dub_id}, task=encode_caption_dub_task, media={media_id}, user={user_id}")
@@ -473,9 +475,9 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 						status=Translation.Status.COMPLETE,
 					).first()
 				asset['translation'] = translation if translation else None
-				logger.debug(f"Translation found: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}")
+				logger.debug(f"Translation found: task=encode_caption_dub_task, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
 			except Translation.DoesNotExist:
-				error_msg = f"Translation record does not exist: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}, error='{e}'"
+				error_msg = f"Translation record does not exist: task=encode_caption_dub_task, language={translation.target_language.language_code}, media={media_id}, user={user_id}, error='{e}'"
 				logger.exception(error_msg)
 				raise RuntimeError(error_msg)
 
@@ -483,13 +485,14 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			try:
 				translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
 				asset['translation_segments'] = list(translation_segments) if translation_segments else None
-				logger.debug(f"Translation segments found: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}")
+				logger.debug(f"Translation segments found: task=encode_caption_dub_task, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
 			except TranslationSegment.DoesNotExist:
-				error_msg = f"TranslationSegment records do not exist: task=encode_caption_dub_task, language={asset['target_language'].language_code}, media={media_id}, user={user_id}, error='{e}'"
+				error_msg = f"TranslationSegment records do not exist: task=encode_caption_dub_task, language={translation.target_language.language_code}, media={media_id}, user={user_id}, error='{e}'"
 				logger.exception(error_msg)
 				raise RuntimeError(error_msg)
 
 			dub_bag.append(asset)
+
 	else:
 		# There is only one language for HS & SS
 		target_language = target_language_ids[0]
@@ -533,10 +536,24 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 		# ------------------------------------------------------------
 
 		if dub_type == 'Preview':
-			dubbed_audio_path = Path(dub.dub_file_preview.path)
+			if not dub.dub_file_preview or not dub.dub_file_preview.name:
+				error_msg = f"Dubbed audio preview file not found: dub_type={dub_type}, media={media_id}, user={user_id}"
+				logger.error(error_msg)
+				raise RuntimeError(error_msg)
+			dubbed_audio_path, dub_audio_cleanup = materialize_file_field_to_local(dub.dub_file_preview)
+			if dub_audio_cleanup:
+				dub_cleanups.append(dub_audio_cleanup)
 		elif dub_type == Dub.DubType.VOICEOVER:
+			if not dub.dub_file_voiceover or not dub.dub_file_voiceover.name:
+				error_msg = f"Dubbed audio voiceover file not found: dub_type={dub_type}, media={media_id}, user={user_id}"
+				logger.error(error_msg)
+				raise RuntimeError(error_msg)
 			dubbed_audio_path = Path(dub.dub_file_voiceover.path)
 		else:
+			if not dub.dub_file or not dub.dub_file.name:
+				error_msg = f"Dubbed audio file not found: dub_type={dub_type}, media={media_id}, user={user_id}"
+				logger.error(error_msg)
+				raise RuntimeError(error_msg)
 			dubbed_audio_path = Path(dub.dub_file.path)
 
 		if not dubbed_audio_path.exists():
@@ -620,13 +637,24 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				translation = asset['translation']
 				translation_segments = asset['translation_segments']
 
-				# Grab the correct dubbed audio file path based on DubType
+				# Grab the correct dubbed audio path based on DubType
 				if dub_type == 'Preview':
-					dubbed_audio_path = dub_file_preview
+					if not dub_file_preview:
+						error_msg = f"Dubbed audio preview file not found: target_language={target_language.language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+						logger.error(error_msg)
+						raise RuntimeError(error_msg)
+					dubbed_audio_path, dub_cleanup = materialize_file_field_to_local(dub_file_preview)
+					if dub_cleanup:
+						dub_cleanups.append(dub_cleanup)
 				elif dub_type == Dub.DubType.VOICEOVER:
 					dubbed_audio_path = dub_file_voiceover
 				else:
 					dubbed_audio_path = dub_file
+
+				if not dubbed_audio_path:
+					error_msg = f"Dubbed audio file not found: target_language={target_language.language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
+					logger.error(error_msg)
+					raise RuntimeError(error_msg)
 
 				if not dubbed_audio_path.exists():
 					error_msg = f"Dubbed audio file not found: path={dubbed_audio_path}, target_language={target_language.language_code}, task=encode_caption_dub_task, dub={dub_id}, media={media_id}, user={user_id}"
@@ -756,6 +784,8 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	finally:
 		if src_media_cleanup:
 			src_media_cleanup()
+		for dub_cleanup in dub_cleanups:
+			dub_cleanup()
 
 	# ------------------------------------------------------------
 	# Phase 5 - Database: Persist results (update_or_create, save file, metadata, statuses)
