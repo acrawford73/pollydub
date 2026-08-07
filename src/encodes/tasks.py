@@ -602,7 +602,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 	# ------------------------------------------------------------
 
 	# Compile language codes for logs and file naming
-	if subtitle_type == Dub.DubType.MULTISUB:
+	if subtitle_type == Encode.SubtitleType.MULTISUB:
 		language_codes = '_'.join(asset['target_language'].language_code for asset in dub_bag)
 	else:
 		language_codes = target_language.language_code
