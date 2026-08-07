@@ -124,7 +124,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 	# Skip this taskif already running an encode on this media
 	# TODO: review this status logic
-	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, subtitle_type=subtitle_type).only('id', 'status').first()
+	encode = Encode.objects.filter(media=media.id, stt_type=stt_type, subtitle_type=subtitle_type, dub_type__isnull=True).only('id', 'status').first()
 	if encode is not None:
 		if encode.status != Encode.Status.COMPLETE and media.status == Media.Status.ENCODING:
 			logger.warning(f"Encode already in progress or complete, skipping task: task=encode_caption_task, status={encode.status}, encode={encode.id}, media={media_id}, user={user_id}")
@@ -203,20 +203,6 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 
 	# Resolve source media to a local path (download from remote storage for FFmpeg when needed)
 	src_media_path, src_media_cleanup = resolve_media_source_path(media)
-
-	# Check if same Encode record exists already and delete old video file before creating new video
-	try:
-		old_encode = Encode.objects.get(media=media, owner=media.owner, target_language=language, stt_type=stt_type, subtitle_type=subtitle_type)
-		# Delete old video encode_file if it exists
-		if old_encode.encode_file:
-			old_encode_file_name = old_encode.encode_file.name
-			try:
-				old_encode.encode_file.delete(save=False)
-				logger.debug(f"Deleted old encode file: name={old_encode_file_name}, task=encode_caption_task, encode={old_encode.id}, media={media_id}, user={user_id}")
-			except Exception as e:
-				logger.warning(f"Failed to delete old encode file: name={old_encode_file_name}, task=encode_caption_task, encode={old_encode.id}, media={media_id}, user={user_id}, error='{e}'")
-	except Encode.DoesNotExist:
-		pass  # No existing record, nothing to delete
 
 	# ------------------------------------------------------------
 	# Phase 4: SRT + FFmpeg encodes the subtitles into original video (temp file auto-deletes when context exits)
@@ -316,6 +302,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				target_language=language,
 				stt_type=stt_type,
 				subtitle_type=subtitle_type,
+				dub_type=None,
 				defaults={
 					'owner': media.owner,
 					'started_at': started_at,
