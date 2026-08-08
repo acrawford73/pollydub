@@ -35,7 +35,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
 
-def create_srt_file(segments, file_path, language, user_id):
+def create_srt_file(segments, file_path, language, user_id, subtitle_type=None):
 	"""
 	Create temporary SRT file for encode.
 	Args:
@@ -44,31 +44,16 @@ def create_srt_file(segments, file_path, language, user_id):
 		language: Language instance or id for profanity phrase lookup
 		user_id: User for profanity filter setting
 	"""
-	segment_list = list(segments)
+	if subtitle_type == Encode.SubtitleType.MULTISUB:
+		segment_list = segments
+	else:
+		segment_list = list(segments)
+	
 	subtitles = "\r\n\r\n".join([
 		f"{segment['idx']}\r\n{format_ts(segment['start'])} --> {format_ts(segment['end'])}\r\n{segment['text'] or ''}"
 		for segment in segment_list
 	])
-	subtitles = apply_profanity_filter_to_text(subtitles, language, user_id)
-	with open(file_path, 'w', encoding='utf-8') as f:
-		f.write(subtitles)
-
-
-def create_srt_file_multisub(segments, file_path, language, user_id):
-	"""
-	Create temporary SRT file for encode.
-	segments field is already sent as a list of segments.
-	Args:
-		segments: list of segments with 'idx', 'start', 'end', 'text' fields
-		file_path: Path to the temporary file to write to
-		language: Language instance or id for profanity phrase lookup
-		user_id: User for profanity filter setting
-	"""
-	segment_list = segments
-	subtitles = "\r\n\r\n".join([
-		f"{segment['idx']}\r\n{format_ts(segment['start'])} --> {format_ts(segment['end'])}\r\n{segment['text'] or ''}"
-		for segment in segment_list
-	])
+	
 	subtitles = apply_profanity_filter_to_text(subtitles, language, user_id)
 	with open(file_path, 'w', encoding='utf-8') as f:
 		f.write(subtitles)
@@ -686,7 +671,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				temp_srt_file = tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=False, suffix='.srt', dir=tempfile.gettempdir())
 				temp_srt_files.append(temp_srt_file)
 
-				create_srt_file_multisub(translation_segments, temp_srt_file.name, target_language, user_id)
+				create_srt_file(translation_segments, temp_srt_file.name, target_language, user_id, subtitle_type)
 
 				srt_paths.append(temp_srt_file.name)
 				selected_languages.append(target_language)
