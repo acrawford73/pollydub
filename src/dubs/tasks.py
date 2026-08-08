@@ -368,7 +368,6 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 			logger.debug(f"Dub dub_file_voiceover updated: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
 			logger.info(f"Successfully prepped dubbed audio for voiceover: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
 			logger.info(f"Task completed successfully: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
-			return str(dub_audio_path)
 		except Exception as e:
 			error_msg = f"Error saving dub audio file preview to media folder: task=prep_dub_audio_voiceover_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error_msg)
@@ -435,7 +434,6 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, langua
 			logger.debug(f"Dub dub_file updated: path={dub_audio_path}, task=prep_dub_audio_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
 			logger.info(f"Successfully prepped dubbed audio for replace or track types: path={dub_audio_path}, task=prep_dub_audio_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
 			logger.info(f"Task completed successfully: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
-			return str(dub_audio_path)
 		except Exception as e:
 			error_msg = f"Error saving dub audio file to media folder: task=prep_dub_audio_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error_msg)
