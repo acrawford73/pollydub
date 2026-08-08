@@ -307,134 +307,141 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_type, language_id):
+def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_type, language_ids):
 	"""
 	Prep the dub audio for a 'voiceover' dub type.
 	Generates dub_audio_voiceover file based on the DubPlaylist and the source media 'audio_file_dub' file.
 	This audio file will be used during encoding to replace the source media audio with this dubbed audio.
 	Returns: dub_audio_path
 	"""
-	# language = Language.objects.get(id=language_id)
-	# language_code = language.language_code
+	# Loop through all selected languages.
+	for lang_id in language_ids:
+		
+		# Get the language object 
+		language = Language.objects.get(id=lang_id)
 
-	# Check that the Dub record exists
-	try:
-		dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language_id)
-		dub_id = dub.id
-		user_id = dub.owner.id
-		media_id = dub.media.id
-		language_code = dub.target_language.language_code
-		voice_name_kokoro = dub.voice.voice_name_kokoro
-		logger.debug(f"Dub record found: task=prep_dub_audio_voiceover_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
-	except Dub.DoesNotExist:
-		error_msg = f"Dub record not found: task=prep_dub_audio_voiceover_task, target_language={language_code}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
+		# Check that the Dub record exists
+		try:
+			dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language)
+			dub_id = dub.id
+			user_id = dub.owner.id
+			media_id = dub.media.id
+			language_code = dub.target_language.language_code
+			voice_name_kokoro = dub.voice.voice_name_kokoro
+			logger.debug(f"Dub record found: task=prep_dub_audio_voiceover_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
+		except Dub.DoesNotExist:
+			error_msg = f"Dub record not found: task=prep_dub_audio_voiceover_task, target_language={language.language_code}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 
-	# Remove the old dub audio file voiceover from disk if it exists
-	if dub.dub_file_voiceover:
-		old_dub_audio_path = Path(dub.dub_file_voiceover.path)
-		if old_dub_audio_path.exists():
-			old_dub_audio_path.unlink()
-			logger.debug(f"Old dub audio voiceoverfile removed: task=prep_dub_audio_voiceover_task, path={old_dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
+		# Remove the old dub audio file voiceover from disk if it exists
+		if dub.dub_file_voiceover:
+			old_dub_audio_path = Path(dub.dub_file_voiceover.path)
+			if old_dub_audio_path.exists():
+				old_dub_audio_path.unlink()
+				logger.debug(f"Old dub audio voiceoverfile removed: task=prep_dub_audio_voiceover_task, path={old_dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
-	logger.info(f"Starting task: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
+		logger.info(f"Starting task: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
-	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
-	dub_media_path.mkdir(parents=True, exist_ok=True)
+		dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
+		dub_media_path.mkdir(parents=True, exist_ok=True)
 
-	# Combine the dub audio with the source media audio
-	try:
-		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
+		# Combine the dub audio with the source media audio
+		try:
+			dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
 
-		logger.info(f"Successfully combined dub audio with source media audio: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
-	except Exception as e:
-		error_msg = f"Error combining dub audio with source media audio: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
-		logger.exception(error_msg)
-		raise RuntimeError(error_msg) from e
+			logger.info(f"Successfully combined dub audio with source media audio: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+		except Exception as e:
+			error_msg = f"Error combining dub audio with source media audio: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error_msg)
+			raise RuntimeError(error_msg) from e
 
-	# Save the dub audio path to the media record
-	# dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
-	# dub_dir.mkdir(parents=True, exist_ok=True)
-	dub_filename = dub_audio_path.name
+		# Save the dub audio path to the media record
+		# dub_dir = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub.id)
+		# dub_dir.mkdir(parents=True, exist_ok=True)
+		dub_filename = dub_audio_path.name
 
-	try:
-		with open(dub_audio_path, 'rb') as f:
-			dub.dub_file_voiceover.save(dub_filename, File(f), save=False)
-			dub.save(update_fields=['dub_file_voiceover', 'updated_at'])
-		logger.debug(f"Dub dub_file_voiceover updated: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
-		logger.info(f"Successfully prepped dubbed audio for voiceover: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
-		logger.info(f"Task completed successfully: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
-		return str(dub_audio_path)
-	except Exception as e:
-		error_msg = f"Error saving dub audio file preview to media folder: task=prep_dub_audio_voiceover_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
-		logger.exception(error_msg)
-		raise RuntimeError(error_msg) from e
-	finally:
-		Path(dub_audio_path).unlink(missing_ok=True)
+		try:
+			with open(dub_audio_path, 'rb') as f:
+				dub.dub_file_voiceover.save(dub_filename, File(f), save=False)
+				dub.save(update_fields=['dub_file_voiceover', 'updated_at'])
+			logger.debug(f"Dub dub_file_voiceover updated: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.info(f"Successfully prepped dubbed audio for voiceover: path={dub_audio_path}, task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.info(f"Task completed successfully: task=prep_dub_audio_voiceover_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
+			return str(dub_audio_path)
+		except Exception as e:
+			error_msg = f"Error saving dub audio file preview to media folder: task=prep_dub_audio_voiceover_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error_msg)
+			raise RuntimeError(error_msg) from e
+		finally:
+			Path(dub_audio_path).unlink(missing_ok=True)
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, language_id):
+def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, language_ids):
 	"""
 	Prep the dub audio for a 'replace' or 'track' dub type.
 	Generates dub_audio file based on the DubPlaylist, the dubbed audio WAV files, and the temporary silent WAV file.
 	This audio file will be used during encoding to replace the source media audio with this dubbed audio.
 	Returns: dub_audio_path
 	"""
-	# language = Language.objects.get(id=language_id)
-	# language_code = language.language_code
 
-	# Get the dub record
-	try:
-		dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language_id)
-		dub_id = dub.id
-		user_id = dub.owner.id
-		media_id = dub.media.id
-		language_code = dub.target_language.language_code
-		voice_name_kokoro = dub.voice.voice_name_kokoro
-		logger.debug(f"Dub record found: task=prep_dub_audio_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
-	except Dub.DoesNotExist:
-		error_msg = f"Dub record not found: task=prep_dub_audio_task, target_language={language_code}, media={media_id}, user={user_id}"
-		logger.error(error_msg)
-		raise RuntimeError(error_msg)
+	# Loop through all selected languages.
+	for lang_id in language_ids:
+		
+		# Get the language object 
+		language = Language.objects.get(id=lang_id)
+		
+		# Get the dub record
+		try:
+			dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language)
+			dub_id = dub.id
+			user_id = dub.owner.id
+			media_id = dub.media.id
+			language_code = dub.target_language.language_code
+			voice_name_kokoro = dub.voice.voice_name_kokoro
+			logger.debug(f"Dub record found: task=prep_dub_audio_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
+		except Dub.DoesNotExist:
+			error_msg = f"Dub record not found: task=prep_dub_audio_task, target_language={language.language_code}, media={media_id}, user={user_id}"
+			logger.error(error_msg)
+			raise RuntimeError(error_msg)
 
-	# Remove the old dub audio file from disk if it exists
-	if dub.dub_file:
-		old_dub_audio_path = Path(dub.dub_file.path)
-		if old_dub_audio_path.exists():
-			old_dub_audio_path.unlink()
-			logger.debug(f"Old dub audio file removed: task=prep_dub_audio_task, path={old_dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
+		# Remove the old dub audio file from disk if it exists
+		if dub.dub_file:
+			old_dub_audio_path = Path(dub.dub_file.path)
+			if old_dub_audio_path.exists():
+				old_dub_audio_path.unlink()
+				logger.debug(f"Old dub audio file removed: task=prep_dub_audio_task, path={old_dub_audio_path}, dub={dub_id}, media={media_id}, user={user_id}")
 
-	logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
+		logger.info(f"Starting task: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 
-	dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
-	dub_media_path.mkdir(parents=True, exist_ok=True)
+		dub_media_path = BASE_MEDIA_ROOT / str(user_id) / str(media_id) / 'dubs' / str(dub_id)
+		dub_media_path.mkdir(parents=True, exist_ok=True)
 
-	try:
-		dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
-		logger.info(f"Successfully created dub audio: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
-	except Exception as e:
-		error_msg = f"Error creating dub audio for replace or track dub type: task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
-		logger.exception(error_msg)
-		raise RuntimeError(error_msg) from e
+		try:
+			dub_audio_path = create_dub_audio(media_id, user_id, dub_id, dub_type, language_code, dub_media_path, voice_name_kokoro)
+			logger.info(f"Successfully created dub audio: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
+		except Exception as e:
+			error_msg = f"Error creating dub audio for replace or track dub type: task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error_msg)
+			raise RuntimeError(error_msg) from e
 
-	dub_filename = dub_audio_path.name
+		dub_filename = dub_audio_path.name
 
-	try:
-		with open(dub_audio_path, 'rb') as f:
-			dub.dub_file.save(dub_filename, File(f), save=False)
-			dub.save(update_fields=['dub_file', 'updated_at'])
-		logger.debug(f"Dub dub_file updated: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
-		logger.info(f"Successfully prepped dubbed audio for replace or track types: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
-		logger.info(f"Task completed successfully: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
-		return str(dub_audio_path)
-	except Exception as e:
-		error_msg = f"Error saving dub audio file to media folder: task=prep_dub_audio_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
-		logger.exception(error_msg)
-		raise RuntimeError(error_msg) from e
-	finally:
-		Path(dub_audio_path).unlink(missing_ok=True)
+		try:
+			with open(dub_audio_path, 'rb') as f:
+				dub.dub_file.save(dub_filename, File(f), save=False)
+				dub.save(update_fields=['dub_file', 'updated_at'])
+			logger.debug(f"Dub dub_file updated: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.info(f"Successfully prepped dubbed audio for replace or track types: path={dub_audio_path}, task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}")
+			logger.info(f"Task completed successfully: task=prep_dub_audio_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}")
+			return str(dub_audio_path)
+		except Exception as e:
+			error_msg = f"Error saving dub audio file to media folder: task=prep_dub_audio_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub.id}, media={media_id}, user={user_id}, error='{e}'"
+			logger.exception(error_msg)
+			raise RuntimeError(error_msg) from e
+		finally:
+			Path(dub_audio_path).unlink(missing_ok=True)
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={'max_retries': 2, 'countdown': 10})
