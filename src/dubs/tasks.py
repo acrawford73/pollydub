@@ -307,28 +307,31 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_type, dub_list, lang_list):
+def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_type, language_id):
 	"""
 	Prep the dub audio for a 'voiceover' dub type.
 	Generates dub_audio_voiceover file based on the DubPlaylist and the source media 'audio_file_dub' file.
 	This audio file will be used during encoding to replace the source media audio with this dubbed audio.
 	Returns: dub_audio_path
 	"""
-	dub_id = dub_list[0]
+	language = Language.objects.get(id=language_id)
+	language_code = language.language_code
 
 	# Check that the Dub record exists
 	try:
-		dub = Dub.objects.select_related('media','target_language', 'voice').get(pk=dub_id)
+		dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language)
+		dub_id = dub.id
 		user_id = dub.owner.id
 		media_id = dub.media.id
 		language_code = dub.target_language.language_code
 		voice_name_kokoro = dub.voice.voice_name_kokoro
+		logger.debug(f"Dub record found: task=prep_dub_audio_voiceover_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
 	except Dub.DoesNotExist:
-		error_msg = f"Dub record not found: task=prep_dub_audio_voiceover_task, dub={dub_id}, media={media_id}, user={user_id}"
+		error_msg = f"Dub record not found: task=prep_dub_audio_voiceover_task, target_language={language_code}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
-	# Remove the old dub audio file from disk if it exists
+	# Remove the old dub audio file voiceover from disk if it exists
 	if dub.dub_file_voiceover:
 		old_dub_audio_path = Path(dub.dub_file_voiceover.path)
 		if old_dub_audio_path.exists():
@@ -372,30 +375,27 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
-def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, dub_list, lang_list):
+def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, language_id):
 	"""
 	Prep the dub audio for a 'replace' or 'track' dub type.
 	Generates dub_audio file based on the DubPlaylist, the dubbed audio WAV files, and the temporary silent WAV file.
 	This audio file will be used during encoding to replace the source media audio with this dubbed audio.
 	Returns: dub_audio_path
 	"""
-
-	dub_id = dub_list[0]
-	
-	# if subtitle_type != Encode.SubtitleType.MULTISUB:
-	# 	dub_id = dub_list[0]
-	# else:
-	# 	dub_id = 
+	language = Language.objects.get(id=language_id)
+	language_code = language.language_code
 
 	# Get the dub record
 	try:
-		dub = Dub.objects.select_related('target_language', 'voice').get(pk=dub_id)
+		dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language)
+		dub_id = dub.id
 		user_id = dub.owner.id
 		media_id = dub.media.id
 		language_code = dub.target_language.language_code
 		voice_name_kokoro = dub.voice.voice_name_kokoro
+		logger.debug(f"Dub record found: task=prep_dub_audio_task, target_language={language_code}, dub={dub_id}, media={media_id}, user={user_id}")
 	except Dub.DoesNotExist:
-		error_msg = f"Dub record not found: task=prep_dub_audio_task, dub={dub_id}, media={media_id}, user={user_id}"
+		error_msg = f"Dub record not found: task=prep_dub_audio_task, target_language={language_code}, media={media_id}, user={user_id}"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg)
 
