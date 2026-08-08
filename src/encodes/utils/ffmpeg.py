@@ -589,14 +589,14 @@ def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path
 	cmd.extend(['-threads', '2'])
 	cmd.extend([str(output_path)])
 
-	language_codes = ','.join(language.language_code.lower() for _, _, language in dub_sub_data)
+	language_codes = '_'.join(language.language_code.lower() for _, _, language in dub_sub_data)
 
 	try:
 		run_cmd(cmd)
-		logger.info(f"FFmpeg MultiSub encoding with Dub successful: dub_type={dub_type}, language={language_codes}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
+		logger.info(f"FFmpeg MultiSub encoding with Dub successful: dub_type={dub_type}, languages={language_codes}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}")
 		return output_path
 	except RuntimeError as e:
-		error_msg = f"FFmpeg MultiSub encoding with Dub failed: dub_type={dub_type}, language={language_codes}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'"
+		error_msg = f"FFmpeg MultiSub encoding with Dub failed: dub_type={dub_type}, languages={language_codes}, from path={src_path}, to path={output_path}, media={media_id}, user={user_id}, error='{e}'"
 		logger.error(error_msg)
 		raise RuntimeError(error_msg) from e
 
