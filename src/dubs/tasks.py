@@ -374,7 +374,6 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 			raise RuntimeError(error_msg) from e
 		finally:
 			Path(dub_audio_path).unlink(missing_ok=True)
-		return str(dub_audio_path)
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
@@ -441,7 +440,6 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, langua
 			raise RuntimeError(error_msg) from e
 		finally:
 			Path(dub_audio_path).unlink(missing_ok=True)
-		return str(dub_audio_path)
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={'max_retries': 2, 'countdown': 10})
