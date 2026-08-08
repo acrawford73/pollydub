@@ -297,13 +297,13 @@ def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):
 		logger.debug(f"Dub audio file preview updated: path={dub.dub_file_preview}, task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 		logger.info(f"Dub audio file preview saved to media folder: path={dub.dub_file_preview}, task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
 		logger.info(f"Task completed successfully: task=prep_dub_audio_preview_task, dub_type={dub_type}, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}")
-		return str(dub_audio_path)
 	except Exception as e:
 		error_msg = f"Error saving dub audio file preview to media folder: task=prep_dub_audio_preview_task, target_language={language_code}, voice={voice_name_kokoro}, dub={dub_id}, media={media_id}, user={user_id}, error='{e}'"
 		logger.exception(error_msg)
 		raise RuntimeError(error_msg) from e
 	finally:
 		Path(dub_audio_path).unlink(missing_ok=True)
+	return str(dub_audio_path)
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
@@ -374,6 +374,7 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 			raise RuntimeError(error_msg) from e
 		finally:
 			Path(dub_audio_path).unlink(missing_ok=True)
+		return str(dub_audio_path)
 
 
 @shared_task(bind=True, base=BaseTaskWithRetry)
@@ -440,6 +441,7 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, langua
 			raise RuntimeError(error_msg) from e
 		finally:
 			Path(dub_audio_path).unlink(missing_ok=True)
+		return str(dub_audio_path)
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_kwargs={'max_retries': 2, 'countdown': 10})

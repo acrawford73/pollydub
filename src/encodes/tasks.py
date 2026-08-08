@@ -207,7 +207,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			temp_srt_files = []
 			srt_paths = []
 			selected_languages = []
-			
+
 			try:
 				for translation in translations:
 					translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
@@ -217,12 +217,12 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 					srt_paths.append(temp_srt_file.name)
 					selected_languages.append(translation.target_language)
 					logger.debug(f"Subtitles data written to temporary SRT file: task=encode_caption_task, path={temp_srt_file.name}, language={translation.target_language.language_code}, media={media_id}, user={user_id}")
-				
+
 				subtitle_inputs = list(zip(srt_paths, selected_languages))
 				logger.info(f"Creating MultiSub video: task=encode_caption_task, media={media_id}, from path={src_media_path}, to path={encode_path}, languages={language_code}, user={user_id}")
-				
+
 				encoded_abs_path = encodes_ffmpeg.encode_multisub(media.id, user_id, src_media_path, str(encode_path), subtitle_inputs)
-			
+
 			except Exception as e:
 				error_msg = f"Error creating MultiSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, languages={language_code}, media={media_id}, user={user_id}, error='{e}'"
 				logger.exception(error_msg)
@@ -232,7 +232,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 				for temp_srt_file in temp_srt_files:
 					temp_srt_file.close()
 					Path(temp_srt_file.name).unlink(missing_ok=True)
-		
+
 		# HardSub, SoftSub
 		else:
 			with tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=True, suffix='.srt', dir=tempfile.gettempdir()) as temp_srt_file:
@@ -249,12 +249,12 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 						font_size = int(font_size * 0.8)
 
 					encoded_abs_path = encodes_ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language_font, font_style, font_size)
-				
+
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.info(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
-					
+
 					encoded_abs_path = encodes_ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
-				
+
 				else:
 					error_msg = f"Invalid subtitle type: task=encode_caption_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
 					logger.error(error_msg)
@@ -322,7 +322,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 			error_msg = f"Error saving encode file to database: encode={encode.id}, task=encode_caption_task, path={encoded_abs_path}, language={language_code}, media={media_id}, user={user_id}, error='{e}'"
 			logger.exception(error_msg)
 			raise RuntimeError(error_msg) from e
-		
+
 		# TODO: Add video metadata validation
 		# Validate the encoded video file
 		is_valid, error_message, metadata = encodes_ffmpeg.get_video_metadata(encoded_abs_path)
@@ -537,7 +537,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			error_msg = f"Dub not found for language: language={target_language.language_code}, task=encode_caption_dub_task, dub_id={dub_id}, media={media_id}, user={user_id}"
 			logger.error(error_msg)
 			raise RuntimeError(error_msg)
-	
+
 
 		# ------------------------------------------------------------
 		# Phase 2: Choose the source audio based on DubType
