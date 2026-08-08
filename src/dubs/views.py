@@ -57,7 +57,7 @@ class DubQueueView(OwnerFormView):
 				prep_dub_audio_preview_task.s(self.media.id, self.request.user.id),
 			).apply_async()
 
-			logger.debug(f"DubQueueView, dubbing task chain queued: task='dub_task, prep_dub_audio_preview_task', target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
+			logger.debug(f"DubQueueView, task chain queued: task='dub_task, prep_dub_audio_preview_task', target_language={lang.language_code}, voice={voice.voice_name_kokoro}, media={self.media.id}, user={self.request.user.id}")
 			queued += 1
 
 		if queued == 1:

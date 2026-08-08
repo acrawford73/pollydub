@@ -97,6 +97,9 @@ python scripts/generate_django_inventory.py
 ### apps.py
 - `class CoreConfig(AppConfig):`
 
+### context_processors.py
+- `def seo(request):`
+
 ### management/commands/cleanup_task_results.py
 - `class Command(BaseCommand):`
 
@@ -121,6 +124,7 @@ python scripts/generate_django_inventory.py
 - `def endrow():`
 - `def col(extra_classes=""):`
 - `def endcol():`
+- `def query_param(query_dict, key):`
 - `def duration_format(value):`
 - `def srt_timestamp_format(value):`
 - `def div(value, arg):`
@@ -136,7 +140,7 @@ python scripts/generate_django_inventory.py
 - `class Privacy(TemplateView):`
 - `class License(TemplateView):`
 - `class Help(LoginRequiredMixin, TemplateView):`
-- `class Guidelines(TemplateView):`
+- `class Guidelines(LoginRequiredMixin, TemplateView):`
 - `class FAQ(TemplateView):`
 - `class Pricing(TemplateView):`
 - `class Robots(TemplateView):`
@@ -158,6 +162,9 @@ python scripts/generate_django_inventory.py
 - `class CustomAuthenticationForm(AuthenticationForm):`
 - `class UserProfileSettingsForm(forms.Form):`
 
+### management/commands/revoke_expired_api_keys.py
+- `class Command(BaseCommand):`
+
 ### mixins.py
 - `class NotSuspendedMixin:`
 
@@ -177,13 +184,16 @@ python scripts/generate_django_inventory.py
 - `class OwnerFormView(LoginRequiredMixin, FormView):`
 - `class OwnerView(LoginRequiredMixin, View):`
 
+### tasks.py
+- `class BaseTaskWithRetry(Task):`
+- `def revoke_expired_api_keys(self):`
+
 ### views.py
 - `class CustomPasswordResetView(FormView):`
 - `class CustomPasswordResetConfirmView(PasswordResetConfirmView):`
 - `class CustomPasswordResetDoneView(PasswordResetDoneView):`
 - `class CustomRegistrationView(RegistrationView):`
 - `class CustomLoginView(LoginView):`
-
 - `def profile(request):`
 - `def api_access_request(request):`
 - `def api_access_revoke(request):`
@@ -213,8 +223,8 @@ python scripts/generate_django_inventory.py
 
 - `class ConjunctionForm(forms.ModelForm):`
 - `class NoBreakAfterForm(forms.ModelForm):`
-- `class InterjectionForm(forms.ModelForm):`
 
+- `class InterjectionForm(forms.ModelForm):`
 - `class ProfanityPhraseForm(forms.ModelForm):`
 
 ### models.py
@@ -251,7 +261,6 @@ python scripts/generate_django_inventory.py
 - `class DictionaryCreateView(LoginRequiredMixin, CreateView):`
 - `class DictionaryUpdateView(LoginRequiredMixin, UpdateView):`
 - `class DictionaryDeleteView(LoginRequiredMixin, DeleteView):`
-
 - `class DictionaryUserListView(OwnerListView):`
 - `class DictionaryUserDetailView(OwnerDetailView):`
 - `class DictionaryUserCreateView(OwnerCreateView):`
@@ -289,10 +298,6 @@ python scripts/generate_django_inventory.py
 - `class ProfanityFilterDeleteView(LoginRequiredMixin, DeleteView):`
 
 ## downloads
-
-### admin.py
-- `class DownloadAdmin(admin.ModelAdmin):`
-- `class PlatformAdmin(admin.ModelAdmin):`
 
 ### apps.py
 - `class DownloadsConfig(AppConfig):`
@@ -344,14 +349,15 @@ python scripts/generate_django_inventory.py
 ### tasks.py
 - `class BaseTaskWithRetry(Task):`
 - `def dub_task(self, media_id, user_id, target_language_id, target_language_code, voice_id):`
+- `def prep_dub_audio_preview_task(self, dub_id, media_id, user_id):`
+- `def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_type, language_ids):`
+- `def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, language_ids):`
 - `def calculate_checksum_task(self, dub_id):`
 - `def cleanup_dub_temp_files_task(self):`
 
 ### utils/ffmpeg.py
-- `def dub_voiceover(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):`
-- `def dub_replace(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):`
-- `def dub_track(media_id, user_id, dub_id, target_language_code, dub_media_path, voice_name_kokoro):`
-- `def create_dub_preview(media_id, user_id, dub_id, target_language_code, dub_files_temp, voice_name_kokoro):`
+- `def verify_dubbed_audio_files_exist(media_id, user_id, dub_id, playlist):`
+- `def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, dub_media_path, voice_name_kokoro):`
 
 ### utils/kokoro.py
 - `def validate_kokoro_models_path(media_id=None, user_id=None):`
@@ -361,8 +367,8 @@ python scripts/generate_django_inventory.py
 
 ### views.py
 - `class DubQueueView(OwnerFormView):`
+- `class DubDownloadPreviewView(LoginRequiredMixin, View):`
 - `class DubTaskStatusJSONView(LoginRequiredMixin, View):`
-- `def DubDownloadPreviewView(request, pk):`
 - `class DubDeleteView(OwnerDeleteView):`
 
 ## encodes
@@ -370,11 +376,13 @@ python scripts/generate_django_inventory.py
 ### admin.py
 - `class EncodeAdmin(admin.ModelAdmin):`
 - `class EncodeProfileAdmin(admin.ModelAdmin):`
+- `class EncodeMultiSubLanguageAdmin(admin.ModelAdmin):`
 
 ### apps.py
 - `class EncodesConfig(AppConfig):`
 
 ### forms.py
+- `def dub_missing_message(language_names):`
 - `class EncodeSelectTranscriptionForm(forms.Form):`
 - `class EncodeSelectTranslationForm(forms.Form):`
 - `class EncodeSelectTranslationDubForm(forms.Form):`
@@ -387,18 +395,16 @@ python scripts/generate_django_inventory.py
 
 ### queues.py
 - `def redirect_encode_form_errors(request, media, form):`
-
 - `def queue_transcription_encode(request, pk, subtitle_type):`
 - `def queue_translation_encode(request, pk, subtitle_type):`
 - `def queue_translation_encode_dub(request, pk, subtitle_type):`
 
 ### tasks.py
-- `def create_srt_file(segments, file_path, language, user_id):`
+- `def create_srt_file(segments, file_path, language, user_id, subtitle_type=None):`
 - `def cleanup_encode_file(path, media_id, user_id, context="cleanup"):`
-- `def verify_dubbed_audio_files(media_id, user_id, playlist):`
 - `class BaseTaskWithRetry(Task):`
 - `def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language_ids=None):`
-- `def encode_caption_dub_task(self, media_id, dub_id, dub_type, stt_type, subtitle_type, target_language_ids=None):`
+- `def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitle_type, dub_ids=None, target_language_ids=None):`
 - `def calculate_checksum_task(self, encode_id):`
 - `def cleanup_encode_temp_files_task(self):`
 
@@ -407,13 +413,9 @@ python scripts/generate_django_inventory.py
 - `def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native):`
 - `def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inputs):`
 
-- `def dub_voiceover(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):`
-- `def dub_replace(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):`
-- `def dub_tracks(media_id, user_id, src_media_path, dubbed_audio_path, encode_path):`
-
-- `def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):`
-- `def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_playlist, src_media_path, srt_path, encode_path, language_code, language_name_native):`
-- `def encode_multisub_dub(media_id, user_id, dub_id, dub_type, dub_playlist_inputs, src_media_path, srt_path, encode_path, subtitle_inputs):`
+- `def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_name_native, language_font, font_style, font_size):`
+- `def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_name_native):`
+- `def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path, dub_sub_data):`
 
 - `def get_video_metadata(file_path):`
 - `def get_audio_metadata(file_path):`
@@ -425,14 +427,13 @@ python scripts/generate_django_inventory.py
 - `class EncodeQueueTranslationHardSubView(OwnerView):`
 - `class EncodeQueueTranslationSoftSubView(OwnerView):`
 - `class EncodeQueueTranslationMultiSubView(OwnerView):`
-
 - `class EncodeQueueTranslationHardSubDubView(OwnerView):`
 - `class EncodeQueueTranslationSoftSubDubView(OwnerView):`
 - `class EncodeQueueTranslationMultiSubDubView(OwnerView):`
 
-- `def EncodeDownloadView(request, pk):`
-- `class EncodeDeleteView(OwnerDeleteView):`
+- `class EncodeDownloadView(LoginRequiredMixin, View):`
 - `class EncodeTaskStatusJSONView(LoginRequiredMixin, View):`
+- `class EncodeDeleteView(OwnerDeleteView):`
 
 ## files
 
@@ -471,25 +472,27 @@ python scripts/generate_django_inventory.py
 
 ### tasks.py
 - `def update_cache_status(media_id, status, progress, user_id):`
+- `class BaseTaskWithRetry(Task):`
 - `def extract_audio_task(self, media_id, user_id):`
+- `def extract_audio_dub_task(self, media_id, user_id):`
 - `def calculate_checksum_task(self, media_id):`
 
 ### utils/ffmpeg.py
 - `def run_cmd(cmd, env=None):`
 - `def probe(path):`
 - `def ffprobe_duration(media_file: Path, media_id: str) -> float:`
-- `def extract_audio_segment(src_path, out_path, duration):`
-- `def find_audio_snr(src_path, media_id, user_id):`
-
-- `def extract_audio_to_wav(src_path, out_path, media_id, user_id): #, audio_snr):`
-- `def extract_audio_to_aac(src_path, out_path, media_id, user_id):`
-
+- `def extract_audio_whisper(src_path, out_path, media_id, user_id):`
+- `def extract_audio_dub(src_path, out_path, media_id, user_id):`
 - `def validate_video_file(file_path):`
 - `def validate_audio_file(file_path):`
+- `def find_audio_snr(src_path, media_id, user_id):`
+- `def extract_audio_segment(src_path, out_path, duration):`
 
 ### utils/storage.py
 - `def storage_supports_local_path(storage) -> bool:`
 - `def materialize_file_field_to_local(file_field: FieldFile) -> Tuple[Path, Optional[Callable[[], None]]]:`
+- `def local_file_path(file_field: FieldFile) -> Tuple[Path, Optional[Callable[[], None]]]:`
+- `def use_local_file(file_field: FieldFile) -> Generator[Path, None, None]:`
 - `def resolve_media_source_path(media) -> Tuple[Path, Optional[Callable[[], None]]]:`
 - `def attachment_download_url(file_field: FieldFile) -> str:`
 - `def sha256_file_field(file_field: FieldFile) -> str:`
@@ -531,6 +534,7 @@ python scripts/generate_django_inventory.py
 ### models.py
 - `class FontStyle(models.Model):`
 - `class Font(models.Model):`
+
 - `class Language(models.Model):`
 - `class LanguageFontUser(models.Model):`
 
@@ -542,7 +546,6 @@ python scripts/generate_django_inventory.py
 - `def initial_language_english():`
 - `class LanguageListView(LoginRequiredMixin, ListView):`
 - `class FontListView(LoginRequiredMixin, ListView):`
-
 - `class LanguageFontUserListView(OwnerListView):`
 - `class LanguageFontUserCreateView(OwnerCreateView):`
 - `class LanguageFontUserUpdateView(OwnerUpdateView):`
@@ -672,23 +675,16 @@ python scripts/generate_django_inventory.py
 - `def format_ts(t):`
 - `def escape_vtt_text(text):`
 - `def compute_confidence(seg):`
-
 - `def join_words_for_srt(words):`
 - `def words_list_for_segment(segment_words):`
-
 - `def check_hard_constraints(text, duration, max_chars, max_duration):`
 - `def check_soft_constraints(text, language):`
-
 - `def check_no_break_after(text, language):`
 - `def no_break_after_check(segments_text, language):`
-
 - `def check_conjunction(text, language):`
 - `def check_filler_words(text, language):`
-
 - `def check_cps(text, duration):`
-
 - `def apply_dictionary_replacements(words, language, user_id):`
-
 - `def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, language, user_id):`
 
 ### utils/whisper_local.py
@@ -706,7 +702,7 @@ python scripts/generate_django_inventory.py
 - `class TranscriptionConfidenceGraphView(LoginRequiredMixin, View):`
 - `class TranscriptionConfidenceView(OwnerDetailView):`
 
-- `def TranscriptionDownload(request, pk):`
+- `def TranscriptionDownloadSRT(request, pk):`
 - `def TranscriptionDownloadVTT(request, pk):`
 - `def TranscriptionDownloadText(request, pk):`
 - `def TranscriptionDownloadCSV(request, pk):`
@@ -715,7 +711,8 @@ python scripts/generate_django_inventory.py
 - `class TranscriptionQueueView(LoginRequiredMixin, View):`
 - `class TranscriptionTaskStatusJSONView(LoginRequiredMixin, View):`
 - `class TranscriptionListView(OwnerListView):`
-- `class TranscriptionDetailView(OwnerDetailView):`
+- `class TranscriptionSRTDetailView(OwnerDetailView):`
+- `class TranscriptionVTTDetailView(OwnerDetailView):`
 - `class TranscriptionTextDetailView(OwnerDetailView):`
 - `class TranscriptionUpdateView(OwnerUpdateView):`
 
@@ -724,6 +721,7 @@ python scripts/generate_django_inventory.py
 ### admin.py
 - `class TranslationAdmin(admin.ModelAdmin):`
 - `class TranslationMapAdmin(admin.ModelAdmin):`
+- `class TranslationEngineAdmin(admin.ModelAdmin):`
 - `class WhisperModelAdmin(admin.ModelAdmin):`
 - `class ArgosModelAdmin(admin.ModelAdmin):`
 
@@ -741,6 +739,7 @@ python scripts/generate_django_inventory.py
 - `class TranslationSegment(models.Model):`
 - `class TranslationWord(models.Model):`
 - `class TranslationSentence(models.Model):`
+- `class TranslationEngine(models.Model):`
 - `class TranslationMap(models.Model):`
 - `class WhisperModel(models.Model):`
 - `class ArgosModel(models.Model):`
@@ -784,7 +783,7 @@ python scripts/generate_django_inventory.py
 - `class TranslationConfidenceGraphView(LoginRequiredMixin, View):`
 - `class TranslationConfidenceView(OwnerDetailView):`
 
-- `def TranslationDownload(request, pk):`
+- `def TranslationDownloadSRT(request, pk):`
 - `def TranslationDownloadVTT(request, pk):`
 - `def TranslationDownloadText(request, pk):`
 - `def TranslationDownloadCSV(request, pk):`
@@ -793,11 +792,11 @@ python scripts/generate_django_inventory.py
 - `class TranslationQueueView(OwnerFormView):`
 - `class TranslationQueueEnglishView(LoginRequiredMixin, View):`
 - `class TranslationQueueRetranslateView(LoginRequiredMixin, View):`
-
 - `class TranslationTaskStatusJSONView(LoginRequiredMixin, View):`
 - `class TranslationTextView(OwnerFormView):`
 - `class TranslationListView(OwnerListView):`
-- `class TranslationDetailView(OwnerDetailView):`
+- `class TranslationSRTDetailView(OwnerDetailView):`
+- `class TranslationVTTDetailView(OwnerDetailView):`
 - `class TranslationTextDetailView(OwnerDetailView):`
 - `class TranslationUpdateView(OwnerUpdateView):`
 - `class TranslationDeleteView(OwnerDeleteView):`

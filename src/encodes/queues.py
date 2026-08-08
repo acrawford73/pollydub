@@ -168,9 +168,6 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 
 	# MultiSub
 
-# ------------------------------------------------------------------------------------------------
-# REWRITE TODO: Remove dub_list bc lang_list is looped over in tasks
-
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
 		language_code_list = []
 		lang_list = []
@@ -204,8 +201,6 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		language_codes = '_'.join(language_code.lower() for language_code in language_code_list)
 		logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, languages={language_codes}, dub_type={dub_type}, dubs={dub_list}, media={media.id}, user={request.user.id}")
 		messages.success(request, f'Queued dubbed {stype}Sub encode for {len(languages)} languages, {language_names}.')
-
-# ------------------------------------------------------------------------------------------------
 
 	# User can select more than one language for HARDSUB & SOFTSUB, each encode by language will be queued.
 	# if subtitle_type == Encode.SubtitleType.HARDSUB or subtitle_type == Encode.SubtitleType.SOFTSUB:
