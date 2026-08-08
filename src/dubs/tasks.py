@@ -314,12 +314,12 @@ def prep_dub_audio_voiceover_task(self, media_id, user_id, dub_type, subtitle_ty
 	This audio file will be used during encoding to replace the source media audio with this dubbed audio.
 	Returns: dub_audio_path
 	"""
-	language = Language.objects.get(id=language_id)
-	language_code = language.language_code
+	# language = Language.objects.get(id=language_id)
+	# language_code = language.language_code
 
 	# Check that the Dub record exists
 	try:
-		dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language)
+		dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language_id)
 		dub_id = dub.id
 		user_id = dub.owner.id
 		media_id = dub.media.id
@@ -382,12 +382,12 @@ def prep_dub_audio_task(self, media_id, user_id, dub_type, subtitle_type, langua
 	This audio file will be used during encoding to replace the source media audio with this dubbed audio.
 	Returns: dub_audio_path
 	"""
-	language = Language.objects.get(id=language_id)
-	language_code = language.language_code
+	# language = Language.objects.get(id=language_id)
+	# language_code = language.language_code
 
 	# Get the dub record
 	try:
-		dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language)
+		dub = Dub.objects.select_related('target_language', 'voice').get(media=media_id, owner=user_id, target_language=language_id)
 		dub_id = dub.id
 		user_id = dub.owner.id
 		media_id = dub.media.id
