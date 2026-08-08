@@ -265,6 +265,12 @@
 			const multisubBtn = form.querySelector('.encode-dub-multisub-btn');
 			if (multisubBtn) {
 				multisubBtn.addEventListener('click', function (event) {
+					const selectedDubType = form.querySelector('input[name="dub_type"]:checked');
+					if (selectedDubType && selectedDubType.value === 'Track') {
+						event.preventDefault();
+						alert("The 'Track' Dub type is only available for HardSub and SoftSub encodes.");
+						return;
+					}
 					const checked = form.querySelectorAll('.encode-language-fieldset input[name="language"]:checked');
 					if (checked.length < 2) {
 						event.preventDefault();
