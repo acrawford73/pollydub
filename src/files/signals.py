@@ -27,6 +27,7 @@ def collect_media_storage_files_on_record_delete(sender, instance, **kwargs):
 	file_names = []
 	add_file_name(file_names, instance.media_file)
 	add_file_name(file_names, instance.audio_file)
+	add_file_name(file_names, instance.audio_file_dub)
 
 	try:
 		for dub in instance.dubs.all().only('dub_file', 'dub_file_preview'):

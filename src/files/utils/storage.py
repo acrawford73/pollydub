@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Callable, Generator, Optional, Tuple
 
+from django.conf import settings
 from django.core.files.storage import storages
 from django.db.models.fields.files import FieldFile
 
@@ -120,16 +121,27 @@ def delete_media_storage_dir(user_id, media_id, context="media delete", file_nam
 	prefix = f"{user_id}/{media_id}/"
 	file_names = file_names or []
 
+	# Celery tasks write pipeline files directly under MEDIA_ROOT, not via the storage API.
+	local_dir = Path(settings.MEDIA_ROOT).resolve() / str(user_id) / str(media_id)
 	try:
-		default_storage = storages['default']
-		if storage_supports_local_path(default_storage):
-			local_dir = Path(default_storage.path(prefix))
-			if local_dir.exists():
-				shutil.rmtree(local_dir)
-				logger.info(f"Deleted local media storage folder: path={local_dir}, context='{context}', media={media_id}, user={user_id}")
-			else:
-				logger.debug(f"Local media storage folder not found, skipping delete: path={local_dir}, context='{context}', media={media_id}, user={user_id}")
+		if local_dir.exists():
+			shutil.rmtree(local_dir)
+			logger.info(f"Deleted local media storage folder: path={local_dir}, context='{context}', media={media_id}, user={user_id}")
+		else:
+			logger.debug(f"Local media storage folder not found, skipping delete: path={local_dir}, context='{context}', media={media_id}, user={user_id}")
+	except Exception as e:
+		logger.warning(f"Failed to delete local media storage folder: path={local_dir}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
 
+	for temp_root in (settings.DUBS_TEMP_PATH, settings.ENCODES_TEMP_PATH):
+		temp_dir = Path(temp_root).resolve() / str(user_id) / str(media_id)
+		try:
+			if temp_dir.exists():
+				shutil.rmtree(temp_dir)
+				logger.info(f"Deleted temp media folder: path={temp_dir}, context='{context}', media={media_id}, user={user_id}")
+		except Exception as e:
+			logger.warning(f"Failed to delete temp media folder: path={temp_dir}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
+
+	try:
 		remote_storage = storages['media']
 		if storage_supports_local_path(remote_storage):
 			if file_names:
@@ -142,4 +154,4 @@ def delete_media_storage_dir(user_id, media_id, context="media delete", file_nam
 
 		logger.debug(f"No media storage files captured, skipping remote delete: prefix={prefix}, context='{context}', media={media_id}, user={user_id}")
 	except Exception as e:
-		logger.warning(f"Failed to delete media storage folder: prefix={prefix}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
+		logger.warning(f"Failed to delete remote media storage: prefix={prefix}, context='{context}', media={media_id}, user={user_id}, error='{e}'")
