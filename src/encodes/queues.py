@@ -202,7 +202,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 			).apply_async()
 
 		language_codes = '_'.join(language_code.lower() for language_code in language_code_list)
-		logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, dub_type={dub_type}, languages={language_codes}, dubs={dub_list}, media={media.id}, user={request.user.id}")
+		logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, languages={language_codes}, dub_type={dub_type}, dubs={dub_list}, media={media.id}, user={request.user.id}")
 		messages.success(request, f'Queued dubbed {stype}Sub encode for {len(languages)} languages, {language_names}.')
 
 # ------------------------------------------------------------------------------------------------
@@ -233,7 +233,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 					calculate_checksum_task.s(),
 				).apply_async()
 
-			logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, media={media.id}, user={media.owner.id}")
+			logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, target_language={lang.language_code}, dub_type={dub_type}, dubs={dub_list}, media={media.id}, user={media.owner.id}")
 			queued += 1
 
 		if queued == 1:
