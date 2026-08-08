@@ -139,7 +139,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 		messages.error(request, 'The selected media is not ready. Please wait for the encoding to finish.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
-	# Is the there an existing encode already running for this media
+	# Is there an existing encode already running for this media?
 	# if not media.encodes.filter(status=Encode.Status.COMPLETE).exists():
 	# 	messages.error(request, 'An encode is already running for this media. Please wait for it to finish.')
 	# 	return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
@@ -172,6 +172,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 # REWRITE TODO: Remove dub_list bc lang_list is looped over in tasks
 
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
+		language_code_list = []
 		lang_list = []
 		dub_list = []
 		for lang in languages:
@@ -179,6 +180,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 			if not dub:
 				messages.error(request, dub_missing_message(lang.language_name))
 				return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
+			language_code_list.append(dub.target_language.language_code)
 			lang_list.append(lang.id)
 			dub_list.append(dub.id)
 
@@ -199,7 +201,8 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 				calculate_checksum_task.s(),
 			).apply_async()
 
-		logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: target_languages={language_names}, subtitle_type={subtitle_type}, dub_type={dub_type}, languages={lang_list}, dubs={dub_list}, media={media.id}, user={request.user.id}")
+		language_codes = '_'.join(language_code.lower() for language_code in language_code_list)
+		logger.debug(f"EncodeQueueTranslation{stype}SubDubView, encode task queued: subtitle_type={subtitle_type}, dub_type={dub_type}, languages={language_codes}, dubs={dub_list}, media={media.id}, user={request.user.id}")
 		messages.success(request, f'Queued dubbed {stype}Sub encode for {len(languages)} languages, {language_names}.')
 
 # ------------------------------------------------------------------------------------------------

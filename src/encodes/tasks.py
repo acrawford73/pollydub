@@ -480,7 +480,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			# TranslationSegment
 			try:
 				translation_segments = TranslationSegment.objects.filter(translation=translation).order_by('idx').values('idx', 'start', 'end', 'text')
-				asset['translation_segments'] = list(translation_segments) if translation_segments else None
+				asset['translation_segments'] = list(translation_segments)
 				logger.debug(f"Translation segments found: task=encode_caption_dub_task, language={translation.target_language.language_code}, translation={translation.id}, dub={dub.id}, media={media_id}, user={user_id}")
 			except TranslationSegment.DoesNotExist:
 				error_msg = f"TranslationSegment records do not exist: task=encode_caption_dub_task, language={translation.target_language.language_code}, media={media_id}, user={user_id}, error='{e}'"
@@ -671,7 +671,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 				temp_srt_file = tempfile.NamedTemporaryFile(mode='w+', encoding='utf-8', delete=False, suffix='.srt', dir=tempfile.gettempdir())
 				temp_srt_files.append(temp_srt_file)
 
-				create_srt_file(translation_segments, temp_srt_file.name, target_language, user_id, subtitle_type)
+				create_srt_file(translation_segments, temp_srt_file.name, target_language, user_id, subtitle_type)  # MUST add subtitle_type because translation_segments is list (just this case)
 
 				srt_paths.append(temp_srt_file.name)
 				selected_languages.append(target_language)
