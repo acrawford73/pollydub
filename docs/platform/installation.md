@@ -60,24 +60,10 @@ AllowUsers django
 PermitRootLogin no
 ```
 
-5. Save and exit.
-
-```bash
-:wq
-```
-
-6. Restart the SSHD service.
+5. Restart the SSHD service.
 
 ```bash
 systemctl restart sshd
-```
-
-## Set system passwords
-
-1. Set the password for the root user.
-
-```bash
-passwd
 ```
 
 ## Install system packages for project
@@ -87,7 +73,7 @@ passwd
 Install initial system APT packages.
 
 ```bash
-sudo apt install sudo vim git git-lfs build-essential cmake ffmpeg htop btop wget curl
+sudo apt install sudo vim git git-lfs build-essential cmake ffmpeg htop btop wget curl nginx
 touch ~/.vimrc
 ```
 
@@ -104,6 +90,13 @@ touch ~/.vimrc
 ```bash
 cd /home/django
 git clone git@github.com:acrawford73/pollydub.git
+```
+
+Prepare the media folder.
+
+```bash
+mkdir -p ~/pollydub/media_files/media
+chown -R django:
 ```
 
 ### Prepare Timezone (optional)

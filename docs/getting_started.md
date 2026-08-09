@@ -30,9 +30,9 @@ Review the [system architecture](architecture.md) and [user workflow](workflow.m
 - Ollama: transcript summaries and keyword identification.
 - Haproxy: load balancing for the web servers.
 
-### Create Virtual Machine
+### Debian Setup
 
-[virtual_machine.md](platform/virtual_machine.md)
+[debian.md](platform/debian.md)
 
 ### Initial Server Setup
 
