@@ -46,7 +46,7 @@ def queue_transcription_encode(request, pk, subtitle_type):
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
 
 	if media.status != Media.Status.READY and media.status != Media.Status.FAILED:
-		messages.error(request, 'The selected media is not ready. Please wait for the encoding to finish.')
+		messages.error(request, 'Only one video encode can be run at a time. Please wait for the encoding to finish.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 	stt_type = Encode.SttType.TRANSCRIPTION
@@ -67,7 +67,7 @@ def queue_translation_encode(request, pk, subtitle_type):
 	media = get_object_or_404(Media, pk=pk, owner=request.user)
 
 	if media.status != Media.Status.READY and media.status != Media.Status.FAILED:
-		messages.error(request, 'The selected media is not ready. Please wait for the encoding to finish.')
+		messages.error(request, 'Only one video encode can be run at a time. Please wait for the encoding to finish.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 	if subtitle_type == Encode.SubtitleType.MULTISUB:
@@ -136,7 +136,7 @@ def queue_translation_encode_dub(request, pk, subtitle_type):
 
 	# Is the media ready to be encoded
 	if media.status != Media.Status.READY and media.status != Media.Status.FAILED:
-		messages.error(request, 'The selected media is not ready. Please wait for the encoding to finish.')
+		messages.error(request, 'Only one video encode can be run at a time. Please wait for the encoding to finish.')
 		return redirect(reverse('media-detail', kwargs={'pk': media.pk}) + '#nav-encodes')
 
 	# Is there an existing encode already running for this media?

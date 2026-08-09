@@ -25,7 +25,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 # Encode video with Subtitles only.
 # ------------------------------------------------------------
 
-def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native, language_font, font_style, font_size):
+def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native, language_font, font_style, font_size, primary_language_code, primary_language_name_native):
 	"""
 	Burns subtitles into video, rendered using FFmpeg.
 	Args:
@@ -98,8 +98,8 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		'-x264-params', f'threads={ffmpeg_threads}',	# number of threads to run
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
 		'-crf', '23', 			# constant rate factor (default)
-		'-metadata:s:a:0', f'language={language_code.lower()}',
-		'-metadata:s:a:0', f'title={language_name_native}',
+		'-metadata:s:a:0', f'language={primary_language_code.lower()}',
+		'-metadata:s:a:0', f'title={primary_language_name_native}',
 		str(output_path),		# output encode file path
 	]
 
@@ -113,7 +113,7 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		raise RuntimeError(error_msg) from e
 
 
-def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native):
+def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native, primary_language_code, primary_language_name_native):
 	"""
 	Insert captions into video as subtitle program stream. 
 	Returns: Path to the encoded media file
@@ -162,8 +162,8 @@ def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		cmd.extend(['-c:s', 'mov_text',])
 
 	cmd.extend([
-		'-metadata:s:a:0', f'language={language_code.lower()}',
-		'-metadata:s:a:0', f'title={language_name_native}',
+		'-metadata:s:a:0', f'language={primary_language_code.lower()}',
+		'-metadata:s:a:0', f'title={primary_language_name_native}',
 		'-metadata:s:s:0', f'language={language_code.lower()}',
 		'-metadata:s:s:0', f'title={language_name_native}',
 		'-disposition:s:0', 'default',

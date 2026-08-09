@@ -250,12 +250,12 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 					if media_orientation == Media.Orientation.PORTRAIT:
 						font_size = int(font_size * 0.8)
 
-					encoded_abs_path = encodes_ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native, language_font, font_style, font_size)
+					encoded_abs_path = encodes_ffmpeg.encode_hardsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native, language_font, font_style, font_size, primary_language_code, primary_language_name_native)
 
 				elif subtitle_type == Encode.SubtitleType.SOFTSUB:
 					logger.info(f"Creating SoftSub video: task=encode_caption_task, from path={src_media_path}, to path={encode_path}, language={language_code}, srt={temp_srt_path}, media={media_id}, user={user_id}")
 
-					encoded_abs_path = encodes_ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native)
+					encoded_abs_path = encodes_ffmpeg.encode_softsub(media.id, user_id, src_media_path, temp_srt_path, str(encode_path), language_code, language.language_name_native, primary_language_code, primary_language_name_native)
 
 				else:
 					error_msg = f"Invalid subtitle type: task=encode_caption_task, subtitle_type={subtitle_type}, media={media_id}, user={user_id}"
@@ -685,6 +685,7 @@ def encode_caption_dub_task(self, media_id, user_id, dub_type, stt_type, subtitl
 			# subtitle_inputs = list(zip(srt_paths, selected_languages))
 
 			logger.info(f"Creating MultiSub video: task=encode_caption_dub_task, from path={src_media_path}, to path={encode_path}, languages={language_codes}, dub={dub_id}, media={media_id}, user={user_id}")
+			
 			encoded_abs_path = encodes_ffmpeg.encode_multisub_dub(media.id, user_id, dub_type, src_media_path, str(encode_path), dub_sub_data, primary_language_code, primary_language_name_native)
 
 		# HardSub, SoftSub
