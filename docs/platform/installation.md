@@ -96,7 +96,8 @@ Prepare the media folder.
 
 ```bash
 mkdir -p ~/pollydub/media_files/media
-chown -R django:
+cd pollydub
+chown -R django:www-data media_files
 ```
 
 ### Prepare Timezone (optional)
