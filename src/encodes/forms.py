@@ -87,6 +87,10 @@ class EncodeSelectTranslationForm(forms.Form):
 	def has_language_choices(self):
 		return self.fields['language'].queryset.exists()
 
+	@property
+	def has_multiple_language_choices(self):
+		return self.fields['language'].queryset.count() > 1
+
 
 class EncodeSelectTranslationDubForm(forms.Form):
 	"""
@@ -136,6 +140,10 @@ class EncodeSelectTranslationDubForm(forms.Form):
 	@property
 	def has_language_choices(self):
 		return self.fields['language'].queryset.exists()
+
+	@property
+	def has_multiple_language_choices(self):
+		return self.fields['language'].queryset.count() > 1
 
 	@property
 	def dubbed_language_ids(self):
