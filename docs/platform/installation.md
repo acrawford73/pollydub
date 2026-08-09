@@ -73,7 +73,7 @@ systemctl restart sshd
 Install initial system APT packages.
 
 ```bash
-sudo apt install sudo vim git git-lfs build-essential cmake ffmpeg htop btop wget curl nginx
+sudo apt install sudo vim git git-lfs build-essential cmake ffmpeg htop btop wget curl
 touch ~/.vimrc
 ```
 
