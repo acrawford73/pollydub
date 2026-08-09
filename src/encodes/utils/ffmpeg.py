@@ -272,7 +272,7 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 # dubs.Dub.dub_file or dubs.Dub.dub_file_voiceover
 # ------------------------------------------------------------
 
-def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_name_native, language_font, font_style, font_size):
+def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_name_native, language_font, font_style, font_size, primary_language_code=None, primary_language_name_native=None):
 	""" Encode video with hardsub subtitles and dubbed audio. """
 
 	source_path = src_media_path if isinstance(src_media_path, Path) else Path(src_media_path)
@@ -352,16 +352,24 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 	])
 
 	if dub_type == Dub.DubType.TRACK:
-		cmd.extend([
+		track_cmd = [
 			'-c:a:0', 'aac',	# encode original audio stream for MP4 compatibility
 			'-b:a:0', '128k',
 			'-c:a:1', 'aac',	# encode dubbed audio stream
 			'-b:a:1', '128k',
 			'-af:a:1', 'loudnorm',
+		]
+		if primary_language_code and primary_language_name_native:
+			track_cmd.extend([
+				'-metadata:s:a:0', f'language={primary_language_code.lower()}',
+				'-metadata:s:a:0', f'title={primary_language_name_native}',
+			])
+		track_cmd.extend([
 			'-metadata:s:a:1', f'language={language_code.lower()}',
 			'-metadata:s:a:1', f'title={language_name_native}',
 			'-disposition:a:0', 'default',
 		])
+		cmd.extend(track_cmd)
 	else:
 		cmd.extend([
 			'-c:a', 'aac',		# encode dubbed audio stream
@@ -381,7 +389,7 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 		raise RuntimeError(error_msg) from e
 
 
-def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_name_native):
+def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_media_path, srt_path, encode_path, language_code, language_name_native, primary_language_code=None, primary_language_name_native=None):
 	"""
 	Encode video with softsub subtitles and dubbed audio.
 	Insert subtitles into video as subtitle program stream. 
@@ -441,16 +449,24 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 	])
 
 	if dub_type == Dub.DubType.TRACK:
-		cmd.extend([
+		track_cmd = [
 			'-c:a:0', 'aac',	# encode original audio stream for MP4 compatibility
 			'-b:a:0', '128k',
 			'-c:a:1', 'aac',	# encode dubbed audio stream
 			'-b:a:1', '128k',
 			'-af:a:1', 'loudnorm',
+		]
+		if primary_language_code and primary_language_name_native:
+			track_cmd.extend([
+				'-metadata:s:a:0', f'language={primary_language_code.lower()}',
+				'-metadata:s:a:0', f'title={primary_language_name_native}',
+			])
+		track_cmd.extend([
 			'-metadata:s:a:1', f'language={language_code.lower()}',
 			'-metadata:s:a:1', f'title={language_name_native}',
 			'-disposition:a:0', 'default',
 		])
+		cmd.extend(track_cmd)
 	else:
 		cmd.extend([
 			'-c:a', 'aac',		# encode dubbed audio stream
@@ -485,7 +501,7 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 		raise RuntimeError(error_msg) from e
 
 
-def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path, dub_sub_data):
+def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path, dub_sub_data, primary_language_code=None, primary_language_name_native=None):
 	"""
 	Encode video with multiple subtitles and multiple dubbed audio streams.
 	Insert multiple captions into video as subtitle streams.
@@ -555,11 +571,18 @@ def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path
 	dub_audio_offset = 1 if has_original_audio else 0
 
 	if has_original_audio:
-		cmd.extend([
+		primary_audio_cmd = [
 			'-c:a:0', 'aac',
 			'-b:a:0', '128k',
-			'-disposition:a:0', 'default',
-		])
+		]
+		if primary_language_code and primary_language_name_native:
+			primary_audio_cmd.extend([
+				'-metadata:s:a:0', f'language={primary_language_code.lower()}',
+				'-metadata:s:a:0', f'title={primary_language_name_native}',
+			])
+		primary_audio_cmd.append('-disposition:a:0')
+		primary_audio_cmd.append('default')
+		cmd.extend(primary_audio_cmd)
 
 	for i, (_, _, language) in enumerate(dub_sub_data):
 		audio_index = dub_audio_offset + i
