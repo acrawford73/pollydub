@@ -24,24 +24,6 @@ sudo apt-get update
 sudo apt-get upgrade
 ```
 
-## Install Python 3.11 and set to default
-
-```bash
-sudo add-apt-repository ppa:deadsnakes/ppa -y && sudo apt update
-sudo apt install python3.11 -y
-sudo apt install python3.11-full -y
-sudo apt install python3-pip python3-virtualenv -y
-sudo update-alternatives --install /usr/bin/python python /usr/bin/python3.10 1
-sudo update-alternatives --install /usr/bin/python python /usr/bin/python3.11 2
-sudo update-alternatives --config python
-```
-
-If the command is successful, you will see the following output:
-
-```bash
-update-alternatives: using /usr/bin/python3.11 to provide /usr/bin/python (python) in manual mode
-```
-
 ## Change server hostname to the domain
 
 ```bash
@@ -49,7 +31,6 @@ sudo hostnamectl set-hostname pollydub.com
 ```
 
 Reboot.
-
 
 ## Configure SSH
 
@@ -61,38 +42,31 @@ ssh-keygen -t rsa -b 4096
 exit
 ```
 
-2. As the `root` user, copy root's authorized keys to the `django` user.
-
-```bash
-cp .ssh/authorized_keys /home/django/.ssh/
-chown -R django:django /home/django/.ssh/authorized_keys
-```
-
-3. Configure the SSHD service to only accept logins from the `django` user.
+2. Configure the SSHD service to only accept logins from the `django` user.
 
 ```bash
 vi /etc/ssh/sshd_config
 ```
 
-4. Allow logins for the `django` user.
+3. Allow logins for the `django` user.
 
 ```bash
 AllowUsers django
 ```
 
-5. Disable logins for the `root` user.
+4. Disable logins for the `root` user.
 
 ```bash
 PermitRootLogin no
 ```
 
-6. Save and exit.
+5. Save and exit.
 
 ```bash
 :wq
 ```
 
-7. Restart the SSHD service.
+6. Restart the SSHD service.
 
 ```bash
 systemctl restart sshd
@@ -110,13 +84,7 @@ passwd
 
 **NOTE:** The remainder of the installation will be performed as the `django` user.
 
-1. Disable unattended upgrades.
-
-```bash
-sudo dpkg-reconfigure unattended-upgrades
-```
-
-2. Install initial system APT packages.
+Install initial system APT packages.
 
 ```bash
 sudo apt install sudo vim git git-lfs build-essential cmake ffmpeg htop btop wget curl
@@ -182,11 +150,10 @@ chmod 640 /home/django/pollydub/.env
 - Add Domain information.
 - Add Database information.
 - Add all relevant configurations.
+- Adjust threading counts
 - Modify the file according to this env_example. Do not remove any subdomain or period characters from the domains.
 
 ## Install Pip Packages
-
-TODO: Review how this is done for production on DigitalOcean's Django droplet. They have since moved on from Django version 5 to 6.
 
 1. Upgrade these packages first.
 
@@ -221,12 +188,6 @@ Follow the steps in [WhisperX](../services/whisperx.md)
 7. Install Ollama.
 
 Follow the steps in [Ollama](../services/ollama.md)
-
-## Install Redis and PostgreSQL Services
-
-1. [Redis](../services/redis.md)
-
-2. [PostgreSQL](../services/postgres.md)
 
 ## Prepare Django Project
 
