@@ -229,7 +229,7 @@ chmod +x fixtures_setup.sh
 ./fixtures_setup.sh
 ```
 
-The fixtures setup script can be removed after all fixtures have successfully loaded.
+The fixtures setup script can be removed after all fixtures have loaded successfully.
 
 ```bash
 rm ~/pollydub/src/fixtures_setup.sh
