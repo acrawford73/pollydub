@@ -72,7 +72,7 @@ For the list of supported languages, see the <a href="{% url 'language-list' %}"
 			<a class="btn btn-primary" href="{% url 'translation-queue-english' asset.id %}">Translate to English</a>
 		{% endif %}
 	{% else %}
-		<p>Translations can be created after the transcription is completed.</p>
+		<p><strong>Translations can be created after the transcription is completed.</strong></p>
 	{% endif %}
 	<br />
 {% endfor %}

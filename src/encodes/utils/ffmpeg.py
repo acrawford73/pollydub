@@ -25,7 +25,7 @@ BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 # Encode video with Subtitles only.
 # ------------------------------------------------------------
 
-def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_font, font_style, font_size):
+def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, language_code, language_name_native, language_font, font_style, font_size):
 	"""
 	Burns subtitles into video, rendered using FFmpeg.
 	Args:
@@ -35,6 +35,7 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		srt_path: Temporary SRT file path
 		encode_path: Final output encode_file path
 		language_code: Target language code
+		language_name_native: Target language name native
 		language_font: Font name
 		font_style: Font style name (e.g. Bold, Regular)
 		font_size: Subtitle font size in points
@@ -97,6 +98,8 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		'-x264-params', f'threads={ffmpeg_threads}',	# number of threads to run
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
 		'-crf', '23', 			# constant rate factor (default)
+		'-metadata:s:a:0', f'language={language_code.lower()}',
+		'-metadata:s:a:0', f'title={language_name_native}',
 		str(output_path),		# output encode file path
 	]
 
@@ -159,6 +162,8 @@ def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		cmd.extend(['-c:s', 'mov_text',])
 
 	cmd.extend([
+		'-metadata:s:a:0', f'language={language_code.lower()}',
+		'-metadata:s:a:0', f'title={language_name_native}',
 		'-metadata:s:s:0', f'language={language_code.lower()}',
 		'-metadata:s:s:0', f'title={language_name_native}',
 		'-disposition:s:0', 'default',
@@ -178,7 +183,7 @@ def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		raise RuntimeError(error_msg) from e
 
 
-def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inputs):
+def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inputs, primary_language_code, primary_language_name_native):
 	"""
 	Insert multiple captions into video as subtitle streams.
 	Parameter 'subtitle_inputs' accepts a list of tuples, each containing an SRT file path and language object.
@@ -239,6 +244,13 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 		cmd.extend(['-c:s', 'srt',])
 	else:
 		cmd.extend(['-c:s', 'mov_text',])
+
+	# Original Language Metadata
+	if primary_language_code and primary_language_name_native:
+		cmd.extend([
+			f'-metadata:s:a:0', f'language={primary_language_code.lower()}',
+			f'-metadata:s:a:0', f'title={primary_language_name_native}',
+		])
 
 	# Subtitle Metadata
 	for i, (_, language) in enumerate(subtitle_inputs):
@@ -570,6 +582,7 @@ def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path
 
 	dub_audio_offset = 1 if has_original_audio else 0
 
+	# Original Language Metadata
 	if has_original_audio:
 		primary_audio_cmd = [
 			'-c:a:0', 'aac',
@@ -602,6 +615,7 @@ def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path
 	# 	cmd.extend(['-c:s', 'mov_text'])
 	cmd.extend(['-c:s', 'mov_text'])
 
+	# Subtitle Metadata
 	for i, (_, _, language) in enumerate(dub_sub_data):
 		cmd.extend([
 			f'-metadata:s:s:{i}', f'language={language.language_code.lower()}',

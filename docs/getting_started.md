@@ -1,14 +1,23 @@
-# PollyDub - Getting Started
+# Getting Started
 
-This is the official page to begin setting up the PollyDub system.
+This is the official page to begin installing and configuring the PollyDub system.
+
+## Project Overview
+
+The goals are to provide:
+
+- Best-effort transcription & translation of spoken video content.
+- Subtitle preparation in SRT or VTT formats.
+- Voice dubbing of translations.
+- Export the original video with subtitles and/or dubbed audio.
 
 ## System Setup
 
-PollyDub can be setup to run on a single server for a non-production deployment. 
+PollyDub can be setup to run on a single server for a production or non-production deployment. 
 
-For a production deployment, each main component should be on separate redundant hosts, while behind load balancers to facilitate scaling.
+For a production deployment, each main component _should_ be on separate redundant hosts, and behind load balancers to facilitate scaling.
 
-All services that leverage AI/ML language models run in CPU-only mode. No GPU hardware is used at this time.
+All services that leverage AI/ML language models run in CPU-only mode. No GPU hardware is used at this time due to cost constraints.
 
 ## Platform
 
@@ -16,10 +25,10 @@ PollyDub is a [Django](https://www.djangoproject.com) based web application, wri
 
 Review the [system architecture](architecture.md) and [user workflow](workflow.md).
 
-## Integrated Services
+## Integrated Software
 
 - PostgreSQL: database.
-- Nginx: web server, provides reverse proxy connection to Django.
+- Nginx: web server, reverse proxy connection to Django.
 - Gunicorn: runs Django as a Systemd service for Nginx.
 - Celery: task processor for background tasks. Handles the transcription, translation, dubbing, and video encoding tasks.
 - Redis: website cache, message broker for Celery task processing.
