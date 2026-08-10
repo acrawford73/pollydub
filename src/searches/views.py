@@ -135,8 +135,8 @@ class SearchResultsView(OwnerTemplateView):
 					transcription_id__in=transcriptions.values('id'),
 					**text_filters,
 				).annotate(
-					media_created=F('transcription__media__created'),
-				).values('pk', 'media_created', 'idx')
+					media_created_at=F('transcription__media__created_at'),
+				).values('pk', 'media_created_at', 'idx')
 			)
 
 			translations = Translation.objects.filter(owner=self.request.user)
@@ -148,19 +148,19 @@ class SearchResultsView(OwnerTemplateView):
 					translation_id__in=translations.values('id'),
 					**text_filters,
 				).annotate(
-					media_created=F('translation__media__created'),
-				).values('pk', 'media_created', 'idx')
+					media_created_at=F('translation__media__created_at'),
+				).values('pk', 'media_created_at', 'idx')
 			)
 
 			hit_rows = [
-				{'pk': hit['pk'], 'media_created': hit['media_created'], 'idx': hit['idx'], 'result_type': 'Transcription'}
+				{'pk': hit['pk'], 'media_created_at': hit['media_created_at'], 'idx': hit['idx'], 'result_type': 'Transcription'}
 				for hit in transcription_hits
 			] + [
-				{'pk': hit['pk'], 'media_created': hit['media_created'], 'idx': hit['idx'], 'result_type': 'Translation'}
+				{'pk': hit['pk'], 'media_created_at': hit['media_created_at'], 'idx': hit['idx'], 'result_type': 'Translation'}
 				for hit in translation_hits
 			]
 			hit_rows.sort(key=lambda row: row['idx'])
-			hit_rows.sort(key=lambda row: row['media_created'], reverse=True)
+			hit_rows.sort(key=lambda row: row['media_created_at'], reverse=True)
 
 			paginator = Paginator(hit_rows, per_page, orphans=0)
 			page_obj = paginator.get_page(page_number)
