@@ -17,6 +17,17 @@ logger = logging.getLogger('encodes')
 BASE_MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
 
+def audio_stream_metadata_flags(stream_index, language_code, language_name_native):
+	"""FFmpeg flags for audio stream labels. MP4/VLC needs handler and title."""
+	if not language_code or not language_name_native:
+		return []
+	return [
+		f'-metadata:s:a:{stream_index}', f'language={language_code.lower()}',
+		f'-metadata:s:a:{stream_index}', f'title={language_name_native}',
+		f'-metadata:s:a:{stream_index}', f'handler={language_name_native}',
+	]
+
+
 # FFmpeg H.264 Video Encoding Guide
 # https://trac.ffmpeg.org/wiki/Encode/H.264
 
@@ -98,8 +109,7 @@ def encode_hardsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 		'-x264-params', f'threads={ffmpeg_threads}',	# number of threads to run
 		'-preset', 'medium', 	# safe default encoding speed and quality tradeoff
 		'-crf', '23', 			# constant rate factor (default)
-		'-metadata:s:a:0', f'language={primary_language_code.lower()}',
-		'-metadata:s:a:0', f'title={primary_language_name_native}',
+		*audio_stream_metadata_flags(0, primary_language_code, primary_language_name_native),
 		str(output_path),		# output encode file path
 	]
 
@@ -161,9 +171,8 @@ def encode_softsub(media_id, user_id, src_media_path, srt_path, encode_path, lan
 	else:
 		cmd.extend(['-c:s', 'mov_text',])
 
+	cmd.extend(audio_stream_metadata_flags(0, primary_language_code, primary_language_name_native))
 	cmd.extend([
-		'-metadata:s:a:0', f'language={primary_language_code.lower()}',
-		'-metadata:s:a:0', f'title={primary_language_name_native}',
 		'-metadata:s:s:0', f'language={language_code.lower()}',
 		'-metadata:s:s:0', f'title={language_name_native}',
 		'-disposition:s:0', 'default',
@@ -246,11 +255,7 @@ def encode_multisub(media_id, user_id, src_media_path, encode_path, subtitle_inp
 		cmd.extend(['-c:s', 'mov_text',])
 
 	# Original Language Metadata
-	if primary_language_code and primary_language_name_native:
-		cmd.extend([
-			f'-metadata:s:a:0', f'language={primary_language_code.lower()}',
-			f'-metadata:s:a:0', f'title={primary_language_name_native}',
-		])
+	cmd.extend(audio_stream_metadata_flags(0, primary_language_code, primary_language_name_native))
 
 	# Subtitle Metadata
 	for i, (_, language) in enumerate(subtitle_inputs):
@@ -371,16 +376,10 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 			'-b:a:1', '128k',
 			'-af:a:1', 'loudnorm',
 		]
-		if primary_language_code and primary_language_name_native:
-			track_cmd.extend([
-				'-metadata:s:a:0', f'language={primary_language_code.lower()}',
-				'-metadata:s:a:0', f'title={primary_language_name_native}',
-			])
-		track_cmd.extend([
-			'-metadata:s:a:1', f'language={language_code.lower()}',
-			'-metadata:s:a:1', f'title={language_name_native}',
-			'-disposition:a:0', 'default',
-		])
+		track_cmd.extend(audio_stream_metadata_flags(0, primary_language_code, primary_language_name_native))
+		track_cmd.extend(audio_stream_metadata_flags(1, language_code, language_name_native))
+		track_cmd.append('-disposition:a:0')
+		track_cmd.append('default')
 		cmd.extend(track_cmd)
 	else:
 		cmd.extend([
@@ -388,6 +387,7 @@ def encode_hardsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 			'-b:a', '128k',
 			'-af', 'loudnorm',
 		])
+		cmd.extend(audio_stream_metadata_flags(0, language_code, language_name_native))
 
 	cmd.append(str(output_path))
 
@@ -468,16 +468,10 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 			'-b:a:1', '128k',
 			'-af:a:1', 'loudnorm',
 		]
-		if primary_language_code and primary_language_name_native:
-			track_cmd.extend([
-				'-metadata:s:a:0', f'language={primary_language_code.lower()}',
-				'-metadata:s:a:0', f'title={primary_language_name_native}',
-			])
-		track_cmd.extend([
-			'-metadata:s:a:1', f'language={language_code.lower()}',
-			'-metadata:s:a:1', f'title={language_name_native}',
-			'-disposition:a:0', 'default',
-		])
+		track_cmd.extend(audio_stream_metadata_flags(0, primary_language_code, primary_language_name_native))
+		track_cmd.extend(audio_stream_metadata_flags(1, language_code, language_name_native))
+		track_cmd.append('-disposition:a:0')
+		track_cmd.append('default')
 		cmd.extend(track_cmd)
 	else:
 		cmd.extend([
@@ -485,6 +479,7 @@ def encode_softsub_dub(media_id, user_id, dub_id, dub_type, dub_audio_path, src_
 			'-b:a', '128k',
 			'-af', 'loudnorm',
 		])
+		cmd.extend(audio_stream_metadata_flags(0, language_code, language_name_native))
 
 	# # Subtitles codec
 	# output_ext = Path(output_path).suffix.lower()
@@ -588,11 +583,7 @@ def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path
 			'-c:a:0', 'aac',
 			'-b:a:0', '128k',
 		]
-		if primary_language_code and primary_language_name_native:
-			primary_audio_cmd.extend([
-				'-metadata:s:a:0', f'language={primary_language_code.lower()}',
-				'-metadata:s:a:0', f'title={primary_language_name_native}',
-			])
+		primary_audio_cmd.extend(audio_stream_metadata_flags(0, primary_language_code, primary_language_name_native))
 		primary_audio_cmd.append('-disposition:a:0')
 		primary_audio_cmd.append('default')
 		cmd.extend(primary_audio_cmd)
@@ -603,9 +594,8 @@ def encode_multisub_dub(media_id, user_id, dub_type, src_media_path, encode_path
 			f'-c:a:{audio_index}', 'aac',
 			f'-b:a:{audio_index}', '128k',
 			f'-af:a:{audio_index}', 'loudnorm',
-			f'-metadata:s:a:{audio_index}', f'language={language.language_code.lower()}',
-			f'-metadata:s:a:{audio_index}', f'title={language.language_name_native}',
 		])
+		cmd.extend(audio_stream_metadata_flags(audio_index, language.language_code, language.language_name_native))
 
 	# Subtitle codec
 	# output_ext = output_path.suffix.lower()

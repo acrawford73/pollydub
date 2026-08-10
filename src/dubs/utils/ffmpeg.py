@@ -225,28 +225,6 @@ def create_dub_audio(media_id, user_id, dub_id, dub_type, target_language_code, 
 				str(dub_out_path),
 			])
 
-		# cmd.extend([
-		# 	'-filter_complex', ';'.join(filter_parts),
-		# 	'-map', '[out]',
-		# 	'-ac', '1',
-		# 	'-ar', str(KOKORO_SAMPLE_RATE),
-		# ])
-
-		# if dub_type == 'Preview':
-		# 	cmd.extend([
-		# 		'-c:a', 'libmp3lame',
-		# 		'-b:a', '128k',
-		# 	])
-		# else:
-		# 	cmd.extend([
-		# 		'-c:a', 'pcm_s24le',
-		# 	])
-		
-		# cmd.extend([
-		# 	'-threads', str(settings.FFMPEG_THREADS),
-		# 	str(dub_out_path),
-		# ])
-		
 		run_cmd(cmd)
 
 		if dub_type == 'Preview':

@@ -97,7 +97,7 @@ def encode_caption_task(self, media_id, stt_type, subtitle_type, target_language
 	# ------------------------------------------------------------
 
 	try:
-		media = Media.objects.get(pk=media_id)
+		media = Media.objects.select_related('original_language').get(pk=media_id)
 		# for logs
 		media_id = media.id
 		user_id = media.owner.id
