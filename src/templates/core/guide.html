@@ -8,7 +8,7 @@
 <main class="flex-shrink-0">
   <div class="container">
 
-    <h3 class="mt-5">Guide</h3><br />
+	<h3 class="mt-5">Guide</h3><br />
 
 	<h2>⛅ Overview</h2>
 	<p><strong>PollyDub</strong> is a transcription (speech to text) and translation tool for video.</p>
@@ -20,7 +20,7 @@
 		<li>Voice dubbing of translations.</li>
 		<li>Export the original video with subtitles and/or dubbed audio.</li>
 	</ul>
-	
+
 	<h2>📝 Definitions</h2>
 	<ul>
 		<li><strong>STT</strong> - Speech to Text</li>
@@ -30,9 +30,9 @@
 		<li><strong>Subtitles</strong> - text-based captions inserted into the video. Enabled in the video player. (CC button)</li>
 		<li><strong>Transcription / Transcribe</strong> - spoken audio converted to text. May be formatted as closed captions or subtitles. Also known as STT.</li>
 		<li><strong>Translation</strong> - converting text from one language to another, or translating spoken audio to text.</li>
-		<li><strong>Dubbing</strong> - converting spoken audio from one language to another as spoken audio. Could also be known as TTS.</li>
+		<li><strong>Dubbing</strong> - converting spoken audio from one language to another languageas spoken audio. Also known as TTS.</li>
 	</ul>
-	
+
 	<h2><strong>🎯 Main Features</strong></h2>
 	<ul>
 		<li>Transcribe spoken audio to text (STT).</li>
@@ -41,16 +41,13 @@
 		<li>Translated audio dubs overlay or replace existing audio.</li>
 		<li>Generate a new video with the transcribed or translated captions… ready for sharing. 👍</li>
 	</ul>
-	
+
 	<h2>Workflow</h2>
-	
 	<p><img src="{% static 'img/pollydub/PollyDub_Workflow_2.png' %}" width="100%" alt="The multi-step user flow as they progress through the app - from upload to video export."></p>
-	
 	<p>The multi-step user flow as they progress through the app - from upload to video export.</p>
-	
+
 	<h2>🥞 Use Cases</h2>
-	<p>PollyDub involves a multi-step process that allows the user to choose more advanced processing options for a given media file. The process allows the user to select the features that are needed and may ignore the rest.</p>
-	<h3>Possible use cases</h3>
+	<p>PollyDub involves a multi-step process that allows the user to choose more advanced processing options for a given media file. The process allows the user to select the features they need and ignore the rest.</p>
 	<ol>
 		<li><strong>Foreign to English with video export</strong><br>
 		Transcribe and Translate a foreign video to English captions. Add captions to original video.</li>
@@ -77,7 +74,7 @@
 		<li><strong>Foreign only (Audio)</strong><br>
 		Transcribe an audio file to captions text.</li>
 	</ol>
-	
+
 	<h2>Media Content</h2>
 	<p>Some tips on what types of content that transcribe better than others.</p>
 	<ul>
@@ -87,21 +84,21 @@
 		<li>Multiple speakers with no interrupting.</li>
 		<li>Fast speaking is okay as long as there is good audio quality.</li>
 	</ul>
-	
+
 	<h2>📁 Media Uploads</h2>
 	<p>Video or Audio files are uploaded using a chunked based method. This is to ensure the media files are uploaded safely, however upload speed may be slower than usual.</p>
 	<p>Uploads can be paused and resumed.</p>
 	<p>While uploading, please do not exit or navigate away from the page, otherwise the upload process will be aborted.</p>
 	<p>Uploads can be up to <strong>2 GB</strong> in size. <strong>HOWEVER…</strong></p>
-	<p><aside class="callout">
+	<div class="bd-callout bd-callout-warning"><p>
 		<p>💡</p>
 		<p>It is strongly recommended that video files are compressed prior to upload. Not only can it greatly speed up the upload time, it can also save ~75% in storage space.</p>
 		<p>When compressing, do not resample the audio. Keep the audio quality as high as possible. Select 'AAC Passthru' if available.</p>
 		<p><strong>Handbrake</strong> (<a href="https://handbrake.fr" target="_blank">Handbrake.fr</a>) is excellent for compressing videos while maintaining the same visual quality.</p>
-	</aside></p>
-	
+	</p></div>
+
 	<h3><strong>Acceptable Media Formats</strong></h3>
-	<p><table class="table table-striped">
+	<p><table width="200px" class="table table-striped">
 		<thead class="table-primary">
 			<tr>
 				<th>Video</th>
@@ -116,7 +113,7 @@
 			<tr><td></td><td>FLAC</td></tr>
 		</tbody>
 	</table></p>
-	
+
 	<h2>🔊 Transcription</h2>
 	<p>There is only one transcription performed on the original media file, in the original language. This transcription can be downloaded in Word or Text formats. Subtitles can be downloaded in SRT or VTT formats.</p>
 	<p>Once the media is successfully uploaded, the transcription begins. The language of the speaker is detected automatically.</p>
@@ -128,7 +125,7 @@
 	<p>Editing subtitles locally may be the best option when updating subtitle text for long media files.</p>
 
 	<h2>👂 Translations</h2>
-	<p><a href="https://www.argosopentech.com/">Argos Translate</a> is primarily used for translation. However, there are a few language pairs that use Whisper language models for translations to English.</p>
+	<p><a href="https://www.argosopentech.com/">Argos Translate</a> is primarily used for translation. However, there are a few language pairs that use Whisper language models instead.</p>
 	<p>Argos models support these language pairs: <a href="https://www.argosopentech.com/argospm/index/">https://www.argosopentech.com/argospm/index/</a></p>
 	<p>Whisper models support these languages: <a href="https://whisper-api.com/docs/languages/">https://whisper-api.com/docs/languages/</a></p>
 	<p>Translations may be edited on the website, or downloaded and modified in a text editor.</p>
@@ -165,13 +162,13 @@
 			<tr><td>Ukranian</td><td>uk</td><td>✅</td></tr>
 		</tbody>
 	</table>
-	
+
 	<h3>Tested Languages</h3>
 	<ul>
 		<li>The original languages have been tested to transcribe or translate successfully.</li>
 		<li>Minor word issues may be present, and require editing.</li>
 	</ul>
-	
+
 	<table>
 		<thead>
 			<tr>
@@ -228,16 +225,16 @@
 				<tr><td>Ukranian</td><td>uk</td><td>✅</td><td>✅</td></tr>
 			</tbody>
 	</table>
-	
+
 	<h2>🗣 Voice Dubbing</h2>
 	<p>Dubbing is basically known as Text-to-Speech (TTS).</p>
 	<p>After the original transcript is translated to another language, an audio dub can be created from the translated text.</p>
 	<p>The platform is currently using <a href="https://github.com/nazdridoy/kokoro-tts">Kokoro TSS</a>, an open source TTS engine. Kokoro supports 8 language, 9 if you include English (British). The languages supported are: English (American), English (British), French, Italian, Spanish, Portuguese (Brazil), Japanese, Chinese (Simplified), and Hindi.</p>
 	<p>The voice dubbing landscape is changing quickly, with new solutions coming available. We are watching the space to improve language coverage.</p>
-	
+
 	<h2>🎞 Encodes</h2>
 	<p>Encoding takes the original video and adds transcribed or translated subtitles. Encoding can also add voice dubbed audio from translations (optional).</p>
-	
+
 	<h3>Subtitles</h3>
 	<p>There are three subtitling methods:</p>
 	<p><ul>
@@ -245,7 +242,7 @@
 		<li><strong>SoftSub:</strong> Subtitles are inserted into the original video as data. When playing the video in the video player, the user selects that subtitle language. For example, in <a href="https://www.videolan.org/vlc/">VLC</a>, go to <code>Subtitle</code> &gt; <code>Sub Track</code> &gt; <code>English</code>.</li>
 		<li><strong>MultiSub:</strong> Multisub videos contain multiple SoftSub subtitles. If two or more translations have been made, any combination of subtitles can be added to a MultiSub video. Example: Spanish, French, Italian translations have been made. The user may select any combination of two or more of these three languages which are included with the MultiSub video. When playing the video in the video player, the user selects a subtitle language. For example, in VLC, go to <code>Subtitle</code> &gt; <code>Sub Track</code> &gt; <code>Italian</code>.</li>
 	</ul></p>
-	
+
 	<h3>Dubbed Audio</h3>
 	<p>Dubbed audio may also be added to the original video.</p>
 	<p>There are three dub types:</p>
@@ -255,20 +252,22 @@
 		<li><strong>Track</strong>: The source audio remains as per the original video. The voice dubbed audio is added as an extra audio track. This additional audio track may be selected in the video player.</li>
 	</ul></p>
 	<p>The new video can be downloaded and shared on any other platform.</p>
-	
+
 	<h2>🥇 Performance Expectations</h2>
-	<p>Due to the CPU intensiveness of transcription processing through Whisper models, the time to complete a transcription depends on the length of the media content. Larger language models are more accurate but take considerably more time to transcribe.</p>
+	<p>Due to the CPU-intensive nature of transcription processing by Whisper models, the time to complete a transcription depends on the length of the media content. Larger language models are more accurate but take considerably more time to transcribe.</p>
 	<p>The system architecture does not support GPU processing yet, so the transcription speed will be somewhat slower with CPU-only transcriptions.</p>
 	<p>The longer the video file, the longer it will take to prepare the subtitles, translate, and burn the subtitles back into the original video. Therefore, shorter clips will perform better in a shorter amount of time.</p>
-	<p>The system is able to transcribe with approximately 70% efficiency with the 'Base' model. For example, a 1 hour video can be transcribed in ~20 minutes.</p>
-	
+	<p>The system is able to transcribe with approximately 70% efficiency with the 'Base' model. For example, a 1 hour video can be transcribed in less than 20 minutes.</p>
+
+	{% if request.user.is_staff %}
 	<h2>⚙ System Status</h2>
 	<p>The <strong>Status</strong> page provides an activity summary of any media currently being processed.</p>
 	<p>This page is for admins only.</p>
 	<p>During Beta or Production launch, maintenance on the backend should only be performed when there is no activity (all usage counts are at 0).</p>
 	<p>The backend services may be restarted after a code deployment or upgrade. Therefore, it's important to make sure that nobody is using the system during the maintenance period.</p>
-	
-    <!-- container end -->
+	{% endif %}
+
+	<!-- container end -->
   </div>
 
 </main>
