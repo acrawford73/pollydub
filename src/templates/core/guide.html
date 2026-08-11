@@ -97,12 +97,12 @@
 		<p>💡</p>
 		<p>It is strongly recommended that video files are compressed prior to upload. Not only can it greatly speed up the upload time, it can also save ~75% in storage space.</p>
 		<p>When compressing, do not resample the audio. Keep the audio quality as high as possible. Select 'AAC Passthru' if available.</p>
-		<p><a href="https://handbrake.fr"><strong>Handbrake</strong></a> (Handbrake.fr) is excellent for compressing videos while maintaining the same visual quality.</p>
+		<p><strong>Handbrake</strong> (<a href="https://handbrake.fr" target="_blank">Handbrake.fr</a>) is excellent for compressing videos while maintaining the same visual quality.</p>
 	</aside></p>
 	
 	<h3><strong>Acceptable Media Formats</strong></h3>
-	<p><table>
-		<thead>
+	<p><table class="table table-striped">
+		<thead class="table-primary">
 			<tr>
 				<th>Video</th>
 				<th>Audio</th>
@@ -127,7 +127,7 @@
 	<p>The subtitles may be edited on the website, or downloaded and modified in your favorite text editor. This gives you the flexibility to merge the edited subtitles with the original video using your own video editing software.</p>
 	<p>Editing subtitles locally may be the best option when updating subtitle text for long media files.</p>
 
-	<h2>👂Translations</h2>
+	<h2>👂 Translations</h2>
 	<p><a href="https://www.argosopentech.com/">Argos Translate</a> is primarily used for translation. However, there are a few language pairs that use Whisper language models for translations to English.</p>
 	<p>Argos models support these language pairs: <a href="https://www.argosopentech.com/argospm/index/">https://www.argosopentech.com/argospm/index/</a></p>
 	<p>Whisper models support these languages: <a href="https://whisper-api.com/docs/languages/">https://whisper-api.com/docs/languages/</a></p>
@@ -258,16 +258,15 @@
 	
 	<h2>🥇 Performance Expectations</h2>
 	<p>Due to the CPU intensiveness of transcription processing through Whisper models, the time to complete a transcription depends on the length of the media content. Larger language models are more accurate but take considerably more time to transcribe.</p>
-	<p>The system architecture does not support GPU processing, so the transcription speed will be somewhat slower with CPU-only transcriptions. Thus it may take longer to generate captions.</p>
-	<p>The longer the video file, the longer it will take to prepare the captions, translate, and burn the captions back into the original video. Therefore, shorter clips will perform better in a shorter amount of time.</p>
-	<p>The system is able to transcribe with approximately 90% efficiency with the 'Base' model. For example, a 1 hour video can be transcribed in 5-6 minutes.</p>
-	<p>The 'Small' model is able to transcribe with approximately 60-65% efficiency.</p>
+	<p>The system architecture does not support GPU processing yet, so the transcription speed will be somewhat slower with CPU-only transcriptions.</p>
+	<p>The longer the video file, the longer it will take to prepare the subtitles, translate, and burn the subtitles back into the original video. Therefore, shorter clips will perform better in a shorter amount of time.</p>
+	<p>The system is able to transcribe with approximately 70% efficiency with the 'Base' model. For example, a 1 hour video can be transcribed in ~20 minutes.</p>
 	
 	<h2>⚙ System Status</h2>
 	<p>The <strong>Status</strong> page provides an activity summary of any media currently being processed.</p>
 	<p>This page is for admins only.</p>
 	<p>During Beta or Production launch, maintenance on the backend should only be performed when there is no activity (all usage counts are at 0).</p>
-	<p>The backend services may be restarted after a code deployment or upgrade. Therefore, it's important to make sure that nobody is using the system during the maintenance.</p>
+	<p>The backend services may be restarted after a code deployment or upgrade. Therefore, it's important to make sure that nobody is using the system during the maintenance period.</p>
 	
     <!-- container end -->
   </div>
