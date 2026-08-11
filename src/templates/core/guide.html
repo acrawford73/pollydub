@@ -38,7 +38,7 @@
 		<li>Transcribe spoken audio to text (STT).</li>
 		<li>Translate English to the top 10 foreign languages.</li>
 		<li>Translate many Foreign languages to English.</li>
-		<li>Translated audio dubs overlay or replace existing audio.</li>
+		<li>Translated audio dubs as voiceover or replace the original audio.</li>
 		<li>Generate a new video with the transcribed or translated captions… ready for sharing. 👍</li>
 	</ul>
 
@@ -101,8 +101,8 @@
 	<p><table class="table table-striped">
 		<thead class="table-primary">
 			<tr>
-				<th width="100px">Video</th>
-				<th width="100px">Audio</th>
+				<th>Video</th>
+				<th>Audio</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -125,16 +125,16 @@
 	<p>Editing subtitles locally may be the best option when updating subtitle text for long media files.</p>
 
 	<h2>👂 Translations</h2>
-	<p><a href="https://www.argosopentech.com/">Argos Translate</a> is primarily used for translation. However, there are a few language pairs that use Whisper language models instead.</p>
-	<p>Argos models support these language pairs: <a href="https://www.argosopentech.com/argospm/index/">https://www.argosopentech.com/argospm/index/</a></p>
-	<p>Whisper models support these languages: <a href="https://whisper-api.com/docs/languages/">https://whisper-api.com/docs/languages/</a></p>
+	<p><a href="https://www.argosopentech.com/" target="_blank">Argos Translate</a> is primarily used for translation. However, there are a few language pairs that use Whisper language models instead.</p>
+	<p>Argos models support these language pairs: <a href="https://www.argosopentech.com/argospm/index/" target="_blank">https://www.argosopentech.com/argospm/index/</a></p>
+	<p>Whisper models support these languages: <a href="https://whisper-api.com/docs/languages/" target="_blank">https://whisper-api.com/docs/languages/</a></p>
 	<p>Translations may be edited on the website, or downloaded and modified in a text editor.</p>
 	<p>Editing translations locally is the best option when updating translations for long media files.</p>
 
 	<h3>Supported Languages</h3>
 	<p><strong>TBD</strong></p>
-	<table>
-		<thead>
+	<table class="table table-striped">
+		<thead class="table-primary">
 			<tr>
 				<th>Language</th>
 				<th>Code</th>
@@ -169,8 +169,8 @@
 		<li>Minor word issues may be present, and require editing.</li>
 	</ul>
 
-	<table>
-		<thead>
+	<table class="table table-striped">
+		<thead class="table-primary">
 			<tr>
 				<th>Language</th>
 				<th>Code</th>
@@ -229,7 +229,7 @@
 	<h2>🗣 Voice Dubbing</h2>
 	<p>Dubbing is basically known as Text-to-Speech (TTS).</p>
 	<p>After the original transcript is translated to another language, an audio dub can be created from the translated text.</p>
-	<p>The platform is currently using <a href="https://github.com/nazdridoy/kokoro-tts">Kokoro TSS</a>, an open source TTS engine. Kokoro supports 8 language, 9 if you include English (British). The languages supported are: English (American), English (British), French, Italian, Spanish, Portuguese (Brazil), Japanese, Chinese (Simplified), and Hindi.</p>
+	<p>The platform is currently using <a href="https://github.com/nazdridoy/kokoro-tts" target="_blank">Kokoro TSS</a>, an open source TTS engine. Kokoro supports 8 language, 9 if you include English (British). The languages supported are: English (American), English (British), French, Italian, Spanish, Portuguese (Brazil), Japanese, Chinese (Simplified), and Hindi.</p>
 	<p>The voice dubbing landscape is changing quickly, with new solutions coming available. We are watching the space to improve language coverage.</p>
 
 	<h2>🎞 Encodes</h2>
@@ -239,7 +239,7 @@
 	<p>There are three subtitling methods:</p>
 	<p><ul>
 		<li><strong>HardSub:</strong> Subtitles are rendered into the original video. The subtitle text is permanently "burned" into the video and cannot be removed. There is a default font pre-selected for each language. Prior to encoding, users may chose a different font, font style, and font size if they wish.</li>
-		<li><strong>SoftSub:</strong> Subtitles are inserted into the original video as data. When playing the video in the video player, the user selects that subtitle language. For example, in <a href="https://www.videolan.org/vlc/">VLC</a>, go to <code>Subtitle</code> &gt; <code>Sub Track</code> &gt; <code>English</code>.</li>
+		<li><strong>SoftSub:</strong> Subtitles are inserted into the original video as data. When playing the video in the video player, the user selects that subtitle language. For example, in <a href="https://www.videolan.org/vlc/" target="_blank">VLC</a>, go to <code>Subtitle</code> &gt; <code>Sub Track</code> &gt; <code>English</code>.</li>
 		<li><strong>MultiSub:</strong> Multisub videos contain multiple SoftSub subtitles. If two or more translations have been made, any combination of subtitles can be added to a MultiSub video. Example: Spanish, French, Italian translations have been made. The user may select any combination of two or more of these three languages which are included with the MultiSub video. When playing the video in the video player, the user selects a subtitle language. For example, in VLC, go to <code>Subtitle</code> &gt; <code>Sub Track</code> &gt; <code>Italian</code>.</li>
 	</ul></p>
 
