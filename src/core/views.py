@@ -59,6 +59,16 @@ class Guidelines(LoginRequiredMixin, TemplateView):
 		return context
 
 
+class Guide(TemplateView):
+	template_name = 'core/guide.html'
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'Guide'
+		context['page_description'] = 'Guide for using the transcription, translation, dubbing, video encoding, and subtitles.'
+		return context
+
+
 class FAQ(TemplateView):
 	template_name = 'core/faq.html'
 

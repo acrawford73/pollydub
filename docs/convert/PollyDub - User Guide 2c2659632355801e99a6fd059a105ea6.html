@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PollyDub - User Guide</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+  line-height: 1.6;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem;
+  color: #333;
+}
+h1 { border-bottom: 2px solid #eee; padding-bottom: 0.5rem; }
+h2 { margin-top: 2rem; color: #222; }
+h3 { margin-top: 1.5rem; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid #ddd; padding: 0.5rem 0.75rem; text-align: left; }
+th { background: #f5f5f5; }
+img { max-width: 100%; height: auto; }
+aside.callout {
+  background: #f0f7ff;
+  border-left: 4px solid #4a90d9;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+code { background: #f4f4f4; padding: 0.15rem 0.35rem; border-radius: 3px; font-size: 0.9em; }
+a { color: #2563eb; }
+ul, ol { padding-left: 1.5rem; }
+</style>
+</head>
+<body>
+
+<h1>PollyDub - User Guide</h1>
+
+<p><strong>Table of Contents</strong></p>
+
+<h2>⛅ Overview</h2>
+
+<p><strong>PollyDub</strong> is a transcription (speech to text) and translation tool for video.</p>
+
+<p>The intent is to simply take videos without captions and add them in, either translated or untranslated. Spoken audio is converted to text, translated, then embeded back into the original video. The exported videos can be shared. Audio files can also be transcribed and translated.</p>
+
+<p>The goals are to provide:</p>
+
+<ul>
+<li>Best-effort transcription &amp; translation of spoken video content.</li>
+<li>Subtitle preparation in SRT or VTT formats.</li>
+<li>Voice dubbing of translations.</li>
+<li>Export the original video with subtitles and/or dubbed audio.</li>
+</ul>
+
+<h2>📝 Definitions</h2>
+
+<ul>
+<li><strong>STT</strong> - Speech to Text</li>
+<li><strong>TTS</strong> - Text to Speech</li>
+<li><strong>SRT</strong> - SubRip Subtitle format</li>
+<li><strong>Caption</strong> - spoken audio converted to text. Known as Captions, stored in SRT format.</li>
+<li><strong>Subtitles</strong> - text-based captions inserted into the video. Enabled in the video player. (CC button)</li>
+<li><strong>Transcription / Transcribe</strong> - spoken audio converted to text. May be formatted as closed captions or subtitles. Also known as STT.</li>
+<li><strong>Translation</strong> - converting text from one language to another, or translating spoken audio to text.</li>
+<li><strong>Dubbing</strong> - converting spoken audio from one language to another as spoken audio. Could also be known as TTS.</li>
+</ul>
+
+<h2><strong>🎯 Main Features</strong></h2>
+
+<ul>
+<li>Transcribe spoken audio to text (STT).</li>
+<li>Translate English to the top 10 foreign languages.</li>
+<li>Translate many Foreign languages to English.</li>
+<li>Translated audio dubs overlay or replace existing audio.</li>
+<li>Generate a new video with the transcribed or translated captions… ready for sharing. 👍</li>
+</ul>
+
+<h2>Workflow</h2>
+
+<p><img src="PollyDub_Workflow_2.png" alt="The multi-step user flow as they progress through the app - from upload to video export."></p>
+
+<p>The multi-step user flow as they progress through the app - from upload to video export.</p>
+
+<h2>🥞 Use Cases</h2>
+
+<p>PollyDub involves a multi-step process that allows the user to choose more advanced processing options for a given media file. The process allows the user to select the features that are needed and may ignore the rest.</p>
+
+<h3>Possible use cases</h3>
+
+<ol>
+<li><strong>Foreign to English with video export</strong><br>
+Transcribe and Translate a foreign video to English captions. Add captions to original video.</li>
+<li><strong>Foreign to English</strong><br>
+Transcribe and Translate a foreign video to English captions text.</li>
+<li><strong>Foreign only with video export</strong><br>
+Transcribe foreign language to captions. Add captions to original video.</li>
+<li><strong>Foreign only</strong><br>
+Transcribe foreign language to captions text.</li>
+<li><strong>English to Foreign with video export</strong><br>
+Transcribe and Translate an English video to foreign language captions. Add captions to original video.</li>
+<li><strong>English to Foreign</strong><br>
+Transcribe and Translate an English video to foreign language captions text.</li>
+<li><strong>English only with video export</strong><br>
+Transcribe English to captions. Add captions to original video.</li>
+<li><strong>English only</strong><br>
+Transcribe English to captions text.</li>
+<li><strong>English to Foreign (Audio)</strong><br>
+Transcribe and Translate an audio file to captions text.</li>
+<li><strong>English only (Audio)</strong><br>
+Transcribe an audio file to captions text.</li>
+<li><strong>Foreign to English (Audio)</strong><br>
+Transcribe and Translate an audio file to captions text.</li>
+<li><strong>Foreign only (Audio)</strong><br>
+Transcribe an audio file to captions text.</li>
+</ol>
+
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Language Use Case</th>
+<th>Media</th>
+<th>Transcribe</th>
+<th>Translate</th>
+<th>Encode</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Foreign to English</td><td>Video</td><td>Y</td><td>Y</td><td>Y</td></tr>
+<tr><td>2</td><td>Foreign to English</td><td>Video</td><td>Y</td><td>Y</td><td></td></tr>
+<tr><td>3</td><td>Foreign only</td><td>Video</td><td>Y</td><td></td><td>Y</td></tr>
+<tr><td>4</td><td>Foreign only</td><td>Video</td><td>Y</td><td></td><td></td></tr>
+<tr><td>5</td><td>English to Foreign</td><td>Video</td><td>Y</td><td>Y</td><td>Y</td></tr>
+<tr><td>6</td><td>English to Foreign</td><td>Video</td><td>Y</td><td>Y</td><td></td></tr>
+<tr><td>7</td><td>English only</td><td>Video</td><td>Y</td><td></td><td>Y</td></tr>
+<tr><td>8</td><td>English only</td><td>Video</td><td>Y</td><td></td><td></td></tr>
+<tr><td>9</td><td>English to Foreign</td><td>Audio</td><td>Y</td><td>Y</td><td></td></tr>
+<tr><td>11</td><td>Foreign to English</td><td>Audio</td><td>Y</td><td>Y</td><td></td></tr>
+<tr><td>10</td><td>English only</td><td>Audio</td><td>Y</td><td></td><td></td></tr>
+<tr><td>12</td><td>Foreign only</td><td>Audio</td><td>Y</td><td></td><td></td></tr>
+</tbody>
+</table>
+
+<p><em>.*_.</em></p>
+
+<h2>Media Content</h2>
+
+<p>Some tips on what types of content that transcribe better than others.</p>
+
+<ul>
+<li>Little to no background noise.</li>
+<li>No background music, unless it is very faint.</li>
+<li>Single speaker.</li>
+<li>Multiple speakers with no interrupting.</li>
+<li>Fast speaking is okay as long as there is good audio quality.</li>
+</ul>
+
+<h2>📁 Media Uploads</h2>
+
+<p>Video or Audio files are uploaded using a chunked based method. This is to ensure the media files are uploaded safely, however upload speed may be slower than usual.</p>
+
+<p>Uploads can be paused and resumed.</p>
+
+<p>While uploading, please do not exit or navigate away from the page, otherwise the upload process will be aborted.</p>
+
+<p>Uploads can be up to <strong>2 GB</strong> in size. <strong>HOWEVER…</strong></p>
+
+<aside class="callout">
+<p>💡</p>
+<p>It is strongly recommended that video files are compressed prior to upload. Not only can it greatly speed up the upload time, it can also save ~75% in storage space.</p>
+<p>When compressing, do not resample the audio. Keep the audio quality as high as possible. Select 'AAC Passthru' if available.</p>
+<p><a href="https://handbrake.fr"><strong>Handbrake</strong></a> (Handbrake.fr) is excellent for compressing videos while maintaining the same visual quality.</p>
+</aside>
+
+<h3><strong>Acceptable Media Formats</strong></h3>
+
+<table>
+<thead>
+<tr>
+<th>Video</th>
+<th>Audio</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>MP4</td><td>MP3</td></tr>
+<tr><td>MOV</td><td>M4A</td></tr>
+<tr><td>MKV</td><td>WAV</td></tr>
+<tr><td>QT</td><td>OGG</td></tr>
+<tr><td></td><td>FLAC</td></tr>
+</tbody>
+</table>
+
+<p><em>.*_.</em></p>
+
+<h2>🔊 Transcription</h2>
+
+<p>There is only one transcription performed on the original media file, in the original language. This transcription can be downloaded in Word or Text formats. Subtitles can be downloaded in SRT or VTT formats.</p>
+
+<p>Once the media is successfully uploaded, the transcription begins. The language of the speaker is detected automatically.</p>
+
+<p>When the transcription process is completed, the <strong>Status</strong> field on the <strong>Media</strong> page will update to <strong>Ready</strong>.</p>
+
+<p>In case the transcription process failed, the <strong>Status</strong> will show "<strong>Failed</strong>".</p>
+
+<p>When the media <strong>Status</strong> says "<strong>Ready</strong>", you're good to go for the next step. The next step could be a translation, or encoding a new video with subtitles.</p>
+
+<p>-insert graphic-</p>
+
+<p>The subtitles may be edited on the website, or downloaded and modified in your favorite text editor. This gives you the flexibility to merge the edited subtitles with the original video using your own video editing software.</p>
+
+<p>Editing subtitles locally may be the best option when updating subtitle text for long media files.</p>
+
+<h2>👂Translations</h2>
+
+<p><a href="https://www.argosopentech.com/">Argos Translate</a> is primarily used for translation. However, there are a few language pairs that use Whisper language models for translations to English.</p>
+
+<p>Argos models support these language pairs: <a href="https://www.argosopentech.com/argospm/index/">https://www.argosopentech.com/argospm/index/</a></p>
+
+<p>Whisper models support these languages: <a href="https://whisper-api.com/docs/languages/">https://whisper-api.com/docs/languages/</a></p>
+
+<p>Translations may be edited on the website, or downloaded and modified in a text editor.</p>
+
+<p>Editing translations locally is the best option when updating translations for long media files.</p>
+
+<h3>Supported Languages</h3>
+
+<p><strong>TBD</strong></p>
+
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Code</th>
+<th>Enabled</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Albanian</td><td>sq</td><td>❌</td></tr>
+<tr><td>Arabic</td><td>ar</td><td>✅</td></tr>
+<tr><td>Azerbaijani</td><td>az</td><td>❌</td></tr>
+<tr><td>Basque</td><td>eu</td><td>❌</td></tr>
+<tr><td>Bengali</td><td>bn</td><td>❌</td></tr>
+<tr><td>Bulgarian</td><td>bg</td><td>⚙</td></tr>
+<tr><td>Catalan</td><td>ca</td><td>❌</td></tr>
+<tr><td>Chinese (simplified)</td><td>zh</td><td>✅</td></tr>
+<tr><td>Chinese (traditional)</td><td>zt</td><td>✅</td></tr>
+<tr><td>Czech</td><td>cs</td><td>⚙</td></tr>
+<tr><td>Danish</td><td>da</td><td>✅</td></tr>
+<tr><td>Dutch</td><td>nl</td><td>✅</td></tr>
+<tr><td>English</td><td>en</td><td>✅</td></tr>
+<tr><td>Esperanto</td><td>eo</td><td>✅</td></tr>
+<tr><td>Estonian</td><td>et</td><td>✅</td></tr>
+<tr><td>Finnish</td><td>fi</td><td>✅</td></tr>
+<tr><td>French</td><td>fr</td><td>✅</td></tr>
+<tr><td>German</td><td>de</td><td>✅</td></tr>
+<tr><td>Greek</td><td>el</td><td>✅</td></tr>
+<tr><td>Hebrew</td><td>he</td><td>✅</td></tr>
+<tr><td>Hindi</td><td>hi</td><td>✅</td></tr>
+<tr><td>Hungarian</td><td>hu</td><td>✅</td></tr>
+<tr><td>Indonesian</td><td>id</td><td>✅</td></tr>
+<tr><td>Italian</td><td>it</td><td>✅</td></tr>
+<tr><td>Japanese</td><td>ja</td><td>✅</td></tr>
+<tr><td>Korean</td><td>ko</td><td>✅</td></tr>
+<tr><td>Latvian</td><td>lv</td><td>❌</td></tr>
+<tr><td>Lithuanian</td><td>lt</td><td>❌</td></tr>
+<tr><td>Malay</td><td>ms</td><td>❌</td></tr>
+<tr><td>Norwegian</td><td>nb</td><td>✅</td></tr>
+<tr><td>Persian</td><td>fa</td><td>✅</td></tr>
+<tr><td>Polish</td><td>pl</td><td>✅</td></tr>
+<tr><td>Portuguese</td><td>pt</td><td>✅</td></tr>
+<tr><td>Portuguese (Brazil)</td><td>pb</td><td>✅</td></tr>
+<tr><td>Romanian</td><td>ro</td><td>✅</td></tr>
+<tr><td>Russian</td><td>ru</td><td>✅</td></tr>
+<tr><td>Slovak</td><td>sk</td><td>❌</td></tr>
+<tr><td>Slovenian</td><td>sl</td><td>❌</td></tr>
+<tr><td>Spanish</td><td>es</td><td>✅</td></tr>
+<tr><td>Swedish</td><td>sv</td><td>✅</td></tr>
+<tr><td>Tagalog</td><td>tl</td><td>❌</td></tr>
+<tr><td>Thai</td><td>th</td><td>✅</td></tr>
+<tr><td>Turkish</td><td>tr</td><td>✅</td></tr>
+<tr><td>Ukranian</td><td>uk</td><td>✅</td></tr>
+</tbody>
+</table>
+
+<p>._.</p>
+
+<h3>Tested Languages</h3>
+
+<ul>
+<li>The original languages have been tested to transcribe or translate successfully.</li>
+<li>Minor word issues may be present, and require editing.</li>
+</ul>
+
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Code</th>
+<th>Transcribe</th>
+<th>Translate From/To</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Albanian</td><td>sq</td><td></td><td></td></tr>
+<tr><td>Arabic</td><td>ar</td><td>✅</td><td>✅</td></tr>
+<tr><td>Azerbaijani</td><td>az</td><td></td><td></td></tr>
+<tr><td>Basque</td><td>eu</td><td></td><td></td></tr>
+<tr><td>Bengali</td><td>bn</td><td></td><td></td></tr>
+<tr><td>Bulgarian</td><td>bg</td><td>✅</td><td>✅</td></tr>
+<tr><td>Catalan</td><td>ca</td><td></td><td></td></tr>
+<tr><td>Chinese (simplified)</td><td>zh</td><td>✅</td><td>✅</td></tr>
+<tr><td>Chinese (traditional)</td><td>zt</td><td>NA</td><td>NA</td></tr>
+<tr><td>Czech</td><td>cs</td><td>✅</td><td>✅</td></tr>
+<tr><td>Danish</td><td>da</td><td></td><td></td></tr>
+<tr><td>Dutch</td><td>nl</td><td></td><td></td></tr>
+<tr><td>English</td><td>en</td><td>✅</td><td>✅</td></tr>
+<tr><td>Esperanto</td><td>eo</td><td>❌</td><td></td></tr>
+<tr><td>Estonian</td><td>et</td><td></td><td></td></tr>
+<tr><td>Finnish</td><td>fi</td><td></td><td></td></tr>
+<tr><td>French</td><td>fr</td><td>✅</td><td>✅</td></tr>
+<tr><td>German</td><td>de</td><td>✅</td><td>✅</td></tr>
+<tr><td>Greek</td><td>el</td><td>✅</td><td>✅</td></tr>
+<tr><td>Hebrew</td><td>he</td><td>✅</td><td>✅</td></tr>
+<tr><td>Hindi</td><td>hi</td><td></td><td></td></tr>
+<tr><td>Hungarian</td><td>hu</td><td></td><td></td></tr>
+<tr><td>Indonesian</td><td>id</td><td></td><td></td></tr>
+<tr><td>Italian</td><td>it</td><td>✅</td><td>✅</td></tr>
+<tr><td>Japanese</td><td>ja</td><td>✅</td><td>✅</td></tr>
+<tr><td>Korean</td><td>ko</td><td>✅</td><td>✅</td></tr>
+<tr><td>Latvian</td><td>lv</td><td></td><td></td></tr>
+<tr><td>Lithuanian</td><td>lt</td><td></td><td></td></tr>
+<tr><td>Malay</td><td>ms</td><td></td><td></td></tr>
+<tr><td>Norwegian</td><td>nb</td><td></td><td></td></tr>
+<tr><td>Persian</td><td>fa</td><td>✅</td><td>✅</td></tr>
+<tr><td>Polish</td><td>pl</td><td>✅</td><td>✅</td></tr>
+<tr><td>Portuguese</td><td>pt</td><td>✅</td><td>✅</td></tr>
+<tr><td>Portuguese (Brazil)</td><td>pb</td><td></td><td></td></tr>
+<tr><td>Romanian</td><td>ro</td><td>✅</td><td>✅</td></tr>
+<tr><td>Russian</td><td>ru</td><td>✅</td><td>✅</td></tr>
+<tr><td>Slovak</td><td>sk</td><td></td><td></td></tr>
+<tr><td>Slovenian</td><td>sl</td><td></td><td></td></tr>
+<tr><td>Spanish</td><td>es</td><td>✅</td><td>✅</td></tr>
+<tr><td>Swedish</td><td>sv</td><td>✅</td><td>✅</td></tr>
+<tr><td>Tagalog</td><td>tl</td><td></td><td></td></tr>
+<tr><td>Thai</td><td>th</td><td></td><td></td></tr>
+<tr><td>Turkish</td><td>tr</td><td>✅</td><td>✅</td></tr>
+<tr><td>Ukranian</td><td>uk</td><td>✅</td><td>✅</td></tr>
+</tbody>
+</table>
+
+<p>._.</p>
+
+<h2>🗣 Voice Dubbing</h2>
+
+<p>Dubbing is basically known as Text-to-Speech (TTS).</p>
+
+<p>After the original transcript is translated to another language, an audio dub can be created from the translated text.</p>
+
+<p>The platform is currently using <a href="https://github.com/nazdridoy/kokoro-tts">Kokoro TSS</a>, an open source TTS engine. Kokoro supports 8 language, 9 if you include English (British). The languages supported are: English (American), English (British), French, Italian, Spanish, Portuguese (Brazil), Japanese, Chinese (Simplified), and Hindi.</p>
+
+<p>The voice dubbing landscape is changing quickly, with new solutions coming available. We are watching the space to improve language coverage.</p>
+
+<h2>🎞 Encodes</h2>
+
+<p>Encoding takes the original video and adds transcribed or translated subtitles. Encoding can also add voice dubbed audio from translations (optional).</p>
+
+<h3>Subtitles</h3>
+
+<p>There are three subtitling methods:</p>
+
+<p><strong>HardSub:</strong> Subtitles are rendered into the original video. The subtitle text is permanently "burned" into the video and cannot be removed. There is a default font pre-selected for each language. Prior to encoding, users may chose a different font, font style, and font size if they wish.</p>
+
+<p><strong>SoftSub:</strong> Subtitles are inserted into the original video as data. When playing the video in the video player, the user selects that subtitle language. For example, in <a href="https://www.videolan.org/vlc/">VLC</a>, go to <code>Subtitle</code> &gt; <code>Sub Track</code> &gt; <code>English</code>.</p>
+
+<p><strong>MultiSub:</strong> Multisub videos contain multiple SoftSub subtitles. If two or more translations have been made, any combination of subtitles can be added to a MultiSub video. Example: Spanish, French, Italian translations have been made. The user may select any combination of two or more of these three languages which are included with the MultiSub video. When playing the video in the video player, the user selects a subtitle language. For example, in VLC, go to <code>Subtitle</code> &gt; <code>Sub Track</code> &gt; <code>Italian</code>.</p>
+
+<h3>Dubbed Audio</h3>
+
+<p>Dubbed audio may also be added to the original video.</p>
+
+<p>There are three dub types:</p>
+
+<p><strong>Voiceover</strong>: The source audio volume is lowered by 75%. The voice dubbed audio is merged with the attenuated source audio, at full volume. Documentaries often do this; the original language is still slightly heard.</p>
+
+<p><strong>Replace</strong>: The source audio is replaced with the voice dubbed audio.</p>
+
+<p><strong>Track</strong>: The source audio remains as per the original video. The voice dubbed audio is added as an extra audio track. This additional audio track may be selected in the video player.</p>
+
+<p>The new video can be downloaded and shared on any other platform.</p>
+
+<h2>🥇 Performance Expectations</h2>
+
+<p>Due to the CPU intensiveness of transcription processing through Whisper models, the time to complete a transcription depends on the length of the media content. Larger language models are more accurate but take considerably more time to transcribe.</p>
+
+<p>The system architecture does not support GPU processing, so the transcription speed will be somewhat slower with CPU-only transcriptions. Thus it may take longer to generate captions.</p>
+
+<p>The longer the video file, the longer it will take to prepare the captions, translate, and burn the captions back into the original video. Therefore, shorter clips will perform better in a shorter amount of time.</p>
+
+<p>The system is able to transcribe with approximately 90% efficiency with the 'Base' model. For example, a 1 hour video can be transcribed in 5-6 minutes.</p>
+
+<p>The 'Small' model is able to transcribe with approximately 60-65% efficiency.</p>
+
+<h2>⚙ System Status</h2>
+
+<p>The <strong>Status</strong> page provides an activity summary of any media currently being processed.</p>
+
+<p>This page is for admins only.</p>
+
+<p>During Beta or Production launch, maintenance on the backend should only be performed when there is no activity (all usage counts are at 0).</p>
+
+<p>The backend services may be restarted after a code deployment or upgrade. Therefore, it's important to make sure that nobody is using the system during the maintenance.</p>
+
+<h2>📚 History</h2>
+
+<p>I was looking into transcribing media back around 2023. I wanted to <em>transcribe</em> videos and make that text searchable. I collected 1,000s and then 10,000s of videos and had no easy way of going back and searching what someone said. I had no way of finding a video about a specific topic someone mentioned unless it came from memory.</p>
+
+<p>I was tinkering around with the Deepgram API at the time. Deepgram is really impressive - high accuracy and high performance. But that high quality comes at a huge cost.</p>
+
+<p>I looked into several online solutions already created. They all have significant limitations on content duration. The number of minutes provided per month is very limiting and quite frustrating. These kind of online services become expensive very quickly.</p>
+
+<p>Somewhere around 2024, I began thinking about how I could <em>translate</em> select videos as well.</p>
+
+<p>2025 was when it got serious. I have over 60,000 video files to search, including some audio.</p>
+
+<p>Thanks to a generous server donor, it's happening. 🏁 🏎 🦜 🤞</p>
+
+</body>
+</html>

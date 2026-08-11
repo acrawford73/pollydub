@@ -34,7 +34,7 @@ There are three dub types available.
 
 2. **Replace**: The source audio is removed and replaced with the voice dubbed audio.
 
-3. **Track**: The source audio remains as per the original video. The voice dubbed audio is added as an elementary stream. This additional audio track may be selected in the video player.
+3. **Track**: The source audio remains as per the original video. The voice dubbed audio is added as an extra audio track. This additional audio track may be selected in the video player.
 
 ## Processing Expectations
 
