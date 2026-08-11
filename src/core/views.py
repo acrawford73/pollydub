@@ -69,7 +69,7 @@ class Guidelines(LoginRequiredMixin, TemplateView):
 		return context
 
 
-class Guide(TemplateView):
+class Guide(LoginRequiredMixin, TemplateView):
 	template_name = 'core/guide.html'
 
 	def get_context_data(self, **kwargs):
