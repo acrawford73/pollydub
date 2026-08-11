@@ -7,6 +7,7 @@ INDEXABLE_URL_NAMES = frozenset({
 	'terms',
 	'privacy',
 	'license',
+	'about',
 })
 
 DEFAULT_PAGE_DESCRIPTION = (

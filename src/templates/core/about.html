@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<!-- Begin page content -->
+<main class="flex-shrink-0">
+  <div class="container">
+    
+    <h3 class="mt-5"><strong>About</strong></h3>
+    
+    <p><strong>PollyDub</strong> is primarily a transcription and translation tool. It also produces video with the original transcribed or translated subtitles, including dubbed audio from translations.</p>
+
+    <p>It has become more important than ever to share information of all kinds. Unfortunately, it isn't always easy to share information due to foreign language barriers. This is why PollyDub was created.</p>
+
+	<h4>Main Features</h4>
+	<ul>
+		<li>Transcribe all supported languages. Known as Speech-to-Text &lbrack;STT&rbrack;.</li>
+		<li>Translate English transcriptions to Foreign languages. Known as Machine Translation &lbrack;MT&rbrack;.</li>
+		<li>Translate Foreign language transcriptions to English. Known as Machine Translation &lbrack;MT&rbrack;.</li>
+		<li>Produce voice dubbed audio from translated text. Known as Text-to-Speech &lbrack;TTS&rbrack;.</li>
+		<li>Produce new videos with the transcribed or translated subtitles.</li>
+		<li>Produce new videos with the dubbed audio with subtitles.</li>
+		<li>Downloadable transcriptions and translations in Word and Text formats.</li>
+		<li>Downloadable subtitle files in SRT and VTT formats.</li>
+		<li>Downloadable video files in MP4 format.</li>
+		<li>Word replacement dictionary.</li>
+		<li>Profanity filtering.</li>
+		<li>Adjust HardSub font, style, and size.</li>
+		<li>API access.</li>
+		<li>Free and paid tiers.</li>
+	</ul>
+
+	{% if user.is_authenticated %}
+	<p>Read the <a href="{% url 'guide' %}">User Guide</a> for more information.</p>
+	{% endif %}
+
+	<!-- Read the system documentation on <a href="https://github.com/acrawford73/pollydub/blob/main/docs/getting_started.md" target="_blank">GitHub</a>. -->
+
+	<h4>It&apos;s called PollyDub because...</h4>
+
+	<ul>
+		<li>Parrots repeat what others say.</li>
+		<li>Parrots are often called &quot;Polly&quot;.</li>
+		<li>Speech is repeated as transcribed or translated subtitles.</li>
+		<li>Text-to-speech &lbrack;TTS&rbrack; voice dubbed audio.</li>
+	</ul>
+
+	<h4>How can you help support the project?</h4>
+
+	<ul>
+		<li>Please consider sending a <strong>donation</strong>, or grabbing a <strong>monthly subscription</strong>.</li>
+		<li>Share feedback for improvements.</li>
+		<li>Send an email describing how this service helped you thrive.</li>
+	</ul>
+
+	
+<!-- container end -->
+  </div>
+
+</main>
+
+{% endblock %}

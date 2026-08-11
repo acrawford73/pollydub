@@ -9,6 +9,16 @@ from django.utils.decorators import method_decorator
 CACHE_TTL = 60 * 60
 
 
+class About(TemplateView):
+	template_name = 'core/about.html'
+
+	def get_context_data(self, **kwargs):
+		context = super().get_context_data(**kwargs)
+		context['page_title'] = 'About'
+		context['page_description'] = 'About the Pollydub project.'
+		return context
+
+
 class Terms(TemplateView):
 	template_name = 'core/terms.html'
 	
