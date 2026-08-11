@@ -4,21 +4,19 @@ Prototype web application for transcription, translation, dubbing and subtitling
 
 The goal is to run the service self-contained ("offline"), meaning it isn't dependent on any remote online third-party service or API.
 
-The platform reduces the time spent doing speech-to-text (STT) by ~90% or more. Usually, only minor edits are needed to correct transcript and translation texts.
+The platform greatly reduces the time spent speech-to-text (STT) transcription. Only minor edits to correct transcript and translation texts are needed.
 
-Some languages perform better than others. This is due to the language training performed by the language model provider.
+Some languages perform better than others, which is due to the language training performed by the language model provider.
 
 ## Main Functions
 
 - Upload video or audio
-- Extract audio for faster-whisper
-- Detect spoken language
 - Transcribe audio to text (STT)
 - Translate audio to text (STT)
 - Translate Foreign language to English
 - Translate English to Foreign language
 - Download subtitles in SRT and VTT format
-- Download transcripts/translations in Text (TXT) and Word (DOCX) formats
+- Download transcripts/translations in Text and Word formats
 - Export original video with hardsub
 - Export original video with softsub
 - Export original video with multisubs (multiple softsubs)
@@ -33,17 +31,14 @@ Some languages perform better than others. This is due to the language training 
 - TTS: Text-To-Speech, (Dubbing)
 - Dub: Fully replaced audio dialogue
 - Voiceover: Dub audio added, original speech still faintly audible
-- HardSub: Subtitles burned on top of video
-- SoftSub: Subtitles added as data to the video
-- MultiSub: Multiple SoftSubs added to a video
-- M&E: Track Music and effects without dialogue
-- ADR: Re-recorded dialogue
 - Ducking: Lowering one audio source while another plays
-- Stem: Isolated audio component
+- HardSub: Subtitles burned onto video
+- SoftSub: Subtitles added as data into video
+- MultiSub: Multiple SoftSubs added into video
 
 ## Software Integrations
 
-- [Debian Linux](https://www.debian.org)
+- [Debian Linux](https://www.debian.org) 12 "Bookworm"
 - [PostgreSQL](https://www.postgresql.com)
 - [Nginx](https://www.nginx.org)
 - [Redis](https://www.redis.io)
@@ -130,8 +125,7 @@ PostgreSQL (Database)
 
 S3 Compatible Object Storage
 
-- Video files created from Encoding
-- Audio files created from Dubbing
+- User video files produced by Encoding
 
 ## Transcription and Translation Disclaimer
 
