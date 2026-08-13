@@ -314,6 +314,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		#log_progress=True,
 		# batch_size=settings.WHISPER_BATCH_SIZE  # for batched pipeline
 	)
+	segments = list(segments)
 
 	# Show what metadata comes back from whisper transcription
 	from dataclasses import dataclass, asdict
@@ -409,6 +410,8 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 
 		logger.debug(f"Torch max CPU threads and interop threads: num_threads={settings.TORCH_NUM_THREADS}, num_interop_threads={settings.TORCH_NUM_INTEROP_THREADS}, grad_enabled={settings.TORCH_GRAD_ENABLED}")
 
+		model_a = None
+		metadata = None
 		try:
 			model_a, metadata = load_whisperx_align_model(info.language, settings.WHISPER_DEVICE, settings.WHISPERX_ALIGN_MODELS_PATH)
 		except Exception as e:
@@ -418,7 +421,7 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 		# Only run the alignment if the model and metadata are loaded
 		# If not, just skip WhisperX alignment and use the unaligned segments from the transcription
 		if model_a is None or metadata is None:
-			logger.error(f"WhisperX alignment model missing or metadata not loaded: language={info.language}, media={media_id}, user={user_id}")
+			logger.warning(f"Skipping WhisperX alignment, no align model: language={info.language}, media={media_id}, user={user_id}")
 			word_segments = compile_words(segments)
 		else:
 			# Grab the extracted audio file

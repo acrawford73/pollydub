@@ -33,7 +33,7 @@ django-registration==5.2.1
 django-storages==1.14.6
 django-timezone-field==7.1
 django_celery_results==2.6.0
-djangorestframework==3.17.2
+djangorestframework==3.18.0
 drf-yasg==1.21.11
 ffmpeg-python==0.2.0
 filelock==3.20.3

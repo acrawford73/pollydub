@@ -151,8 +151,8 @@ def transcribe_captions_task(self, media_id, user_id):
 				.first()
 			)
 			if transcription:
-				transcription.original_language = media.original_language
 				transcription.owner = media.owner
+				transcription.original_language = media.original_language
 				transcription.started_at = started_at
 				transcription.finished_at = finished_at
 				transcription.runtime = runtime
@@ -171,8 +171,8 @@ def transcribe_captions_task(self, media_id, user_id):
 			else:
 				transcription = Transcription.objects.create(
 					media=media,
-					original_language=media.original_language,
 					owner=media.owner,
+					original_language=media.original_language,
 					started_at=started_at,
 					finished_at=finished_at,
 					runtime=runtime,
