@@ -29,8 +29,8 @@ sysctl -p
 Set the appropriate values for `TimeoutStartSec` and `TimeoutStopSec` in the Systemd service file located at `/etc/systemd/system/redis.service`.
 
 ```ini
-TimeoutStartSec=30
-TimeoutStopSec=30
+TimeoutStartSec=60
+TimeoutStopSec=60
 ```
 
 Reload and restart the Redis service.

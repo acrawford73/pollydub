@@ -21,13 +21,15 @@ _align_lock = Lock()
 
 # ---------------------------------------------------------------------
 ### Alignment Models supported by WhisperX
-# DEFAULT_ALIGN_MODELS_TORCH = {
-# 	"en": "WAV2VEC2_ASR_BASE_960H",
-# 	"fr": "VOXPOPULI_ASR_BASE_10K_FR",
-# 	"de": "VOXPOPULI_ASR_BASE_10K_DE",
-# 	"es": "VOXPOPULI_ASR_BASE_10K_ES",
-# 	"it": "VOXPOPULI_ASR_BASE_10K_IT",
-# }
+# Torch pipeline names for languages WhisperX loads via torchaudio, not HuggingFace.
+# AlignmentModel HF names must not override these.
+DEFAULT_ALIGN_MODELS_TORCH = {
+	"en": "WAV2VEC2_ASR_BASE_960H",
+	"fr": "VOXPOPULI_ASR_BASE_10K_FR",
+	"de": "VOXPOPULI_ASR_BASE_10K_DE",
+	"es": "VOXPOPULI_ASR_BASE_10K_ES",
+	"it": "VOXPOPULI_ASR_BASE_10K_IT",
+}
 # DEFAULT_ALIGN_MODELS_HF = {
 # 	"ar": "jonatasgrosman/wav2vec2-large-xlsr-53-arabic",
 # 	"ca": "softcatala/wav2vec2-large-xlsr-catala",
@@ -79,8 +81,9 @@ def load_align_model(language_code: str, device: str, model_dir: str | Path, mod
 	Load WhisperX align model for ``language_code``. Tries local files first;
 	on failure (first run), downloads into ``model_dir`` then loads.
 
-	If ``model_name`` is omitted, uses ``AlignmentModel`` for languages that
-	WhisperX has no default for (e.g. Bulgarian).
+	If ``model_name`` is omitted, uses torchaudio pipelines for en/fr/de/es/it.
+	Other languages use ``AlignmentModel`` (HuggingFace) when WhisperX has no
+	torchaudio default (e.g. Bulgarian).
 
 	Models are cached in-process per (language_code, device, model_name).
 	"""
@@ -93,13 +96,16 @@ def load_align_model(language_code: str, device: str, model_dir: str | Path, mod
 		raise RuntimeError(error_msg) from exc
 
 	if not model_name:
-		from transcriptions.models import AlignmentModel
-		model_name = (
-			AlignmentModel.objects.filter(model_language__language_code=language_code)
-			.exclude(model_name="")
-			.values_list("model_name", flat=True)
-			.first()
-		)
+		if language_code in DEFAULT_ALIGN_MODELS_TORCH:
+			model_name = DEFAULT_ALIGN_MODELS_TORCH[language_code]
+		else:
+			from transcriptions.models import AlignmentModel
+			model_name = (
+				AlignmentModel.objects.filter(model_language__language_code=language_code)
+				.exclude(model_name="")
+				.values_list("model_name", flat=True)
+				.first()
+			)
 
 	key = (language_code, device, model_name or "")
 
@@ -116,7 +122,10 @@ def load_align_model(language_code: str, device: str, model_dir: str | Path, mod
 		)
 		if model_name:
 			kwargs["model_name"] = model_name
-			logger.debug(f"WhisperX using custom align model: language={language_code}, model={model_name}")
+			if language_code in DEFAULT_ALIGN_MODELS_TORCH:
+				logger.debug(f"WhisperX using torchaudio align model: language={language_code}, model={model_name}")
+			else:
+				logger.debug(f"WhisperX using custom align model: language={language_code}, model={model_name}")
 
 		try:
 			pair = whisperx.load_align_model(**kwargs, model_cache_only=True)
