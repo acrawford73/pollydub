@@ -30,6 +30,12 @@ sudo chmod 600 /etc/postgresql/15/main/postgresql.conf
 
 ## UFW Firewall
 
+Install UFW Firewall.
+
+```bash
+sudo apt install ufw
+```
+
 Make sure UFW firewall is active and has SSH enabled. 
 
 Always open the SSH port prior to enabling the firewall, otherwise you may be permanently locked out, unless server console access is available.
@@ -51,6 +57,12 @@ Firewall is active and enabled on system startup
 
 Protect the server from repeated anonymous login attempts.
 
+Install Rsyslog, in order for /var/log/auth.log to be available.
+
+```bash
+sudo apt install rsyslog
+```
+
 Install the Fail2Ban package.
 
 ```bash
@@ -62,6 +74,7 @@ Create local fail2ban jail configuration at `/etc/fail2ban/jail.local`. Note: em
 ```bash
 [DEFAULT]
 ignoreip = 127.0.0.1/8
+allowipv6 = true
 bantime = 1h
 findtime = 10m
 maxretry = 5
@@ -100,10 +113,3 @@ Check the fail2ban logs for banned IPs.
 ```bash
 sudo tail -F /var/log/fail2ban.log
 ```
-
-Rsyslog may need to be installed on Debian systems, in order for /var/log/auth.log to be available.
-
-```bash
-sudo apt install rsyslog
-```
-

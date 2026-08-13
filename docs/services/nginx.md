@@ -87,6 +87,10 @@ pollydub.com.     3600    IN  A   45.55.137.34
 
 Copy the prepared file from `~/pollydub/deploy/pro/nginx/nginx.conf` to `/etc/nginx/nginx.conf`.
 
+```bash
+sudo cp ~/pollydub/deploy/pro/nginx/nginx.conf /etc/nginx/nginx.conf
+```
+
 Example:
 
 ```text
@@ -156,9 +160,9 @@ http {
 2. Copy default server config to pollydub.com, then create the new symlink to make pollydub.com the default.
 
 ```bash
-sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/pollydub.com
+sudo cp ~/pollydub/deploy/pro/nginx/pollydub.com /etc/nginx/sites-available/pollydub.com
 sudo rm /etc/nginx/sites-enabled/default
-ln -s /etc/nginx/sites-available/pollydub.com /etc/nginx/sites-enabled/default
+sudo ln -s /etc/nginx/sites-available/pollydub.com /etc/nginx/sites-enabled/default
 ```
 
 3. Configure `/etc/nginx/sites-available/pollydub.com`.

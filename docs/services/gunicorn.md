@@ -29,13 +29,30 @@ pip install gunicorn
 Copy the WSGI server configuration to the Gunicorn config folder.
 
 ```bash
+sudo mkdir /etc/gunicorn.d/
 sudo cp ~/pollydub/deploy/pro/gunicorn/gunicorn.py /etc/gunicorn.d/
 ```
 
 Copy the logrotate configuration for Gunicorn.
 
 ```bash
-sudo cp ~/pollydub/deploy/pro/gunicorn/logrotate.txt /etc/logrotate.d/gunicorn
+sudo cp ~/pollydub/deploy/pro/logrotate/gunicorn.txt /etc/logrotate.d/gunicorn
+```
+
+Create the runtime directory manually.
+
+```bash
+sudo mkdir -p /run/pollydub
+sudo chown django:www-data /run/pollydub
+sudo chmod 755 /run/pollydub
+```
+
+Create the Gunicorn log folder.
+
+```bash
+sudo mkdir -p /var/log/gunicorn
+cd /var/log
+sudo chown -R django:www-data gunicorn
 ```
 
 Copy the systemd unit file and enable the service. Make sure the Linux user, group, and paths match the user running Django.
@@ -49,14 +66,6 @@ sudo systemctl status pollydub
 ```
 
 The service file binds Gunicorn to `unix:/run/pollydub/gunicorn.sock`. Systemd creates `/run/pollydub` automatically via `RuntimeDirectory=pollydub`.
-
-If needed, create the runtime directory manually:
-
-```bash
-sudo mkdir -p /run/pollydub
-sudo chown django:www-data /run/pollydub
-sudo chmod 755 /run/pollydub
-```
 
 Verify Nginx can connect to the socket.
 

@@ -127,7 +127,7 @@ The thread count configurations are for Faster-Whisper and WhisperX.
 Example: 
 
 ```bash
-PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin"
+#PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin"
 
 export HF_HUB_DISABLE_TELEMETRY=1
 export DO_NOT_TRACK=1
@@ -148,7 +148,7 @@ export OTEL_LOGS_EXPORTER=none
 export PYANNOTE_METRICS_ENABLED=0
 
 export ARGOS_DEVICE_TYPE=cpu
-export ARGOS_INTER_THREADS=2
+export ARGOS_INTER_THREADS=1
 export ARGOS_INTRA_THREADS=2
 ```
 
