@@ -15,5 +15,6 @@ Ideally, the Swap space should not be used unless memory is maxed out and needs 
 - Install from ISO.
 - Enter `django` as the first user.
 - Change the partitioning so that the SWAP partition is 1GB for every 4GB of memory. So for a 16 Core VM, 4 GB should be set for the SWAP partition.
-- Do not install Desktop software, Server only.
-- Select SSH.
+- Disable `Debian Desktop Environment`.
+- Disable `GNOME`.
+- Enabled `SSH server`.

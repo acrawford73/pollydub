@@ -19,6 +19,61 @@ _align_cache: dict[tuple[str, str, str], tuple] = {}
 _align_lock = Lock()
 
 
+# ---------------------------------------------------------------------
+### Alignment Models supported by WhisperX
+# DEFAULT_ALIGN_MODELS_TORCH = {
+# 	"en": "WAV2VEC2_ASR_BASE_960H",
+# 	"fr": "VOXPOPULI_ASR_BASE_10K_FR",
+# 	"de": "VOXPOPULI_ASR_BASE_10K_DE",
+# 	"es": "VOXPOPULI_ASR_BASE_10K_ES",
+# 	"it": "VOXPOPULI_ASR_BASE_10K_IT",
+# }
+# DEFAULT_ALIGN_MODELS_HF = {
+# 	"ar": "jonatasgrosman/wav2vec2-large-xlsr-53-arabic",
+# 	"ca": "softcatala/wav2vec2-large-xlsr-catala",
+# 	"cs": "comodoro/wav2vec2-xls-r-300m-cs-250",
+# 	"da": "saattrupdan/wav2vec2-xls-r-300m-ftspeech",
+# 	"el": "jonatasgrosman/wav2vec2-large-xlsr-53-greek",
+# 	"eu": "stefan-it/wav2vec2-large-xlsr-53-basque",
+# 	"fa": "jonatasgrosman/wav2vec2-large-xlsr-53-persian",
+# 	"fi": "jonatasgrosman/wav2vec2-large-xlsr-53-finnish",
+# 	"gl": "ifrz/wav2vec2-large-xlsr-galician",
+# 	"he": "imvladikon/wav2vec2-xls-r-300m-hebrew",
+# 	"hi": "theainerd/Wav2Vec2-large-xlsr-hindi",
+# 	"hr": "classla/wav2vec2-xls-r-parlaspeech-hr",
+# 	"hu": "jonatasgrosman/wav2vec2-large-xlsr-53-hungarian",
+# 	"ja": "jonatasgrosman/wav2vec2-large-xlsr-53-japanese",
+# 	"ka": "xsway/wav2vec2-large-xlsr-georgian",
+# 	"ko": "kresnik/wav2vec2-large-xlsr-korean",
+# 	"lv": "jimregan/wav2vec2-large-xlsr-latvian-cv",
+# 	"ml": "gvs/wav2vec2-large-xlsr-malayalam",
+# 	"nl": "jonatasgrosman/wav2vec2-large-xlsr-53-dutch",
+# 	"nn": "NbAiLab/nb-wav2vec2-1b-nynorsk",
+# 	"no": "NbAiLab/nb-wav2vec2-1b-bokmaal-v2",
+# 	"pl": "jonatasgrosman/wav2vec2-large-xlsr-53-polish",
+# 	"pt": "jonatasgrosman/wav2vec2-large-xlsr-53-portuguese",
+# 	"ro": "gigant/romanian-wav2vec2",
+# 	"ru": "jonatasgrosman/wav2vec2-large-xlsr-53-russian",
+# 	"sk": "comodoro/wav2vec2-xls-r-300m-sk-cv8",
+# 	"sl": "anton-l/wav2vec2-large-xlsr-53-slovenian",
+# 	"sv": "KBLab/wav2vec2-large-voxrex-swedish",
+# 	"te": "anuragshas/wav2vec2-large-xlsr-53-telugu",
+# 	"tl": "Khalsuu/filipino-wav2vec2-l-xls-r-300m-official",
+# 	"tr": "mpoyraz/wav2vec2-xls-r-300m-cv7-turkish",
+# 	"uk": "Yehor/wav2vec2-xls-r-300m-uk-with-small-lm",
+# 	"ur": "kingabzpro/wav2vec2-large-xls-r-300m-Urdu",
+# 	"vi": 'nguyenvulebinh/wav2vec2-base-vi-vlsp2020',
+# 	"zh": "jonatasgrosman/wav2vec2-large-xlsr-53-chinese-zh-cn",
+# }
+
+### Further additions must be added manually:
+# /home/django/pollydub/lib/python3.11/site-packages/whisperx/alignment.py
+# 	"bg": "infinitejoy/wav2vec2-large-xls-r-300m-bulgarian",
+#	"lt": "infinitejoy/wav2vec2-large-xls-r-300m-lithuanian",
+#	"pb": "lgris/wav2vec2-large-xlsr-open-brazilian-portuguese-v2", # Whisper doesn't transcribe PB, only PT
+# ---------------------------------------------------------------------
+
+
 def load_align_model(language_code: str, device: str, model_dir: str | Path, model_name: str | None = None,) -> tuple:
 	"""
 	Load WhisperX align model for ``language_code``. Tries local files first;
