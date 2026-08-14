@@ -112,4 +112,4 @@ There are newer Italian and Spanish models available, so download these from Goo
 
 # WARNING
 
-Argos Translate for Spanish to English is completely broken. Faster-Whisper translation method has been pre-selected instead.
+Argos Translate for Spanish to English is completely broken, unless the Spanish model is from Google Drive is used. Faster-Whisper translation method for Spanish (ES) to English (EN) can be configured instead, in the TranslationMap.
