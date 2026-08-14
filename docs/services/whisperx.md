@@ -28,7 +28,7 @@ torchcodec==0.7.0
 torchmetrics==1.9.0
 torchvision==0.23.0
 
-It will also install Nvidia GPU packages, but they will not be used because the platform only uses CPU devices.
+It will also install Nvidia GPU packages. However, they will not be used because the platform only uses CPU devices.
 
 nvidia-cublas-cu12==12.8.4.1
 nvidia-cuda-cupti-cu12==12.8.90
@@ -62,4 +62,59 @@ For whisper_local.py and whisperx_local.py files, also disable telemetry.
 ```python
 from pyannote.audio.telemetry import set_telemetry_metrics
 set_telemetry_metrics(False, save_choice_as_default=True)
+```
+
+## Download Alignment Models
+
+The `/etc/environment` parameters `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` must be turned off prior to running the download script.
+
+The downloaded models are placed into the folder configured in `WHISPERX_ALIGN_MODELS_PATH`.
+
+```ini
+export HF_HUB_OFFLINE=0
+export TRANSFORMERS_OFFLINE=0
+```
+
+Enter the virtual environment.
+
+```bash
+cd ~/pollydub/src
+source ../bin/activate
+```
+
+Perform a dry-run showing the list of files the script will download.
+
+```bash
+python manage.py download_whisperx_models --dry-run
+```
+
+Download the HuggingFace alignment models configured in the AlignmentModel database table. This list needs to be maintained, based on newer versions of [WhisperX](~/pollydub/lib/python3.11/site-packages/whisperx/alignment.py) Pip package.
+
+```bash
+python manage.py download_whisperx_models --skip-torch
+```
+
+Download Torch models only.
+
+```bash
+python manage.py download_whisperx_models --skip-hf
+```
+
+Download everything.
+
+```bash
+python manage.py download_whisperx_models
+```
+
+Download alignment models for specific languages.
+
+```bash
+python manage.py download_whisperx_models --language ja --language pt
+```
+
+Restore both `/etc/environment` parameters to offline.
+
+```ini
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
 ```

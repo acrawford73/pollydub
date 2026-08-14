@@ -234,6 +234,12 @@ server {
 
 The `proxy_pass` line above uses the Gunicorn Unix socket directly. This avoids slow or mismatched upstream connections and is the recommended production setup. The socket path must match Gunicorn's `--bind` in `deploy/pro/gunicorn/pollydub.service` (`unix:/run/pollydub/gunicorn.sock`).
 
+**NOTE:** Remove the entire `server { listen 443 ssl }` section, then run the certbot command. Certbot will add the SSL key information to this file. After the Certbot command is finished, just paste back in the `pollydub.com` configuration file. The `pollydub.com` configuration was prepared from a working production configuration 😎.
+
+```bash
+sudo cp ~/pollydub/deploy/pro/nginx/pollydub.com /etc/nginx/sites-available/pollydub.com
+```
+
 4. After any Nginx configuration changes:
 
 - Check for valid configuration.
