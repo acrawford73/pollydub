@@ -241,8 +241,10 @@ class MediaFormatSerializerList(serializers.ModelSerializer):
 class LanguageSerializerList(serializers.ModelSerializer):
 	""" Languages supported by the platform. """
 	font = serializers.CharField(source='font.font_name', read_only=True)
+	font_style = serializers.CharField(source='font.font_style.style', read_only=True)
+	font_size = serializers.CharField(source='font.font_size', read_only=True)
 	class Meta:
 		model = Language
 		fields = ['language_name', 'language_name_native', 'language_code', 'font', 
-			'transcribe', 'en_to_foreign', 'foreign_to_en', 'foreign_to_foreign', 
-			'dub', 'rtl', 'script', 'locale', 'enabled']
+			'font_style', 'font_size', 'transcribe', 'en_to_foreign', 'foreign_to_en', 
+			'foreign_to_foreign', 'dub', 'rtl', 'script', 'locale', 'enabled']
