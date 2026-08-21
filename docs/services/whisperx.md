@@ -88,7 +88,7 @@ Perform a dry-run showing the list of files the script will download.
 python manage.py download_whisperx_models --dry-run
 ```
 
-Download the HuggingFace alignment models configured in the AlignmentModel database table. This list needs to be maintained, based on newer versions of [WhisperX](~/pollydub/lib/python3.11/site-packages/whisperx/alignment.py) Pip package.
+Download the HuggingFace alignment models configured in the AlignmentModel database table. This list needs to be maintained, based on newer versions of [WhisperX](~/pollydub/lib/python3.11/site-packages/whisperx/alignment.py) Pip package, and future improved alignment models.
 
 ```bash
 python manage.py download_whisperx_models --skip-torch

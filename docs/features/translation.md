@@ -11,8 +11,22 @@ At this time, the only Foreign to Foreign language pairs that Argos can translat
 ## Known Translation Issues
 
 - Spanish to English is currently broken. As a workaround, the Whisper 'Base' model is used to translate from Spanish to English.
-- Download the Spanish to English Argos model from [Google Drive](https://drive.google.com/drive/folders/11wxM3Ze7NCgOk_tdtRjwet10DmtvFu3i). Download the `es_en.argosmodel` file. Rename the file to `es_en.argosmodel.zip`. Extract the file. Copy the `es_en` folder to `~/.local/share/argos_translate/packages`. The ES to EN translations will work but the translation quality is still suspect. The Whisper translation appears to still work better.
+- Possible workaround: Download the Spanish to English Argos model from [Google Drive](https://drive.google.com/drive/folders/11wxM3Ze7NCgOk_tdtRjwet10DmtvFu3i). Download the `es_en.argosmodel` file. Rename the file to `es_en.argosmodel.zip`. Extract the file. Copy the `es_en` folder to `~/.local/share/argos_translate/packages`. The ES to EN translations will work but the translation quality is still questionable. The Whisper translation appears to work better.
 
 ## Processing Expectations
 
 The processing time to perform a translation is around 1 minute per hour of content.
+
+## Note about Norwegian
+
+There are three language codes for Norwegian:
+
+- Norwegian (NO)
+- Norwegian Bokmaal(NB)
+- Norwegian Nynorsk (NN)
+
+Faster-Whisper supports NO and NN, so only these langage codes can be transcribed.
+
+Argos Translate only supports NB. Although Argos supports NB to EN translations, Faster-Whisper does not transcribe NB. Therefore, translation from NB to EN is not supported. Translation from EN to NB is supported. Translation from EN to NO or NN is not supported.
+
+It seems Norwegian (NO) is preferred detected Norwegian language code.
