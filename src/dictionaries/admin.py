@@ -75,6 +75,7 @@ class ProfanityFilterAdmin(admin.ModelAdmin):
 	class Meta:
 		model = ProfanityFilter
 
+
 @admin.register(NameCase)
 class NameCaseAdmin(admin.ModelAdmin):
 	list_display = ['name', 'language']
