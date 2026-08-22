@@ -94,3 +94,13 @@ class ProfanityFilter(models.Model):
 		ordering = ['filter_type']
 	def __str__(self):
 		return self.filter_type
+
+
+class NameCase(models.Model):
+	""" The NameCase model is used to store the special casing of a name. """
+	name = models.CharField(max_length=100, default="", null=False, blank=False)
+	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='namecase_languages')
+	class Meta:
+		ordering = ['name']
+	def __str__(self):
+		return self.name

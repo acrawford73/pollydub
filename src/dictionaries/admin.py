@@ -3,6 +3,7 @@ from django.contrib import admin
 from .models import Dictionary, DictionaryUser
 from .models import NoBreakAfter, Interjection, Conjunction
 from .models import ProfanityPhrase, ProfanityFilter
+from .models import NameCase
 
 
 @admin.register(Dictionary)
@@ -73,3 +74,12 @@ class ProfanityFilterAdmin(admin.ModelAdmin):
 	readonly_fields = ['id']
 	class Meta:
 		model = ProfanityFilter
+
+@admin.register(NameCase)
+class NameCaseAdmin(admin.ModelAdmin):
+	list_display = ['name', 'language']
+	search_fields = ['name']
+	list_filter = ['language']
+	readonly_fields = ['id']
+	class Meta:
+		model = NameCase
