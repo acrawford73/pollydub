@@ -104,3 +104,13 @@ class NameCase(models.Model):
 		ordering = ['language__language_name', 'name']
 	def __str__(self):
 		return self.name
+
+
+class Abbreviation(models.Model):
+	""" The Abbreviation model is used to store abbreviations that must not be broken up into multiple lines. """
+	name = models.CharField(max_length=32, default="", null=False, blank=False)
+	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='abbreviation_languages')
+	class Meta:
+		ordering = ['abbreviation']
+	def __str__(self):
+		return self.name

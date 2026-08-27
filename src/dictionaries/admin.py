@@ -3,7 +3,7 @@ from django.contrib import admin
 from .models import Dictionary, DictionaryUser
 from .models import NoBreakAfter, Interjection, Conjunction
 from .models import ProfanityPhrase, ProfanityFilter
-from .models import NameCase
+from .models import NameCase, Abbreviation
 
 
 @admin.register(Dictionary)
@@ -84,3 +84,13 @@ class NameCaseAdmin(admin.ModelAdmin):
 	readonly_fields = ['id']
 	class Meta:
 		model = NameCase
+
+
+@admin.register(Abbreviation)
+class AbbreviationAdmin(admin.ModelAdmin):
+	list_display = ['name', 'language']
+	search_fields = ['name']
+	list_filter = ['language']
+	readonly_fields = ['id']
+	class Meta:
+		model = Abbreviation
