@@ -111,6 +111,6 @@ class Abbreviation(models.Model):
 	name = models.CharField(max_length=32, default="", null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='abbreviation_languages')
 	class Meta:
-		ordering = ['name']
+		ordering = ['language__language_name', 'name']
 	def __str__(self):
 		return self.name
