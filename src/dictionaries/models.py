@@ -51,7 +51,7 @@ class Conjunction(models.Model):
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='conjunction_languages')
 	class Meta:
-		ordering = ['item']
+		ordering = ['language__language_name', 'item']
 	def __str__(self):
 		return self.item
 
@@ -61,7 +61,7 @@ class NoBreakAfter(models.Model):
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='nobreakafter_languages')
 	class Meta:
-		ordering = ['item']
+		ordering = ['language__language_name', 'item']
 	def __str__(self):
 		return self.item
 
@@ -71,7 +71,7 @@ class Interjection(models.Model):
 	item = models.CharField(max_length=32, default="", null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='interjection_languages')
 	class Meta:
-		ordering = ['item']
+		ordering = ['language__language_name', 'item']
 	def __str__(self):
 		return self.item
 
@@ -81,7 +81,7 @@ class ProfanityPhrase(models.Model):
 	phrase = models.CharField(max_length=50, default="", null=False, blank=False)
 	language = models.ForeignKey(Language, on_delete=models.PROTECT, null=True, blank=True, related_name='profanity_languages')
 	class Meta:
-		ordering = ['phrase']
+		ordering = ['language__language_name', 'phrase']
 	def __str__(self):
 		return self.phrase
 
@@ -114,3 +114,4 @@ class Abbreviation(models.Model):
 		ordering = ['language__language_name', 'name']
 	def __str__(self):
 		return self.name
+		
