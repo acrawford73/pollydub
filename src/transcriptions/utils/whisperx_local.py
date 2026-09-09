@@ -3,6 +3,8 @@ WhisperX alignment model loading: prefer local cache, download once if missing.
 
 HF-backed languages honor ``model_cache_only``; torchaudio default align models
 (en, fr, de, es, it) cache via torchaudio using ``model_dir`` when provided.
+
+IMPORTANT: WhisperX models must be pre-downloaded using the management script 'download_whisperx_models.py'.
 """
 from __future__ import annotations
 

@@ -256,11 +256,11 @@ def subtitle_segmentation_rules(words, max_chars, max_duration, min_duration, la
 		duration = w["end"] - start_time
 
 		### handle hard and soft constraints
-		## Hard
+		## Hard-
 		# min/max duration
 		# max subtitle length
 		# min subtitle duration
-		## Soft
+		## Soft-
 		# check for no break afters, conjunctions, interjections
 
 		#if (len(text) >= max_chars) or (duration >= max_duration):

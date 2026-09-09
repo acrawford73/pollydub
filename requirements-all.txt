@@ -122,7 +122,7 @@ multidict==6.7.1
 murmurhash==1.0.15
 narwhals==2.23.0
 networkx==3.6.1
-nltk==3.9.4
+nltk==3.10.3
 num2words==0.5.14
 numpy==2.4.6
 nvidia-cublas-cu12==12.8.4.1
@@ -216,7 +216,7 @@ spacy-curated-transformers==0.3.1
 spacy-legacy==3.0.12
 spacy-loggers==1.0.5
 SQLAlchemy==2.0.51
-sqlparse==0.5.5
+sqlparse==0.6.0
 srsly==2.5.3
 stanza==1.10.1
 sympy==1.14.0
@@ -232,7 +232,7 @@ torchaudio==2.8.0
 torchcodec==0.7.0
 torchmetrics==1.9.0
 torchvision==0.23.0
-tornado==6.5.7
+tornado==6.5.8
 tqdm==4.68.3
 transformers==4.57.6
 triton==3.4.0

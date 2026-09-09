@@ -335,13 +335,15 @@ def transcribe_to_srt(media_id, user_id, audio_path, language):
 	else:
 		logger.warning(f"WhisperX alignment is disabled: media={media_id}, user={user_id}")
 
+		# Use Faster-Whisper word segments for subtitle segmentation
 		# Flat word list for subtitle_segmentation_rules: {"word", "start", "end"} dict per item
 		word_segments = compile_words(segments)
 
+
+	# TODO: How to integrate WhisperX diarization...?
 	# -----------------------------
 	# ? 3. WhisperX diarization tags the speaker
 	# -----------------------------
-	# TODO: How to integrate diarization...?
 	# where is the diarization model?
 	# https://github.com/m-bain/whisperX/blob/main/whisperx/diarize.py
 	# diarize_model = DiarizationPipeline(token=YOUR_HF_TOKEN, device=settings.WHISPER_DEVICE)
