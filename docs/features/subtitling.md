@@ -8,7 +8,7 @@ Subtitles are prepared using the segment and word data derived from transcriptio
 
 ## Timing Alignment
 
-After transcription, where initial segment and word timings are acquired, WhisperX is used to further improve timing alignment with the spoken audio. WhisperX also makes several improvements to accuracy of the initial transcription, such as: punctuation, hyphenation, numbers, etc.
+After transcription, where initial segment and word timings are acquired, WhisperX is used to further improve word timing alignment with the spoken audio. WhisperX also makes several improvements to accuracy of the initial transcription, such as: punctuation, hyphenation, numbers, etc.
 
 ## Subtitle Editing
 

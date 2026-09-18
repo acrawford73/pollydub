@@ -73,7 +73,7 @@ python -m unidic download
 
 ## Configuration
 
-Kokoro parameters are provided in the `.env` environment file. The speed of the generated audio is configurable.
+Kokoro parameters are provided in the `.env` environment file. The speed of the spoken audio is configurable.
 
 ```ini
 KOKORO_REPO_ID=hexgrad/Kokoro-82M

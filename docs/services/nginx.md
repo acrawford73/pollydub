@@ -29,6 +29,8 @@ This document assumes that `pollydub.com` is the deployed domain. Substitute thi
 
 3. The domain you purchased at the domain registrar must point to unique Cloudflare nameservers. The nameservers that Cloudflare provides vary.
 
+Example:
+
 ```
 harlan.ns.cloudflare.com
 ines.ns.cloudflare.com

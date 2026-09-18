@@ -19,13 +19,10 @@
 
 ### Models
 
-Whisper Base:  2.4 GB
-
-WhisperX:  20 GB+
-
-Kokoro Voices:  364 MB
-
-Argos Translate:  9.6 GB
+- Whisper Base:  2.4 GB
+- WhisperX:  20 GB+
+- Kokoro Voices:  364 MB
+- Argos Translate:  9.6 GB
 
 ### Fonts
 
