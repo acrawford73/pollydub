@@ -68,8 +68,6 @@ set_telemetry_metrics(False, save_choice_as_default=True)
 
 The `/etc/environment` parameters `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` must be turned off prior to running the download script.
 
-The downloaded models are placed into the folder configured in `WHISPERX_ALIGN_MODELS_PATH`.
-
 ```ini
 export HF_HUB_OFFLINE=0
 export TRANSFORMERS_OFFLINE=0
@@ -87,6 +85,8 @@ Perform a dry-run showing the list of files the script will download.
 ```bash
 python manage.py download_whisperx_models --dry-run
 ```
+
+The downloaded models are placed into the folder configured in `WHISPERX_ALIGN_MODELS_PATH`.
 
 Download the HuggingFace alignment models configured in the AlignmentModel database table. This list needs to be maintained, based on newer versions of [WhisperX](~/pollydub/lib/python3.11/site-packages/whisperx/alignment.py) Pip package, and future improved alignment models.
 

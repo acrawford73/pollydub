@@ -162,7 +162,7 @@ Open the `whisper.pcap` file in Wireshark, then enter the following filter.
 ip.dst_host==huggingface.co
 ```
 
-There should be no packets shown.
+There must be no packets shown.
 
 ## Additional Info
 
