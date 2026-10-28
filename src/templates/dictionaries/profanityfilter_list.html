@@ -32,7 +32,7 @@
               <tr align="center">
                 <td align="left"><a href="{% url 'profanityfilter-update' asset.id %}">{{ asset.filter_type }}</a></td>
                 <td align="left">{{ asset.description }}</td>
-                <td><a href="{% url 'profanityfilter-delete' asset.id %}">Delete</a></td>
+                <td><a href="{% url 'profanityfilter-delete' asset.id %}">Remove</a></td>
               </tr>
               {% empty %}
               <tr align="center">

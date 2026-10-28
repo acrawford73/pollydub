@@ -1,6 +1,6 @@
 # Subtitle Generation
 
-Subtitles are automatically generated for video media after the initial transcription is complete. Users can then create subtitled video using the Encode feature, which embeds subtitles into the original video media as HardSub or SoftSub subtitles. After two or more translations have completed, videos with MultiSub subtitles may be generated.
+Subtitles are automatically generated for audio and video media after the initial transcription is complete. Users can then create subtitled video using the Encode feature, which embeds subtitles into the original video media as HardSub or SoftSub subtitles. After two or more translations have completed, videos with MultiSub subtitles may be generated.
 
 ## Transcription and Translation Sources
 
@@ -20,7 +20,7 @@ Subtitles may be downloaded as SRT or VTT formatted files.
 
 These downloadable files can be imported into a subtitle editor and modified where needed.
 
-The modified subtitles can be embedded into the original video with a subtitle merge tool.
+The modified subtitles can be embedded into the original video with a subtitle merge tool, or with your own video editing software.
 
 ## Subtitle Segmentation Rules
 
