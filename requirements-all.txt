@@ -122,7 +122,7 @@ multidict==7.2.1
 murmurhash==1.0.15
 narwhals==2.23.0
 networkx==3.6.1
-nltk==3.10.3
+nltk==3.10.4
 num2words==0.5.14
 numpy==2.4.6
 nvidia-cublas-cu12==12.8.4.1
