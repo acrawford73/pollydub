@@ -26,7 +26,7 @@ The quality of converting spoken audio to text is dependant on several factors.
 - Multiple speakers
 - Background noise or music
 
-Sometimes the Whisper model just doesn't know what the spoken word is - so it guesses phoenetically.
+Sometimes the Whisper model just doesn't know what the spoken word is - so it guesses phonetically.
 
 ### Known Transcription Issues
 

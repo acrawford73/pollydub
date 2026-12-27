@@ -129,6 +129,7 @@ PollyDub integrates with several third-party open-source projects which are inst
 - [Subtitle Insertion to Video](features/encoding.md)
 - [Word/Phrase Replacements](features/dictionary.md)
 - [Redact Profanity/Text with Filters](features/profanity.md)
+- [Search](features/search.md)
 - [Supported Languages](features/languages.md)
 - [Subtitle Font Selection](features/subtitle_fonts.md)
 - [Dictionaries](features/dictionary.md)

@@ -2,7 +2,7 @@
 
 Translation is performed by an open source project called [Argos Translate](https://www.argosopentech.com/).
 
-Argos can translate the transcribed text from English to Foreign, and from Foreign to English.
+Argos can translate text from English to Foreign, and from Foreign to English.
 
 The majority of language pairs use Argos for translation.
 
@@ -22,11 +22,11 @@ The processing time to perform a translation is around 1 minute per hour of cont
 There are three language codes for Norwegian:
 
 - Norwegian (NO)
-- Norwegian Bokmaal(NB)
+- Norwegian Bokmaal (NB)
 - Norwegian Nynorsk (NN)
 
-Faster-Whisper supports NO and NN, so only these langage codes can be transcribed.
+Faster-Whisper supports NO and NN, so only these language codes can be transcribed.
 
 Argos Translate only supports NB. Although Argos supports NB to EN translations, Faster-Whisper does not transcribe NB. Therefore, translation from NB to EN is not supported. Translation from EN to NB is supported. Translation from EN to NO or NN is not supported.
 
-It seems Norwegian (NO) is preferred detected Norwegian language code.
+It seems Norwegian (NO) is the preferred detected Norwegian language code.

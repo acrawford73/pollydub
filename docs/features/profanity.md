@@ -1,18 +1,18 @@
 # Profanity
 
-Offensive and swear words & phrases can be redacted when any text information is extracted from the system.
+Offensive words such as swear words & special phrases can be redacted.
 
 ## Redactions
 
 Profanity is redacted when:
 
-- Transcription and Translation files are downloaded. This includes Word, Text, SRT, and VTT files.
+- Transcriptions and Translations are downloaded. This includes Word, Text, SRT, and VTT files.
 - HardSub, SoftSub, and MultiSub video encodes are created.
 
 Profanity is not redacted:
 
 - When viewing Transcriptions and Translations on the website.
-- When audio dubs are generated. (hope to implement in future release, beep)
+- When audio dubs are generated. (hope to implement in future release, ie. beep redaction)
 
 ## Filter Formats
 

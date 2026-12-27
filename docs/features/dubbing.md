@@ -1,6 +1,6 @@
 # Dubbing
 
-PollyDub supports creating speech audio from text, known as text-to-speech (TTS). The selected language and voice depends on the user's preference or intended audience.
+PollyDub supports the creation of speech audio from text, known as text-to-speech (TTS). The selected language and voice depends on the user's preference or intended audience.
 
 Only translations can be dubbed.
 

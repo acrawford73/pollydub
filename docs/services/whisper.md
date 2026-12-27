@@ -22,7 +22,7 @@ The intention is to utilize Whisper models with only the CPU, not GPU.
 
 ## Packages
 
-Install `git` and `gitlfs`. `gitlfs` allows download of the model binaries from Gitgub.
+Install `git` and `gitlfs`. `gitlfs` allows download of the model binaries from GitHub.
 
 ```bash
 sudo apt install git git-lfs

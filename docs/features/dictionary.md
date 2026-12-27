@@ -6,7 +6,7 @@ The Faster-Whisper transcription service occasionally mis-transcribes words. To 
 
 ## User Dictionary
 
-In addition to the system dictionary, you may also add word replacements you find are often mis-transcribed. The word replacements you add will be run towards your transcriptions only, on any future transcriptions.
+In addition to the system dictionary, each user may also have their own word replacements. The word replacements will be run against their transcriptions only.
 
 ## Interjections
 

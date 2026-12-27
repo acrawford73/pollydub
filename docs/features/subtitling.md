@@ -1,6 +1,6 @@
 # Subtitle Generation
 
-Subtitles are automatically generated for audio and video media after the initial transcription is complete. Users can then create subtitled video using the Encode feature, which embeds subtitles into the original video media as HardSub or SoftSub subtitles. After two or more translations have completed, videos with MultiSub subtitles may be generated.
+Subtitles are automatically generated for audio and video media after the initial transcription is complete. Users can then create subtitled video using the Encode feature, which embeds subtitles into the original video media as HardSub or SoftSub subtitles. After two or more translations have completed, videos may be generated with multiple subtitles.
 
 ## Transcription and Translation Sources
 

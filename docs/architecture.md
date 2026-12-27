@@ -8,12 +8,15 @@
 
 ### Production Minimum
 
+TBD
 
 ### Production Full
 
+TBD
 
 ### Standalone
 
+Install all software on one large VM.
 
 ## Storage
 
