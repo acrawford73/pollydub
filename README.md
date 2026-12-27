@@ -4,10 +4,6 @@ Prototype web application for transcription, translation, dubbing and subtitling
 
 The goal is to run the service self-contained ("offline"), meaning it isn't dependent on any remote online third-party service or API.
 
-The platform greatly reduces the time spent speech-to-text (STT) transcription. Only minor edits to correct transcript and translation texts are needed.
-
-Some languages perform better than others, which is due to the language training performed by the language model provider.
-
 ## Main Functions
 
 - Upload video or audio
